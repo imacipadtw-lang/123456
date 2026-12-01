@@ -424,8 +424,8 @@
     const sfx = (n) => { try { TC.sfx && TC.sfx(n); } catch (e) {} };
     const t0fx = () => (reduce ? 0 : performance.now() / 1000 - t0); // the clock the kids run on (frame's t)
     const SHOWS = {
-      english: { dur: 6.4, cap: "🔤 土城特色：英語！ Let's speak English!" }, rainbow: { dur: 6.6, cap: "🌈 雨停了，出彩虹！ Rainbow!" },
-      ai: { dur: ARRIVE[ARRIVE.length - 1] + 1.9, cap: "🤖 土城特色：AI！ AI, find our school!" }, relay: { dur: 5.2, cap: "🏃 大隊接力衝衝衝！ Run, run, run!" },
+      english: { dur: 6.4, cap: "🔤 字母積木變變變！ ABC!" }, rainbow: { dur: 6.6, cap: "🌈 雨停了，出彩虹！ Rainbow!" },
+      ai: { dur: ARRIVE[ARRIVE.length - 1] + 1.9, cap: "🤖 空拍機出動！ AI, find our school!" }, relay: { dur: 5.2, cap: "🏃 大隊接力衝衝衝！ Run, run, run!" },
       balloon: { dur: 6.8, cap: "🎈 熱氣球起飛！ Up, up and away!" }, bell: { dur: 5.4, cap: "🔔 噹噹噹～上課囉！ Ding-dong!" },
       ollie: { dur: 4.8, cap: "🦉 歐力飛來了！ Hi, I'm Ollie!" } };
     const order = Object.keys(SHOWS).sort(() => Math.random() - 0.5); let turnNo = 0, cur = null;
@@ -539,7 +539,7 @@
         let flash = 0; A.forEach((t, i) => { if (e >= t) flash = Math.max(flash, Math.exp(-(e - t) * 4)); });
         beam.vis = drone.vis && e > A[0] - 0.3; beam.p = [p[0], 0.03, p[2]]; beam.s = [0.55 + 0.35 * flash, Math.max(0.1, drone.p[1] - 0.2), 0.55 + 0.35 * flash]; beam.alpha = (0.1 + 0.28 * flash) * out;
         pins.forEach((pn, i) => { const g = e - A[i]; pn.vis = g > 0 && out > 0.01; if (!pn.vis) return; const z = (i === last ? 1.0 : 0.62) * back(g / 0.35) * (1 + 0.08 * Math.sin(e * 5 + i)) * out; pn.s = [z, z, z]; pn.r[1] = e * 90; });
-        A.forEach((t, i) => { if (e >= t) once("t" + i, () => { tags[i] = tag(i); sfx(i === last ? "levelup" : "coin"); if (hud) hud.textContent = i === last ? `🤖 AI found ${A.length} things! 找到 ${A.length} 個土城特色！` : `🤖 AI scanning… ${i + 1} / ${A.length}`; }); });
+        A.forEach((t, i) => { if (e >= t) once("t" + i, () => { tags[i] = tag(i); sfx(i === last ? "levelup" : "coin"); if (hud) hud.textContent = i === last ? `🤖 AI found ${A.length} things! 找到 ${A.length} 個地方！` : `🤖 AI scanning… ${i + 1} / ${A.length}`; }); });
         const shown = tags.filter(Boolean).length; // the label hangs under the thing (the drone hovers over it); older labels get small, so they don't pile up
         tags.forEach((d, i) => { if (!d) return; const s3 = scr(P(i)[0], P(i)[1], P(i)[2]), big = i === last || i >= shown - 2; d.style.visibility = s3.ok ? "visible" : "hidden";
           d.style.transform = `translate(${s3.x.toFixed(1)}px,${s3.y.toFixed(1)}px) translate(-50%,30%) scale(${big ? 1 : 0.72})`; d.style.opacity = String(out * (big ? 1 : 0.82)); d.style.zIndex = big ? "2" : "1";

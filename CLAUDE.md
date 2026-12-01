@@ -67,7 +67,8 @@
   aerial video; no frame of that video may be used. A tap on the home campus (not a drag, not a flag) plays a surprise
   (the teacher, 2026-11-24; on 2026-11-26 the fireworks and the gold medal were replaced by the school's own features, English × AI):
   ENGLISH (seven ABC blocks spell TUCHENG, turn round to ENGLISH, booklet greetings pop up in bubbles), AI (a drone flies round the
-  campus and labels ten real places in English + Chinese, ending with Tucheng Elementary School), rain + rainbow, a relay race with confetti, a hot-air balloon, the school
+  campus and labels ten real places in English + Chinese, ending with Tucheng Elementary School; the teacher, 2026-12-01:
+  no 「土城特色」/「英語」 wording on screen, simple captions like the others — 🔤 字母積木變變變！ ABC! and 🤖 空拍機出動！ AI, find our school!), rain + rainbow, a relay race with confetti, a hot-air balloon, the school
   bell (Westminster chime, synthesised) with dancing flags, Ollie flying past — a different one each tap (`surprise: true`); sound
   effects only, nothing spoken. Pictures should be lively: props and badges turn a full 360° (`.turn360`).
 - Practice before the day (the teacher, 2026-11-26): `practice.html` + `js/practice.js` is a quick listening / speaking practice book
