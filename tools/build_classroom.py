@@ -96,7 +96,13 @@ def build(page, gate, title):
         if src == "js/content.js": return script(content_for(gate))   # question data: not obfuscated
         if src in small: return script(small[src]) + (script(SOUND_JS) if src == "assets/audio/ai-sentences.js" else "")  # audio manifests + blob
         if src.startswith("js/games/"): return script(obf(read(src), src)) if src == "js/games/" + game else ""
-        return script(obf(read(src), src))   # core.js, art*.js, ollie3d.js, toys.js, station.js … — the game's own code
+        code = read(src)
+        # A picture address written inside CODE would be scrambled by the obfuscator, the replace() below could no longer find
+        # it, and the page would ask for a file that is not there (2026-12-02: the Final Gate lost its emblem this way).
+        # Code must take the emblem's address from TC_SCHOOL.emblem (content.js is data: it is not obfuscated).
+        code_only = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
+        assert not re.search(r'''["'][^"'\n]*assets/img/tucheng-emblem\.svg''', "\n".join(l for l in code_only.split("\n") if "TC_SCHOOL.emblem" not in l)), (src, "write TC_SCHOOL.emblem, not the emblem's address")
+        return script(obf(code, src))   # core.js, art*.js, ollie3d.js, toys.js, station.js … — the game's own code
     html, n = re.subn(r'<script src="([^"]+)"></script>', one, html)
     if VOICE_M.exists() and "TC_VOICE_M" not in html:
         html = html.replace(script(SOUND_JS), script(small["assets/audio/voice-m.js"]) + script(SOUND_JS), 1)

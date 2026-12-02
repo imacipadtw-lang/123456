@@ -1,6 +1,6 @@
 /* Final Gate + Mission Control: decode the secret word, say the final line, get a certificate; live board for parents */
 (function () {
-  { const e = document.querySelector(".gate-badge .emb"); if (e) e.remove(); const b = document.createElement("div"); b.className = "big-emb big-emb-plain"; b.innerHTML = '<img src="assets/img/tucheng-emblem.svg" alt="土城國小校徽">'; document.body.append(b); }
+  { const e = document.querySelector(".gate-badge .emb"); if (e) e.remove(); const b = document.createElement("div"); b.className = "big-emb big-emb-plain"; b.innerHTML = '<img src="' + ((window.TC_SCHOOL && TC_SCHOOL.emblem) || "") + '" alt="土城國小校徽">'; /* the address comes from content.js: the classroom edition puts the picture itself there */ document.body.append(b); }
   "use strict";
   const { h, $, sleep } = TC;
   TC.gate = 7;
@@ -174,7 +174,7 @@
       h("div", { class: "cert" },
         h("div", { class: "ow", html: TC.ollieSVG() }),
         photo ? h("img", { class: "ph", src: photo, alt: "" }) : h("div", { class: "ph ph-o", html: TC.ollieSVG() }),
-        h("img", { class: "cert-emb", src: "assets/img/tucheng-emblem.svg", alt: "土城國小校徽" }),
+        h("img", { class: "cert-emb", src: (window.TC_SCHOOL && TC_SCHOOL.emblem) || "", alt: "土城國小校徽" }),
         h("div", { class: "k1" }, "南投縣草屯鎮土城國民小學 · TUCHENG ELEMENTARY SCHOOL · ENGLISH DAY"),
         h("h1", {}, "World English Traveler"),
         h("div", { class: "zh sub" }, "環遊世界英語小達人"),
