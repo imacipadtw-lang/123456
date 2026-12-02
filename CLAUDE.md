@@ -78,6 +78,11 @@
   The Word question bank for 低年級／中年級 (for 怡伶老師's lessons) is made by `node tools/practice_docx.js <base> <out.docx>` and kept
   as `english-quest/downloads/question-bank-low-mid.docx`; it describes each gate as the game code runs it (rounds, who speaks
   first, gate 4 asks only letters with two words), so rebuild and re-check it whenever a gate's content or flow changes.
+- Touch screens (the teacher, 2026-12-02: the classrooms' big screens are touch screens, the six teachers test them): everything a
+  child or host does must work with a finger alone. `node tools/tests/touch.js <base> [dir with the classroom files]` plays the home
+  page, every gate and the Final Gate with touch events only (no mouse, no keyboard) and fails if the page saw a mouse pointer.
+  For the teachers: `english-quest/downloads/online-shortcut.html` (one file for the desktop, buttons to the ONLINE pages) and the
+  classroom edition under Chinese file names (第1關-教室大救援.html …, built outside the repo, never committed).
 - Before pushing: load every page in headless Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
   6 sticker places); play at least one gate
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
