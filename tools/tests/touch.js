@@ -117,7 +117,10 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
       await p.waitForTimeout(400);
     }
     let home = "";
-    if (done) { await p.waitForTimeout(2500); await f.sel(".res-actions .big-btn.go", "done"); await p.waitForTimeout(1500); home = (await p.evaluate(() => !document.querySelector(".overlay .stamp"))) ? "" : "DONE did not close the stamp"; }
+    if (done) { // DONE answers only after the letter has rolled and Ollie has said "Great!" (about 3 s): tap it like a person would, again until it closes
+      const s0 = Date.now(); let open = true;
+      while (open && Date.now() - s0 < 12000) { await p.waitForTimeout(1200); await f.sel(".res-actions .big-btn.go", "done"); await p.waitForTimeout(600); open = await p.evaluate(() => !!document.querySelector(".overlay .stamp")); }
+      home = open ? "DONE did not close the stamp in 12 s" : ""; }
     const v = await f.verdict(), bad = v.bad.concat(done ? [] : ["did not reach the stamp (stopped at: " + (where || "the game") + ")"], home ? [home] : [], kidLevel === L ? [] : ["played level " + kidLevel + ", not " + L]);
     line(!bad.length, `gate ${g} ${["", "低年級", "中年級", "高年級"][L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s, ${v.touches} touches ${JSON.stringify(f.n)}${bad.length ? " | " + bad.join(" | ") : ""}`);
     await ctx.close();
