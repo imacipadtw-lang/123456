@@ -82,7 +82,9 @@
   child or host does must work with a finger alone. `node tools/tests/touch.js <base> [dir with the classroom files]` plays the home
   page, every gate and the Final Gate with touch events only (no mouse, no keyboard) and fails if the page saw a mouse pointer.
   For the teachers: `english-quest/downloads/online-shortcut.html` (one file for the desktop, buttons to the ONLINE pages) and the
-  classroom edition under Chinese file names (第1關-教室大救援.html …, built outside the repo, never committed).
+  classroom edition, one file per classroom, made by `python3 tools/pack_classroom.py <built dir> <out dir outside the repo>`
+  (never committed). Which gate is in which classroom (the teacher, 2026-12-02): gate 1 五年級教室, gate 2 六年級教室,
+  gate 3 三年級教室, gate 4 四年級教室, gate 5 一年級教室, gate 6 二年級教室 — the files are named 五年級教室-第1關-教室大救援.html …
 - Before pushing: load every page in headless Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
   6 sticker places); play at least one gate
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,

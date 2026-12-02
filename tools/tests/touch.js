@@ -77,7 +77,7 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
   /* ---------- the gates ---------- */
   if (parts.includes("gates")) for (let gi = 0; gi < gates.length; gi++) {
     const g = gates[gi], L = levels[gi % levels.length];
-    const file = dir ? fs.readdirSync(dir).find((x) => new RegExp("^(gate" + g + "-|第" + g + "關).*\\.html$").test(x)) : "";
+    const file = dir ? fs.readdirSync(dir).find((x) => new RegExp("(^gate" + g + "-|第" + g + "關).*\\.html$").test(x)) : "";
     if (dir && !file) { line(false, "gate " + g, "no file for it in " + dir); continue; }
     const { p, f, ctx } = await open(dir ? "file://" + encodeURI(path.join(dir, file)) : `${base}/station.html?gate=${g}&lv=1`, !!dir);
     const room = await p.evaluate(() => !!document.querySelector(".lvl-room .lr-b"));
