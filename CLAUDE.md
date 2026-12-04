@@ -54,7 +54,8 @@
   The Final Gate uses the six letters FRIEND; its point buttons go 60…180.
 - More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
   session's flow decisions unless the teacher says otherwise.
-- Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images.
+- Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. First-aid things carry a GREEN cross
+  (the teacher, 2026-12-04: 「改成綠色十字」) — never a red cross on white, which is a protected emblem.
   `js/toys.js` (own code and art) puts tappable toys in the background of every gate scene and the START screen (a ball into
   the hoop in gate 3's gym; globes, balloons, stars that spin 360°): for fun only — their counter has NO prize meaning and
   they never speak. Ollie in real 3D (360°, a finger can

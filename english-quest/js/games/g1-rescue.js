@@ -154,8 +154,8 @@
   reg("sit-hurt", "none", () => {
     const c = Ctx();
     let s = room(c, "#e3f6e6", "#b6e6bf", "#ead1a6", "#cfaa72");
-    // first-aid box
-    s += c.shadow(222, 172, 40, 6) + `<rect x="184" y="118" width="76" height="52" rx="10" fill="${c.g("#ffffff")}" stroke="#d62839" stroke-width="3"/><path d="M202 129 h10 v10 h10 v10 h-10 v10 h-10 v-10 h-10 v-10 h10Z" fill="${c.g("#e63946")}"/>${TC.seal(241, 144, 8, 0, "print")}<path d="M206 118 Q222 100 238 118" stroke="#b0b8c8" stroke-width="5" fill="none"/>`;
+    // first-aid box — a GREEN cross (the teacher, 2026-12-04: never the red cross on white, which is a protected emblem)
+    s += c.shadow(222, 172, 40, 6) + `<rect x="184" y="118" width="76" height="52" rx="10" fill="${c.g("#ffffff")}" stroke="#1f9d55" stroke-width="3"/><path d="M202 129 h10 v10 h10 v10 h-10 v10 h-10 v-10 h-10 v-10 h10Z" fill="${c.g("#2bbf6a")}"/>${TC.seal(241, 144, 8, 0, "print")}<path d="M206 118 Q222 100 238 118" stroke="#b0b8c8" stroke-width="5" fill="none"/>`;
     s += `<g transform="translate(230 98) rotate(-18)"><rect x="-26" y="-8" width="52" height="16" rx="8" fill="${c.g("#ffd9a0")}"/><rect x="-8" y="-8" width="16" height="16" fill="#fff3d6"/></g>`;
     // dizzy stars around the head
     s += `<path d="${star5(70, 28, 9, 4)}" fill="#ffc83d"/><path d="${star5(138, 22, 8, 4)}" fill="#ffc83d"/><path d="${star5(104, 12, 7, 3.5)}" fill="#fff"/><path d="${star5(36, 54, 7, 3.5)}" fill="#ffe27a"/>`;

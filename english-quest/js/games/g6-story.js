@@ -296,11 +296,11 @@
     s += `<g transform="rotate(-24 70 20)"><rect x="60" y="14" width="22" height="10" rx="5" fill="#ffe3b8" stroke="#e0a870" stroke-width="1.2"/><rect x="66" y="15.5" width="10" height="7" rx="2" fill="#fff5e4"/></g>`;
     return s;
   });
-  def("st-cross", 94, 100, (c) => { // the first-aid box hanging on its nail
+  def("st-cross", 94, 100, (c) => { // the first-aid box hanging on its nail — a green cross, never a red one
     let s = `<circle cx="47" cy="5.4" r="3.4" fill="${c.g("#aab4cc")}"/>` + st("M31 28 Q31 9 47 9 Q63 9 63 28", "#9fb0d0", 6.4) + st("M31 28 Q31 9 47 9 Q63 9 63 28", "#e9f0ff", 3);
     s += `<rect x="7" y="24" width="80" height="72" rx="14" fill="${c.v("#ffffff", "#c9d9f2")}" stroke="#9fb4d8" stroke-width="3"/>`;
     s += `<path d="M9 42 H85" stroke="#9fb4d8" stroke-width="2"/><rect x="20" y="36" width="12" height="11" rx="3" fill="${c.g("#c3cde4")}" stroke="#8c9cc0" stroke-width="1"/><rect x="62" y="36" width="12" height="11" rx="3" fill="${c.g("#c3cde4")}" stroke="#8c9cc0" stroke-width="1"/>`;
-    s += `<path d="M26 54 H38 V63 H47 V75 H38 V84 H26 V75 H17 V63 H26Z" fill="${c.g("#ff3d4f")}" stroke="#b81c2c" stroke-width="1.6" stroke-linejoin="round"/>`;
+    s += `<path d="M26 54 H38 V63 H47 V75 H38 V84 H26 V75 H17 V63 H26Z" fill="${c.g("#2bbf6a")}" stroke="#14803f" stroke-width="1.6" stroke-linejoin="round"/>`;
     s += mark(67, 69, 6.6, 0, "print");
     s += c.hl(26, 31, 14, 4, -8, 0.8) + star4(10, 22, 7, "#fff") + star4(86, 94, 5, "#fff");
     return s;

@@ -210,13 +210,13 @@
   };
   SEAL["p-mask"] = "none";
 
-  // nurse — a smiling nurse in mint scrubs with a stethoscope; the school's mark is her cap badge, the red cross is on her pocket
+  // nurse — a smiling nurse in mint scrubs with a stethoscope; the school's mark is her cap badge, a green first-aid cross is on her pocket (never a red cross)
   A["p-nurse"] = () => {
     const c = TC.ArtCtx(); let s = c.shadow(100, 198, 62, 7);
     s += `<rect x="88" y="124" width="24" height="26" rx="8" fill="#f0a878"/>`;
     s += c.path("M26 202 Q28 146 100 140 Q172 146 174 202Z", "#5ed6c0");
     s += `<path d="M78 142 L100 172 L122 142Z" fill="#ffffff"/><path d="M74 146 Q66 188 100 188 Q134 188 126 146" stroke="#3a3f5c" stroke-width="5" fill="none" stroke-linecap="round"/>` + c.sphere(100, 190, 8, "#c9d6ff");
-    s += `<rect x="134" y="163" width="21" height="21" rx="5" fill="#fff"/><g fill="#e8343e"><rect x="142" y="167" width="5" height="13" rx="1.2"/><rect x="138" y="171" width="13" height="5" rx="1.2"/></g>`;
+    s += `<rect x="134" y="163" width="21" height="21" rx="5" fill="#fff"/><g fill="#1faa59"><rect x="142" y="167" width="5" height="13" rx="1.2"/><rect x="138" y="171" width="13" height="5" rx="1.2"/></g>`;
     s += c.sphere(100, 86, 54, "#7a4a22", 0.3) + c.sphere(100, 96, 44, "#ffd3a8", 0.6);
     s += c.path("M58 84 Q60 54 100 52 Q140 54 142 84 Q124 68 100 72 Q76 68 58 84Z", "#7a4a22");
     s += c.path("M48 66 Q50 22 100 20 Q150 22 152 66 Q100 50 48 66Z", "#ffffff") + mark(100, 39.5, 10.5, 0, "pin");
