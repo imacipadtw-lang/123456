@@ -338,6 +338,9 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
   const auCache = {}, said = [];
   /** stop the word that is playing (TC.quiet calls this the moment Ollie starts to speak) */
   function hush() { clearTimeout(wordT); wordT = 0; if (wordAu) { try { wordAu.pause(); } catch (e) {} wordAu = null; } }
+  /** another word (e.g. the picture out of the gift box) is being said or waits for Ollie: a second tap on a busy thing
+      does not cut it off (its own word, though, simply starts again) */
+  const saying = (key) => lastWord !== key && !!(wordT || (wordAu && !wordAu.paused && !wordAu.ended));
   function playWord(key, tries) {
     const c = clipFor(key); if (!c) return false;
     if (TC.isQuiet && TC.isQuiet()) {    // Ollie is talking (or has only just stopped): wait for him — up to 2.5 s, then the word stays silent
@@ -392,7 +395,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     wob: (t) => anim(J(t), [{ transform: "rotate(0)" }, { transform: "rotate(-18deg)" }, { transform: "rotate(15deg)" }, { transform: "rotate(-9deg)" }, { transform: "rotate(5deg)" }, { transform: "rotate(0)" }], { duration: 700, easing: "ease-in-out" })
   };
   function react(t) {
-    if (t._busy) return;
+    if (t._busy) { const k = TOY_WORD[t.dataset.toy]; if (!saying(k)) sayWord(k, t); return; }   // still busy with its trick: no second trick, but the tap still shows and says its word
     const [x, y] = centre(t), kind = t.dataset.toy;
     bump(); roamHide(); sayWord(TOY_WORD[kind], t);
     if (SPECIAL[kind] && SPECIAL[kind](t, x, y)) return;
@@ -447,7 +450,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
       return true;
     },
     gift(t, x, y) {                       // something different jumps out of the box every time — and says its word
-      busy(t, 900); MOVES.jump(t); sfx("pop");
+      busy(t, 1900); MOVES.jump(t); sfx("pop");   // busy until the picture has said its word (at 0.85 s): a second tap must not cut it off
       // only pictures whose word we can show and say (ART_WORD; the gift box itself is left out)
       const names = TC.ART ? Object.keys(ART_WORD).filter((n) => n !== "gift" && typeof TC.ART[n] === "function" && WORDS[ART_WORD[n]]) : [];
       let src = "", name = ""; if (names.length && TC.art) { try { name = pick(names); src = TC.art(name); } catch (e) {} }
@@ -884,7 +887,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
   function gymTap(x, y) {                // the gym: the hoop and the pennant
     const a = gymPt([HOOP.box[0], HOOP.box[1]]), b = gymPt([HOOP.box[2], HOOP.box[3]]);
     const box = (p, q) => ({ left: p[0], top: p[1], right: q[0], bottom: q[1], width: q[0] - p[0], height: q[1] - p[1] });
-    if (a && x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]) { const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off")); if (ball && !ball._busy) { bump(); shoot(ball); sayWord("hoop", box(a, b)); } return true; }
+    if (a && x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]) { const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off")); if (ball && !ball._busy) { bump(); shoot(ball); sayWord("hoop", box(a, b)); } else if (ball && !saying("hoop")) sayWord("hoop", box(a, b)); return true; }
     const c = gymPt([PENNANT[0], PENNANT[1]]), d = gymPt([PENNANT[2], PENNANT[3]]), s = gymSVG(), pen = s && s.querySelector('g[transform^="translate(300 236)"]');
     if (c && pen && x >= c[0] && x <= d[0] && y >= c[1] && y <= d[1]) { const B = "translate(300px,236px) rotate(-4deg) "; sayWord("flag", box(c, d));
       anim(pen, [{ transform: B }, { transform: B + "rotate(9deg) scaleX(.9)" }, { transform: B + "rotate(-7deg) scaleX(1.04)" }, { transform: B + "rotate(5deg) scaleX(.95)" }, { transform: B + "rotate(-3deg)" }, { transform: B }], { duration: 1000, easing: "ease-in-out" });
@@ -898,9 +901,9 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     if (playing && curKey === "tpr") { if (gymTap(x, y)) roamHide(); return; }
     if (playing && inSel(COVER[curKey], x, y)) return;   // gate 4: a tap on the monster is not a tap on the letter behind it
     const b = sceneBest(x, y, playing); if (!b) return;
-    const n = b.n; if ((n._toyUntil || 0) > Date.now()) return;
+    const n = b.n, wk = wordOf(b.act, n); n._tapAt = [x, y];   // the word first: a letter turns into its other case during its story
+    if ((n._toyUntil || 0) > Date.now()) { if (wk && !saying(wk)) sayWord(wk, n, BELOW[b.act]); return; }   // its story is still running: no second story, but the word again
     try { TC.ac && TC.ac(); } catch (er) {}
-    const wk = wordOf(b.act, n); n._tapAt = [x, y];   // the word first: a letter turns into its other case during its story
     let ms = 700; try { ms = (ACT[b.act] || ACT.generic)(n, x, y) || 700; } catch (er) {}
     n._toyUntil = Date.now() + Math.min(ms, 3500); bump(); roamHide();
     if (wk) sayWord(wk, n, BELOW[b.act]);

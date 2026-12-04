@@ -4,6 +4,8 @@
      - the word label (.toy-fx.word) shows the expected English word (and its Chinese), inside the screen;
      - the expected word was said, and the sound that played is that word's ElevenLabs clip (toy-voice.js, or el-words /
        voice-m) — and the page never started a computer voice (speechSynthesis).
+   Then one toy and one scene thing per gate are tapped twice, 0.75 s apart: the second tap (often while the thing is still
+   busy with its trick or story) must show and say the word again.
    The expected word of each scene thing is written here again on purpose (not read from js/toys.js), so a wrong
    mapping in toys.js shows up.
    usage: node tools/tests/toy-words.js <baseUrl of english-quest> [dir with the classroom files]
@@ -44,7 +46,7 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       HTMLMediaElement.prototype.play = function () { window.__played.push(String(this.currentSrc || this.src)); return play.apply(this, arguments); };
     });
     await p.goto(url); await p.waitForTimeout(2500);
-    const bad = [], seen = [], byCode = [];
+    const bad = [], seen = [], byCode = [], skipped = []; let nBusy = 0, nTwice = 0;
     const quietWait = async () => { for (let i = 0; i < 40; i++) { if (!(await p.evaluate(() => TC.isQuiet && TC.isQuiet()))) return; await p.waitForTimeout(250); } };
     /** tap a point, then check that `key` was shown and said with its own clip */
     async function check(x, y, key, what, story, again) {
@@ -64,7 +66,9 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       }, [before, key]);
       const ok = r.text === r.want && !!r.want && r.zh && r.inside && r.spk && r.said.includes(key) && r.ownClip;
       // a bobbing toy drifted in front of the thing just as the finger landed (the toy in front rightly takes the tap): once more
-      if (!ok && !again && r.said.length && r.said.every((k) => k !== key && Object.values(TOY).includes(k))) { await p.waitForTimeout(1200); return check(x, y, key, what, story, true); }
+      // (its word may still be waiting for Ollie to finish, so only its label is up yet)
+      const toyInFront = r.said.length ? r.said.every((k) => k !== key && Object.values(TOY).includes(k)) : r.text !== r.want && Object.values(TOY).includes(r.text);
+      if (!ok && !again && toyInFront) { await p.waitForTimeout(1200); return check(x, y, key, what, story, true); }
       if (!ok) bad.push(`${what} → want "${key}": label "${r.text}" ${r.zh}${r.inside ? "" : " (OFF SCREEN)"}${r.spk ? "" : " (no 🔊)"}, said [${r.said}], own clip ${r.ownClip ? "yes" : "NO"} ${r.played.join(" ")}`);
       else { seen.push(key); words.add(key); }
       await p.waitForTimeout(800);   // the same word twice within 0.7 s is not repeated
@@ -80,6 +84,8 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
         const top = document.elementFromPoint(x, y);
         if (!top || top.closest("#toyLayer,#toyFx,button,a,[role=button],.pick-btn,.abc-btn,#talk,#hud,.overlay,.sc-ov,.settings,.pz,.g4 .cards .slot")) continue;
         if (!n.contains(top) && cs.pointerEvents !== "none") continue;   // something else lies on it here (it moves, or a part of the scene covers it)
+        // right next to a toy: the toy bobs and may be in front a moment later (the toy in front rightly takes the tap)
+        if ([...document.querySelectorAll("#toyLayer .toy:not(.off)")].some((t) => { const q = t.getBoundingClientRect(); return q.width && x >= q.left - 40 && x <= q.right + 40 && y >= q.top - 40 && y <= q.bottom + 40; })) continue;
         // the START button pulses and the pictures drift: a picture next to a button may be under it a moment later
         if (sel === "#scan .floaty img" && [...document.querySelectorAll("#scan button,#scan a,#lvSw button,.home-link")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left - 70 && x <= q.right + 70 && y >= q.top - 70 && y <= q.bottom + 70; })) continue;
         if (sel === ".g4 .bgl" && [...document.querySelectorAll(".g4 .mon,.g4 .cards,.g4 .fin")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom; })) continue;   // behind the monster: not reachable
@@ -128,10 +134,44 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       if (a.said !== m.said || a.labels > m.labels) bad.push(`a tap on the monster showed or said a word (said ${m.said}→${a.said}, labels ${m.labels}→${a.labels})`); else seen.push("(monster: no word)");
     }
     for (const t of await toyTargets("play")) { if (g === 3 && t.kind === "bball") continue; await quietWait(); const q = await toyNow("play", t.i); if (q) await check(q[0], q[1], TOY[t.kind], `toy ${t.kind}`); }
+    // a second tap while the thing is still busy with its trick or story: no second trick, but the word is shown and said again
+    async function twice(where, busyNow, key, what) {
+      total++; await quietWait(); await p.waitForTimeout(800);
+      const s0 = await p.evaluate(() => TC.Toys.said.length);
+      let q = await where(); if (!q) { total--; skipped.push(`${what} (not reachable now)`); return; }
+      await p.touchscreen.tap(...q); await p.waitForTimeout(750);
+      q = await where(); if (!q) { total--; skipped.push(`${what} (moved away before the second tap)`); return; }
+      const busy = await busyNow(); await p.touchscreen.tap(...q); await p.waitForTimeout(450);
+      const s = await p.evaluate((s0) => TC.Toys.said.slice(s0).map((x) => x.key), s0);
+      if (s.length === 2 && s.every((k) => k === key)) { seen.push(key); nBusy += busy ? 1 : 0; nTwice++; }
+      else bad.push(`${what}: want "${key}" said on both taps, said [${s}]${busy ? " (the second tap came while it was busy)" : ""}`);
+      await p.waitForTimeout(800);
+    }
+    // (not the gift: a second tap there must not cut off the word of the picture that came out of it)
+    const toy0 = (await toyTargets("play")).find((t) => !(g === 3 && t.kind === "bball") && t.kind !== "gift");
+    if (toy0) await twice(() => toyNow("play", toy0.i), () => p.evaluate((i) => !!document.querySelectorAll('#toyLayer .toy[data-when="play"]')[i]._busy, toy0.i), TOY[toy0.kind], `toy ${toy0.kind} tapped twice`);
+    // the gift: a second tap while the picture that came out of it says its word must not cut that word off
+    const gift = (await toyTargets("play")).find((t) => t.kind === "gift");
+    if (gift) {
+      total++; await quietWait(); await p.waitForTimeout(800);
+      const s0 = await p.evaluate(() => TC.Toys.said.length), q = await toyNow("play", gift.i);
+      if (!q) { total--; skipped.push("gift tapped twice (not reachable now)"); }
+      else {
+        await p.touchscreen.tap(...q); await p.waitForTimeout(1150);
+        const q2 = await toyNow("play", gift.i); if (q2) await p.touchscreen.tap(...q2); await p.waitForTimeout(450);
+        const s = { keys: await p.evaluate((s0) => TC.Toys.said.slice(s0).map((x) => x.key), s0) };
+        const ok = s.keys.length === 2 && s.keys[0] === "gift" && s.keys[1] !== "gift";
+        if (!q2) { total--; skipped.push("gift tapped twice (moved away before the second tap)"); }
+        else if (ok) { seen.push("gift"); nTwice++; } else bad.push(`gift tapped twice: want [gift, <the picture's word>] with no second "gift" cutting it off, said [${s.keys}]`);
+      }
+      await p.waitForTimeout(800);
+    }
+    const [sel0, want0] = SCENE[g][0] || [], d0 = sel0 && (await targets(sel0))[0];
+    if (d0) await twice(() => pointNow(sel0, d0.i), () => p.evaluate(([s, i]) => (document.querySelectorAll(s)[i]._toyUntil || 0) > Date.now(), [sel0, d0.i]), typeof want0 === "function" ? want0(d0) : want0, `${sel0} tapped twice`);
     const tts = await p.evaluate(() => window.__tts);
     if (tts.length) bad.push("computer voice: " + tts.slice(0, 3).join(" / "));
     if (errs.length) bad.push("page errors: " + errs.slice(0, 3).join(" / "));
-    console.log(`${bad.length ? "FAIL" : "PASS"} gate ${g}${dir ? " (classroom file)" : ""}: ${seen.length} taps shown + said with their own clip (${nPic} START pictures)${byCode.length ? `; started by code, not reachable by a finger at that moment: ${byCode.join(", ")}` : ""}${bad.length ? "\n   - " + bad.join("\n   - ") : ""}`);
+    console.log(`${bad.length ? "FAIL" : "PASS"} gate ${g}${dir ? " (classroom file)" : ""}: ${seen.length} taps shown + said with their own clip (${nPic} START pictures); tapped twice ${nTwice} (the second tap while busy: ${nBusy})${skipped.length ? " — not tried: " + skipped.join(", ") : ""}${byCode.length ? `; started by code, not reachable by a finger at that moment: ${byCode.join(", ")}` : ""}${bad.length ? "\n   - " + bad.join("\n   - ") : ""}`);
     fail += bad.length ? 1 : 0; await ctx.close();
   }
   console.log(`${fail ? "FAIL" : "PASS"} ${total} taps, ${words.size} different words: ${[...words].sort().join(", ")}`);
