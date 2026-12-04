@@ -112,7 +112,7 @@ def build(page, gate, title):
     html = html.replace("assets/img/tucheng-emblem.svg", EMB)
     html = re.sub(r"<title>.*?</title>", lambda m: "<title>" + title + "</title>", html, count=1, flags=re.S)
     room = {"gate": gate or 0, "page": page, "built": STAMP, "commit": COMMIT}
-    html = html.replace("<head>", "<head>\n<!-- 土城國小 English Day · classroom edition · " + title + " · built " + STAMP + " from " + COMMIT + " · one self-contained file: no network needed -->\n" + script("window.TC_CLASSROOM = " + json.dumps(room) + ";"), 1)
+    html = html.replace("<head>", "<head>\n<!-- 土城國小 English Day · classroom edition · " + title + " · built " + STAMP + " from " + COMMIT + " · one self-contained file: no network needed · font: Fredoka © 2016 The Fredoka Project Authors, SIL Open Font License 1.1 (scripts.sil.org/OFL) · voices: ElevenLabs AI voices -->\n" + script("window.TC_CLASSROOM = " + json.dumps(room) + ";"), 1)
     left = re.findall(r'(?:src|href)="(?!data:|#|https?:)([^"]+\.(?:js|css|mp3|png|svg|woff2|html))"', html)
     assert n and not left, (page, left[:5])
     return html

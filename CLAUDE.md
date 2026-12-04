@@ -86,6 +86,12 @@
   classroom edition, one file per classroom, made by `python3 tools/pack_classroom.py <built dir> <out dir outside the repo>`
   (never committed). Which gate is in which classroom (the teacher, 2026-12-02): gate 1 五年級教室, gate 2 六年級教室,
   gate 3 三年級教室, gate 4 四年級教室, gate 5 一年級教室, gate 6 二年級教室 — the files are named 五年級教室-第1關-教室大救援.html …
+- Sources (the teacher, 2026-12-04: 「確定不會有著作權問題嗎」): everything in the game is our own or licensed — art, code, music and
+  effects made for it (no third-party library, image or tune; the bell is the 1793 Westminster chime, synthesised), the school's own
+  booklet sentences and emblem, ElevenLabs AI voices from the school's paid plan, Fredoka (OFL), and the Wikimedia recordings with
+  speaker + licence on `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
+  source and no page loads code from another site. Anything new (picture, sound, font, library) needs its source and licence in
+  `credits.html` first; never add characters, logos, songs or pictures from elsewhere.
 - Before pushing: load every page in headless Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
   6 sticker places); play at least one gate
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,

@@ -64,7 +64,8 @@ readme = f"""土城國小 運動會英語闖關 — 無須連線版（不用網�
 【請不要外流】
 這些檔案只放在教室電腦和老師的隨身碟就好。活動結束後可以從教室電腦刪除。
 
-聲音是 ElevenLabs 的 AI 語音，不是真人錄音。
+聲音是 ElevenLabs 的 AI 語音，不是真人錄音。圖案和程式是為這次活動自己做的。
+字型 Fredoka（© 2016 The Fredoka Project Authors）依 SIL Open Font License 1.1 使用。
 製作時間：{datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M')} UTC（版本 {ver}）
 """
 (dst / "請先讀我.txt").write_bytes(("﻿" + readme).replace("\n", "\r\n").encode("utf-8"))

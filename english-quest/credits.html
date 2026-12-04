@@ -33,19 +33,21 @@
 <h2 id="ai">ElevenLabs 語音：單字與整句（AI，不是真人錄音）</h2>
 <p class="note">下面 <span id="aiN"></span> 個單字和句子是用 ElevenLabs 文字轉語音產生的 <b>AI 語音</b>，不是真人錄音。兩種聲音，男女各一：女聲 Bella - Professional, Bright, Warm、男聲 Liam - Energetic, Social Media Creator（都是 ElevenLabs 內建聲音，標示為美式口音）；每一句兩種聲音各錄一份。單數關（1、3、5）歐力的問題用女聲、示範用男聲，雙數關（2、4、6）相反，誇獎隨機，所以整場活動男女聲各半；模型：eleven_multilingual_v2；學校的 ElevenLabs Starter（付費）方案。每種聲音單字 <span id="elN"></span> 個、句子 <span id="sentN"></span> 個（男聲 148 個是 2026-11-21 錄的）。2026-11-21 為新的句子做了 23 個新音檔；2026-11-24 刪除第 7、8 關時，那兩關的音檔（每種聲音單字 10 個、句子 8 個）也一起拿掉，現在每種聲音是單字 68 個、句子 80 個；並刪掉已經沒有任何畫面會用的舊音檔（例如舊版遊戲的 It's a tiger.、I like red.；<code>node tools/prune_audio.js</code>）；<code>node tools/need_audio.js</code> 回報缺 0 個。學校的 ElevenLabs 額度這個月用了大約 6,324／30,026 字元（2026-12-20 重新計算）。</p>
 <p class="note">已做的檢查（都是程式做的，2026-11-21；程式有它的限制，不能證明發音正確）：① 每個檔案的 SHA-1 記在 assets/audio/el-words.json 和 assets/audio/ai-sentences.json；② 用語音辨識程式（CMU PocketSphinx）檢查。先說女聲的音檔：句子 80 個裡 78 個辨識成它自己那一句；沒通過的是 What is it?（程式聽成 what is；錄了三個版本結果都一樣，是辨識程式的限制）和 Bow!（只有一個很短的字）。單字 68 個裡 67 個可以檢查，61 個辨識正確；要再確認的是 done、eat、in、please、six、yes（yes 被聽成 yeah）；lunchbox 不在辨識程式的字典裡，無法用程式檢查。③ Bow! 有兩種唸法，這裡要和 now 押韻（敬禮），不是和 go 押韻：用同一個辨識程式做最小對比測試，它替這個音檔選的是 now 的母音；同一個測試對同一個聲音的 8 個參考字判對了 7 個，所以是不錯的證據，但不是證明。男聲（Liam）同樣的檢查：句子 80 個裡 79 個通過，沒通過的是 What do we do?（他說得很快，程式聽不出來；放慢到 85% 就聽得出來）；單字 67 個可檢查的裡 65 個通過，要再確認的是 fun、light；Bow! 用同樣的對比測試也是 now 的母音。<b>AI 這一邊沒有人用耳朵聽過；請老師活動前把每一句都聽一遍，特別是女聲的 Bow!、What is it?、done、eat、in、please、six、yes，和男聲的 What do we do?、light、fun。</b></p>
-<p class="note">使用條款：ElevenLabs 官方網站從這裡連不上，無法替您查證 Starter 方案的商用與標示規定；請以 ElevenLabs 帳號頁面上的條款為準。本頁仍標明這些是 ElevenLabs AI 語音。</p>
+<p class="note">使用條款（2026-12-04 查 ElevenLabs 說明中心 <a href="https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform" target="_blank" rel="noopener">Can I publish the content I generate on the platform?</a>）：付費方案期間產生的內容可以公開使用，也可以用於商業用途；免費方案產生的內容不能商用，分享時要標示 ElevenLabs。這裡的語音都是用學校的付費 Starter 方案產生的。條款可能更新，請以 ElevenLabs 網站上的現行條款為準。本頁仍標明這些是 ElevenLabs AI 語音。</p>
 <table><thead><tr><th>句子</th><th>聽</th><th>聲音</th><th>模型</th><th>產生時間</th><th>下載時間</th></tr></thead><tbody id="airows"></tbody></table>
 
 <h2>其他素材</h2>
 <ul>
   <li>遊戲裡的所有圖案（教室狀況的圖卡、脫口秀攝影棚、做動作的大歐力、音節怪獸和 14 張護照單字圖、DJ 舞台和跳舞的小朋友、立體故事書、背景裡可以點的小玩具、星星、獎盃與機器貓頭鷹歐力），都是為本活動以程式原創繪製（js/art.js、js/art-body.js、js/toys.js、js/games/ 裡的各關遊戲檔），沒有使用任何第三方圖庫或遊戲角色。每個圖案上的「土城」小徽章也是原創繪製。</li>
-  <li>六關各自的可愛校徽造型（依關卡順序：金牌、DJ 耳機、像素方塊圈、蛋殼小雞、賽車、禮物盒）：中間都是完整、未修改的學校校徽，外框裝飾為原創繪製（js/emblem.js）。</li>
+  <li>六關各自的可愛校徽造型（依關卡順序：救生圈和警示燈、ON AIR 燈泡招牌、體育金牌、咬著徽章的音節怪獸、DJ 耳機和唱片、立體故事書）：中間都是完整、未修改的學校校徽，外框裝飾為原創繪製（js/emblem.js）。</li>
   <li>校徽：依學校提供的校徽圖檔（土城校徽.jpg）逐色描繪成向量圖，圖形與文字不變，只加上立體金邊與光影（assets/img/tucheng-emblem.svg；描繪程式 tools/emblem_trace.py）。</li>
-  <li>字型：<a href="https://fonts.google.com/specimen/Fredoka">Fredoka</a>（SIL Open Font License 1.1，見 fonts/Fredoka-OFL.txt）。</li>
+  <li>字型：<a href="https://fonts.google.com/specimen/Fredoka">Fredoka</a>（© 2016 The Fredoka Project Authors，SIL Open Font License 1.1，見 fonts/Fredoka-OFL.txt）。練習本和備用首頁另外從 Google Fonts 載入 <a href="https://fonts.google.com/noto/specimen/Noto+Sans+TC">Noto Sans TC</a> 和 <a href="https://fonts.google.com/specimen/Patrick+Hand">Patrick Hand</a>（都是 SIL Open Font License 1.1）。</li>
   <li>機器貓頭鷹歐力（Ollie-Bot）的圖形是依《土城國小英語護照》裡的角色描述重新繪製的簡化向量圖；可換成護照原圖。</li>
   <li>六關的句子全部來自學校的《校園生活英語》護照第 (1)–(9) 頁（© 南投縣草屯鎮土城國小）。</li>
   <li>立體校園模型（<code>js/campus3d.js</code>）是依土城國小校園實際的配置，用程式自己建的原創模型；製作時參考了 YouTube 上公開的空拍影片「【空拍】草屯土城國小」（作者：林小忠）來了解校園配置，沒有使用該影片的任何畫面、截圖或素材。</li>
-  <li>音效與節奏（包括第 5 關的節拍）全部由程式即時合成，沒有使用外部音檔。</li>
+  <li>音效、節奏和音樂（包括第 5 關的節拍、第 3 關午休的一小段搖籃旋律）全部由程式即時合成，沒有使用任何外部音檔或現成歌曲。首頁校園的上課鐘聲是「西敏寺鐘聲」，1793 年為劍橋大學的教堂寫的傳統旋律，年代久遠，同樣由程式合成。</li>
+  <li>程式：全部為本活動撰寫（HTML、CSS、JavaScript，含 3D 繪圖），沒有使用第三方程式庫或下載的 3D 模型。</li>
+  <li>圖片檔只有三種：學校校徽、歐力的兩張圖（由本專案自己的 3D 歐力模型輸出）。沒有使用照片、圖庫或網路圖片。</li>
 </ul>
 <script src="assets/audio/credits.js"></script>
 <script src="assets/audio/el-words.js"></script>
