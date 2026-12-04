@@ -1,0 +1,125 @@
+# Project rules (土城國小 English Day)
+
+- The app lives in `english-quest/` (static HTML/JS, no build step).
+- **Every screen has two addresses** — main on GitHub Pages and a backup on claude.ai — kept in `english-quest/js/links.js`
+  and shown on `links.html`, the guide and the gate host cards. After every change: commit, push this branch
+  (GitHub Pages updates automatically via `.github/workflows/pages.yml`), **and** republish the claude.ai backup
+  (see `deploy/publish-claude.md`; one version of the backup holds at most 512 files) to the same URL.
+- English pronunciation: every line the games speak is a clip made with the school's ElevenLabs account, model
+  `eleven_multilingual_v2`. SIX voices (the teacher, 2026-12-04: 「要不同人的聲音，不要都同一個人」), three women and three men, one pair
+  for every two gates — gates 1–2 "Bella - Professional, Bright, Warm" + "Liam - Energetic, Social Media Creator" (the two FULL sets:
+  `el-words.json`, `ai-sentences.json`; `m-words.json`, `m-sentences.json`, files under `assets/audio/m/`, page list `voice-m.js`),
+  gates 3–4 "Jessica - Playful, Bright, Warm" + "Chris - Charming, Down-to-Earth", gates 5–6 "Matilda - Knowledgable, Professional" +
+  "Brian - Deep, Resonant and Comforting" (`v-f2.json`, `v-m2.json`, `v-f3.json`, `v-m3.json`, files under `assets/audio/v/<voice>/`;
+  each holds every clip its two gates can speak; the pages load ONE list, `voice-x.js`, with the loudness gains — both lists are made
+  by `python3 tools/pack_voice.py`). `TC.voiceOf(role, gate)` in `js/core.js` decides: in the odd gate of a pair Ollie's lines are the
+  woman's voice and the 🔊 model answer the man's; in the even gate the other way round; praise takes either voice of the pair; a line
+  a voice has no clip for is spoken by Bella or Liam. A line must NEVER fall back to the browser's robotic computer voice.
+  These are AI voices: `credits.html`, the guide and the README must say so and never call them human recordings; the game and show
+  screens carry no voice label (the teacher does not want one on the big screen). The Wikimedia human recordings were REMOVED on
+  2026-12-04 (the teacher: everything comes from the school's own ElevenLabs account) — do not bring them back.
+  A new spoken line needs a clip in every voice that can speak it: `node tools/need_audio.js` must report 0 missing and
+  `node tools/need_audio.js --voices` must show every voice complete (`node tools/prune_audio.js` lists clips no screen uses);
+  `tools/verify_sentences.py` (with `MANIFEST=<manifest>.json`) must be run on new clips; report honestly which clips the recogniser
+  could not confirm. The ElevenLabs credits refill on the 20th of each month.
+- The venue has no microphone and children do not carry the passport booklet: the microphone stays off by default, nothing may
+  depend on listening or loudness, and no step may need the booklet. The level (低／中／高年級) is chosen on the home page.
+- Content (the teacher's decision, November 2026): in every gate every sentence comes from the school booklet 《校園生活英語》 units (1)–(9)
+  (the teacher's photographs); only the shortest, easiest lines, each with its "(unit)-line" in `js/content.js`. The children must
+  never get stuck in front of guests, but the CHILD always says the line first (the teacher, 2026-11-21): Ollie asks the question
+  and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
+  When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
+  `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
+- Gates 7–8 (Holiday Party, Hello, America!) were REMOVED on 2026-11-24 (the teacher: 「先刪除第七關節日大派對跟第八關美國文化」);
+  the game has SIX gates, all from the booklet. Their code is only in git history (added in commit 85eca9a).
+- Levels: 低年級 = big/small letters and "Ollie says a word, do the action" only (no booklet sentence in the question bar);
+  (Every gate screen has the 低／中／高年級 switch at the top, usable at any time; the home campus flags 1–6 link to the gates.)
+  中年級 = booklet sentences shown in full, never a blank — the child reads the sentence out;
+  高年級 = booklet answer sentences with the answer word blank and two word buttons — tap the right word, then read it out.
+  The question and its answer buttons are NEVER on the same line (the teacher, 2026-12-04: 「不要在同一行會很混亂」「題目答案分兩行」):
+  高年級 sentence (+ Chinese) on one line, 👆 and the two word buttons on the next; 低年級 picture + letter + 的小寫／大寫是哪一個？ on
+  one line, 👆 and the three letter buttons on the next. A long 高年級 sentence shrinks by up to 20 % so it stays on one line.
+- The home page (and the backup launcher) is ONE screen with exactly the SIX gates (3 tiles left, 3 right, the 3D campus between them) plus the level buttons; nothing else can be
+  tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). No copyright
+  or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows
+  the school emblem BIG (a 3D medal that turns 360°, `TC.coin3d`) and the 3D Ollie; the teacher wants emblems large, never tiny. The other
+  pages (`control.html`, `opening.html`, `quest-card.html`, `guide.html`, `teacher-cards.html`, `links.html`, `credits.html`)
+  are opened by address. The printable card (`quest-card.html`) has SIX sticker places (the teacher, 2026-11-22: 闖關只有六關)
+  and NO letter boxes: per gate only its number and country (1 美國 … 6 法國), nothing inside the circles; Ollie on the card; one bottom line
+  「六個章都蓋滿，就可以到終點站領取小獎品！」.
+- Classroom edition (the teacher, 2026-11-21: the day must not depend on the network, and the files must not spread): after a
+  change, also rebuild the single-file classroom edition — `python3 tools/build_classroom.py <dir outside the repo>` (one
+  self-contained HTML per gate, all six, with only that gate's questions, plus Final Gate and opening show) — check it with
+  `node tools/tests/room-fit.js <dir>` and send the ZIP to the teacher. Every game screen must fit ONE page of the big screen:
+  no scrolling, no button off the screen. Every badge that goes home carries the tag 「回首頁 HOME」.
+  The classroom build obfuscates + minifies the game's own code (the teacher, 2026-11-21: harder to peek at or copy once the files
+  are out) via `tools/obfuscate.js` (javascript-obfuscator; `npm i -g javascript-obfuscator`); only CODE files go through it — the
+  question data, the audio manifests and the base64 sound blob are left alone. Each file gets its own `identifiersPrefix` so the
+  per-file string-array helpers don't collide across the many `<script>` blocks on one page, and `renameGlobals` stays off so the
+  files still talk through `TC` / `window.*`. `python3 tools/build_classroom.py <dir> --no-obfuscate` skips it for debugging. The
+  ONLINE versions (GitHub Pages, claude.ai backup) are NOT obfuscated.
+- Prizes (the teacher, 2026-11-21): a child (a parent may come along) plays only the gates of their OWN level; the six gates give six
+  point stickers (10 / 20 / 30 points, one per gate). All six gates = a snack (點心) and a drink; a total of more than 100 points =
+  one more small snack (小點心). Say 點心／小點心 in the pages, not 餅乾.
+  The FRIEND secret letters were REMOVED on 2026-12-04 (the teacher: 「friend這個機制拿掉」 — on the big screen everybody sees the
+  answer, so it has no use): no letter on the stamp of a gate, no decoding at the Final Gate, no letter slide in the opening
+  show (its sixth slide is the points sticker) — do not bring them back. The Final Gate is START → the six gate badges light up →
+  the child says "We are friends!" → certificate; its point buttons go 60…180.
+- More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
+  session's flow decisions unless the teacher says otherwise.
+- Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. The pictures look 3D (the teacher,
+  2026-12-04: 「角色圖案都比較3D一點」): round shading and a light/shadow relief pass in `TC.art` (scene backgrounds stay flat). First-aid things carry a PURPLE cross
+  (the teacher, 2026-12-04: first green, then 「十字改成紫色」) — never a red cross on white, which is a protected emblem.
+  `js/toys.js` (own code and art) puts tappable toys in the background of every gate scene and the START screen (a ball into
+  the hoop in gate 3's gym; globes, balloons, stars, a gift box, a drum, a big red push-button that spin 360°): for fun only —
+  their counter has NO prize meaning. Their effects are synthesised, but every tap (toy, scene thing, START picture, the
+  picture out of the gift box, gate 3's hoop and pennant) shows the thing's English word big + Chinese small and SAYS it (the teacher,
+  2026-12-04: 「點下去要出現英語發音還有英語單字」): the `WORDS` table in `js/toys.js` (between /*WORDS*/ … /*END*/), each word an
+  ElevenLabs clip — 62 new ones in ONE voice each (Bella or Liam; `assets/audio/toy/`, `toy-words.json` → `toy-voice.js` by
+  `pack_voice.py`; packed with `--packed-toy` for the backup) or a word the game already has in both voices. Never a computer voice;
+  the word waits while Ollie talks and `TC.quiet` stops it when he starts. A new word needs its clip (`node tools/need_audio.js`
+  checks it) and `node tools/tests/toy-words.js <base> [classroom dir]` must pass. The teacher, 2026-12-04: everything
+  that answers a tap carries a STRONG hint — a tapping hand (`TC.tapHint`, js/art.js) beside every toy (never on a button, the
+  teacher bar or a character's face: `SETS[…].clear` / `.hands`), one hand hopping between the scene things, one (not tappable)
+  on the home campus; things children WANT to tap, drawn 3D (the gym hoop is a 3D board/rim/net in `g3-tpr.js`); and every scene
+  thing its OWN little story in the `ACT` table (tap the mug → the guest lifts it and drinks; clock → cuckoo; door → knock and a
+  child peeks; apple → a bite …), never one shared pop. Ollie in real 3D (360°, a finger can
+  spin him) is `english-quest/js/ollie3d.js`: our own small WebGL renderer, model and animations — no 3D library, no downloaded
+  model. It carries a copy of the school emblem made by `python3 tools/embed_emblem.py` (run it again if the emblem SVG changes)
+  and falls back to the flat picture where WebGL is missing. New actions go into its `A` table (and `WORD` for 低年級 words).
+- The school itself is in the game (the teacher, 2026-11-21): `english-quest/js/campus3d.js` is our own 3D model of the campus
+  (track, classroom block, footbridge, big trees, solar roof, banana grove, paddies, greenhouses, mountains) built with the kit of
+  `ollie3d.js`; it turns 360° and carries the six numbered gate flags (links to the gates). It sits in the middle of the home page (and of
+  the backup launcher) with the six gates round it, and on the first slide of the opening show. It was modelled after the real layout seen in a public
+  aerial video; no frame of that video may be used. A tap on the home campus (not a drag, not a flag) plays a surprise
+  (the teacher, 2026-11-24; on 2026-11-26 the fireworks and the gold medal were replaced by the school's own features, English × AI):
+  ENGLISH (seven ABC blocks spell TUCHENG, turn round to ENGLISH, booklet greetings pop up in bubbles), AI (a drone flies round the
+  campus and labels ten real places in English + Chinese, ending with Tucheng Elementary School; the teacher, 2026-12-01:
+  no 「土城特色」/「英語」 wording on screen, simple captions like the others — 🔤 字母積木變變變！ ABC! and 🤖 空拍機出動！ AI, find our school!), rain + rainbow, a relay race with confetti, a hot-air balloon, the school
+  bell (Westminster chime, synthesised) with dancing flags, Ollie flying past — a different one each tap (`surprise: true`); sound
+  effects only, nothing spoken. Pictures should be lively: props and badges turn a full 360° (`.turn360`).
+- Practice before the day (the teacher, 2026-11-26): `practice.html` + `js/practice.js` is a quick listening / speaking practice book
+  (not a game) with every line of the six gates, in a deliberately DIFFERENT picture style (ink doodles on notebook paper) so the
+  day keeps its surprise; 高年級 there has the four steps listen → pick the word → say it covered → check. Its 低年級 cards follow
+  the gates (gate 3 and the gate-6 ending: no letter, copy Ollie). `node tools/tests/practice.js <base>` checks it.
+  The Word question bank for 低年級／中年級 (for 怡伶老師's lessons) is made by `node tools/practice_docx.js <base> <out.docx>` and kept
+  as `english-quest/downloads/question-bank-low-mid.docx`; it describes each gate as the game code runs it (rounds, who speaks
+  first, gate 4 asks only letters with two words), so rebuild and re-check it whenever a gate's content or flow changes.
+- Touch screens (the teacher, 2026-12-02: the classrooms' big screens are touch screens, the six teachers test them): everything a
+  child or host does must work with a finger alone. `node tools/tests/touch.js <base> [dir with the classroom files]` plays the home
+  page, every gate and the Final Gate with touch events only (no mouse, no keyboard) and fails if the page saw a mouse pointer.
+  For the teachers: `english-quest/downloads/online-shortcut.html` (one file for the desktop, buttons to the ONLINE pages) and the
+  classroom edition, one file per classroom, made by `python3 tools/pack_classroom.py <built dir> <out dir outside the repo>`
+  (never committed). Which gate is in which classroom (the teacher, 2026-12-02): gate 1 五年級教室, gate 2 六年級教室,
+  gate 3 三年級教室, gate 4 四年級教室, gate 5 一年級教室, gate 6 二年級教室 — the files are named 五年級教室-第1關-教室大救援.html …
+- Sources (the teacher, 2026-12-04: 「確定不會有著作權問題嗎」): everything in the game is our own or licensed — art, code, music and
+  effects made for it (no third-party library, image or tune; the bell is the 1793 Westminster chime, synthesised), the school's own
+  booklet sentences and emblem, ElevenLabs AI voices from the school's paid plan and Fredoka (OFL), all listed on
+  `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
+  source and no page loads code from another site. Anything new (picture, sound, font, library) needs its source and licence in
+  `credits.html` first; never add characters, logos, songs or pictures from elsewhere.
+- Before pushing: load every page in headless Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
+  6 sticker places); play at least one gate
+  end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
+  presses 🔊 so every model line plays, and lists the lines a computer voice had to read — there must be none);
+  `node tools/tests/opening.js <base>` does the same for the opening show.

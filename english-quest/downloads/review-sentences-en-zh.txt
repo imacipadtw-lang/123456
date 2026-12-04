@@ -1,0 +1,79 @@
+Hi, everyone!	大家好！
+Hi, Ollie!	嗨，歐力！
+Welcome!	歡迎！
+What do you say?	這時候要說什麼？
+Sorry, I am late.	對不起，我遲到了。
+May I come in?	我可以進來嗎？
+May I go to the restroom?	我可以去上廁所嗎？
+May I get a drink of water?	我可以去喝水嗎？
+I forgot my lunchbox.	我忘了帶便當。
+I'm hurt.	我受傷了。
+Good morning, everyone.	大家早安。
+Good morning!	早安！
+How are you today?	你今天好嗎？
+I'm good, thanks!	我很好，謝謝！
+Are we ready?	我們準備好了嗎？
+Yes!	是的！
+Are you okay?	你還好嗎？
+I'm okay.	我還好。
+Thank you for your help.	謝謝你的幫忙。
+You're welcome.	不客氣。
+Goodbye, everyone.	大家再見。
+Goodbye!	再見！
+Wanna play basketball?	要不要打籃球？
+Yeah, that sounds fun!	好啊，聽起來很好玩！
+Class is over.	下課了。
+Tell Ollie!	跟歐力說！
+Stand up!	起立！
+Sit down!	坐下！
+Bow!	敬禮！
+Clap your hands!	拍拍手！
+Raise your hand!	舉手！
+Put your hands down!	把手放下！
+Open your books!	把書本打開！
+Close your books!	把書本闔上！
+Wash your hands!	洗手！
+It's quiet time. Close your eyes and rest.	安靜時間到了，閉上眼睛休息。
+Ollie is sleeping! Wake him up!	歐力睡著了！把他叫醒！
+Wake up, everyone!	大家起床囉！
+Wash your hands before lunch.	午餐前先洗手。
+Brush your teeth!	刷牙！
+Clean up your table!	把桌子收拾乾淨！
+What is it?	這是什麼？
+What are they?	這些是什麼？
+It's water.	這是水。
+It's a window.	這是窗戶。
+It's a table.	這是桌子。
+They're teeth.	這些是牙齒。
+It's a lunchbox.	這是便當盒。
+It's a light.	這是電燈。
+It's a door.	這是門。
+It's a drink.	這是飲料。
+It's a book.	這是書。
+It's a brush.	這是刷子。
+Hurry up!	快一點！
+Look at the picture.	看這張圖。
+I have an idea.	我有一個想法。
+Your turn!	換你了！
+Take a break!	休息一下！
+Time to wake up!	該起床了！
+Thank you for listening.	謝謝聆聽。
+What do we do?	我們要做什麼？
+Close your eyes and rest.	閉上眼睛休息。
+What's the matter?	怎麼了？
+Have a nice day!	祝你有美好的一天！
+See you next time.	下次見。
+What's in the box?	盒子裡是什麼？
+Open a box!	打開一個盒子！
+Say it!	說說看！
+Good job!	做得好！
+Well done!	做得很好！
+Awesome!	太棒了！
+Excellent!	非常好！
+That's right!	答對了！
+You got it!	你答對了！
+Give him a big hand!	請大家給他一個掌聲！
+Find the small letter!	找出小寫字母！
+Find the big letter!	找出大寫字母！
+Who are we?	我們是誰？
+We are friends!	我們是好朋友！
