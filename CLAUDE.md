@@ -36,6 +36,9 @@
   (Every gate screen has the 低／中／高年級 switch at the top, usable at any time; the home campus flags 1–6 link to the gates.)
   中年級 = booklet sentences shown in full, never a blank — the child reads the sentence out;
   高年級 = booklet answer sentences with the answer word blank and two word buttons — tap the right word, then read it out.
+  The question and its answer buttons are NEVER on the same line (the teacher, 2026-12-04: 「不要在同一行會很混亂」「題目答案分兩行」):
+  高年級 sentence (+ Chinese) on one line, 👆 and the two word buttons on the next; 低年級 picture + letter + 的小寫／大寫是哪一個？ on
+  one line, 👆 and the three letter buttons on the next. A long 高年級 sentence shrinks by up to 20 % so it stays on one line.
 - The home page (and the backup launcher) is ONE screen with exactly the SIX gates (3 tiles left, 3 right, the 3D campus between them) plus the level buttons; nothing else can be
   tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). No copyright
   or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows

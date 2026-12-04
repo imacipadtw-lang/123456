@@ -485,10 +485,12 @@ body:not(.playing) .big-emb:not(.big-emb-plain){display:none}
 .talk-side .btn-skip{grid-column:2;font-size:2.1rem!important}
 .talk-side #wave,.talk-side .meter{display:none}
 
-/* 低年級 letter buttons: picture, word and the three letters share one row, so the scene above stays visible */
-.k-line:has(.abc-opts){display:flex;flex-wrap:wrap;align-items:center;column-gap:1.2rem;row-gap:.2rem}
-.k-line:has(.abc-opts) .abc-opts{flex:none;margin-left:.4rem;gap:1.1rem}
-.k-line:has(.abc-opts) .abc-do{flex-basis:100%;margin-top:.2rem}
+/* 低年級 letter task: the question (picture, the letter, what to find) on one line, the three letters on the next line —
+   never on the same line (the teacher, 2026-12-04: 「不要在同一行 題目答案分兩行」) */
+.k-line:has(.abc-opts){display:flex;flex-direction:column;align-items:flex-start;row-gap:.5rem}
+.k-line .abc-q{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+.k-line:has(.abc-opts) .abc-opts{display:flex;align-items:center;flex:none;margin-left:0;gap:1.1rem}
+.k-line:has(.abc-opts) .abc-do{display:inline-block;margin:0;font-size:.5em;white-space:nowrap}
 .k-line:has(.abc-opts) .abc-btn{font-size:.84em;min-width:2.15em}
 .k-line:has(.abc-opts) .abc-pic{font-size:1.1em;margin-right:0}
 .k-line:has(.abc-opts) .abc-w{flex:none}
@@ -499,7 +501,6 @@ body:has(.pz) #cap img{width:3.6rem;height:4.1rem}
 body:has(.pz) #cap.show{transform:none}
 /* 低年級 big / small letters: the letter to match on a yellow tile, an arrow, then three choices in the other case */
 .k-line:has(.abc-opts) .abc-big{font-size:1.3em;min-width:1.5em;margin-right:0;line-height:1.15;box-shadow:0 .5rem 0 #e0a21a}
-.k-line .abc-arrow{color:var(--sun);font-size:.9em}
 /* livelier pictures: a picture turns a full 360° in 3D as it comes in, then keeps swaying (the teacher: 更活潑、360 度) */
 @keyframes turn360{from{transform:perspective(70rem) rotateY(-360deg) scale(.3)}to{transform:perspective(70rem) rotateY(0) scale(1)}}
 @keyframes sway3d{0%,100%{transform:perspective(70rem) rotateY(-15deg)}50%{transform:perspective(70rem) rotateY(15deg)}}
@@ -533,8 +534,9 @@ body.room #scan .scan-o3{bottom:27vh} /* Ollie stands beside START, clear of the
 #scan .scan-o3{position:absolute;right:.2vw;bottom:3vh;width:min(15vw,30vh);height:min(19vw,38vh);z-index:2}
 @media (max-aspect-ratio:4/3){#scan .scan-o3{display:none}}
 .k-line .t-zh{display:inline-block;white-space:nowrap} /* the Chinese hint moves to the next line as a whole, never split */
-/* 高年級: two words to choose from for the blank */
-.k-line .pick-opts{display:inline-flex;align-items:center;gap:1.1rem;vertical-align:middle;margin-left:1.4rem}
+/* 高年級: two words to choose from for the blank — on a line of their own, under the sentence and its Chinese (the teacher,
+   2026-12-04: the sentence and the word buttons on one line were confusing) */
+.k-line .pick-opts{display:flex;width:fit-content;align-items:center;gap:1.1rem;margin:.22em 0 0}
 .k-line .pick-tip{font-size:.62em}
 .k-line .pick-btn{font:inherit;font-size:.74em;padding:.08em .55em .12em;border:0;border-radius:1.3rem;cursor:pointer;touch-action:manipulation;color:#0a1633;background:linear-gradient(180deg,#fff,#dfe7ff);box-shadow:0 .5rem 0 #8fa2ff;white-space:nowrap}
 .k-line .pick-btn:active{transform:translateY(.35rem);box-shadow:0 .15rem 0 #8fa2ff}

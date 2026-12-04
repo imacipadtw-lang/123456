@@ -515,6 +515,7 @@
     return new Promise((resolve) => {
       const talk = $("#talk");
       $("#tLine").innerHTML = esc(spec.teacher || "") + (spec.tzh ? `<span class="t-zh">${esc(spec.tzh)}</span>` : "");
+      $("#kLine").style.fontSize = ""; // a long 高年級 sentence may have been made smaller last time
       const keyWords = new Set((spec.keys || []).flat().flatMap((k) => TC.norm(k)));
       const sayWords = String(spec.say || "").split(/\s+/).filter(Boolean);
       $("#kLine").innerHTML = sayWords.map((w, i) => {
@@ -539,9 +540,11 @@
         for (let i = opts.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [opts[i], opts[j]] = [opts[j], opts[i]]; }
         lowLine = bigShown ? "Find the small letter!" : "Find the big letter!";
         $("#tLine").innerHTML = esc(lowLine) + `<span class="t-zh">${bigShown ? "找出小寫字母" : "找出大寫字母"}</span>`;
-        $("#kLine").innerHTML = `${low.props ? `<span class="abc-pic" aria-hidden="true">${low.props[0]}</span>` : ""}<span class="abc-big">${esc(show)}</span><span class="abc-arrow" aria-hidden="true">➜</span>`
-          + `<span class="abc-opts">${opts.map((c) => `<button type="button" class="abc-btn" data-c="${c}" aria-label="${bigShown ? "小寫" : "大寫"} ${c}">${bigShown ? c.toLowerCase() : c}</button>`).join("")}</span>`
-          + `<span class="abc-do zh">👆 ${esc(show)} 的${bigShown ? "小寫" : "大寫"}是哪一個？點點看！</span>`;
+        // the question (picture, the letter, what to find) on one line, the three answers on the next (the teacher,
+        // 2026-12-04: 「不要在同一行 題目答案分兩行」)
+        $("#kLine").innerHTML = `<span class="abc-q">${low.props ? `<span class="abc-pic" aria-hidden="true">${low.props[0]}</span>` : ""}<span class="abc-big">${esc(show)}</span>`
+          + `<span class="abc-do zh">的${bigShown ? "小寫" : "大寫"}是哪一個？</span></span>`
+          + `<span class="abc-opts"><span class="pick-tip zh" aria-hidden="true">👆</span>${opts.map((c) => `<button type="button" class="abc-btn" data-c="${c}" aria-label="${bigShown ? "小寫" : "大寫"} ${c}">${bigShown ? c.toLowerCase() : c}</button>`).join("")}</span>`;
         $("#kLine").dataset.want = want;
         $("#kLine").querySelectorAll(".abc-btn").forEach((b) => b.addEventListener("click", () => {
           TC.ac();
@@ -562,7 +565,13 @@
         const opts = Math.random() < 0.5 ? [right, wrong] : [wrong, right];
         const row = h("span", { class: "pick-opts", role: "group", "aria-label": "選出空格裡的字" }, h("span", { class: "pick-tip zh", "aria-hidden": "true" }, "👆"),
           ...opts.map((o) => h("button", { type: "button", class: "pick-btn", "data-ok": o === right ? "1" : "0" }, o)));
-        const zhEl = $("#kLine").querySelector(".t-zh"); if (zhEl) $("#kLine").insertBefore(row, zhEl); else $("#kLine").append(row);
+        $("#kLine").append(row); // the answers get a line of their own, below the sentence and its Chinese (the teacher, 2026-12-04: 題目答案分兩行)
+        // with the answers on their own line, a long sentence gets a little smaller (never below 80 %) so it stays on one line
+        // and the bar does not grow over the scene
+        const kl = $("#kLine"), ws = [...kl.querySelectorAll(".w")], rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        if (ws.length > 1) { let f = parseFloat(getComputedStyle(kl).fontSize) / rem; const min = f * 0.8;
+          const oneLine = () => ws[ws.length - 1].offsetTop - ws[0].offsetTop < ws[0].offsetHeight * 0.5;
+          while (!oneLine() && f > min + 0.01) { f = Math.max(min, f * 0.95); kl.style.fontSize = f.toFixed(2) + "rem"; } }
         row.querySelectorAll(".pick-btn").forEach((b) => b.addEventListener("click", () => {
           TC.ac();
           if (b.dataset.ok === "1") { if (b.classList.contains("ok")) return; b.classList.add("ok"); row.classList.add("done"); TC.sfx("coin"); revealKey(); }
