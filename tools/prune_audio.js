@@ -1,7 +1,7 @@
 /* Lists (and with --apply removes) ElevenLabs clips that no screen can say any more, so the offline ZIP and the
    claude.ai backup (at most 512 files per version) do not carry dead files.
    A clip is kept when its key is one of the lines found by tools/need_audio.js (run with --keys).
-   The Wikimedia human recordings (credits.json) are never touched: they stay as a setting.
+   (The Wikimedia recordings were removed on 2026-12-04.)
    usage: node tools/prune_audio.js [--apply] */
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const R = path.join(__dirname, "..", "english-quest", "assets", "audio");

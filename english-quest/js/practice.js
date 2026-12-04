@@ -155,7 +155,7 @@
   /* ---------------- sound: the games' AI clips only ---------------- */
   let busy = false;
   const can = (t) => !!t && TC.canSayHuman(t);
-  const vQ = (ch) => (ch.g % 2 ? "f" : "m"), vA = (ch) => (ch.g % 2 ? "m" : "f"); // as on the day: odd gates ask in the woman's voice
+  const vQ = (ch) => TC.voiceOf("host", ch.g), vA = (ch) => TC.voiceOf("model", ch.g); // as on the day: each gate's own pair of voices; odd gates ask in the woman's voice
   async function play(text, voice, btn) {
     if (busy || !can(text)) return; busy = true; TC.ac(); if (btn) btn.classList.add("playing");
     try { await TC.sayHuman(text, null, voice); } catch (err) {} finally { busy = false; if (btn) btn.classList.remove("playing"); }

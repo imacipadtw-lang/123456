@@ -71,8 +71,21 @@ if VOICE_M.exists():
     var, man = manifest("assets/audio/voice-m.js")
     for k, f in man.items(): sounds[f] = data_uri("assets/audio/" + f, "audio/mpeg")
     small["assets/audio/voice-m.js"] = "window." + var + " = " + json.dumps(man, ensure_ascii=False) + ";"
-small["assets/audio/credits.js"] = "window.TC_AUDIO = {}; /* classroom edition: the Wikimedia recordings (a setting of the full version) are left out */"
-SOUND_JS = "window.TC_AUDIO_DATA = " + json.dumps(sounds) + ";"
+# the four more voices (voice-x.js: voice → clip key → file, and the loudness gains): a gate file carries only its own pair
+VOICE_X = APP / "assets/audio/voice-x.js"; more, gains = {}, {}
+if VOICE_X.exists():
+    _x = read("assets/audio/voice-x.js")
+    more = json.loads(re.search(r"window\.TC_VOICES = (\{.*?\});\n", _x, re.S).group(1)); gains = json.loads(re.search(r"window\.TC_VOICE_GAIN = (\{.*?\});", _x, re.S).group(1))
+PAIR = {3: ("f2", "m2"), 4: ("f2", "m2"), 5: ("f3", "m3"), 6: ("f3", "m3")}
+def voices_for(gate): return {v: more[v] for v in PAIR.get(gate or 0, ()) if v in more}
+def voices_js(gate): return "window.TC_VOICES = " + json.dumps(voices_for(gate), ensure_ascii=False) + ";\nwindow.TC_VOICE_GAIN = " + json.dumps(gains) + ";"
+_SOUND = {}
+def sound_js(gate):
+    k = gate if gate in PAIR else 0
+    if k not in _SOUND:
+        extra = {f: data_uri("assets/audio/" + f, "audio/mpeg") for d in voices_for(gate).values() for f in d.values()}
+        _SOUND[k] = "window.TC_AUDIO_DATA = " + json.dumps({**sounds, **extra}) + ";"
+    return _SOUND[k]
 
 def content_for(gate):
     """js/content.js with the question lists of the other gates removed (names, colours and cities stay)"""
@@ -94,7 +107,8 @@ def build(page, gate, title):
     def one(m):
         src = m.group(1)
         if src == "js/content.js": return script(content_for(gate))   # question data: not obfuscated
-        if src in small: return script(small[src]) + (script(SOUND_JS) if src == "assets/audio/ai-sentences.js" else "")  # audio manifests + blob
+        if src == "assets/audio/voice-x.js": return script(voices_js(gate))   # this gate's pair of the four more voices
+        if src in small: return script(small[src]) + (script(sound_js(gate)) if src == "assets/audio/ai-sentences.js" else "")  # audio manifests + blob
         if src.startswith("js/games/"): return script(obf(read(src), src)) if src == "js/games/" + game else ""
         code = read(src)
         # A picture address written inside CODE would be scrambled by the obfuscator, the replace() below could no longer find
@@ -105,7 +119,7 @@ def build(page, gate, title):
         return script(obf(code, src))   # core.js, art*.js, ollie3d.js, toys.js, station.js … — the game's own code
     html, n = re.subn(r'<script src="([^"]+)"></script>', one, html)
     if VOICE_M.exists() and "TC_VOICE_M" not in html:
-        html = html.replace(script(SOUND_JS), script(small["assets/audio/voice-m.js"]) + script(SOUND_JS), 1)
+        html = html.replace(script(sound_js(gate)), script(small["assets/audio/voice-m.js"]) + script(sound_js(gate)), 1)
     html = re.sub(r'<link rel="stylesheet" href="css/core\.css">', lambda m: "<style>" + css + "</style>", html)
     html = re.sub(r'<link rel="icon"[^>]*>', "", html)
     html = re.sub(r'<script>if \("serviceWorker" in navigator.*?</script>', "", html, flags=re.S)

@@ -66,14 +66,14 @@
 - 不用登記孩子：老師按 START，一次一位孩子；玩完按 DONE ✓ 回到開始畫面。
 
 ### 聲音：現在的情況（請老師一定要知道）
-- **全部都有音檔**：六關和終點登機門裡，歐力說的每一句（問題、指令、示範的關鍵字和整句、誇獎、點數）都有 **ElevenLabs AI 語音**檔（男女兩種聲音，每一句各錄一份：女聲 Bella - Professional, Bright, Warm、男聲 Liam - Energetic, Social Media Creator，美式口音，模型 eleven_multilingual_v2；是 AI 語音，不是真人錄音）。單數關（1、3、5）歐力的問題用女聲、示範用男聲，雙數關（2、4、6）相反，誇獎隨機，所以整場活動男女聲各半；任何一句都不會退回電腦內建的機器語音。2026-11-21 為新的句子做了 23 個新音檔，並刪掉已經沒有任何畫面會用的舊音檔（`node tools/prune_audio.js`）。2026-11-24 刪除第 7、8 關時，那兩關的 18 句音檔（每種聲音）也一起拿掉。現在每種聲音是句子 80 個（`assets/audio/ai-sentences.json`）、單字 68 個（`assets/audio/el-words.json`），男聲也是 68＋80 個（`voice-m.js` 列出 148 個），`node tools/need_audio.js` 回報缺 0 個。**目前的例外**：第 3 關中、高年級示範 *Stand up!*、*Sit down!*、*Raise your hand!* 時，先唸的關鍵字 stand、sit、raise 還沒有 ElevenLabs 單字檔，播的是 Wikimedia 的真人錄音；後面的整句是 ElevenLabs。
+- **全部都有音檔**：六關和終點登機門裡，歐力說的每一句（問題、指令、示範、誇獎、點數）都有 **ElevenLabs AI 語音**檔，用學校自己的 ElevenLabs 付費帳號產生（是 AI 語音，不是真人錄音）。六種聲音，三位女聲、三位男聲，每兩關換一組：第 1–2 關 Bella 和 Liam，第 3–4 關 Jessica 和 Chris，第 5–6 關 Matilda 和 Brian（都是 ElevenLabs 內建聲音，美式口音）。每一組裡，單數關歐力的問題用女聲、示範用男聲，雙數關相反，誇獎隨機，所以整場活動男女聲各半；終點登機門和開場動畫用第一組。沒有網路也聽得到；任何一句都不會退回瀏覽器的電腦語音（`node tools/need_audio.js` 缺 0 個，`node tools/need_audio.js --voices` 每種聲音都齊全）。
 - **萬一有一句沒有音檔**（例如以後加了新句子）：電視改用瀏覽器的電腦語音。Edge 的「Natural」和 Chrome 的「Google US English」語音要連網；沒有網路時程式自動改用電腦本機的英文語音（Windows 的 Microsoft Zira／David、Mac 的 Samantha）；沒有本機英文語音時那一句不出聲。加音檔：批次用 `tools/add_el_batch.py`，單句用 `tools/add_el_clip.py`。
 - **教室版**（活動當天建議用）：`python3 tools/build_classroom.py <資料夾>` 做出每間教室一個獨立的 `.html` 檔（六關各一個；另有終點登機門 `final-gate.html`、開場動畫 `opening-show.html`），程式、字型、校徽和兩種聲音的所有音檔都內建在檔案裡，另附全螢幕啟動用的 `START-….bat`。不用網路、不用安裝；每個闖關檔只含那一關的題目；年級在開始畫面選。`node tools/tests/room-fit.js <資料夾>` 會離線把每個檔案玩到蓋章，檢查沒有捲動、沒有按鈕跑出畫面、沒有讀取其他檔案、沒有電腦語音。
-- **機器檢查**（2026-11-21；這是程式做的檢查，有它的限制，不能證明發音正確）：用語音辨識程式（CMU PocketSphinx）檢查。先說女聲的音檔：句子（`tools/verify_sentences.py`）80 個裡 78 個辨識成它自己那一句；沒通過的是 *What is it?*（程式聽成 what is；錄了三個版本結果都一樣，是辨識程式的限制）和 *Bow!*（只有一個很短的字）。單字（`MANIFEST=el-words.json` 的 `tools/verify_audio.py`）68 個裡 67 個可以檢查，61 個辨識正確；要再確認的是 done、eat、in、please、six、yes（yes 被聽成 yeah）；lunchbox 不在辨識程式的字典裡，無法用程式檢查。*Bow!* 有兩種唸法，這裡要和 now 押韻（敬禮），不是和 go 押韻：用同一個辨識程式做最小對比測試，它替這個音檔選的是 now 的母音；同一個測試對同一個聲音的 8 個參考字判對了 7 個，所以是不錯的證據，但不是證明。男聲（Liam）同樣的檢查：句子 80 個裡 79 個通過，沒通過的是 What do we do?（他說得很快，程式聽不出來；放慢到 85% 就聽得出來）；單字 67 個可檢查的裡 65 個通過，要再確認的是 fun、light；Bow! 用同樣的對比測試也是 now 的母音。ElevenLabs 額度這個月用了大約 6,324／30,026 字元（2026-12-20 重新計算）。
+- **機器檢查**（程式做的檢查，有它的限制，不能證明發音正確）：用語音辨識程式（CMU PocketSphinx，`tools/verify_sentences.py`，`MANIFEST=<清單>.json`）檢查每個音檔，結果和需要再確認的字列在 `credits.html`。2026-12-04 新做的 282 個音檔（Jessica、Chris、Matilda、Brian，以及 Bella、Liam 新增的 look、stand、sit、raise）也都檢查過。AI 這一邊沒有人用耳朵聽過，請老師活動前把自己那一關聽一遍。
 - 電視**不把單字錄音接成句子**（接起來的句子聽起來不對，例如 a 聽起來像字母 A）；整句一定一次唸完。
 - 老師在 ⚙「整句怎麼唸」選「只唸單字」時，整句由老師親口示範（🔊 旁會出現提示）。
-- Wikimedia 真人錄音 203 個沒有更動，留在 `assets/audio/` 和 `credits.html` 當作設定；來源、錄音者、授權、下載時間在 `assets/audio/credits.json`。舊版遊戲留下、已經沒有任何畫面會用的 ElevenLabs 音檔（例如 It's a tiger.）已經刪除。AI 語音的資料和 SHA-1 在 `assets/audio/el-words.json`、`assets/audio/ai-sentences.json`。
-- 單字的聲音預設用 ElevenLabs；⚙「單字的聲音」可改成「Wikimedia 真人錄音」（只有已有錄音的字會改變；重新整理頁面後會回到 ElevenLabs）。
+- **不再使用 Wikimedia 的志工錄音**（2026-12-04）：原本留著當設定的 203 個錄音檔已全部移除，所有聲音都來自學校的 ElevenLabs 帳號。`python3 tools/audit_assets.py` 會檢查每個聲音、圖片、字型檔都有來源紀錄。舊版遊戲留下、已經沒有任何畫面會用的音檔用 `node tools/prune_audio.js` 清除。
+- 單字和句子用的是同一組聲音；⚙ 裡不再有「單字的聲音」這個設定。
 - **AI 這一邊沒有人用耳朵聽過這些音檔。**請老師活動前在每台電視把自己那一關玩一次，每一句都聽一遍，特別是 *Bow!*、*What is it?*、done、eat、in、please、six、yes。
 
 ### 其他
@@ -99,5 +99,5 @@
 
 ## 授權
 - 護照句子（六關）：© 南投縣草屯鎮土城國小（《校園生活英語》）。
-- 發音檔：Wikimedia 錄音依 Commons 原授權（CC BY-SA 3.0／4.0、CC BY 4.0、CC0 或公眾領域），錄音者見 credits；ElevenLabs AI 語音為學校 ElevenLabs Starter 方案產生。
+- 發音檔：全部是學校 ElevenLabs Starter（付費）方案產生的 AI 語音；依 ElevenLabs 說明，付費方案期間產生的內容可以公開使用（詳見 credits）。
 - 原創圖案、立體的歐力（模型與動畫）與程式：本活動自用；校徽屬於學校。字型 Fredoka（OFL 1.1）。

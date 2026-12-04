@@ -5,16 +5,23 @@
   and shown on `links.html`, the guide and the gate host cards. After every change: commit, push this branch
   (GitHub Pages updates automatically via `.github/workflows/pages.yml`), **and** republish the claude.ai backup
   (see `deploy/publish-claude.md`; one version of the backup holds at most 512 files) to the same URL.
-- English pronunciation (the teacher's decision, November 2026): every line the games speak is a clip made with the school's
-  ElevenLabs account, model `eleven_multilingual_v2`, in TWO lively voices so that a woman's and a man's voice are heard equally:
-  "Bella - Professional, Bright, Warm" (`el-words.json`, `ai-sentences.json`) and "Liam - Energetic, Social Media Creator"
-  (`m-words.json`, `m-sentences.json`, files under `assets/audio/m/`; the pages load the short list `voice-m.js` made by
-  `python3 tools/pack_voice.py`). `TC.voiceOf(role)` in `js/core.js` decides: gates 1, 3, 5 — Ollie's lines in the woman's voice and
-  the 🔊 model answer in the man's; gates 2, 4, 6 the other way round; praise at random. A line must NEVER fall back to the browser's
-  robotic computer voice. These are AI voices: `credits.html`, the guide and the README must say so and never call them human
-  recordings; the game and show screens carry no voice label (the teacher does not want one on the big screen). The Wikimedia human recordings (`credits.json`, speaker / licence / download time) stay as a setting.
-  A new spoken line needs a clip: `node tools/need_audio.js` must report 0 missing (`node tools/prune_audio.js` lists clips no screen uses), and `tools/verify_sentences.py` /
-  `tools/verify_audio.py` must be run; report honestly which clips the recogniser could not confirm. (2026-11-24: 68 words + 80 sentences per voice; `voice-m.js` lists 148.)
+- English pronunciation: every line the games speak is a clip made with the school's ElevenLabs account, model
+  `eleven_multilingual_v2`. SIX voices (the teacher, 2026-12-04: 「要不同人的聲音，不要都同一個人」), three women and three men, one pair
+  for every two gates — gates 1–2 "Bella - Professional, Bright, Warm" + "Liam - Energetic, Social Media Creator" (the two FULL sets:
+  `el-words.json`, `ai-sentences.json`; `m-words.json`, `m-sentences.json`, files under `assets/audio/m/`, page list `voice-m.js`),
+  gates 3–4 "Jessica - Playful, Bright, Warm" + "Chris - Charming, Down-to-Earth", gates 5–6 "Matilda - Knowledgable, Professional" +
+  "Brian - Deep, Resonant and Comforting" (`v-f2.json`, `v-m2.json`, `v-f3.json`, `v-m3.json`, files under `assets/audio/v/<voice>/`;
+  each holds every clip its two gates can speak; the pages load ONE list, `voice-x.js`, with the loudness gains — both lists are made
+  by `python3 tools/pack_voice.py`). `TC.voiceOf(role, gate)` in `js/core.js` decides: in the odd gate of a pair Ollie's lines are the
+  woman's voice and the 🔊 model answer the man's; in the even gate the other way round; praise takes either voice of the pair; a line
+  a voice has no clip for is spoken by Bella or Liam. A line must NEVER fall back to the browser's robotic computer voice.
+  These are AI voices: `credits.html`, the guide and the README must say so and never call them human recordings; the game and show
+  screens carry no voice label (the teacher does not want one on the big screen). The Wikimedia human recordings were REMOVED on
+  2026-12-04 (the teacher: everything comes from the school's own ElevenLabs account) — do not bring them back.
+  A new spoken line needs a clip in every voice that can speak it: `node tools/need_audio.js` must report 0 missing and
+  `node tools/need_audio.js --voices` must show every voice complete (`node tools/prune_audio.js` lists clips no screen uses);
+  `tools/verify_sentences.py` (with `MANIFEST=<manifest>.json`) must be run on new clips; report honestly which clips the recogniser
+  could not confirm. The ElevenLabs credits refill on the 20th of each month.
 - The venue has no microphone and children do not carry the passport booklet: the microphone stays off by default, nothing may
   depend on listening or loudness, and no step may need the booklet. The level (低／中／高年級) is chosen on the home page.
 - Content (the teacher's decision, November 2026): in every gate every sentence comes from the school booklet 《校園生活英語》 units (1)–(9)

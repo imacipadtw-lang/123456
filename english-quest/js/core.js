@@ -30,7 +30,7 @@
   /* ---------------- settings (stored on this device only) ---------------- */
   const DEF = { syncUrl: "", listen: false, /* no microphone at the venue: the host presses the tick; older saved "asr" settings are ignored on purpose */ volume: 0.9, voice: "", roster: "", hintAfter: 9, rounds: 0, ollieAsks: true, sentence: "auto", level: 1 };
   TC.cfg = Object.assign({}, DEF, safeJSON(localStorage.getItem("tc_cfg")) || {});
-  TC.cfg.wordVoice = "el"; // 115.11.21: every voice is ElevenLabs (管理者要求)
+  delete TC.cfg.wordVoice; // 2026-12-04: the Wikimedia recordings are gone — every voice is ElevenLabs
   TC.cfg.ollieAsks = true; // 115.11.20: the 老師問 mode was removed — Ollie (the TV) always asks
   // 115.11.20: three levels — 1 低年級 (only the ABC letter + do the action) · 2 中年級 (whole sentence shown, read it) · 3 高年級 (fill in the blank)
   if (!TC.cfg.lv3) { TC.cfg.level = TC.cfg.level === 2 ? 3 : 2; TC.cfg.lv3 = 1; } // old 初級 (word shown) → 中年級, old 中級 (blank) → 高年級
@@ -149,32 +149,34 @@
   /* where a clip's sound comes from: its mp3 file — or, in the single-file classroom edition (tools/build_classroom.py),
      a data: address built into the page (TC_AUDIO_DATA[file]) */
   const fileSrc = (file) => (window.TC_AUDIO_DATA && window.TC_AUDIO_DATA[file]) || (/^data:/.test(file) ? file : TC.audioBase + file);
-  /* Two voices, both made with ElevenLabs: "f" = the clips of el-words / ai-sentences (a woman's voice), "m" = the second set
-     (a man's voice; window.TC_VOICE_M: clip key → file). So that both are heard equally over the six gates: in gates 1, 3, 5
-     Ollie's own lines (questions, commands) are "f" and the model answer (🔊) is "m"; in gates 2, 4, 6 the other way round.
-     Praise lines take either voice at random. Without the second set everything is "f". */
-  TC.voiceOf = (role) => { const odd = (TC.gate || 1) % 2 === 1; return (role === "model") === odd ? "m" : "f"; };
-  const clipSrc = (key, a, v) => (v === "m" && a.ai && window.TC_VOICE_M && window.TC_VOICE_M[key]) ? fileSrc(window.TC_VOICE_M[key]) : fileSrc(a.file);
-  TC.hasHuman = (w) => !!(window.TC_AUDIO && window.TC_AUDIO[String(w).toLowerCase()]);
-  TC.playHuman = function (w) {
-    const a = window.TC_AUDIO && window.TC_AUDIO[String(w).toLowerCase()];
-    if (!a) return Promise.resolve(false);
-    return new Promise((res) => {
-      const au = new Audio(fileSrc(a.file));
-      au.volume = TC.cfg.volume;
-      TC.quiet(true);
-      au.onended = () => { TC.quiet(false); res(true); }; au.onerror = () => { TC.quiet(false); res(false); };
-      au.play().catch(() => { TC.quiet(false); res(false); });
-    });
+  /* Six voices, all made with ElevenLabs (AI voices) — three women and three men, one pair for every two gates:
+       gates 1–2   "f"  Bella   + "m"  Liam     the two full sets (el-words / ai-sentences, and window.TC_VOICE_M: clip key → file)
+       gates 3–4   "f2" Jessica + "m2" Chris    window.TC_VOICES[voice]: clip key → file; each holds the lines of its two gates
+       gates 5–6   "f3" Matilda + "m3" Brian
+     In the odd gate of a pair Ollie's own lines (questions, commands) are the woman's voice and the model answer (🔊) the
+     man's; in the even gate the other way round — so women and men are heard equally. Praise takes either voice of the pair
+     at random. A line a voice has no clip for is spoken by the full set of the same kind (Bella or Liam), never by a computer
+     voice. The Final Gate and the opening show use the first pair. */
+  const PAIRS = [["f", "m"], ["f2", "m2"], ["f3", "m3"]];
+  TC.voicePair = (gate) => { const g = +gate || TC.gate || 1; return PAIRS[g >= 1 && g <= 6 ? (g - 1) >> 1 : 0]; };
+  TC.voiceOf = (role, gate) => { const g = +gate || TC.gate || 1, pr = TC.voicePair(g), odd = g % 2 === 1; return (role === "model") === odd ? pr[1] : pr[0]; };
+  /* [the file of a clip in a voice, the voice that really speaks it (after the fall-back)] */
+  const voiceClip = (key, a, v) => {
+    const V = window.TC_VOICES || {}, M = window.TC_VOICE_M || {};
+    if (v && V[v] && V[v][key]) return [V[v][key], v];
+    if (/^m/.test(v || "") && M[key]) return [M[key], "m"];
+    return [a.file, "f"];
   };
-  /* ----- human voice first: every English word the TV says is a real person's recording (Wikimedia Commons) -----
-     A whole sentence is never glued together from single-word recordings (that loses the weak forms and the linking:
-     "It's a tiger" must have the weak /ə/). A sentence is read in one go by the computer voice, labelled 電腦語音,
-     unless a teacher switches that off in ⚙ (cfg.sentence "off": the teacher then says the sentences). */
-  /** a clip by key: human recordings (TC_AUDIO) first, then whole-sentence AI clips (TC_AI_AUDIO, ElevenLabs, labelled AI 語音) */
-  // words: the ElevenLabs voice (TC_EL_AUDIO, the same voice as the sentences) unless ⚙ asks for the Wikimedia human recordings;
-  // sentences: the ElevenLabs sentence clips (TC_AI_AUDIO) unless ⚙ turns sentences off
-  const clipOf = (k) => (TC.cfg.wordVoice !== "human" && (window.TC_EL_AUDIO || {})[k]) || (window.TC_AUDIO || {})[k] || (TC.cfg.sentence !== "off" && (window.TC_AI_AUDIO || {})[k]) || null;
+  TC.voiceUsed = (key, v) => { const a = clipOf(key); return a ? voiceClip(key, a, v)[1] : ""; }; // for the tests
+  /* the voices are not equally loud (every clip has the same peak, but e.g. Liam's are about 1.7 dB quieter on average than
+     Bella's): window.TC_VOICE_GAIN (made by tools/pack_voice.py from the measured loudness) evens them out */
+  const voiceGain = (v) => { const G = window.TC_VOICE_GAIN || { f: 0.83, m: 1 }; return G[v] || 1; };
+  /* ----- every English line the TV says is a clip made with ElevenLabs (AI voices; the Wikimedia recordings of the first
+     versions were taken out on 2026-12-04: everything now comes from the school's own account) -----
+     A whole sentence is never glued together from single-word clips (that loses the weak forms and the linking:
+     "It's a tiger" must have the weak /ə/): it has a clip of its own, or is played as the pieces between its commas. */
+  /** a clip by key: the word clips (TC_EL_AUDIO) first, then the sentence clips (TC_AI_AUDIO, unless ⚙ turns sentences off) */
+  const clipOf = (k) => (window.TC_EL_AUDIO || {})[k] || (TC.cfg.sentence !== "off" && (window.TC_AI_AUDIO || {})[k]) || null;
   TC.clipOf = clipOf;
   const clipKey = (k) => clipOf(k) ? k : clipOf(k.replace(/ /g, "-")) ? k.replace(/ /g, "-") : null;
   const normTok = (w) => String(w).toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9' -]/g, "").replace(/^['-]+|['-]+$/g, "");
@@ -195,17 +197,16 @@
   function playClip(key, voice) {
     const a = clipOf(key); if (!a) return Promise.resolve(false);
     return new Promise((res) => {
-      const ck = (voice === "m" ? "m:" : "") + key, au = clipCache[ck] || (clipCache[ck] = new Audio(clipSrc(key, a, voice)));
+      const [file, by] = voiceClip(key, a, voice), ck = by + ":" + key, au = clipCache[ck] || (clipCache[ck] = new Audio(fileSrc(file)));
       let fin = false; const done = (ok) => { if (!fin) { fin = true; if (curClip && curClip.au === au) curClip = null; res(ok); } };
       curClip = { au, done };
       try { au.currentTime = 0; } catch (e) {}
-      // the man's clips are about 1.7 dB quieter on average than the woman's: play hers a little softer so the two match
-      au.volume = TC.cfg.volume * (voice === "m" || !a.ai || !(window.TC_VOICE_M && window.TC_VOICE_M[key]) ? 1 : 0.83); au.onended = () => done(true); au.onerror = () => done(false);
+      au.volume = Math.min(1, TC.cfg.volume * voiceGain(by)); au.onended = () => done(true); au.onerror = () => done(false);
       const p = au.play(); if (p && p.catch) p.catch(() => done(false));
       setTimeout(() => done(false), 4000);
     });
   }
-  TC.preloadClips = (words) => (words || []).forEach((w) => { const k = clipKey(normTok(w)); const a = k && clipOf(k); if (a && !clipCache[k]) { const au = new Audio(); au.preload = "auto"; au.src = fileSrc(a.file); clipCache[k] = au; } });
+  TC.preloadClips = (words) => (words || []).forEach((w) => { const k = clipKey(normTok(w)); const a = k && clipOf(k); if (a && !clipCache["f:" + k]) { const au = new Audio(); au.preload = "auto"; au.src = fileSrc(a.file); clipCache["f:" + k] = au; } });
   /** The TV never glues separate word recordings into a sentence (that sounds unnatural: no weak forms, no linking).
       A line is cut at its punctuation; a piece is a human recording only when ONE recording covers the whole piece
       ("Yes!", "Tiger!", "Good morning!"). Anything longer is a sentence: see TC.speak. */
@@ -298,7 +299,7 @@
   let lastPraise = -1;
   TC.praise = function () {
     const L = (window.TC_CONTENT && TC_CONTENT.praise) || ["Good job!"]; let i; do { i = (Math.random() * L.length) | 0; } while (i === lastPraise && L.length > 1); lastPraise = i;
-    return TC.speak(L[i], { voice: Math.random() < 0.5 ? "f" : "m" }); // praise: a woman's or a man's voice, at random
+    return TC.speak(L[i], { voice: TC.voicePair()[Math.random() < 0.5 ? 0 : 1] }); // praise: the woman's or the man's voice of this gate's pair, at random
   };
   /** The host's own line (a question or a command). Spoken by the TV only in "電腦問" mode; in "老師問" mode the teacher says it. */
   TC.teacherLine = function (text) { return TC.cfg.ollieAsks ? TC.speak(text) : Promise.resolve(TC.caption(text)); };
@@ -752,7 +753,6 @@
       <label><span>每位孩子回合數</span><select id="sRounds"><option value="0">標準（約 3 分鐘／人）</option><option value="3">快速 3 回合（約 2 分鐘／人）</option></select></label>
       <label hidden><span>誰來問問題</span><select id="sOllie"><option value="1">電腦問：歐力用語音唸出問題</option></select></label>
       <label><span>整句怎麼唸</span><select id="sVMode"><option value="auto">整句一次唸完：有 ElevenLabs 錄音就用錄音，沒有就用電腦語音（建議）</option><option value="off">只唸單字，整句由老師親口示範</option></select></label>
-      <label><span>單字的聲音</span><select id="sWord"><option value="el">ElevenLabs（和整句同一個聲音，建議）</option><option value="human">Wikimedia 真人錄音（多位不同錄音者）</option></select></label>
 
       <label><span>唸整句的電腦語音 Voice</span><select id="sVoice"><option value="">自動（優先 Natural 自然語音）</option>${vs.map((v) => `<option ${v.name === TC.cfg.voice ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>
       <label><span>音量 Volume</span><input id="sVol" type="range" min="0.2" max="1" step="0.05" value="${TC.cfg.volume}"></label>
@@ -761,12 +761,12 @@
       <p><small>快捷鍵：Enter/空白鍵＝START／老師判定通過 ✓ · H＝聽示範 · N＝跳過 · Esc＝回到開始畫面</small></p>
       <div class="row"><button id="sTest">🎤 測試麥克風</button><button id="sCsv">⬇ 匯出紀錄 CSV</button><button id="sClose">取消</button><button class="save" id="sSave">儲存 Save</button></div>`;
     document.body.append(wrap);
-    $("#sAsr").value = TC.cfg.listen ? "1" : "0"; $("#sRounds").value = String(TC.cfg.rounds || 0); $("#sOllie").value = TC.cfg.ollieAsks ? "1" : "0"; $("#sVMode").value = TC.cfg.sentence === "off" ? "off" : "auto"; $("#sWord").value = TC.cfg.wordVoice === "human" ? "human" : "el";
+    $("#sAsr").value = TC.cfg.listen ? "1" : "0"; $("#sRounds").value = String(TC.cfg.rounds || 0); $("#sOllie").value = TC.cfg.ollieAsks ? "1" : "0"; $("#sVMode").value = TC.cfg.sentence === "off" ? "off" : "auto";
     $("#sClose").onclick = () => wrap.remove();
     $("#sCsv").onclick = () => TC.exportCSV();
     $("#sTest").onclick = async () => { const ok = await Mic.init(); TC.toast(ok ? "🎤 麥克風 OK，請說話看下方音量條" : "❌ 麥克風無法開啟"); };
     $("#sSave").onclick = () => {
-      Object.assign(TC.cfg, { listen: $("#sAsr").value === "1", voice: $("#sVoice").value, volume: +$("#sVol").value, hintAfter: Math.max(3, +$("#sHint").value || 9), rounds: +$("#sRounds").value || 0, ollieAsks: true, sentence: $("#sVMode").value, wordVoice: $("#sWord").value, syncUrl: $("#sSync").value.trim() });
+      Object.assign(TC.cfg, { listen: $("#sAsr").value === "1", voice: $("#sVoice").value, volume: +$("#sVol").value, hintAfter: Math.max(3, +$("#sHint").value || 9), rounds: +$("#sRounds").value || 0, ollieAsks: true, sentence: $("#sVMode").value, syncUrl: $("#sSync").value.trim() });
       TC.saveCfg(); setAIPill();
       const g = +$("#sGate").value; wrap.remove();
       if (!window.TC_CLASSROOM && TC_CONTENT.gates[TC.gate] && g !== TC.gate) location.href = "station.html?gate=" + g + "#gate-" + g;
