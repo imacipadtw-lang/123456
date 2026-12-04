@@ -25,9 +25,8 @@
   .gate b{display:grid;place-items:center;width:5rem;height:5rem;border-radius:1.4rem;color:#0a1633;font-size:2.6rem}
   .card{background:#fff;color:#0a1633;border-radius:2rem;padding:1.6rem 2.4rem;font-size:3rem;font-weight:700;box-shadow:0 1.6rem 3rem rgba(0,0,0,.4)}
   .arrow{font-size:6rem;color:var(--sun)}
-  .slots{display:flex;gap:1.2rem}
-  .slot{width:12rem;height:14rem;border-radius:1.6rem;border:.6rem solid var(--sun);display:grid;place-items:center;font-size:9rem;font-weight:700;background:rgba(255,255,255,.06)}
-  .slot.on{background:var(--sun);color:#0a1633;animation:popIn .5s both}
+  .pt{display:grid;place-items:center;width:13rem;height:13rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd96b);color:#0a1633;font-size:6rem;font-weight:700;box-shadow:0 .8rem 0 #e0a21a,0 1.6rem 3rem rgba(0,0,0,.4)}
+  .pt small{display:block;font-size:1.8rem;margin-top:-1.2rem}
   .wave{width:60vw;height:12vh}
   .badge{display:inline-flex;gap:1rem;align-items:center;padding:1rem 2.4rem;border-radius:3rem;background:linear-gradient(90deg,#2ee6b6,#4cc9ff);color:#062b3a;font-size:3.4rem;font-weight:700;box-shadow:0 0 4rem rgba(46,230,182,.7)}
   .count{font-size:30vh;font-weight:700;color:var(--sun);text-shadow:0 2vh 0 rgba(0,0,0,.3)}
@@ -74,10 +73,10 @@
         h("div", { class: "en" }, "6 gates · 6 cities · 6 games!"), h("div", { class: "zh2" }, "六關、六座城市、六個遊戲！")] },
     { say: "Listen!", build: () => [h("div", { class: "row" }, ollie3("wave"), h("div", { class: "card pop", style: "animation-delay:.5s" }, "May I go to the ", h("b", { style: "background:#ffe58a;border-radius:.8rem;padding:0 .8rem" }, "restroom"), "?"), h("div", { class: "arrow" }, "➜"), h("div", { class: "badge pop", style: "animation-delay:1.1s" }, "✓ Good job!")),
         h("div", { class: "en" }, "Listen, look and say it in English!"), h("div", { class: "zh2" }, "聽歐力問、看圖片，用英文說出來，老師按 ✓ 就過關！")] },
-    { say: "Open a box!", build: () => [h("div", { class: "row" }, h("div", { class: "card pop" }, "🎁 🎁 🎁"), h("div", { class: "arrow" }, "➜"), h("div", { class: "card pop", style: "animation-delay:.4s" }, "May I go to the restroom?"), h("div", { class: "arrow" }, "➜"), h("div", { class: "slot on", style: "animation-delay:.8s" }, "F")),
-        h("div", { class: "en" }, "Open a mystery box!"), h("div", { class: "zh2" }, "神秘禮物盒：選一個盒子打開，把裡面的句子念出來，過關得到秘密字母！")] },
-    { say: "Six! Letters!", build: () => { const sl = "??????".split("").map(() => h("div", { class: "slot" }, "?")); setTimeout(async () => { for (let i = 0; i < 6; i++) { await sleep(450); sl[i].textContent = "FRIEND"[i]; sl[i].classList.add("on"); TC.sfx("coin"); } }, 900);
-        return [h("div", { class: "slots" }, ...sl), h("div", { class: "en" }, "Crack the code at the Final Gate!"), h("div", { class: "zh2" }, "集滿六個字母，到終點登機門解開密碼！")]; } },
+    { say: "Open a box!", build: () => [h("div", { class: "row" }, h("div", { class: "card pop" }, "🎁 🎁 🎁"), h("div", { class: "arrow" }, "➜"), h("div", { class: "card pop", style: "animation-delay:.4s" }, "May I go to the restroom?")),
+        h("div", { class: "en" }, "Open a mystery box!"), h("div", { class: "zh2" }, "神秘禮物盒：選一個盒子打開，把裡面的句子念出來！")] },
+    { say: "Ten points! Twenty points! Thirty points!", build: () => [h("div", { class: "row", style: "margin-top:11rem" }, ...[10, 20, 30].map((n, i) => h("div", { class: "pt pop", style: `animation-delay:${0.2 + i * 0.9}s` }, h("div", {}, String(n), h("small", {}, "points")))), h("div", { class: "arrow" }, "➜"), h("div", { class: "card pop", style: "animation-delay:3s" }, "🎁")),
+        h("div", { class: "en" }, "Get a points sticker at every gate!"), h("div", { class: "zh2" }, "每過一關拿一張點數貼紙；六個章都蓋滿，到終點站領小獎品！")] },
     { say: "Ready? Three, two, one. Go!", build: () => { const c = h("div", { class: "count" }, "3"); setTimeout(async () => { for (const t of ["3", "2", "1", "GO!"]) { c.textContent = t; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); TC.sfx(t === "GO!" ? "fanfare" : "tick"); await sleep(900); } TC.confetti(300); }, 1800);
         return [h("div", { class: "en" }, "Are you ready?"), c, h("div", { class: "zh2" }, "準備好了嗎？出發！Let's go!")]; } }
   ];

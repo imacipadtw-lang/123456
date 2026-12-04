@@ -144,9 +144,8 @@
     const g6 = G[6]; out.push({ id: "g6", g: 6, tab: "第 6 關", title: "第 6 關 " + g6.zh, desc: "校園的一天，故事的每一頁說一句。",
       items: extras(6, g6.pages.map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t || g6.teacher, qzh: x.tzh || g6.tzh, a: x.say, azh: x.zh, w: x.w, sit: SIT["6:" + x.w], pic: PIC[x.w] }))
         .concat([{ id: "ending", kind: "say", follow: true, no: g6.ending.no, q: "", qzh: "故事說完了，大家一起說：", a: g6.ending.say, azh: g6.ending.zh, w: "nice", sit: "故事說完了，全班一起說最後一句。", pic: "nice" }])) });
-    out.push({ id: "final", g: 1, tab: "終點", title: "終點登機門", desc: "六關都過了！到終點排出六個字母的密碼，再說出最後一句。", items: [
-      { id: "spell", kind: "spell", q: "", qzh: "六關的六個字母，排成一個英文字：", a: C.secret.toUpperCase(), azh: "朋友", w: "friend", sit: "每一關過關會拿到一個字母。", pic: "trophy" },
-      { id: "friends", kind: "say", q: "Who are we? We are…", qzh: "我們是什麼？", a: C.finalLine.say, azh: "我們是好朋友！", w: "friend", sit: "密碼解開了！歐力問：我們是什麼？", pic: "friends" }] });
+    out.push({ id: "final", g: 1, tab: "終點", title: "終點登機門", desc: "六關都過了！到終點說出最後一句，領獎狀。", items: [
+      { id: "friends", kind: "say", q: "Who are we? We are…", qzh: "我們是什麼？", a: C.finalLine.say, azh: "我們是好朋友！", w: "friend", sit: "六關都過了！歐力問：我們是什麼？", pic: "friends" }] });
     out.forEach((ch) => ch.items.forEach((it, i) => { it.key = ch.id + ":" + it.id; it.ch = ch; it.pic = it.pic || "smile"; it.n = i + 1; }));
     return out;
   }
@@ -213,11 +212,6 @@
       body += `<div class="q"><span class="who">歐力說</span>${sbtn("🔊 聽歐力說", it.q, vQ(ch), "say")}</div>
         <div class="row"><button type="button" class="btn" data-reveal="1">聽懂了嗎？看答案</button></div>
         <div class="a hide"><span class="big-en">${esc(it.q)}</span><small>${esc(it.azh)}——閉上眼睛，安靜不動！</small></div>`;
-    } else if (it.kind === "spell") {
-      const letters = shuffle(it.a.split(""));
-      body += `<div class="q"><small>${esc(it.qzh)}</small></div><div class="tiles answer" data-spell="${esc(it.a)}"></div>
-        <div class="tiles">${letters.map((ch2) => `<button type="button" class="btn word" data-letter="${ch2}">${ch2}</button>`).join("")}</div>
-        <div class="act" data-after="1"><span class="big-en">${esc(it.a)}</span>${sbtn("🔊", "Friend!", vA(ch))}<span class="tip">friend＝朋友</span></div>`;
     } else if (level === 1 && it.follow) {
       // 低年級 on the day (g3-tpr.js "Ollie Says", g6-story.js ending): no letter here — Ollie says the line and everybody copies him
       body += `<div class="q"><span class="who">歐力說</span><span class="big-en">${esc(it.a)}</span>${sbtn("🔊", it.a, vQ(ch))}<small>${esc(it.azh)}</small></div>
@@ -313,10 +307,6 @@
       if (got === ans.dataset.order) { ans.style.borderColor = "var(--green)"; TC.sfx("ding"); art.querySelector("[data-after]").classList.add("on"); }
       return;
     }
-    if (b.dataset.letter) { const ans = art.querySelector(".tiles.answer"), want = ans.dataset.spell[ans.children.length];
-      if (b.dataset.letter === want) { ans.append(b); b.disabled = true; TC.sfx("tick"); if (ans.children.length === ans.dataset.spell.length) { ans.style.borderColor = "var(--green)"; TC.sfx("levelup"); art.querySelector("[data-after]").classList.add("on"); } }
-      else { b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); TC.sfx("wrong"); }
-      return; }
     if (b.dataset.opt != null) { if (quiz.answered) return; quiz.answered = true;
       const ok = b.dataset.opt === "1"; if (ok) quiz.score++; TC.sfx(ok ? "coin" : "wrong");
       const box = b.closest(".opts, .opts3"); box.querySelectorAll(".opt").forEach((o) => o.classList.add(o.dataset.opt === "1" ? "right" : "no"));
@@ -331,7 +321,7 @@
     chapters: CH,
     lines() {
       const s = new Set(["Find the small letter!", "Find the big letter!", "Friend!"]);
-      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a && it.kind !== "spell") s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc) { const w = TC.lowAction(it.w).w; s.add(w.charAt(0).toUpperCase() + w.slice(1) + "."); } }));
+      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc) { const w = TC.lowAction(it.w).w; s.add(w.charAt(0).toUpperCase() + w.slice(1) + "."); } }));
       return [...s];
     },
     missing() { return this.lines().filter((t) => !TC.canSayHuman(t)); }

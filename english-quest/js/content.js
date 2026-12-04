@@ -23,7 +23,6 @@
    ===================================================================== */
 window.TC_SCHOOL = { zh: "南投縣草屯鎮土城國民小學", en: "Tucheng Elementary School", emblem: "assets/img/tucheng-emblem.svg" };
 window.TC_CONTENT = {
-  secret: "FRIEND",              // one letter per gate, in gate order
   finalLine: { say: "We are friends!", keys: [["friend", "friends"]], no: "" },
   praise: ["Good job!", "Well done!", "Awesome!", "Excellent!", "That's right!", "You got it!"],   // booklet (5)-1, 2, 3
   clap: { say: "Give him a big hand!", zh: "請大家給他一個掌聲！", no: "(5)-4" },

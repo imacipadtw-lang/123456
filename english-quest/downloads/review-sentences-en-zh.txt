@@ -75,6 +75,5 @@ You got it!	你答對了！
 Give him a big hand!	請大家給他一個掌聲！
 Find the small letter!	找出小寫字母！
 Find the big letter!	找出大寫字母！
-What's the secret word?	密碼是什麼字？
 Who are we?	我們是誰？
 We are friends!	我們是好朋友！

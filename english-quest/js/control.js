@@ -1,10 +1,11 @@
-/* Final Gate + Mission Control: decode the secret word, say the final line, get a certificate; live board for parents */
+/* Final Gate + Mission Control: the six gate badges light up, the child says the final line and gets a certificate; live board for
+   parents.  (The FRIEND secret letters and their decoder were removed on 2026-12-04 — the teacher: on the big screen everybody
+   sees the answer, so it has no use.) */
 (function () {
   { const e = document.querySelector(".gate-badge .emb"); if (e) e.remove(); const b = document.createElement("div"); b.className = "big-emb big-emb-plain"; b.innerHTML = '<img src="' + ((window.TC_SCHOOL && TC_SCHOOL.emblem) || "") + '" alt="土城國小校徽">'; /* the address comes from content.js: the classroom edition puts the picture itself there */ document.body.append(b); }
   "use strict";
   const { h, $, sleep } = TC;
   TC.gate = 7;
-  const SECRET = TC_CONTENT.secret.toUpperCase();
   const GATES = [1, 2, 3, 4, 5, 6].map((g) => Object.assign({ n: g }, TC_CONTENT.gates[g]));
   TC.setAIPill();
 
@@ -73,40 +74,12 @@
     document.querySelectorAll(".view").forEach((v) => v.classList.toggle("hidden", v.id !== bt.dataset.v));
   });
 
-  /* ---------- decoder ---------- */
-  let busy = false, typed = [], solvedCb = null;
-  function renderSlots(bad = []) {
-    const s = $("#slots"); s.innerHTML = "";
-    for (let i = 0; i < SECRET.length; i++) s.append(h("div", { class: "slot" + (bad.includes(i) ? " bad" : typed[i] && typed[i] === SECRET[i] && solvedCb === null ? " good" : "") }, h("small", {}, `${i + 1} ${GATES[i].city}`), typed[i] || ""));
-  }
-  const keys = $("#keys");
-  // 115.11.20: children do not bring passports, so only the six secret letters are offered (scrambled) — kids put them in gate order
-  keys.classList.add("six");
-  (function () { let a = SECRET.split(""); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } if (a.join("") === SECRET) a.reverse(); a.forEach((c) => keys.append(h("button", { onclick: () => typeLetter(c) }, c))); })();
-  keys.append(h("button", { class: "wide", onclick: () => { for (let i = SECRET.length - 1; i >= 0; i--) if (typed[i]) { typed[i] = null; break; } renderSlots(); } }, "⌫"));
-  function typeLetter(c) {
-    if (!busy || !solvedCb) return;
-    const i = typed.findIndex((x) => !x); const at = i < 0 ? typed.length : i;
-    if (at >= SECRET.length) return;
-    typed[at] = c; TC.sfx("click"); renderSlots();
-    if (typed.filter(Boolean).length === SECRET.length) check();
-  }
-  async function check() {
-    if (typed.join("") === SECRET) { const cb = solvedCb; solvedCb = null; renderSlots(); cb && cb(); return; }
-    const bad = typed.map((c, i) => (c !== SECRET[i] ? i : -1)).filter((i) => i >= 0);
-    TC.sfx("wrong"); renderSlots(bad);
-    await TC.speak("No!", { human: "no" });
-    bad.forEach((i) => (typed[i] = null)); renderSlots();
-  }
+  /* ---------- the finish ---------- */
+  let busy = false;
   TC.onKey = (e) => {
-    if (/^[a-zA-Z]$/.test(e.key) && solvedCb) typeLetter(e.key.toUpperCase());
-    else if (e.key === "Backspace" && solvedCb) { for (let i = SECRET.length - 1; i >= 0; i--) if (typed[i]) { typed[i] = null; break; } renderSlots(); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (solvedCb) assist(); else if (!busy) startFinal(); else TC.teacherOK(); }
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!busy) startFinal(); else TC.teacherOK(); }
     else if (e.key === "Escape") reset();
   };
-
-  function assist() { if (!solvedCb) return; typed = SECRET.split(""); const cb = solvedCb; solvedCb = null; renderSlots(); TC.sfx("coin"); cb(); }
-  $("#assistBtn").onclick = assist;
   async function startFinal() {
     TC.ac();
     if (busy) return;
@@ -115,28 +88,21 @@
     $("#kidChip").classList.remove("hidden"); $("#kAv").textContent = "★"; $("#kAv").style.background = kid.color; $("#kName").textContent = "PLAYER";
     if (TC.cfg.listen) await TC.Mic.init();
     document.body.classList.add("playing");
-    $("#attract").classList.add("hidden"); $("#dec").classList.remove("hidden"); document.body.classList.add("decoding");
-    typed = new Array(SECRET.length).fill(null); renderSlots();
-    $("#decTitle").textContent = "What's the secret word?";
-    TC.sfx("fanfare"); TC.speak("Hello!");
-    // the child may also just say the word
-    TC.ASR.start((alts) => { if (TC.isQuiet()) return; if (solvedCb && alts.some((a) => TC.norm(a).some((t) => TC.wordMatch(t, SECRET.toLowerCase())))) { typed = SECRET.split(""); const cb = solvedCb; solvedCb = null; renderSlots(); cb(); } });
-    await new Promise((r) => (solvedCb = r));
-    TC.ASR.stop();
-    if (!busy) return;
-    document.querySelectorAll(".slot").forEach((s, i) => setTimeout(() => { s.classList.add("good"); TC.sfx("coin"); }, i * 120));
+    $("#attract").classList.add("hidden"); $("#fin").classList.remove("hidden"); document.body.classList.add("finale");
+    // the six gates the child has been through: their badges light up one by one
+    const fb = $("#finBadges"); fb.innerHTML = "";
+    const cells = GATES.map((g) => h("div", { class: "fb", title: g.city }, TC.badgeEl(g.n, "emb")));
+    cells.forEach((c) => fb.append(c));
+    TC.sfx("fanfare"); const hello = TC.speak("Hello!");
+    for (const c of cells) { await sleep(280); if (!busy) return; c.classList.add("on"); TC.sfx("coin"); }
     TC.confetti(200); TC.sfx("levelup");
-    await sleep(900);
-    // twist: the secret word is itself one of the day's words
-    $("#decTitle").innerHTML = `${SECRET}! <span class="zh" style="font-size:2.4rem;color:var(--sun)">它就是 friend「朋友」！我們都是好朋友 → “We are friends!”</span>`;
-    await TC.speak("Friend!");
-    await sleep(600);
-    await TC.speak("We are…");
+    await hello; await sleep(700);
+    if (!busy) return;
     const F = TC_CONTENT.finalLine;
     await TC.ask({ teacher: "Who are we? We are…", tzh: "我們是什麼？", say: F.say, keys: F.keys, word: "friend", zh: "我們是好朋友！" });
     TC.hideTalk();
     if (!busy) return;
-    TC.log({ type: "final", letter: SECRET });
+    TC.log({ type: "final" });
     await certificate(kid);
     reset();
   }
@@ -180,8 +146,8 @@
         h("div", { class: "zh sub" }, "環遊世界英語小達人"),
         h("p", { class: "k2" }, "This certificate is proudly presented to　", h("span", { class: "zh" }, "茲頒發給")),
         h("div", { class: "nm nm-line" }, "\u00a0"),
-        h("p", { class: "why" }, "for speaking English at all six gates and cracking the secret code!"),
-        h("p", { class: "zh why" }, "勇敢開口說英文，完成六關挑戰並解開秘密密碼！"),
+        h("p", { class: "why" }, "for speaking English at all six gates!"),
+        h("p", { class: "zh why" }, "勇敢開口說英文，完成六關挑戰！"),
         h("div", { class: "st" }, ...GATES.map((g) => h("div", { class: "cg", style: `--c:${g.color}` }, TC.badgeEl(g.n, "cb"), h("b", {}, g.city)))),
         h("p", { class: "motto" }, "“We are friends!”"),
         // prizes: all six gates = a snack and a drink; a total of more than 100 points = one more small snack
@@ -198,9 +164,9 @@
     ov.remove(); TC.ollie("idle");
   }
   function reset() {
-    busy = false; solvedCb = null; TC.ASR.stop(); TC.hideTalk(); TC.kid = null;
+    busy = false; TC.ASR.stop(); TC.hideTalk(); TC.kid = null;
     document.querySelectorAll(".overlay").forEach((o) => o.remove());
-    $("#kidChip").classList.add("hidden"); $("#dec").classList.add("hidden"); $("#attract").classList.remove("hidden"); document.body.classList.remove("decoding"); document.body.classList.remove("playing");
+    $("#kidChip").classList.add("hidden"); $("#fin").classList.add("hidden"); $("#attract").classList.remove("hidden"); document.body.classList.remove("finale"); document.body.classList.remove("playing");
     refresh();
   }
 

@@ -117,7 +117,7 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
       await p.waitForTimeout(400);
     }
     let home = "";
-    if (done) { // DONE answers only after the letter has rolled and Ollie has said "Great!" (about 3 s): tap it like a person would, again until it closes
+    if (done) { // DONE answers only after Ollie has said "Great!" (about 2 s): tap it like a person would, again until it closes
       const s0 = Date.now(); let open = true;
       while (open && Date.now() - s0 < 12000) { await p.waitForTimeout(1200); await f.sel(".res-actions .big-btn.go", "done"); await p.waitForTimeout(600); open = await p.evaluate(() => !!document.querySelector(".overlay .stamp")); }
       home = open ? "DONE did not close the stamp in 12 s" : ""; }
@@ -131,12 +131,12 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
     const file = dir ? fs.readdirSync(dir).find((x) => /^(final-gate|終點).*\.html$/.test(x)) : "";
     const { p, f, ctx } = await open(dir && file ? "file://" + encodeURI(path.join(dir, file)) : base + "/control.html", !!(dir && file));
     await f.sel("#startBtn", "start"); await p.waitForTimeout(1500);
-    const secret = await p.evaluate(() => String(TC_CONTENT.secret || "").toUpperCase());
-    for (const ch of secret) { const btns = await p.$$("#keys button"); let hit = null; for (const x of btns) if ((await x.textContent()).trim() === ch) { hit = x; break; } await f.tap(hit, "letter"); await p.waitForTimeout(350); }
+    // no secret letters any more (removed on 2026-12-04): START goes straight to the six badges and the last line
+    const letters = await p.evaluate(() => !!document.querySelector("#keys, #slots, .code-letter") || "secret" in TC_CONTENT);
     let asked = false, ok = false; const t0 = Date.now();
     while (Date.now() - t0 < 40000) { const talk = await p.evaluate(() => !!document.querySelector("#talk.show")); if (talk) { asked = true; await p.waitForTimeout(800); await f.sel("#okBtn", "✓"); await p.waitForTimeout(1200); ok = await p.evaluate(() => !document.querySelector("#talk.show")); break; } await p.waitForTimeout(400); }
-    const v = await f.verdict(), bad = v.bad.concat(asked ? [] : ["the six letters did not open the last question"], asked && !ok ? ["the ✓ did nothing"] : []);
-    line(!bad.length, `Final Gate ${dir && file ? file : "(online page)"} ${VW}x${VH}`, `letters ${secret}, ${v.touches} touches ${JSON.stringify(f.n)}${bad.length ? " | " + bad.join(" | ") : ""}`);
+    const v = await f.verdict(), bad = v.bad.concat(asked ? [] : ["START did not open the last question"], asked && !ok ? ["the ✓ did nothing"] : [], letters ? ["the secret letters are still there"] : []);
+    line(!bad.length, `Final Gate ${dir && file ? file : "(online page)"} ${VW}x${VH}`, `no letters, ${v.touches} touches ${JSON.stringify(f.n)}${bad.length ? " | " + bad.join(" | ") : ""}`);
     await ctx.close();
   }
   await b.close(); process.exit(fail ? 1 : 0);

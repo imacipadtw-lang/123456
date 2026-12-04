@@ -109,7 +109,6 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     if (g === 4) main = main.slice().sort((a, b2) => (D.g4ask.includes(b2.id) ? 1 : 0) - (D.g4ask.includes(a.id) ? 1 : 0)); // the askable ones first
     const rows = main.map((it, i) => {
       if (it.kind === "listen") return [num(i + 1), t("午休時間到了。"), two(it.q, "歐力說", 20), [para(t("（不用說話）", { bold: true }), { after: 10 }), para(zhSmall("歐力說完就睡著了，下一題把他叫醒"), { after: 10 })], ref(it.no)];
-      if (it.kind === "spell") return [num(i + 1), t(it.sit), para(t(it.qzh)), two(it.a.split("").join(" "), "排出密碼：friend 朋友", 24), ref(it.no)];
       if (it.id === "ending") return [num(i + 1), t(it.sit), para(t("歐力說，大家一起說：")), two(it.a, it.azh, 25), ref(it.no)];
       const off = g === 4 && !D.g4ask.includes(it.id);
       return [num(i + 1), t((off ? "（只當圖卡，不會被問）" : "") + (it.sit || "")), it.q ? two(it.q, it.qzh, 21) : para(t(it.qzh || "")), two(it.a, it.azh, 25), ref(it.no)];
@@ -139,7 +138,6 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
       if (g === 3 && it.id === "wake") return [num(n), t("午休結束。"), para(t("（不用配對）")), two(D.wake, "歐力自己大喊", 22), t("張開眼睛，伸個大懶腰！")];
       if (g === 3) return [num(n), t(it.sit || ""), para(t("（不用配對）")), two(it.a, "歐力說的話", 22), t("跟著歐力做：" + it.lowzh)];
       if (it.id === "ending") return [num(n), t(it.sit), para(t("（不用配對）")), two(it.a, "歐力說的話", 22), t("跟著歐力一起說，揮揮手！")];
-      if (it.kind === "spell") return [num(n), t("六關各得一個字母，到終點排出來。"), para(en("F R I E N D", 24)), two("friend", "朋友", 24), t("跟著老師一起拼：F-R-I-E-N-D！")];
       return [num(n), t(it.sit || ""), pair(L), two(it.low, "", 26), t(it.lowzh)];
     });
     body.push(table(lcols, ["題", "情境", "大小寫配對", g === 3 ? "歐力說" : "歐力說的單字", "一起做的動作"], rows));
@@ -149,7 +147,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
       body.push(table([620, 2700, 1700, 1900, 2682], ["", "", "大小寫配對", "盒子裡的字", "一起做的動作"], box.map((o, i) => [num(i + 1), t("🎁 神秘禮物盒"), pair(o.low.charAt(0)), two(o.low, "", 26), t(o.lowzh)])));
     }
   });
-  body.push(para(t("依 115 年 11 月 26 日的闖關內容整理；題目若有更動，會再更新這份題庫。", { size: 18, color: "777777" }), { before: 240 }));
+  body.push(para(t("依 115 年 12 月 4 日的闖關內容整理；題目若有更動，會再更新這份題庫。", { size: 18, color: "777777" }), { before: 240 }));
 
   const doc = new Document({
     creator: "土城國小英語闖關", title: "運動會英語闖關 題庫（低年級・中年級）",

@@ -1,4 +1,5 @@
-/* Station flow: the teacher presses START → welcome → play → scratch card (10/20/30 points) → stamp + secret letter → back to START.
+/* Station flow: the teacher presses START → welcome → play → scratch card (10/20/30 points) → stamp → back to START.
+   (No secret letter: the FRIEND code was removed on 2026-12-04 — on the big screen everybody sees the answer.)
    No passport (children come empty-handed) and no names: one child plays at a time, the teacher hands out a points sticker. */
 (function () {
   "use strict";
@@ -14,8 +15,6 @@
   TC.gate = gate;
   const G = TC_CONTENT.gates[gate];
   const game = TC.games[G.key];
-  const SECRET = TC_CONTENT.secret.toUpperCase();
-  const LETTER = SECRET[gate - 1] || ""; // gates 7 and 8 (bonus quizzes) carry no letter of the secret word
   document.documentElement.style.setProperty("--gate", G.color);
   document.title = `Gate ${gate} · ${G.title}`;
 
@@ -181,10 +180,9 @@
     await TC.mysteryBox(gate, api);
     if (api.aborted) return;
     // 🎟 scratch card: points to trade for prizes
-    // the sticker card has six places (the teacher, 2026-11-22): only gates 1–6 (the ones with a letter) give a points sticker;
-    // gates 7 and 8 are extra games with no scratch card and no sticker
-    const pts = LETTER ? TC.pointsFor(kid.id, gate) : 0;
-    if (LETTER) await TC.scratchCard({ id: kid.id, name: "", gate, city: G.city, points: pts });
+    // the sticker card has six places (the teacher, 2026-11-22): each of the six gates gives one points sticker
+    const pts = TC.pointsFor(kid.id, gate);
+    await TC.scratchCard({ id: kid.id, name: "", gate, city: G.city, points: pts });
     if (api.aborted) return;
     TC.log({ type: "points", points: pts });
     await showResult(kid, Object.assign(res || {}, { points: pts }));
@@ -195,24 +193,19 @@
     const stars = Math.max(1, Math.min(3, Math.round(TC.stats.stars / turns)));
     const today = new Date();
     const date = `${today.getFullYear()}.${today.getMonth() + 1}.${today.getDate()}`;
-    const boxes = h("div", { class: "boxes" }, ...SECRET.split("").map((c, i) => h("span", { class: i === gate - 1 ? "me" : "" }, i === gate - 1 ? c : i + 1 + "")));
-    const letter = h("div", { class: "code-letter roll" }, "?");
     const next = h("button", { class: "big-btn go" }, "DONE ✓");
     const ov = h("div", { class: "overlay" },
       h("div", { class: "stamp-wrap" }, h("div", { class: "stamp" }, h("div", { class: "holo" }), h("div", { class: "s1" }, "TUCHENG"), TC.badgeEl(gate, "art st-badge"), h("div", { class: "s2" }, G.city.toUpperCase()), h("div", { class: "s3" }, `GATE ${gate} · ${date}`))),
       h("div", { class: "stars" }, ...[0, 1, 2].map((i) => TC.artImg("star", i < stars ? "" : "off"))),
-      h("div", { class: "code-reveal", style: LETTER ? "" : "display:none" }, h("span", { class: "zh" }, "秘密代碼 Secret code"), letter, boxes),
-      h("div", { class: "pts-chip", style: LETTER ? "" : "display:none" }, TC.artImg("star"), h("b", {}, "+" + (res.points || 0)), h("span", { class: "zh" }, "點 points")),
-      h("div", { class: "zh", style: "font-size:2.6rem;font-weight:700" }, LETTER ? `記住字母 ${LETTER}！闖完六關，到終點登機門排出密碼 · 把 ${res.points || 0} 點貼紙貼在闖關小卡上！` : `第 ${gate} 關完成！這一關是加分小遊戲，不用貼紙。`),
+      h("div", { class: "pts-chip" }, TC.artImg("star"), h("b", {}, "+" + (res.points || 0)), h("span", { class: "zh" }, "點 points")),
+      h("div", { class: "zh", style: "font-size:2.6rem;font-weight:700" }, `第 ${gate} 關完成！把 ${res.points || 0} 點貼紙貼在闖關小卡上！`),
       h("div", { class: "res-actions" }, next));
     ov.append(TC.badgeEl(gate, "res-badge bob")); // this gate's big 土城 badge beside the stamp
     document.body.append(ov);
     TC.sfx("stamp"); TC.ollie("cheer");
-    // rolling decoder
-    const AZ = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    if (LETTER) for (let i = 0; i < 8; i++) { letter.textContent = AZ[(Math.random() * 26) | 0]; TC.sfx("tick"); await sleep(60 + i * 8); }
-    letter.classList.remove("roll"); letter.textContent = LETTER; TC.sfx("levelup"); TC.confetti(200);
-    TC.log({ type: "complete", stars, letter: LETTER, lines: TC.stats.lines });
+    await sleep(600);
+    TC.sfx("levelup"); TC.confetti(200);
+    TC.log({ type: "complete", stars, lines: TC.stats.lines });
     await sleep(500);
     await TC.speak("Great!");
     await sleep(300);

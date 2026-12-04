@@ -136,7 +136,7 @@ files = []
 for g in range(1, len(GATES) + 1):
     G = GATES[str(g)]; slug = re.sub(r"[^a-z0-9]+", "-", G["title"].lower()).strip("-")
     files.append(("gate%d-%s" % (g, slug), "station.html", g, "第 %d 關 %s %s · 土城國小英語日（教室版）" % (g, G["title"], G["zh"]), "第 %d 關 %s（%s）" % (g, G["zh"], G["genre"].split(" ")[0])))
-files.append(("final-gate", "control.html", 0, "終點登機門 Final Gate · 土城國小英語日（教室版）", "終點登機門（排字母、領獎狀）"))
+files.append(("final-gate", "control.html", 0, "終點登機門 Final Gate · 土城國小英語日（教室版）", "終點登機門（說最後一句、領獎狀）"))
 files.append(("opening-show", "opening.html", 0, "開場動畫 Opening Show · 土城國小英語日（教室版）", "開場動畫（集合時播放）"))
 
 BAT = "@echo off\r\nrem Tucheng English Day - classroom edition: opens %s full screen (Edge, else Chrome, else the default browser).\r\nrem Close with Alt+F4.\r\nset \"F=%%~dp0%s\"\r\nstart \"\" msedge --kiosk \"%%F%%\" --edge-kiosk-type=fullscreen --no-first-run 2>nul && goto :eof\r\nstart \"\" chrome --kiosk \"%%F%%\" --no-first-run 2>nul && goto :eof\r\nstart \"\" \"%%F%%\"\r\n"

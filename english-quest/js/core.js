@@ -3,7 +3,7 @@
    - one big START button per screen (no passport scanning), level 低／中／高年級
    - AI speech recognition (Web Speech API) + teacher override
    - human pronunciation clips (Wikimedia Commons) / labelled computer voice
-   - voice recording replay, stamps, secret-code letters, optional Google Sheet sync
+   - voice recording replay, stamps, optional Google Sheet sync
    ===================================================================== */
 (function () {
   "use strict";

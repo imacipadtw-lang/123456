@@ -15,12 +15,13 @@ published there. After the second 2026-11-21 publish (the nine-unit question ban
 about 390 files: `node tools/prune_audio.js --apply` removed the ElevenLabs clips no screen says any more, and they were
 passed as `null` in the `files` map. Before adding many new files, run that tool again and remove what it lists.
 
-The second voice (148 clips under `assets/audio/m/` since gates 7 and 8 were removed on 2026-11-24) is NOT published file by file — that would pass the 512-file
-limit. For the backup, build one file with every clip inside it and publish that file as `assets/audio/voice-m.js`:
-`python3 tools/pack_voice.py --packed <scratchpad>/voice-m.packed.js`, then in the `files` map
-`"assets/audio/voice-m.js": {"from": "<scratchpad>/voice-m.packed.js", "contentType": "text/javascript"}`.
-Never publish `assets/audio/m/…`, `m-words.json` or `m-sentences.json` there. The backup then held about 393 files (counted before `js/toys.js` was added — count again with `python3 deploy/claude_files.py`
-before publishing; files removed since the last publish, such as the gates 7–8 code and clips taken out on 2026-11-24, go in as `null`). The launcher
+Only Bella's clips are published file by file. The five other voices (Liam under `assets/audio/m/`; Jessica, Chris, Matilda and
+Brian under `assets/audio/v/`, since 2026-12-04) would pass the 512-file limit, so for the backup their clips travel inside two
+packed lists: `python3 tools/pack_voice.py --packed <scratchpad>/voice-m.js --packed-x <scratchpad>/voice-x.js`, then
+`python3 deploy/claude_files.py --packed-m <scratchpad>/voice-m.js --packed-x <scratchpad>/voice-x.js` prints the `files` map
+(202 files on 2026-12-04; `downloads/` is left out) with `assets/audio/voice-m.js` and `assets/audio/voice-x.js` pointing at the packed files. Never publish
+`assets/audio/m/…`, `assets/audio/v/…`, or the `.json` manifests of those voices there. Files removed since the last publish go in as
+`null` (the 203 Wikimedia recordings with `credits.js` / `credits.json` on 2026-12-04; one publish sends at most 255 files). The launcher
 `deploy/claude-launch.html` shows the same one-screen home as `index.html`: the six gates round the 3D campus. Publish only what changed since the last publish
 (`git diff --name-only <last published commit> HEAD -- english-quest`); if another session published in between, list
 the published files first (`action: "list", scope: "files"`) and compare their hashes with that session's commit.

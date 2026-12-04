@@ -20,22 +20,16 @@
   .stat{background:var(--panel);border:2px solid var(--line);border-radius:1.4rem;padding:.8rem 1.8rem;text-align:center;min-width:16rem}
   .stat b{display:block;font-size:4.4rem;line-height:1;color:var(--sun)}
   .stat span{font-size:1.4rem;color:var(--ink2)}
-  /* decoder */
-  .dec{position:absolute;left:0;right:0;top:31%;display:flex;flex-direction:column;align-items:center;gap:1.2rem}
-  .dec h2{margin:0;font-size:3.6rem}
-  .slots{display:flex;gap:1rem}
-  .slot{width:8rem;height:9.4rem;border-radius:1.2rem;border:.4rem solid var(--sun);background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:6.4rem;font-weight:700;position:relative}
-  .slot small{position:absolute;top:.3rem;left:.6rem;font-size:1.1rem;color:var(--ink2);font-weight:600}
-  .slot.bad{border-color:var(--red);animation:shake .4s}
-  .slot.good{background:var(--sun);color:#0a1633}
-  .keys{display:grid;grid-template-columns:repeat(14,1fr);gap:.5rem;width:min(92vw,110rem)}
-  .keys.six{grid-template-columns:repeat(7,1fr);width:min(92vw,90rem);gap:1.2rem}
-  .keys.six button{font-size:5rem;padding:1.2rem 0;border-radius:1.6rem;background:linear-gradient(180deg,#fff7d6,#ffd96b);color:#0a1633;box-shadow:0 .55rem 0 #e0a21a}
-  .keys.six button.wide{background:#2b3f7a;color:#fff;font-size:3rem;box-shadow:0 .3rem 0 rgba(0,0,0,.35)}
-  .keys button{background:#2b3f7a;border-radius:1rem;font-size:2.2rem;font-weight:700;padding:.55rem 0;box-shadow:0 .3rem 0 rgba(0,0,0,.35)}
-  .keys button:active{transform:translateY(.2rem)}
-  .keys .wide{grid-column:span 2;background:#5a2b4f}
-  body.decoding .stats{display:none}
+  /* the finish: the six gate badges light up one by one, then the child says the last line */
+  .fin{position:absolute;left:0;right:0;top:30%;display:flex;flex-direction:column;align-items:center;gap:1rem}
+  .fin h2{margin:0;font-size:3.6rem}
+  .fin h2 .zh{color:var(--sun);margin-left:1.6rem;font-size:3rem}
+  .fin-badges{display:flex;gap:2rem;justify-content:center}
+  .fin-badges .fb{width:11.5rem;opacity:.18;filter:grayscale(1);transition:opacity .3s,filter .3s}
+  .fin-badges .fb.on{opacity:1;filter:none;animation:pop .45s}
+  .fin-badges .fb .emb{display:block;width:10rem;height:11.5rem;margin:0 auto}
+  .fin-badges .fb .emb svg{width:100%;height:100%}
+  body.finale .stats{display:none}
   .attract{position:absolute;left:0;right:0;top:54%;text-align:center}
   .attract h2{font-size:3.8rem;margin:.6rem 0 .6rem}
   .attract .start3d{display:inline-flex;margin:.4rem auto 0;padding:1.4rem 4.4rem 1.4rem 1.6rem}
@@ -117,15 +111,13 @@
     <div class="route" id="route"></div>
     <div class="stats"><div class="stat"><b id="sKids">0</b><span class="zh">完成環遊的小旅客</span></div><div class="stat"><b id="sLines">0</b><span class="zh">今天說出的英文句子</span></div><div class="stat"><b id="sStamps">0</b><span class="zh">已蓋的關卡印章</span></div></div>
     <div class="attract" id="attract">
-      <h2 class="zh">集滿 6 個秘密字母，解開密碼就能登機！</h2>
+      <h2 class="zh">六關都闖完了，來領獎狀和小獎品！</h2>
       <div class="prize-rule zh"><span><b>🍪＋🧃</b> 第 1–6 關完成：點心 1 份＋飲料 1 瓶</span><span><b>＋🍪</b> 貼紙總分超過 100 點：再多 1 份小點心</span></div>
-      <button class="start3d" id="startBtn"><span class="ic">▶</span><span class="tx"><b>START</b><i class="zh">開始解碼</i></span></button>
+      <button class="start3d" id="startBtn"><span class="ic">▶</span><span class="tx"><b>START</b><i class="zh">領取獎狀</i></span></button>
     </div>
-    <div class="dec hidden" id="dec">
-      <h2 id="decTitle">What's the secret word?</h2>
-      <div class="slots" id="slots"></div>
-      <div class="keys" id="keys"></div>
-      <div class="hint zh">六關各拿到一個字母：依關卡順序（第 1 關到第 6 關）點字母排出密碼！ <button class="big-btn" id="assistBtn" style="display:inline-flex;padding:.3rem 1rem;font-size:1.2rem;background:#2b3f7a;margin-left:1rem">🧑‍🏫 老師協助解碼</button></div>
+    <div class="fin hidden" id="fin">
+      <h2>Six gates — all done! <span class="zh">六關都完成了！</span></h2>
+      <div class="fin-badges" id="finBadges"></div>
     </div>
   </section>
   <section class="view hidden" id="vBoard">

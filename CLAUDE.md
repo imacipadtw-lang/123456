@@ -58,7 +58,10 @@
 - Prizes (the teacher, 2026-11-21): a child (a parent may come along) plays only the gates of their OWN level; the six gates give six
   point stickers (10 / 20 / 30 points, one per gate). All six gates = a snack (點心) and a drink; a total of more than 100 points =
   one more small snack (小點心). Say 點心／小點心 in the pages, not 餅乾.
-  The Final Gate uses the six letters FRIEND; its point buttons go 60…180.
+  The FRIEND secret letters were REMOVED on 2026-12-04 (the teacher: 「friend這個機制拿掉」 — on the big screen everybody sees the
+  answer, so it has no use): no letter on the stamp of a gate, no decoding at the Final Gate, no letter slide in the opening
+  show (its sixth slide is the points sticker) — do not bring them back. The Final Gate is START → the six gate badges light up →
+  the child says "We are friends!" → certificate; its point buttons go 60…180.
 - More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
   session's flow decisions unless the teacher says otherwise.
 - Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. First-aid things carry a PURPLE cross
@@ -96,8 +99,8 @@
   gate 3 三年級教室, gate 4 四年級教室, gate 5 一年級教室, gate 6 二年級教室 — the files are named 五年級教室-第1關-教室大救援.html …
 - Sources (the teacher, 2026-12-04: 「確定不會有著作權問題嗎」): everything in the game is our own or licensed — art, code, music and
   effects made for it (no third-party library, image or tune; the bell is the 1793 Westminster chime, synthesised), the school's own
-  booklet sentences and emblem, ElevenLabs AI voices from the school's paid plan, Fredoka (OFL), and the Wikimedia recordings with
-  speaker + licence on `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
+  booklet sentences and emblem, ElevenLabs AI voices from the school's paid plan and Fredoka (OFL), all listed on
+  `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
   source and no page loads code from another site. Anything new (picture, sound, font, library) needs its source and licence in
   `credits.html` first; never add characters, logos, songs or pictures from elsewhere.
 - Before pushing: load every page in headless Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,

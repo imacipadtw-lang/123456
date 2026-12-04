@@ -1,11 +1,24 @@
-"""Print the `files` map (JSON) for publishing english-quest/ as the claude.ai backup page."""
-import json, subprocess
+"""Print the `files` map (JSON) for publishing english-quest/ as the claude.ai backup page.
+
+One version of the backup holds at most 512 files, so only Bella's clips go up file by file. The clips of the five other
+voices travel inside two packed lists made by `python3 tools/pack_voice.py --packed <A> --packed-x <B>`:
+    python3 deploy/claude_files.py --packed-m <A> --packed-x <B>
+maps `assets/audio/voice-m.js` and `assets/audio/voice-x.js` to those files. The folders `assets/audio/m/` and
+`assets/audio/v/` and the .json manifests of those voices are never published there; nor is `downloads/` (the files for the
+teachers: no page links to them, they are fetched from GitHub)."""
+import json, subprocess, sys
+arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else ""
+packed = {"assets/audio/voice-m.js": arg("--packed-m"), "assets/audio/voice-x.js": arg("--packed-x")}
 names = subprocess.run(["git", "ls-files", "english-quest"], capture_output=True, text=True, check=True).stdout.split()
-skip = {"index.html", "README.md", "sw.js"}
+skip = {"index.html", "README.md", "sw.js", "assets/audio/m-words.json", "assets/audio/m-sentences.json",
+        "assets/audio/v-f2.json", "assets/audio/v-m2.json", "assets/audio/v-f3.json", "assets/audio/v-m3.json"}
 m = {}
 for n in names:
     p = n[len("english-quest/"):]
-    if p in skip or p.startswith("apps-script/"):
+    if p in skip or p.startswith(("apps-script/", "assets/audio/m/", "assets/audio/v/", "downloads/")):
         continue
-    m[p] = {"from": p, "contentType": "text/plain"} if p.endswith(".LICENSE") else p
+    if packed.get(p):
+        m[p] = {"from": packed[p], "contentType": "text/javascript"}
+    else:
+        m[p] = {"from": p, "contentType": "text/plain"} if p.endswith(".LICENSE") else p
 print(json.dumps(m, ensure_ascii=False))
