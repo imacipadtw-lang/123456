@@ -118,6 +118,7 @@
     s.buffer = b; s.connect(f).connect(g).connect(out()); s.start(c.currentTime + t0);
   }
   function sparkle(t0) { for (let i = 0; i < 6; i++) tone(2093 + Math.random() * 1500, t0 + i * 0.045, 0.12, "sine", 0.06); }
+  TC.tone = tone; TC.noise = noise; // js/toys.js builds its own little sound effects (gulp, cuckoo, knock …) from these; nothing is spoken
   TC.sfx = function (name) {
     switch (name) {
       case "ding": [880, 1320, 1760].forEach((f, i) => { tone(f, i * 0.06, 0.5, "sine", 0.22); tone(f * 2.01, i * 0.06, 0.25, "sine", 0.05); }); sparkle(0.12); break;

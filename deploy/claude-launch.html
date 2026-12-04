@@ -67,6 +67,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
 .flag-link{position:absolute;left:0;top:0;z-index:2;width:calc(var(--u) * 5.6);height:calc(var(--u) * 5.6);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:transparent;font-size:1px;cursor:pointer;touch-action:manipulation}
 .flag-link:hover,.flag-link:focus-visible{box-shadow:0 0 0 calc(var(--u) * .5) #fff,0 0 calc(var(--u) * 2.4) #fff;outline:none}
 /* the model has its own box above the caption, so the words never lie on the campus */
+.campus .campus-hint { left: 62%; top: 63%; --hs: calc(var(--u) * 6.5); --hr: -38deg; z-index: 4 }
 .campus .c3host { position: absolute; left: 0; right: 0; top: 0; bottom: calc(var(--u) * 3.4) }
 .campus .cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font-size: calc(var(--u) * 2); font-weight: 700; color: var(--muted); pointer-events: none }
 @media (orientation: portrait) {
@@ -133,7 +134,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
     ctl.onFrame(function () { links.forEach(function (a, i) { var q = ctl.project(i + 1); a.style.display = q && q.visible ? "" : "none"; if (q) a.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px) translate(-50%,-50%)"; a.href = hrefOf(i + 1); }); });
   }
   try { if (TC.Campus && TC.Campus.supported()) { document.querySelector(".wrap").classList.add("has-campus"); var cc = TC.Campus.mount(document.getElementById("campus3d"), { spin: true, speed: 8, drag: true, flags: true, surprise: true, tilt: 36, label: "土城國小校園的立體模型，可以轉 360 度；點旗子 1–6 進入那一關" });
-    if (cc && cc.ok) campusFlags(cc, function (n) { return "station.html?gate=" + n + "&lv=" + (saved() || 2) + "#gate-" + n; }); } } catch (e) {}
+    if (cc && cc.ok) { campusFlags(cc, function (n) { return "station.html?gate=" + n + "&lv=" + (saved() || 2) + "#gate-" + n; });
+      if (TC.tapHint) document.getElementById("campus").append(TC.tapHint("campus-hint")); } } } catch (e) {}
 
   var box = document.getElementById("gates");
   function tile(href, color, badge, no, title, zh, gate) {

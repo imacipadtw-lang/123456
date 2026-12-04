@@ -20,7 +20,8 @@
       /** glossy radial fill: light top-left → base → dark bottom-right */
       g(col, cx = 35, cy = 28) {
         const id = "g" + n++;
-        defs.push(`<radialGradient id="${id}" cx="${cx}%" cy="${cy}%" r="80%"><stop offset="0" stop-color="${light(col, 0.55)}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${dark(col, 0.42)}"/></radialGradient>`);
+        // a ball in the light: a bright spot, the colour, a deep shade on the far side and a little light coming back at the very rim
+        defs.push(`<radialGradient id="${id}" cx="${cx}%" cy="${cy}%" r="82%"><stop offset="0" stop-color="${light(col, 0.7)}"/><stop offset=".2" stop-color="${light(col, 0.34)}"/><stop offset=".5" stop-color="${col}"/><stop offset=".8" stop-color="${dark(col, 0.4)}"/><stop offset=".94" stop-color="${dark(col, 0.58)}"/><stop offset="1" stop-color="${dark(col, 0.46)}"/></radialGradient>`);
         return `url(#${id})`;
       },
       /** vertical gradient */
@@ -38,7 +39,7 @@
       shadow(cx = 100, cy = 186, rx = 62, ry = 10) {
         const id = "s" + n++;
         defs.push(`<radialGradient id="${id}"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`);
-        return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`;
+        return `<ellipse data-gs="" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${id})"/>`;
       },
       sphere(cx, cy, r, col, hlop = 0.75) { return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c.g(col)}"/>` + c.hl(cx - r * 0.32, cy - r * 0.38, r * 0.42, r * 0.24, -30, hlop); },
       ell(cx, cy, rx, ry, col, rot = 0, hlop = 0.6) { return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c.g(col)}" transform="rotate(${rot} ${cx} ${cy})"/>` + (hlop ? c.hl(cx - rx * 0.3, cy - ry * 0.4, rx * 0.4, ry * 0.22, rot - 20, hlop) : ""); },
@@ -413,6 +414,21 @@
     return svg.replace(/<\/svg>\s*$/, seal(p[0], p[1], p[2], p[3] || 0, p[4] || "pin") + "</svg>");
   }
 
+  /* ---------- relief: every picture is lit like a real, rounded thing (the teacher, 2026-12-04: 「都3D立體一點」) ----------
+     The whole figure gets a soft shade inside its lower-right edge and a line of light inside its upper-left edge, so it
+     stands out from the screen like a moulded toy.  The picture is an <img>, so the browser works this out once, not every
+     frame.  Whole-scene pictures (a room, a sky) are left alone: a lit edge round a rectangle would only look like a frame. */
+  const FLAT = /-bg$|^sit-|^st-(wake|wash|clean|rest|hurt|bye|ground|crumbs)$|^rq-bag-f$/;
+  function relief(name, svg) {
+    if (FLAT.test(name) || svg.indexOf("</defs>") < 0) return svg;
+    const vb = (svg.match(/viewBox="([^"]+)"/) || [0, "0 0 200 200"])[1].split(/\s+/).map(Number), k = Math.max(vb[2], vb[3]) / 200, n = (v) => (v * k).toFixed(2);
+    const f = `<filter id="tc3d" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${n(3)}" result="a"/>`
+      + `<feOffset in="a" dx="${n(-4.2)}" dy="${n(-5.4)}" result="a1"/><feComposite in="SourceAlpha" in2="a1" operator="out" result="e1"/><feFlood flood-color="#10103c" flood-opacity=".42"/><feComposite in2="e1" operator="in" result="shade"/>`
+      + `<feOffset in="a" dx="${n(3)}" dy="${n(4)}" result="a2"/><feComposite in="SourceAlpha" in2="a2" operator="out" result="e2"/><feFlood flood-color="#fff" flood-opacity=".5"/><feComposite in2="e2" operator="in" result="lite"/>`
+      + `<feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="lite"/></feMerge></filter>`;
+    return svg.replace("</defs>", f + "</defs>").replace(/<\/defs>((?:<ellipse data-gs=""[^>]*\/>)*)([\s\S]*)<\/svg>\s*$/, (m, sh, body) => `</defs>${sh}<g filter="url(#tc3d)">${body}</g></svg>`);
+  }
+
   /* ---------- public API ---------- */
   const cache = {};
   TC.ART = A;
@@ -420,10 +436,39 @@
     const key = name + "|" + args.join(",");
     if (!cache[key]) {
       const f = A[name]; if (!f) return "";
-      cache[key] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(withSeal(name, f(...args)));
+      cache[key] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(withSeal(name, relief(name, f(...args))));
     }
     return cache[key];
   };
+  /* ---------- "you can tap this": a hand that taps (the teacher, 2026-12-04: 點了會有動畫的東西，旁邊要有手指頭之類暗示較強的符號) ----------
+     TC.tapHint() → an element of no size whose own place is the TIP of the finger; the hand hangs from it and taps, and a ring
+     spreads from the tip at every tap.  --hs = the width of the hand, --hr = which way it points (0deg = straight up; the hand
+     is then below the tip), --hd = a delay so that several hands do not tap in step.  It never takes a tap itself. */
+  const HAND = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3f6ff"/><stop offset="1" stop-color="#b9c8f2"/></linearGradient>`
+    + `<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ff9d1c"/></linearGradient></defs>`
+    + `<path d="M40 17 a10 10 0 0 1 20 0 V50 h3 a9 9 0 0 1 10 6 a9 9 0 0 1 10 7 a8.5 8.5 0 0 1 8 9 V86 a28 28 0 0 1 -28 28 H51 a27 27 0 0 1 -23 -13 L13 78 a8.6 8.6 0 0 1 14 -10 L40 80 Z" fill="url(#a)" stroke="#141f4d" stroke-width="6" stroke-linejoin="round"/>`
+    + `<path d="M61 53 V68 M72 59 V72 M82 66 V77" stroke="#141f4d" stroke-width="4" stroke-linecap="round" opacity=".5"/><path d="M45.5 20 V44" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`
+    + `<path d="M34 104 Q57 118 84 100 L88 108 Q58 128 30 111Z" fill="url(#b)" stroke="#141f4d" stroke-width="4" stroke-linejoin="round"/></svg>`;
+  TC.HAND = HAND;
+  function hintCSS() {
+    if (document.getElementById("tapHintCSS")) return;
+    const st = document.createElement("style"); st.id = "tapHintCSS";
+    st.textContent = `.tap-hint{position:absolute;left:0;top:0;width:0;height:0;z-index:3;pointer-events:none;--hs:6rem;transform:rotate(var(--hr,-40deg))}
+.tap-hint .hd{position:absolute;left:calc(var(--hs)*-.5);top:calc(var(--hs)*-.05);width:var(--hs);height:calc(var(--hs)*1.2);background:url("data:image/svg+xml,${encodeURIComponent(HAND)}") center/100% 100% no-repeat;
+  transform-origin:50% 5%;filter:drop-shadow(0 calc(var(--hs)*.05) calc(var(--hs)*.06) rgba(0,0,30,.55));animation:tapHand 1.5s ease-in-out infinite;animation-delay:var(--hd,0s)}
+.tap-hint .rp{position:absolute;left:calc(var(--hs)*-.36);top:calc(var(--hs)*-.36);width:calc(var(--hs)*.72);height:calc(var(--hs)*.72);box-sizing:border-box;border-radius:50%;border:calc(var(--hs)*.075) solid #ffe066;
+  box-shadow:0 0 calc(var(--hs)*.14) #ffb300,inset 0 0 calc(var(--hs)*.1) #fff7c2;opacity:0;animation:tapRing 1.5s ease-out infinite;animation-delay:var(--hd,0s)}
+@keyframes tapHand{0%,100%{transform:translateY(27%)}36%{transform:translateY(0)}45%{transform:translateY(4%) scale(.92)}57%{transform:translateY(0)}}
+@keyframes tapRing{0%,34%{transform:scale(.25);opacity:0}38%{opacity:1}80%,100%{transform:scale(1.55);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tap-hint .hd,.tap-hint .rp{animation:none}.tap-hint .rp{opacity:.8}}`;
+    document.head.append(st);
+  }
+  TC.tapHint = function (cls = "") {
+    hintCSS();
+    const e = document.createElement("i"); e.className = "tap-hint " + cls; e.setAttribute("aria-hidden", "true"); e.innerHTML = '<i class="rp"></i><i class="hd"></i>';
+    return e;
+  };
+
   /** an <img> element for an art piece */
   TC.artImg = function (name, cls = "", alt = "") { const i = new Image(); i.src = TC.art(name); i.className = cls; i.alt = alt || name; i.draggable = false; return i; };
   TC.artNames = () => Object.keys(A);

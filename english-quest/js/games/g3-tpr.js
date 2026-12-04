@@ -164,12 +164,39 @@
   @keyframes tprFlash{0%{opacity:1}30%{opacity:1}100%{opacity:0}}
   `;
 
+  /* the hoop in 3D (the teacher, 2026-12-04: 都3D立體一點): a glass backboard with thickness on its bracket, a round rim whose back
+     half lies behind the net and whose front half in front of it, and a diamond net that narrows. The rim centre (1421, 318)
+     and the net path that starts "M1374 320" are used by js/toys.js (the ball drops through, the net swings). */
+  function hoop3d() {
+    const P = (rx, ry, cy, a) => [1421 + rx * Math.cos(a), cy + ry * Math.sin(a)];
+    let s = `<path d="M1396 172 L1446 172 L1458 150 L1384 150Z" fill="#5a6488"/><rect x="1384" y="142" width="74" height="10" rx="4" fill="#3d4566"/>`;   // the bracket on the wall
+    s += `<path d="M1516 190 L1530 202 L1530 330 L1516 318Z" fill="url(#tbBoardSide)"/><path d="M1336 318 L1516 318 L1530 330 L1350 330Z" fill="#46507a"/>`;   // the board's thickness
+    s += `<rect x="1326" y="180" width="190" height="138" rx="10" fill="url(#tbBoard)" stroke="#4a5a99" stroke-width="7"/>`
+      + `<path d="M1352 186 L1400 186 L1342 300 L1334 300 L1334 214Z" fill="#fff" opacity=".7"/><path d="M1412 186 L1426 186 L1368 300 L1354 300Z" fill="#fff" opacity=".55"/>`   // light on the glass
+      + `<rect x="1373" y="218" width="96" height="76" rx="4" fill="none" stroke="#e0272b" stroke-width="6"/>` + TC.seal(1421, 256, 21, 0, "print");
+    s += `<path d="M1409 300 H1433 L1430 322 H1412Z" fill="#c9561a" stroke="#8a3208" stroke-width="2"/>`;   // the rim's plate
+    s += `<path d="M1371 318 A50 12 0 0 1 1471 318" fill="none" stroke="#a8440c" stroke-width="9"/>`;   // back half of the rim
+    // the net: strings from the rim down to a narrower ring, crossing into diamonds
+    const n = 12, top = [], mid = [], bot = [];
+    for (let i = 0; i <= n; i++) { const a = Math.PI - (i / n) * Math.PI; top.push(P(50, 12, 320, a)); mid.push(P(40, 9, 348, a)); bot.push(P(31, 6, 378, a)); }
+    let back = "";
+    for (let i = 0; i <= n; i += 2) { const [x, y] = P(50, 12, 318, -(i / n) * Math.PI), [x2, y2] = P(31, 6, 374, -(i / n) * Math.PI); back += `M${f1(x)} ${f1(y)} L${f1(x2)} ${f1(y2)} `; }
+    s += `<path d="${back}" stroke="#c9d3ee" stroke-width="2.6" opacity=".8"/>`;
+    let d = "M1374 320 L" + f1(mid[1][0]) + " " + f1(mid[1][1]);
+    for (let i = 0; i < n; i++) d += ` M${f1(top[i][0])} ${f1(top[i][1])} L${f1(mid[i + 1][0])} ${f1(mid[i + 1][1])} M${f1(top[i + 1][0])} ${f1(top[i + 1][1])} L${f1(mid[i][0])} ${f1(mid[i][1])}`
+      + ` M${f1(mid[i][0])} ${f1(mid[i][1])} L${f1(bot[i + 1][0])} ${f1(bot[i + 1][1])} M${f1(mid[i + 1][0])} ${f1(mid[i + 1][1])} L${f1(bot[i][0])} ${f1(bot[i][1])}`;
+    s += `<path d="${d}" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".95"/>`;
+    s += `<path d="M1371 318 A50 12 0 0 0 1471 318" fill="none" stroke="url(#tbRim)" stroke-width="10" stroke-linecap="round"/><path d="M1380 324 A44 8 0 0 0 1430 329" fill="none" stroke="#ffe0b0" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`;   // front half of the rim, with its shine
+    return s;
+  }
+
   /* ---------- the gym (static background) ---------- */
   function bgSVG() {
     const def = [lg("tbWall", "#52c4ff", "#fff0c8"), lg("tbFloor", "#ffd770", "#ef9a33"), lg("tbMat", "#ffffff", "#c9d6ff"),
       rg("tbPf", "#ff5fa2"), rg("tbBall", "#ffffff"), rg("tbBall2", "#ff7a3d"), rg("tbBeach", "#4cc9ff"), rg("tbCone", "#ff8a1f"), lg("tbPen", "#3552c8", "#16286e"),
       `<radialGradient id="tbSpot" cx="50%" cy="58%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
-      lg("tbWood", "#e6b66e", "#b9803a")].join("");
+      lg("tbWood", "#e6b66e", "#b9803a"), lg("tbBoard", "#ffffff", "#dbe5ff", 1, 1), lg("tbBoardSide", "#8f9cc8", "#56638f"), lg("tbRim", "#ffb15c", "#d9530c"),
+      lg("tbPenLite", "rgba(255,255,255,.34)", "rgba(255,255,255,0)"), lg("tbPole", "#fff3c4", "#c98f1a", 1, 0)].join("");
     let s = `<svg class="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${def}</defs>`;
     s += `<rect width="1600" height="900" fill="url(#tbWall)"/>`;
     // sunburst rays behind Ollie
@@ -181,11 +208,12 @@
     const mc = ["#ff5fa2", "#ffc83d", "#4cc9ff", "#9b6bff", "#2ee6b6", "#ff8a3d"];
     for (let i = 0; i < 16; i++) s += `<rect x="${i * 100}" y="440" width="100" height="104" rx="10" fill="${mc[i % 6]}" stroke="#fff" stroke-width="4" opacity=".95"/><rect x="${i * 100 + 10}" y="448" width="80" height="14" rx="7" fill="#fff" opacity=".35"/>`;
     // the school's felt pennant on the wall and the hoop: the gym carries the mark twice, as a stitched patch and as the backboard's centre logo
-    s += `<g transform="translate(300 236) rotate(-4)"><path d="M7 9 L257 59 L7 113Z" fill="#000" opacity=".14"/><path d="M0 0 L250 52 L0 104Z" fill="url(#tbPen)" stroke="#ffd23d" stroke-width="5" stroke-linejoin="round"/><path d="M0 0 V104" stroke="#fff" stroke-width="10" stroke-linecap="round"/>`
+    // (the felt is lit from the top and folds a little; the pole is round)
+    s += `<g transform="translate(300 236) rotate(-4)"><path d="M9 12 L259 62 L9 116Z" fill="#000" opacity=".18"/><path d="M0 0 L250 52 L0 104Z" fill="url(#tbPen)" stroke="#ffd23d" stroke-width="5" stroke-linejoin="round"/>`
+      + `<path d="M4 6 L236 52 L4 50Z" fill="url(#tbPenLite)"/><path d="M4 62 L236 54 L4 98Z" fill="#000" opacity=".12"/><path d="M0 -6 V110" stroke="url(#tbPole)" stroke-width="13" stroke-linecap="round"/><path d="M-2 -2 V104" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>`
       + [126, 156, 182].map((x, i) => `<path transform="translate(${x} 52) scale(${10 - i * 2.5})" d="${STAR4}" fill="#ffe58a"/>`).join("") + TC.seal(58, 52, 24, 0, "patch")
       + `<circle cx="0" cy="6" r="6" fill="#ffd23d" stroke="#b9820f" stroke-width="2"/><circle cx="0" cy="98" r="6" fill="#ffd23d" stroke="#b9820f" stroke-width="2"/></g>`;
-    s += `<rect x="1326" y="180" width="190" height="130" rx="10" fill="#fff" stroke="#4a5a99" stroke-width="7"/><rect x="1373" y="218" width="96" height="76" rx="4" fill="none" stroke="#e0272b" stroke-width="6"/>` + TC.seal(1421, 256, 21, 0, "print")
-      + `<ellipse cx="1421" cy="318" rx="50" ry="12" fill="none" stroke="#ff7a1a" stroke-width="9"/><path d="M1374 320 L1395 374 M1397 322 L1410 376 M1421 324 L1421 378 M1445 322 L1432 376 M1468 320 L1447 374" stroke="#fff" stroke-width="4" opacity=".9"/>`;
+    s += hoop3d();
     // bunting
     const cols = ["#ff5fa2", "#ffc83d", "#4cc9ff", "#9b6bff", "#2ee6b6", "#ff8a3d"];
     s += `<path d="M-20 26 Q800 150 1620 26" stroke="#fff" stroke-width="4" fill="none"/>`;

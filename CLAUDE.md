@@ -67,11 +67,17 @@
   the child says "We are friends!" → certificate; its point buttons go 60…180.
 - More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
   session's flow decisions unless the teacher says otherwise.
-- Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. First-aid things carry a PURPLE cross
+- Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. The pictures look 3D (the teacher,
+  2026-12-04: 「角色圖案都比較3D一點」): round shading and a light/shadow relief pass in `TC.art` (scene backgrounds stay flat). First-aid things carry a PURPLE cross
   (the teacher, 2026-12-04: first green, then 「十字改成紫色」) — never a red cross on white, which is a protected emblem.
   `js/toys.js` (own code and art) puts tappable toys in the background of every gate scene and the START screen (a ball into
-  the hoop in gate 3's gym; globes, balloons, stars that spin 360°): for fun only — their counter has NO prize meaning and
-  they never speak. Ollie in real 3D (360°, a finger can
+  the hoop in gate 3's gym; globes, balloons, stars, a gift box, a drum, a big red push-button that spin 360°): for fun only —
+  their counter has NO prize meaning and they never speak (sound effects only, synthesised). The teacher, 2026-12-04: everything
+  that answers a tap carries a STRONG hint — a tapping hand (`TC.tapHint`, js/art.js) beside every toy (never on a button, the
+  teacher bar or a character's face: `SETS[…].clear` / `.hands`), one hand hopping between the scene things, one (not tappable)
+  on the home campus; things children WANT to tap, drawn 3D (the gym hoop is a 3D board/rim/net in `g3-tpr.js`); and every scene
+  thing its OWN little story in the `ACT` table (tap the mug → the guest lifts it and drinks; clock → cuckoo; door → knock and a
+  child peeks; apple → a bite …), never one shared pop. Ollie in real 3D (360°, a finger can
   spin him) is `english-quest/js/ollie3d.js`: our own small WebGL renderer, model and animations — no 3D library, no downloaded
   model. It carries a copy of the school emblem made by `python3 tools/embed_emblem.py` (run it again if the emblem SVG changes)
   and falls back to the flat picture where WebGL is missing. New actions go into its `A` table (and `WORD` for 低年級 words).
