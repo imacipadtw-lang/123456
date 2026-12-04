@@ -1,6 +1,5 @@
 /* The home page must show the six gates — and nothing else to tap but the three level buttons — on ONE screen with
-   nothing cut off or shortened, at every screen shape. The copyright line (the school's name and telephone) must be there in
-   full, under the gates, inside the screen, and it is plain text: no telephone link.   usage: node tools/tests/home-fit.js [url of index.html] [screenshot prefix] */
+   nothing cut off or shortened, at every screen shape.   usage: node tools/tests/home-fit.js [url of index.html] [screenshot prefix] */
 const { chromium } = require("playwright");
 (async () => {
   const url = process.argv[2] || "http://localhost:8767/index.html";
@@ -30,14 +29,9 @@ const { chromium } = require("playwright");
       let textCut = 0;
       for (const el of document.querySelectorAll(".hero h1, .hero h1 span, .hero .sch, #lvHome b, #lvHome i, a.gate .th, a.gate h2, a.gate .zh")) { const q = el.getBoundingClientRect(); if (q.right > vw + 0.5 || q.bottom > vh + 0.5 || el.scrollWidth > el.clientWidth + 1) textCut++; }
       const hero = document.querySelector(".hero").getBoundingClientRect();
-      const cp = document.querySelector(".copy"), cq = cp && cp.getBoundingClientRect(), gq = document.querySelector("#gates").getBoundingClientRect();
-      const copy = !cp ? "missing" : cp.textContent.replace(/\s+/g, "") !== "©南投縣草屯鎮土城國民小學著作權所有電話：(049)255-2024" ? "wrong text"
-        : cq.left < -0.5 || cq.right > vw + 0.5 || cq.bottom > vh + 0.5 ? "outside the screen" : cq.top < gq.bottom - 0.5 ? "over the gates"
-        : [...cp.querySelectorAll("span")].some((s) => { const q = s.getBoundingClientRect(); return q.left < cq.left - 0.5 || q.right > cq.right + 0.5 || q.width < 1; }) ? "text sticks out" : "";
-      const copyFont = cp ? Math.round(parseFloat(getComputedStyle(cp).fontSize) * 10) / 10 : 0, tel = document.querySelectorAll('a[href^="tel:"]').length;
-      return { tiles: tiles.length, links: document.querySelectorAll("a[href]:not(.flag-link)").length, flags: document.querySelectorAll("a.flag-link").length, cut, clipped, minFont: Math.round(minFont), scroll: document.documentElement.scrollHeight > vh + 1 || document.documentElement.scrollWidth > vw + 1, lvCut: lv, heroCut: hero.right > vw + 0.5, textCut, copy, copyFont, tel };
+      return { tiles: tiles.length, links: document.querySelectorAll("a[href]:not(.flag-link)").length, flags: document.querySelectorAll("a.flag-link").length, cut, clipped, minFont: Math.round(minFont), scroll: document.documentElement.scrollHeight > vh + 1 || document.documentElement.scrollWidth > vw + 1, lvCut: lv, heroCut: hero.right > vw + 0.5, textCut };
     });
-    const ok = r.tiles === 6 && r.links === 6 && !r.cut && !r.clipped && !r.scroll && !r.lvCut && !r.heroCut && !r.textCut && !r.copy && !r.tel && !errs.length;
+    const ok = r.tiles === 6 && r.links === 6 && !r.cut && !r.clipped && !r.scroll && !r.lvCut && !r.heroCut && !r.textCut && !errs.length;
     if (!ok) bad++;
     console.log((ok ? "ok   " : "FAIL ") + w + "x" + h + " " + JSON.stringify(r) + (errs.length ? " " + errs[0] : ""));
     if (process.argv[3] && (w === 1920 || w === 390 || w === 1366)) await p.screenshot({ path: process.argv[3] + "-" + w + ".png" });

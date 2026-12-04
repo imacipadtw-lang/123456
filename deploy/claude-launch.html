@@ -1,6 +1,5 @@
 <title>土城國小英語闖關</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="format-detection" content="telephone=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@400;700&display=swap">
 <style>
 /* Layout: ONE screen — the school name, the three levels, and the six gates; nothing else (no tools, no other links).
@@ -17,8 +16,8 @@
 :root[data-theme="dark"] { --bg: #0f1526; --panel: #182038; --fg: #eef2fb; --muted: #a6b1cc; --line: #2a3554; --accent: #7aa2ff; color-scheme: dark }
 html, body { height: 100%; overflow: hidden }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.3; font-size: calc(var(--u) * 2) }
-.wrap { height: 100%; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: calc(var(--u) * 1.8) calc(var(--u) * 2.4);
-  padding: calc(var(--u) * 2) max(16px, calc(var(--u) * 2.6), env(safe-area-inset-right, 0px)) calc(var(--u) * 1.4) max(16px, calc(var(--u) * 2.6), env(safe-area-inset-left, 0px)) }
+.wrap { height: 100%; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); gap: calc(var(--u) * 1.8) calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 2) max(16px, calc(var(--u) * 2.6), env(safe-area-inset-right, 0px)) calc(var(--u) * 2.4) max(16px, calc(var(--u) * 2.6), env(safe-area-inset-left, 0px)) }
 /* the school emblem: a big 3D medal that turns through 360° (left); Ollie in 3D (right) — both span the title and level rows */
 .coin3d.emb { grid-column: 1; grid-row: 1 / 3; align-self: center; --s: calc(var(--u) * 22) }
 .o3home { grid-column: 3; grid-row: 1 / 3; position: relative; width: calc(var(--u) * 19); height: calc(var(--u) * 23.5); align-self: center; margin: calc(var(--u) * -1.2) 0 }
@@ -67,12 +66,6 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
 .has-campus .gate .zh { font-size: calc(var(--u) * 2.3) }
 .flag-link{position:absolute;left:0;top:0;z-index:2;width:calc(var(--u) * 5.6);height:calc(var(--u) * 5.6);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:transparent;font-size:1px;cursor:pointer;touch-action:manipulation}
 .flag-link:hover,.flag-link:focus-visible{box-shadow:0 0 0 calc(var(--u) * .5) #fff,0 0 calc(var(--u) * 2.4) #fff;outline:none}
-/* the copyright line (the teacher, 2026-12-03): the school's name and telephone, clear to read; plain text, nothing to tap */
-.copy { grid-column: 1 / 4; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 calc(var(--u) * 2.6); max-width: 100%; box-sizing: border-box;
-  padding: calc(var(--u) * .45) calc(var(--u) * 3.2); border-radius: calc(var(--u) * 3); background: var(--panel); border: calc(var(--u) * .22) solid var(--accent);
-  color: var(--fg); font-weight: 700; font-size: calc(var(--u) * 2.9); letter-spacing: .06em; line-height: 1.25; text-align: center }
-.copy span { white-space: nowrap }
-@media (orientation: portrait) { .copy { font-size: calc(var(--u) * 2.6); letter-spacing: .02em; padding: calc(var(--u) * .4) calc(var(--u) * 2) } }
 .campus .cap { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); white-space: nowrap; font-size: calc(var(--u) * 2); font-weight: 700; color: var(--muted); pointer-events: none }
 @media (orientation: portrait) {
   .has-campus .gates { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.9fr) repeat(3, minmax(0, 1fr)) }
@@ -101,7 +94,6 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
   </div>
 
   <div class="gates" id="gates" aria-label="六關"><div class="campus" id="campus"><span class="cap">土城國小校園 · 點旗子 1–6 進入那一關 · 點校園有驚喜 · 手指左右滑轉 360 度</span></div></div>
-  <div class="copy"><span>© 南投縣草屯鎮土城國民小學 著作權所有</span><span>電話：(049)255-2024</span></div>
 </div>
 
 <script src="js/content.js"></script>

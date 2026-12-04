@@ -30,9 +30,8 @@
   中年級 = booklet sentences shown in full, never a blank — the child reads the sentence out;
   高年級 = booklet answer sentences with the answer word blank and two word buttons — tap the right word, then read it out.
 - The home page (and the backup launcher) is ONE screen with exactly the SIX gates (3 tiles left, 3 right, the 3D campus between them) plus the level buttons; nothing else can be
-  tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). At the bottom,
-  clear to read, stands the copyright line (the teacher, 2026-12-03): 「© 南投縣草屯鎮土城國民小學 著作權所有　電話：(049)255-2024」 —
-  plain text, never a link (`.copy`; home-fit.js checks the exact text, that it is inside the screen and that there is no tel: link). Its header shows
+  tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). No copyright
+  or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows
   the school emblem BIG (a 3D medal that turns 360°, `TC.coin3d`) and the 3D Ollie; the teacher wants emblems large, never tiny. The other
   pages (`control.html`, `opening.html`, `quest-card.html`, `guide.html`, `teacher-cards.html`, `links.html`, `credits.html`)
   are opened by address. The printable card (`quest-card.html`) has SIX sticker places (the teacher, 2026-11-22: 闖關只有六關)
