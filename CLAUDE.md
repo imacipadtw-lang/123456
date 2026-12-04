@@ -72,7 +72,13 @@
   (the teacher, 2026-12-04: first green, then 「十字改成紫色」) — never a red cross on white, which is a protected emblem.
   `js/toys.js` (own code and art) puts tappable toys in the background of every gate scene and the START screen (a ball into
   the hoop in gate 3's gym; globes, balloons, stars, a gift box, a drum, a big red push-button that spin 360°): for fun only —
-  their counter has NO prize meaning and they never speak (sound effects only, synthesised). The teacher, 2026-12-04: everything
+  their counter has NO prize meaning. Their effects are synthesised, but every tap (toy, scene thing, START picture, the
+  picture out of the gift box, gate 3's hoop and pennant) shows the thing's English word big + Chinese small and SAYS it (the teacher,
+  2026-12-04: 「點下去要出現英語發音還有英語單字」): the `WORDS` table in `js/toys.js` (between /*WORDS*/ … /*END*/), each word an
+  ElevenLabs clip — 62 new ones in ONE voice each (Bella or Liam; `assets/audio/toy/`, `toy-words.json` → `toy-voice.js` by
+  `pack_voice.py`; packed with `--packed-toy` for the backup) or a word the game already has in both voices. Never a computer voice;
+  the word waits while Ollie talks and `TC.quiet` stops it when he starts. A new word needs its clip (`node tools/need_audio.js`
+  checks it) and `node tools/tests/toy-words.js <base> [classroom dir]` must pass. The teacher, 2026-12-04: everything
   that answers a tap carries a STRONG hint — a tapping hand (`TC.tapHint`, js/art.js) beside every toy (never on a button, the
   teacher bar or a character's face: `SETS[…].clear` / `.hands`), one hand hopping between the scene things, one (not tappable)
   on the home campus; things children WANT to tap, drawn 3D (the gym hoop is a 3D board/rim/net in `g3-tpr.js`); and every scene

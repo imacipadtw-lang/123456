@@ -172,6 +172,7 @@
   /* the voices are not equally loud (every clip has the same peak, but e.g. Liam's are about 1.7 dB quieter on average than
      Bella's): window.TC_VOICE_GAIN (made by tools/pack_voice.py from the measured loudness) evens them out */
   const voiceGain = (v) => { const G = window.TC_VOICE_GAIN || { f: 0.83, m: 1 }; return G[v] || 1; };
+  TC.fileSrc = fileSrc; TC.voiceGain = voiceGain;   // for js/toys.js (the words the toys say)
   /* ----- every English line the TV says is a clip made with ElevenLabs (AI voices; the Wikimedia recordings of the first
      versions were taken out on 2026-12-04: everything now comes from the school's own account) -----
      A whole sentence is never glued together from single-word clips (that loses the weak forms and the linking:
@@ -368,7 +369,7 @@
   /* While the TV itself is talking, ignore what the recogniser hears (prevents the
      speakers' own model answer from counting as the child's answer). */
   let quietUntil = 0;
-  TC.quiet = (on) => { quietUntil = on ? Infinity : performance.now() + 900; };
+  TC.quiet = (on) => { quietUntil = on ? Infinity : performance.now() + 900; if (on && TC.Toys && TC.Toys.hush) TC.Toys.hush(); };   // Ollie speaks: a toy's word stops
   TC.isQuiet = () => performance.now() < quietUntil;
 
   /* ---------------- microphone: level meter only (nothing is recorded or stored) ---------------- */

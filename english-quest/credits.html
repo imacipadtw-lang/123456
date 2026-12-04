@@ -31,6 +31,8 @@
 <p class="note">下面 <span id="aiN"></span> 個音檔都是用 ElevenLabs 文字轉語音產生的 <b>AI 語音</b>，不是真人錄音；模型：eleven_multilingual_v2；學校的 ElevenLabs Starter（付費）方案。Bella 和 Liam 各有全部的句子和單字（單字 <span id="elN"></span> 個、句子 <span id="sentN"></span> 個）；Jessica 和 Chris 各有第 3–4 關會用到的 85 個；Matilda 和 Brian 各有第 5–6 關會用到的 52 個（2026-12-04 產生，共用掉 6,038 點）。<code>node tools/need_audio.js</code> 回報缺 0 個，<code>node tools/need_audio.js --voices</code> 確認每種聲音都齊全。學校的 ElevenLabs 額度每月 20 日重新計算。</p>
 <p class="note">已做的檢查（都是程式做的；程式有它的限制，不能證明發音正確）：每個檔案的 SHA-1 記在各自的清單（assets/audio/ 裡的 el-words.json、ai-sentences.json、m-words.json、m-sentences.json、v-f2.json、v-m2.json、v-f3.json、v-m3.json），並用語音辨識程式（CMU PocketSphinx）檢查。<b>2026-12-04 新做的 282 個音檔</b>：Jessica 85 個裡 80 個辨識成它自己那一句，Chris 85 個裡 84 個，Matilda 52 個裡 51 個，Brian 52 個裡 51 個；Bella 和 Liam 新增的 look、stand、sit、raise 各 4 個裡各 3 個。程式沒辨識成功的 10 個都是很短的字或句子（Jessica 的 It's a book.、Book.、Look.、Sit.、Stand.；Chris 的 Hi!；Matilda 的 Hurry up!；Brian 的 Hurt.；Bella 的 Sit.；Liam 的 Look.）；同一天另外用 ElevenLabs 自己的語音轉文字（Scribe v1）把這 10 個再聽一次，十個都聽成正確的字。兩種檢查都是程式，不是人的耳朵。</p>
 <p class="note">Bella 和 Liam 原有音檔的檢查（2026-11-21）：Bella 句子 80 個裡 78 個辨識成它自己那一句，沒通過的是 What is it?（程式聽成 what is；錄了三個版本結果都一樣，是辨識程式的限制）和 Bow!（只有一個很短的字）；單字要再確認的是 done、eat、in、please、six、yes（yes 被聽成 yeah），lunchbox 不在辨識程式的字典裡，無法用程式檢查。Bow! 有兩種唸法，這裡要和 now 押韻（敬禮）：用同一個辨識程式做最小對比測試，它替這個音檔選的是 now 的母音。Liam 句子 80 個裡 79 個通過，沒通過的是 What do we do?（他說得很快，放慢到 85% 就聽得出來）；單字要再確認的是 fun、light。2026-12-01 另外用 ElevenLabs 自己的語音轉文字再確認了 Bella 的 Yes!、What is it? 和 Liam 的 What do we do?，三個都聽成正確的句子。</p>
+<p class="note" id="toy"><b>點東西會說出英文單字</b>（2026-12-04 老師：「點下去要出現英語發音還有英語單字」）：六關的場景和 START 畫面裡，小朋友點小玩具、場景裡的東西或飄浮的圖案，畫面會跳出那個東西的<b>英文單字（大字）和中文（小字）</b>，同時播放這個字的 <b>ElevenLabs AI 語音</b>（不是真人錄音；從不使用電腦語音）。共 80 個字（<code>js/toys.js</code> 的 WORDS 表）：<span id="toyNew"></span> 個是為這個功能新做的音檔（<code>assets/audio/toy/</code>，清單 <code>toy-words.json</code>；為了節省額度，每個字只做 Bella 或 Liam 其中一種聲音，兩人各半，2026-12-04 產生，約用掉 1,045 點），其他是遊戲本來就會說、Bella 和 Liam 都有的單字（fan、window、door …），播放時隨機選一種。<code>node tools/need_audio.js</code> 會檢查每個字都有音檔。</p>
+<p class="note">這些新音檔的檢查（都是程式做的，不是人的耳朵）：46 個單字用兩種語音辨識程式各聽一次——CMU PocketSphinx 46 個全部辨識成它自己的字，OpenAI Whisper（faster-whisper，small.en 模型）46 個也全部聽成正確的字；record 另外用 PocketSphinx 比對名詞 /ˈrɛkərd/ 和動詞兩種唸法，選的是名詞（唱片）。16 個字母（第 4 關背景的 A C D E F H J K M O Q R T V X Y）：單獨一個字母，PocketSphinx 判斷不準，所以改用 Whisper；告訴 Whisper「這是英文字母」時，16 個全部聽成正確的字母；不給提示時 Q、O、Y 會被寫成同音的 Cue、Oh、Why，X 被聽成 Yes，V 被聽成 fee，M、T 被聽成 and…、Tea?——單獨一個字母對辨識程式本來就難，<b>請老師親耳聽一次第 4 關的字母</b>。切開以前的整段錄音，Whisper 逐字聽成「A D F J M Q T X」和「C E H K O R V Y」。Bella 的 M 和 T 第一次切出來太短（約 0.15 秒），已重新產生（用 “Em.”、“Tee.” 讓它唸完整），Liam 的 V 重做的那一版被聽成 They，所以保留原本的 V。</p>
 <p class="note">使用條款（2026-12-04 查 ElevenLabs 說明中心 <a href="https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform" target="_blank" rel="noopener">Can I publish the content I generate on the platform?</a>）：付費方案期間產生的內容可以公開使用，也可以用於商業用途；免費方案產生的內容不能商用，分享時要標示 ElevenLabs。這裡的語音都是用學校的付費 Starter 方案產生的。條款可能更新，請以 ElevenLabs 網站上的現行條款為準。本頁仍標明這些是 ElevenLabs AI 語音。</p>
 <table><thead><tr><th>句子</th><th>聽</th><th>聲音</th><th>模型</th><th>產生時間</th><th>下載時間</th></tr></thead><tbody id="airows"></tbody></table>
 
@@ -55,6 +57,7 @@
 <script src="assets/audio/v-m2.js"></script>
 <script src="assets/audio/v-f3.js"></script>
 <script src="assets/audio/v-m3.js"></script>
+<script src="assets/audio/toy-words.js"></script>
 <script>
   const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const AI = Object.assign({}, window.TC_EL_AUDIO || {}, window.TC_AI_AUDIO || {}), airows = document.getElementById("airows");
@@ -63,6 +66,9 @@
   for (const [k, v] of Object.entries(AI2)) AI["m:" + k] = v;
   // the four more voices (2026-12-04): each lists the lines of its two gates
   for (const n of ["F2", "M2", "F3", "M3"]) for (const [k, v] of Object.entries(window["TC_V_" + n] || {})) AI[n + ":" + k] = v;
+  // the words the toys and scene things say when tapped (2026-12-04): each in ONE voice
+  const TOYW = window.TC_TOY_WORDS || {}; for (const [k, v] of Object.entries(TOYW)) AI["toy:" + k] = v;
+  { const n = document.getElementById("toyNew"); if (n) n.textContent = Object.keys(TOYW).length; }
   document.getElementById("aiN").textContent = Object.keys(AI).length;
   document.getElementById("elN").textContent = Object.keys(window.TC_EL_AUDIO || {}).length; document.getElementById("sentN").textContent = Object.keys(window.TC_AI_AUDIO || {}).length;
   Object.values(AI).forEach((a) => airows.insertAdjacentHTML("beforeend", `<tr><td><b>${esc(a.text)}</b></td><td><button class="play" data-f="${esc(a.file)}">▶</button></td><td>${esc(a.voice)}</td><td>${esc(a.model)}</td><td>${esc(a.generated)}</td><td>${esc(a.downloaded)}</td></tr>`));

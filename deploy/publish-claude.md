@@ -19,8 +19,10 @@ Only Bella's clips are published file by file. The five other voices (Liam under
 Brian under `assets/audio/v/`, since 2026-12-04) would pass the 512-file limit, so for the backup their clips travel inside two
 packed lists: `python3 tools/pack_voice.py --packed <scratchpad>/voice-m.js --packed-x <scratchpad>/voice-x.js`, then
 `python3 deploy/claude_files.py --packed-m <scratchpad>/voice-m.js --packed-x <scratchpad>/voice-x.js` prints the `files` map
-(202 files on 2026-12-04; `downloads/` is left out) with `assets/audio/voice-m.js` and `assets/audio/voice-x.js` pointing at the packed files. Never publish
-`assets/audio/m/…`, `assets/audio/v/…`, or the `.json` manifests of those voices there. Files removed since the last publish go in as
+(202 files on 2026-12-04; `downloads/` is left out) with `assets/audio/voice-m.js` and `assets/audio/voice-x.js` pointing at the packed files. The words the toys say when tapped (62 clips under `assets/audio/toy/`, since
+2026-12-04) travel the same way: add `--packed-toy <scratchpad>/toy-voice.js` to both commands, so `assets/audio/toy-voice.js` points at
+the packed file (`toy-words.js` goes up for `credits.html`; `toy-words.json` and `assets/audio/toy/` do not). Never publish
+`assets/audio/m/…`, `assets/audio/v/…`, `assets/audio/toy/…`, or the `.json` manifests of those voices there. Files removed since the last publish go in as
 `null` (the 203 Wikimedia recordings with `credits.js` / `credits.json` on 2026-12-04; one publish sends at most 255 files). The launcher
 `deploy/claude-launch.html` shows the same one-screen home as `index.html`: the six gates round the 3D campus. Publish only what changed since the last publish
 (`git diff --name-only <last published commit> HEAD -- english-quest`); if another session published in between, list

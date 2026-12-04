@@ -1,0 +1,139 @@
+/* The words of the tapped things (the teacher, 2026-12-04: 「點下去要出現英語發音還有英語單字」).
+   In every gate a finger taps, on the START screen, every floating picture and every toy, and, after START, every toy
+   and every scene thing (gate 3: the hoop and the pennant). After each tap the test checks:
+     - the word label (.toy-fx.word) shows the expected English word (and its Chinese), inside the screen;
+     - the expected word was said, and the sound that played is that word's ElevenLabs clip (toy-voice.js, or el-words /
+       voice-m) — and the page never started a computer voice (speechSynthesis).
+   The expected word of each scene thing is written here again on purpose (not read from js/toys.js), so a wrong
+   mapping in toys.js shows up.
+   usage: node tools/tests/toy-words.js <baseUrl of english-quest> [dir with the classroom files]
+          GATES=1,6 in front to choose; SHOTS=<dir> to save a screenshot after one tap per gate. */
+const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
+const base = process.argv[2] || "http://localhost:8767", dir = process.argv[3] ? path.resolve(process.argv[3]) : "";
+const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), shots = process.env.SHOTS || "";
+// [selector, expected clip key | function(element description) → key]
+const SCENE = {
+  1: [[".rq .fan", "fan", "fan"], [".rq .bellw", "bell", "bell"], [".rq .siren", "siren", "siren"], [".rq .clk", "clock", "clock"], [".rq .win", "window", "win"], [".rq .desk", "desk", "desk"], [".rq .doorbg", "door", "door"], [".rq .ceil .lamp", "light", "lamp"]],
+  2: [[".tk .cannon", "confetti", "cannon"], [".tk .mic", "microphone", "mic"], [".tk .mug", "cup", "mug"], [".tk .onair", "on air", "onair"], [".tk .gsign", "guest", "gsign"], [".tk .cur", "curtain", "cur"], [".tk .aud .p", "audience", "crowd"], [".tk .bug", "tv", "bug"]],
+  3: [],
+  4: [[".g4 .bgl", (d) => "letter " + d.text.toLowerCase(), "letter"]],
+  5: [[".g5 .spk", "speaker", "speaker"], [".g5 .decks", "turntable", "decks"], [".g5 .ballw .ball", "disco ball", "mirror"], [".g5 .eq i", "music", "striker"]],
+  6: [[".g6>img.prop", (d) => ({ "st-apple": "apple", "st-snack": "cookie" })[d.alt], "bite"], [".g6 .idle-cast", (d) => ({ "st-rooster": "rooster", "st-girl": "girl", "st-boy": "boy" })[d.alt], "cast"], [".g6 .g6-rib", "ribbon", "ribbon"]]
+};
+const TOY = { globe: "globe", bball: "basketball", beach: "beach ball", balloon: "balloon", star: "star", gift: "gift", drum: "drum", button: "button" };
+const START_PIC = { "rq-bell": "bell", "rq-heart": "heart", "rq-lunchbox": "lunchbox", "rq-bandage": "bandage", star: "star", trophy: "trophy", "rq-desk": "desk", "rq-tap": "faucet",
+  "talk-welcome": "thank you", "talk-bye": "goodbye", "talk-mic": "microphone", "talk-ready": "ready", "talk-tv": "tv", "talk-basketball": "basketball", "talk-mug": "cup",
+  "talk-morning": "good morning", "talk-okay": "okay", "talk-good": "good", "talk-chair": "chair", "tpr-soap": "soap", "tpr-brush": "toothbrush", "tpr-mask": "mask", "tpr-juice": "juice", "tpr-cloth": "cloth",
+  "p-water": "water", "p-light": "light", "p-book": "book", "p-drink": "drink", "p-brush": "toothbrush", "p-lunchbox": "lunchbox", "p-fan": "fan", "p-window": "window",
+  "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-wash": "wash", "chant-brush": "brush", "chant-run": "run",
+  "st-rooster": "rooster", "st-clock": "clock", "st-teddy": "teddy bear", "st-moon": "moon", "st-boy": "boy", "st-girl": "girl", "st-bus": "school bus" };
+const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "三年級教室-第3關", 4: "四年級教室-第4關", 5: "一年級教室-第5關", 6: "二年級教室-第6關" };
+
+(async () => {
+  const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }); let fail = 0, total = 0;
+  const words = new Set();
+  for (const g of gates) {
+    let url = `${base}/station.html?gate=${g}&lv=2`;
+    if (dir) { const f = fs.readdirSync(dir).find((n) => n.startsWith(ROOM[g]) && n.endsWith(".html")) || fs.readdirSync(dir).find((n) => new RegExp("gate-?0?" + g + "\\b|第" + g + "關").test(n) && n.endsWith(".html")); if (!f) { console.log(`FAIL gate ${g}: no classroom file in ${dir}`); fail++; continue; } url = "file://" + encodeURI(path.join(dir, f)); }
+    const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, hasTouch: true, offline: !!dir }), p = await ctx.newPage(), errs = [];
+    p.on("pageerror", (e) => errs.push(e.message));
+    await p.addInitScript(() => {
+      window.__tts = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+      try { Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices: () => [], cancel() {}, pause() {}, resume() {}, speak(u) { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 50); } } }); } catch (e) {}
+      window.__played = []; const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () { window.__played.push(String(this.currentSrc || this.src)); return play.apply(this, arguments); };
+    });
+    await p.goto(url); await p.waitForTimeout(2500);
+    const bad = [], seen = [], byCode = [];
+    const quietWait = async () => { for (let i = 0; i < 40; i++) { if (!(await p.evaluate(() => TC.isQuiet && TC.isQuiet()))) return; await p.waitForTimeout(250); } };
+    /** tap a point, then check that `key` was shown and said with its own clip */
+    async function check(x, y, key, what, story, again) {
+      if (!again) total++; await quietWait();
+      const before = await p.evaluate(() => ({ said: TC.Toys.said.length, played: window.__played.length }));
+      if (story) await p.evaluate(([sel, i, name]) => TC.Toys.act(name, document.querySelectorAll(sel)[i]), story);
+      else { if (Array.isArray(x)) { const q = await pointNow(...x); if (!q) { total--; return null; } [x, y] = q; } await p.touchscreen.tap(x, y); }
+      await p.waitForTimeout(450);
+      const r = await p.evaluate(([before, key]) => {
+        const lab = [...document.querySelectorAll(".toy-fx.word")].pop(), rr = lab && lab.getBoundingClientRect();
+        const said = TC.Toys.said.slice(before.said).map((s) => s.key), played = window.__played.slice(before.played);
+        const TV = window.TC_TOY_VOICE || {}, E = window.TC_EL_AUDIO || {}, M = window.TC_VOICE_M || {};
+        const files = [TV[key] && TV[key][0], E[key] && E[key].file, M[key]].filter(Boolean).map((f) => (window.TC_AUDIO_DATA && window.TC_AUDIO_DATA[f]) || f);
+        const ownClip = played.some((s) => files.some((f) => (/^data:/.test(f) ? s === f : s.endsWith(f))));
+        return { text: lab ? lab.querySelector("b").textContent : "", zh: lab ? lab.querySelector("small").textContent : "", want: (TC.Toys.words[key] || [])[0], spk: !!lab && lab.classList.contains("spk"),
+          inside: !!rr && rr.left >= 0 && rr.top >= 0 && rr.right <= innerWidth && rr.bottom <= innerHeight, said, ownClip, played: played.map((s) => s.slice(0, 60)) };
+      }, [before, key]);
+      const ok = r.text === r.want && !!r.want && r.zh && r.inside && r.spk && r.said.includes(key) && r.ownClip;
+      // a bobbing toy drifted in front of the thing just as the finger landed (the toy in front rightly takes the tap): once more
+      if (!ok && !again && r.said.length && r.said.every((k) => k !== key && Object.values(TOY).includes(k))) { await p.waitForTimeout(1200); return check(x, y, key, what, story, true); }
+      if (!ok) bad.push(`${what} → want "${key}": label "${r.text}" ${r.zh}${r.inside ? "" : " (OFF SCREEN)"}${r.spk ? "" : " (no 🔊)"}, said [${r.said}], own clip ${r.ownClip ? "yes" : "NO"} ${r.played.join(" ")}`);
+      else { seen.push(key); words.add(key); }
+      await p.waitForTimeout(800);   // the same word twice within 0.7 s is not repeated
+      return ok;
+    }
+    /** the free middle of an element (where the finger reaches it, not a button, the teacher bar or a toy) */
+    const targets = (sel, only) => p.evaluate(([sel, only]) => [...document.querySelectorAll(sel)].map((n, i) => {
+      if (only != null && i !== only) return null;
+      const r = n.getBoundingClientRect(), cs = getComputedStyle(n); if (!r.width || !r.height || +cs.opacity === 0 || cs.visibility === "hidden" || cs.display === "none") return null;
+      // the equaliser bars bounce (their top moves): tap them low, where a bar always is
+      for (const [u, v] of (/\.eq i$/.test(sel) ? [[0.5, 0.9], [0.5, 0.8]] : [[0.5, 0.5], [0.5, 0.35], [0.5, 0.65], [0.35, 0.5], [0.65, 0.5]])) {
+        const x = r.left + r.width * u, y = r.top + r.height * v; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) continue;
+        const top = document.elementFromPoint(x, y);
+        if (!top || top.closest("#toyLayer,#toyFx,button,a,[role=button],.pick-btn,.abc-btn,#talk,#hud,.overlay,.sc-ov,.settings,.pz,.g4 .cards .slot")) continue;
+        if (!n.contains(top) && cs.pointerEvents !== "none") continue;   // something else lies on it here (it moves, or a part of the scene covers it)
+        // the START button pulses and the pictures drift: a picture next to a button may be under it a moment later
+        if (sel === "#scan .floaty img" && [...document.querySelectorAll("#scan button,#scan a,#lvSw button,.home-link")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left - 70 && x <= q.right + 70 && y >= q.top - 70 && y <= q.bottom + 70; })) continue;
+        if (sel === ".g4 .bgl" && [...document.querySelectorAll(".g4 .mon,.g4 .cards,.g4 .fin")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom; })) continue;   // behind the monster: not reachable
+        return { i, x, y, text: (n.textContent || "").trim(), alt: n.alt || "", cls: n.className && n.className.baseVal != null ? n.className.baseVal : String(n.className) };
+      }
+      return null;
+    }).filter(Boolean), [sel, only]);
+    // the pictures drift and the toys bob: where is it NOW (right before the finger lands)?
+    const pointNow = async (sel, i) => { const t = (await targets(sel, i))[0]; return t ? [t.x, t.y] : null; };
+    const toyTargets = (when) => p.evaluate((when) => [...document.querySelectorAll(`#toyLayer .toy[data-when="${when}"]`)].map((t, i) => ({ t, i })).filter(({ t }) => !t.classList.contains("off") && +getComputedStyle(t).opacity > 0.5).map(({ t, i }) => ({ i, kind: t.dataset.toy })), when);
+    const toyNow = (when, i) => p.evaluate(([when, i]) => { const t = document.querySelectorAll(`#toyLayer .toy[data-when="${when}"]`)[i]; if (!t || t.classList.contains("off")) return null; const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, top = document.elementFromPoint(x, y); return top && t.contains(top) ? [x, y] : null; }, [when, i]);
+
+    // 1. the START screen: the floating pictures and the toys
+    const pics = await targets("#scan .floaty img"); let nPic = 0;
+    for (const d of pics) { const k = START_PIC[d.alt]; if (!k) continue; if (await check(["#scan .floaty img", d.i], 0, k, `START picture ${d.alt}`)) nPic++; }
+    for (const t of await toyTargets("start")) { const q = await toyNow("start", t.i); if (q) await check(q[0], q[1], TOY[t.kind], `START toy ${t.kind}`); }
+    if (shots) fs.mkdirSync(shots, { recursive: true });
+    // 2. START, then the scene things and the toys of the game
+    await p.touchscreen.tap(...(await p.evaluate(() => { const r = document.querySelector("#startBtn").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })));
+    await p.waitForTimeout(3500);
+    let shot = false;
+    if (g === 3) {
+      const pts = await p.evaluate(() => { const s = document.querySelector("#stage .tpr svg.bg"), m = s && s.getScreenCTM(); if (!m) return null; const P = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; return { hoop: P(1421, 262), flag: P(400, 280) }; });
+      if (!pts) bad.push("gate 3: no gym picture"); else { await check(...pts.flag, "flag", "gym pennant"); await p.waitForTimeout(400); await check(...pts.hoop, "hoop", "gym hoop"); }
+      if (shots) { await p.screenshot({ path: path.join(shots, `toy-word-gate${g}.png`) }); shot = true; }
+      await p.waitForTimeout(2600);
+    }
+    for (const [sel, want, story] of SCENE[g]) {
+      const ts = await targets(sel);
+      if (!ts.length) {   // e.g. the audience under the teacher bar, the ribbon while the book is closed: the same story and word, started by code
+        const d = await p.evaluate((sel) => { const n = document.querySelector(sel); return n && { text: (n.textContent || "").trim(), alt: n.alt || "" }; }, sel);
+        if (!d) { bad.push(`${sel}: not on the screen`); continue; }
+        const key = typeof want === "function" ? want(d) : want; await check(0, 0, key, `${sel} (no finger can reach it now: started by TC.Toys.act)`, [sel, 0, story]); byCode.push(sel); continue;
+      }
+      for (const d of ts.slice(0, sel === ".g4 .bgl" ? 6 : 3)) {
+        const key = typeof want === "function" ? want(d) : want; if (!key) continue;
+        await check([sel, d.i], 0, key, `${sel}${d.alt ? " " + d.alt : d.text && d.text.length < 3 ? ' "' + d.text + '"' : ""}`);
+        if (shots && !shot) { await p.screenshot({ path: path.join(shots, `toy-word-gate${g}.png`) }); shot = true; }
+      }
+    }
+    if (g === 4) {   // a tap on the monster (in front of the background letters) must not flip a letter or show a word
+      total++; await quietWait(); await p.waitForTimeout(2500);
+      const m = await p.evaluate(() => { const r = document.querySelector(".g4 .mon").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.4, said: TC.Toys.said.length, labels: document.querySelectorAll(".toy-fx.word").length }; });
+      await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(450);
+      const a = await p.evaluate(() => ({ said: TC.Toys.said.length, labels: document.querySelectorAll(".toy-fx.word").length }));
+      if (a.said !== m.said || a.labels > m.labels) bad.push(`a tap on the monster showed or said a word (said ${m.said}→${a.said}, labels ${m.labels}→${a.labels})`); else seen.push("(monster: no word)");
+    }
+    for (const t of await toyTargets("play")) { if (g === 3 && t.kind === "bball") continue; await quietWait(); const q = await toyNow("play", t.i); if (q) await check(q[0], q[1], TOY[t.kind], `toy ${t.kind}`); }
+    const tts = await p.evaluate(() => window.__tts);
+    if (tts.length) bad.push("computer voice: " + tts.slice(0, 3).join(" / "));
+    if (errs.length) bad.push("page errors: " + errs.slice(0, 3).join(" / "));
+    console.log(`${bad.length ? "FAIL" : "PASS"} gate ${g}${dir ? " (classroom file)" : ""}: ${seen.length} taps shown + said with their own clip (${nPic} START pictures)${byCode.length ? `; started by code, not reachable by a finger at that moment: ${byCode.join(", ")}` : ""}${bad.length ? "\n   - " + bad.join("\n   - ") : ""}`);
+    fail += bad.length ? 1 : 0; await ctx.close();
+  }
+  console.log(`${fail ? "FAIL" : "PASS"} ${total} taps, ${words.size} different words: ${[...words].sort().join(", ")}`);
+  await b.close(); process.exit(fail ? 1 : 0);
+})();

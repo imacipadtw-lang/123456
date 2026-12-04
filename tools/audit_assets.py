@@ -13,9 +13,9 @@ import json, re, sys, pathlib, collections
 APP = pathlib.Path(__file__).resolve().parent.parent / "english-quest"; AUD = APP / "assets/audio"
 bad = []
 man, kinds = {}, collections.Counter()
-for name in ("el-words", "ai-sentences", "m-words", "m-sentences", "v-f2", "v-m2", "v-f3", "v-m3"):
+for name in ("el-words", "ai-sentences", "m-words", "m-sentences", "v-f2", "v-m2", "v-f3", "v-m3", "toy-words"):
     if not (AUD / (name + ".json")).exists():
-        if name.startswith("v-"): continue
+        if name.startswith(("v-", "toy-")): continue
         bad.append(name + ".json is missing"); continue
     for key, e in json.loads((AUD / (name + ".json")).read_text(encoding="utf-8")).items():
         man[e["file"]] = name

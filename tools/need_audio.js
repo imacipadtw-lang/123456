@@ -2,6 +2,8 @@
    ElevenLabs (words → assets/audio/el-words, sentences → assets/audio/ai-sentences).
    Sources: js/content.js (all gates) + literal strings in TC.speak("...") / TC.teacherLine("...") calls and the
    teacher: "..." lines of TC.ask() in the game files.
+   Also the words the toys and scene things say when tapped (the WORDS table of js/toys.js): each must have a clip in
+   assets/audio/toy-voice.js, or in both full voices (el-words + voice-m).
    usage: node tools/need_audio.js [--json]     (writes tools/el-need.json with --json)
           node tools/need_audio.js --gates=3,4 --keys   the clip keys those gates can speak (their own lines + the lines every
                                                         gate shares) — what a voice that speaks in those gates must have */
@@ -46,6 +48,17 @@ for (const f of ["js/station.js", "js/control.js", "js/core.js", "js/puzzles.js"
 }
 // the opening show (opening.html) speaks its own short lines: say: "Six! Games!"
 if (!ONLY.length) { const src = fs.readFileSync(path.join(R, "opening.html"), "utf8"), re = /\bsay:\s*"([^"]+)"/g; let m; while ((m = re.exec(src))) add(m[1]); }
+// the words the toys and scene things say when tapped (2026-12-04): the WORDS table of js/toys.js, between /*WORDS*/ and /*END*/.
+// Each needs a clip in toy-voice.js (one voice, Bella or Liam) or — a word the game already says — in BOTH full voices.
+const TOYW = (() => { const s = fs.readFileSync(path.join(R, "js/toys.js"), "utf8"), m = s.match(/\/\*WORDS\*\/([\s\S]*?)\/\*END\*\//); if (!m) throw new Error("js/toys.js: no /*WORDS*/ … /*END*/ table"); return JSON.parse(m[1]); })();
+const toyCheck = () => {
+  for (const f of ["assets/audio/voice-m.js", "assets/audio/toy-voice.js"]) if (fs.existsSync(path.join(R, f))) eval(fs.readFileSync(path.join(R, f), "utf8"));
+  const TV = global.TC_TOY_VOICE || {}, M = global.TC_VOICE_M || {}, keys = Object.keys(TOYW);
+  const own = keys.filter((k) => TV[k]), both = keys.filter((k) => !TV[k] && TC_EL_AUDIO[k] && M[k]), miss = keys.filter((k) => !TV[k] && !(TC_EL_AUDIO[k] && M[k]));
+  const f = own.filter((k) => TV[k][1] === "f").length;
+  console.log(`toy words (js/toys.js): ${keys.length - miss.length} of ${keys.length} have a clip — ${own.length} in toy-voice.js (Bella ${f}, Liam ${own.length - f}), ${both.length} already said by the game in both voices${miss.length ? " — MISSING: " + miss.join(", ") : ""}`);
+  return { keys, own, both, miss };
+};
 // --voices: the four more voices (assets/audio/voice-x.js) must hold every clip their two gates can speak, so that no line
 // of those gates falls back to the first pair. Run as its own command: node tools/need_audio.js --voices
 if (process.argv.includes("--voices")) {
@@ -56,13 +69,15 @@ if (process.argv.includes("--voices")) {
     for (const v of vs) { const miss = keys.filter((k) => !((TC_VOICES[v] || {})[k])); bad += miss.length; console.log(`voice ${v} (gates ${gs}): ${keys.length - miss.length} of ${keys.length} clips${miss.length ? " — MISSING: " + miss.join(", ") : ""}`); }
   }
   const all = [...texts].map(norm), noM = all.filter((k) => !TC_VOICE_M[k]), noF = all.filter((k) => !have(k)); bad += noM.length + noF.length;
+  bad += toyCheck().miss.length;
   console.log(`voice f (everything): ${all.length - noF.length} of ${all.length}${noF.length ? " — MISSING: " + noF.join(", ") : ""}`); console.log(`voice m (everything): ${all.length - noM.length} of ${all.length}${noM.length ? " — MISSING: " + noM.join(", ") : ""}`);
   process.exit(bad ? 1 : 0);
 }
-if (process.argv.includes("--keys")) { console.log(JSON.stringify([...texts].map(norm))); process.exit(0); } // every clip key in use (for tools/prune_audio.js)
+if (process.argv.includes("--keys")) { const ks = [...texts].map(norm); if (!ONLY.length) Object.keys(TOYW).forEach((k) => ks.push(k)); console.log(JSON.stringify([...new Set(ks)])); process.exit(0); } // every clip key in use (for tools/prune_audio.js)
 const miss = [...texts].filter((t) => !have(norm(t))).sort();
 const words = miss.filter((t) => !/\s/.test(t)), sents = miss.filter((t) => /\s/.test(t));
 const chars = (a) => a.reduce((s, t) => s + t.length + 1, 0);
 if (process.argv.includes("--json")) fs.writeFileSync(path.join(__dirname, "el-need.json"), JSON.stringify({ words, sentences: sents }, null, 1));
 console.log(`texts ${texts.size} | already have audio ${texts.size - miss.length} | missing ${miss.length} (words ${words.length} ≈ ${chars(words)} chars, sentences ${sents.length} ≈ ${chars(sents)} chars; total ≈ ${chars(miss)} of the 30,003 monthly)`);
 console.log("WORDS:", words.join(" | ")); console.log("SENTENCES:\n" + sents.join("\n"));
+if (!ONLY.length && toyCheck().miss.length) process.exitCode = 1;

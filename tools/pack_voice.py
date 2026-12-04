@@ -15,6 +15,10 @@ described by v-f2.json, v-m2.json, v-f3.json, v-m3.json (the same clip keys). Th
 assets/audio/voice-x.js:  TC_VOICES = voice → clip key → file,  and TC_VOICE_GAIN = how loud each of the six voices is played
 so that they sound equally loud (from the mean level of each voice's clips, measured with ffmpeg).
     --packed-x FILE   the list of the four voices with every clip built in (publish FILE as assets/audio/voice-x.js)
+
+The words the toys and scene things say (2026-12-04): their clips live in assets/audio/toy/, described by toy-words.json
+(each word in ONE voice, Bella or Liam); the gate page loads assets/audio/toy-voice.js:  TC_TOY_VOICE = clip key → [file, voice].
+    --packed-toy FILE the same list with every clip built in (publish FILE as assets/audio/toy-voice.js)
 """
 import base64, json, pathlib, re, subprocess, sys
 
@@ -66,6 +70,21 @@ if "--packed-x" in sys.argv:
     packed = {v: {k: "data:audio/mpeg;base64," + base64.b64encode((AUD / f).read_bytes()).decode("ascii") for k, f in d.items()} for v, d in more.items()}
     out.write_text(head_x + "window.TC_VOICES = " + json.dumps(packed) + ";" + tail_x, encoding="utf-8")
     print("packed:", out, round(out.stat().st_size / 1e6, 2), "MB")
+# ---- the words the toys and the scene things say when a child taps them (2026-12-04) ----
+# toy-words.json (one voice per word, Bella or Liam) → assets/audio/toy-voice.js:  TC_TOY_VOICE = clip key → [file, "f" | "m"]
+TOY = AUD / "toy-words.json"
+if TOY.exists():
+    tm = json.loads(TOY.read_text(encoding="utf-8")); toy = {}
+    for k, e in tm.items():
+        assert (AUD / e["file"]).exists(), e["file"]
+        toy[k] = [e["file"], "m" if e.get("voiceId") == "TX3LPaxmHKxFdv7VOQHJ" else "f"]
+    head_t = "/* The words the toys and the scene things say when they are tapped (ElevenLabs text-to-speech — AI voices Bella and Liam,\n   not human recordings): clip key → [file, voice]. Made by tools/pack_voice.py from toy-words.json; do not edit by hand. */\n"
+    (AUD / "toy-voice.js").write_text(head_t + "window.TC_TOY_VOICE = " + json.dumps(toy, ensure_ascii=False, indent=0) + ";\n", encoding="utf-8")
+    print("toy-voice.js:", len(toy), "clips (f:", sum(v[1] == "f" for v in toy.values()), " m:", sum(v[1] == "m" for v in toy.values()), ")")
+    if "--packed-toy" in sys.argv:
+        out = pathlib.Path(sys.argv[sys.argv.index("--packed-toy") + 1])
+        out.write_text(head_t + "window.TC_TOY_VOICE = " + json.dumps({k: ["data:audio/mpeg;base64," + base64.b64encode((AUD / f).read_bytes()).decode("ascii"), v] for k, (f, v) in toy.items()}) + ";\n", encoding="utf-8")
+        print("packed:", out, round(out.stat().st_size / 1e6, 2), "MB")
 if "--packed" in sys.argv:
     out = pathlib.Path(sys.argv[sys.argv.index("--packed") + 1])
     packed = {k: "data:audio/mpeg;base64," + base64.b64encode((AUD / f).read_bytes()).decode("ascii") for k, f in voice.items()}

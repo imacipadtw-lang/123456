@@ -71,6 +71,12 @@ if VOICE_M.exists():
     var, man = manifest("assets/audio/voice-m.js")
     for k, f in man.items(): sounds[f] = data_uri("assets/audio/" + f, "audio/mpeg")
     small["assets/audio/voice-m.js"] = "window." + var + " = " + json.dumps(man, ensure_ascii=False) + ";"
+# the words the toys say when they are tapped (toy-voice.js: clip key → [file, voice]) — every file has every toy
+TOY_VOICE = APP / "assets/audio/toy-voice.js"
+if TOY_VOICE.exists():
+    var, man = manifest("assets/audio/toy-voice.js")
+    for k, (f, v) in man.items(): sounds[f] = data_uri("assets/audio/" + f, "audio/mpeg")
+    small["assets/audio/toy-voice.js"] = "window." + var + " = " + json.dumps(man, ensure_ascii=False) + ";"
 # the four more voices (voice-x.js: voice → clip key → file, and the loudness gains): a gate file carries only its own pair
 VOICE_X = APP / "assets/audio/voice-x.js"; more, gains = {}, {}
 if VOICE_X.exists():

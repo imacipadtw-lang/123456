@@ -15,11 +15,15 @@
       A gold ring pulses under a toy, it hops now and then, and a tapping hand stands beside it.  In the gym (Ollie Says)
       the basketball flies into the 3D hoop and the baskets are counted.
 
+   3. WORDS (the teacher, 2026-12-04: 「點下去要出現英語發音還有英語單字」): every tap shows the English word of the thing —
+      English big, Chinese small — and plays its clip, one of the school's ElevenLabs AI voices (Bella or Liam).
+
    Rules kept here:
    - a toy never takes a tap from the game: toys sit under the teacher bar, the HUD, the home badge and every overlay;
      a toy (or its hand) that would lie over a button (or over the main picture of the scene) hides itself; taps on scene
      things are only watched, never stopped;
-   - no speech at all (sound effects only, synthesised here) — nothing here can start a computer voice;
+   - the only thing ever spoken is the word of the tapped thing, from its ElevenLabs clip; a word with no clip is only shown —
+     nothing here can start a computer voice; the word waits while Ollie talks and stops when he starts;
    - no prize meaning: the basket counter is only for fun, it is not the gate's 10 / 20 / 30 points;
    - everything is drawn in this file (SVG / CSS); no picture or library is loaded, so the single-file classroom
      edition works with the network off;
@@ -133,6 +137,14 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
 .toy-fx.ring{border-radius:50%;border:.45vh solid #fff;box-sizing:border-box}
 .toy-fx.say{padding:.25em .75em;border-radius:1.2em;background:#fff;color:#14215a;font:800 min(3.4vh,2.4vw)/1.2 "Baloo 2","Fredoka",system-ui,sans-serif;white-space:nowrap;box-shadow:0 .4vh 0 rgba(0,0,40,.3),0 .8vh 1.6vh rgba(0,0,40,.3)}
 .toy-fx.clip{overflow:hidden}
+/* the word of the tapped thing: English big, Chinese small, a little speaker when it is heard */
+.toy-fx.word{display:flex;flex-direction:column;align-items:center;padding:.14em .62em .24em;border-radius:.55em;background:linear-gradient(#fff,#eaf0ff);color:#14215a;
+  font:700 min(6vh,4.2vw)/1.04 "Fredoka","Baloo 2",system-ui,sans-serif;white-space:nowrap;border:.32vh solid #ffd23d;transform-origin:50% 100%;
+  box-shadow:0 .5vh 0 rgba(0,0,40,.28),0 1vh 2.2vh rgba(0,0,40,.35)}
+.toy-fx.word b{font-weight:700;letter-spacing:.01em}
+.toy-fx.word.spk b::before{content:"";display:inline-block;width:.5em;height:.5em;margin:0 .22em .06em 0;vertical-align:middle;
+  background:${svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#3a6df0"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="#3a6df0" stroke-width="2.2" stroke-linecap="round"/></svg>`)} center/contain no-repeat}
+.toy-fx.word small{font:700 .4em/1.3 system-ui,"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;color:#56608c;margin-top:.08em}
 .toy-fx.beam{border-radius:50%;background:conic-gradient(from 0deg,rgba(255,40,70,0) 0deg,rgba(255,40,70,.5) 16deg,rgba(255,40,70,0) 34deg,rgba(255,40,70,0) 180deg,rgba(70,140,255,.5) 196deg,rgba(70,140,255,0) 214deg)}
 .toy-fx.dark{background:radial-gradient(ellipse at 50% 30%,rgba(20,26,80,.8),rgba(4,6,26,.9))}
 .toy-fx.dark i{position:absolute;width:2vh;height:2vh;margin:-1vh;background:${svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 2 2"><path d="M0 -1 L.25 -.25 L1 0 L.25 .25 L0 1 L-.25 .25 L-1 0 L-.25 -.25Z" fill="#fff6c0"/></svg>`)} center/contain no-repeat;animation:toyTw .5s ease-in-out infinite alternate}
@@ -262,6 +274,116 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     if (T.count % 8 === 0) { sfx("sparkle"); toys.forEach((t, i) => later(i * 110, () => t.isConnected && !t.classList.contains("off") && !t._busy && MOVES.jump(t))); try { TC.confetti && TC.confetti(40); } catch (e) {} }
   }
 
+  /* ---------- 3. the word of the tapped thing: shown (English big, Chinese small) and said by its clip ---------- */
+  // clip key → [English as shown, Chinese]. Every key has a clip: in toy-voice.js (each word in ONE voice, Bella or Liam), or —
+  // the words the game already says — in both full voices (el-words + voice-m). tools/need_audio.js reads this table between
+  // the two markers and checks that every key has its clip.
+  const WORDS = /*WORDS*/{
+    "globe": ["globe", "地球儀"], "basketball": ["basketball", "籃球"], "beach ball": ["beach ball", "海灘球"], "balloon": ["balloon", "氣球"],
+    "star": ["star", "星星"], "gift": ["gift", "禮物"], "drum": ["drum", "鼓"], "button": ["button", "按鈕"],
+    "fan": ["fan", "電風扇"], "bell": ["bell", "鈴"], "siren": ["siren", "警報器"], "clock": ["clock", "時鐘"], "window": ["window", "窗戶"],
+    "desk": ["desk", "書桌"], "door": ["door", "門"], "light": ["light", "燈"],
+    "confetti": ["confetti", "彩色紙花"], "microphone": ["microphone", "麥克風"], "cup": ["cup", "杯子"], "on air": ["on air", "直播中"],
+    "guest": ["guest", "貴賓"], "curtain": ["curtain", "布幕"], "audience": ["audience", "觀眾"], "tv": ["TV", "電視"],
+    "hoop": ["hoop", "籃框"], "flag": ["flag", "旗子"],
+    "letter a": ["A a", "字母"], "letter c": ["C c", "字母"], "letter d": ["D d", "字母"], "letter e": ["E e", "字母"], "letter f": ["F f", "字母"],
+    "letter h": ["H h", "字母"], "letter j": ["J j", "字母"], "letter k": ["K k", "字母"], "letter m": ["M m", "字母"], "letter o": ["O o", "字母"],
+    "letter q": ["Q q", "字母"], "letter r": ["R r", "字母"], "letter t": ["T t", "字母"], "letter v": ["V v", "字母"], "letter x": ["X x", "字母"],
+    "letter y": ["Y y", "字母"],
+    "speaker": ["speaker", "喇叭"], "turntable": ["turntable", "唱盤"], "disco ball": ["disco ball", "鏡球"], "music": ["music", "音樂"],
+    "apple": ["apple", "蘋果"], "cookie": ["cookie", "餅乾"], "boy": ["boy", "男孩"], "girl": ["girl", "女孩"], "rooster": ["rooster", "公雞"],
+    "ribbon": ["ribbon", "緞帶"],
+    "heart": ["heart", "愛心"], "lunchbox": ["lunchbox", "便當盒"], "bandage": ["bandage", "OK繃"], "trophy": ["trophy", "獎盃"],
+    "faucet": ["faucet", "水龍頭"], "thank you": ["thank you", "謝謝"], "goodbye": ["goodbye", "再見"], "ready": ["ready", "準備好了"],
+    "good morning": ["good morning", "早安"], "okay": ["okay", "好的"], "good": ["good", "很好"], "chair": ["chair", "椅子"],
+    "soap": ["soap", "肥皂"], "toothbrush": ["toothbrush", "牙刷"], "mask": ["mask", "口罩"], "juice": ["juice", "果汁"], "cloth": ["cloth", "抹布"],
+    "water": ["water", "水"], "book": ["book", "書"], "drink": ["drink", "飲料"], "dj": ["DJ", "DJ"], "record": ["record", "唱片"],
+    "wash": ["wash", "洗"], "brush": ["brush", "刷"], "run": ["run", "跑"], "teddy bear": ["teddy bear", "泰迪熊"], "moon": ["moon", "月亮"],
+    "school bus": ["school bus", "校車"]
+  }/*END*/;
+  const TOY_WORD = { globe: "globe", bball: "basketball", beach: "beach ball", balloon: "balloon", star: "star", gift: "gift", drum: "drum", button: "button" };
+  // the pictures (TC.art names) that float on the START screen or jump out of the gift box → their word
+  const ART_WORD = { "rq-bell": "bell", "rq-heart": "heart", "rq-lunchbox": "lunchbox", "rq-bandage": "bandage", star: "star", trophy: "trophy", "rq-desk": "desk", "rq-tap": "faucet",
+    "talk-welcome": "thank you", "talk-bye": "goodbye", "talk-mic": "microphone", "talk-ready": "ready", "talk-tv": "tv", "talk-basketball": "basketball", "talk-mug": "cup",
+    "talk-morning": "good morning", "talk-okay": "okay", "talk-good": "good", "talk-chair": "chair",
+    "tpr-soap": "soap", "tpr-brush": "toothbrush", "tpr-mask": "mask", "tpr-juice": "juice", "tpr-cloth": "cloth",
+    "p-water": "water", "p-light": "light", "p-book": "book", "p-drink": "drink", "p-brush": "toothbrush", "p-lunchbox": "lunchbox", "p-fan": "fan", "p-window": "window",
+    "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-wash": "wash", "chant-brush": "brush", "chant-run": "run",
+    "st-rooster": "rooster", "st-clock": "clock", "st-teddy": "teddy bear", "st-moon": "moon", "st-boy": "boy", "st-girl": "girl", "st-bus": "school bus",
+    "st-apple": "apple", "st-snack": "cookie", mic: "microphone", gift: "gift" };
+  // the scene things (the stories of ACT below) → their word
+  const ACT_WORD = { fan: "fan", bell: "bell", siren: "siren", clock: "clock", win: "window", desk: "desk", door: "door", lamp: "light",
+    mug: "cup", mic: "microphone", onair: "on air", gsign: "guest", cur: "curtain", crowd: "audience", bug: "tv", cannon: "confetti",
+    speaker: "speaker", decks: "turntable", mirror: "disco ball", striker: "music", ribbon: "ribbon",
+    bite: (n) => (/snack/.test(n.alt || "") ? "cookie" : /apple/.test(n.alt || "") ? "apple" : ""),
+    cast: (n) => (/rooster/.test(n.alt || "") ? "rooster" : /girl/.test(n.alt || "") ? "girl" : /boy/.test(n.alt || "") ? "boy" : ""),
+    letter: (n) => { const c = (n.textContent || "").trim().toLowerCase(); return /^[a-z]$/.test(c) ? "letter " + c : ""; },
+    float: (n) => ART_WORD[n.alt] || "" };
+  const BELOW = { cast: 1, cur: 1, clock: 1 };   // these show their own bubble (or a cuckoo) above: their word goes below
+  // the main picture of the question in each gate: a word label never covers it (gate 4: the monster shows the letter to find)
+  const AVOID = { rescue: ".rq .card.show", talk: ".tk .tv", monster: ".g4 .mon,.g4 .cards", tpr: ".tpr .ring" };
+  // background things that answer by coordinates (pointer-events: none): a tap on these pictures in front never reaches them
+  const COVER = { monster: ".g4 .mon,.g4 .cards,.g4 .fin" };
+  const inSel = (sel, x, y) => !!sel && [...document.querySelectorAll(sel)].some((n) => { const r = shown(n); return r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  const wordOf = (act, n) => { const w = ACT_WORD[act]; try { return (typeof w === "function" ? w(n) : w) || ""; } catch (e) { return ""; } };
+  /** the clip of a word: [file, voice] — the toy words first, else Bella or Liam at random from the two full sets; never a computer voice */
+  function clipFor(key) {
+    const TV = window.TC_TOY_VOICE || {}; if (TV[key]) return TV[key];
+    const E = window.TC_EL_AUDIO || {}, M = window.TC_VOICE_M || {}, can = [];
+    if (E[key] && E[key].file) can.push([E[key].file, "f"]);
+    if (M[key]) can.push([M[key], "m"]);
+    return can.length ? pick(can) : null;
+  }
+  let wordAu = null, wordEl = null, wordT = 0, lastWord = "", lastAt = 0;
+  const auCache = {}, said = [];
+  /** stop the word that is playing (TC.quiet calls this the moment Ollie starts to speak) */
+  function hush() { clearTimeout(wordT); wordT = 0; if (wordAu) { try { wordAu.pause(); } catch (e) {} wordAu = null; } }
+  function playWord(key, tries) {
+    const c = clipFor(key); if (!c) return false;
+    if (TC.isQuiet && TC.isQuiet()) {    // Ollie is talking (or has only just stopped): wait for him — up to 2.5 s, then the word stays silent
+      if (tries < 10) wordT = setTimeout(() => playWord(key, tries + 1), 250);
+      return true;
+    }
+    hush();
+    const src = TC.fileSrc ? TC.fileSrc(c[0]) : "assets/audio/" + c[0], au = auCache[src] || (auCache[src] = new Audio(src));
+    try { au.currentTime = 0; } catch (e) {}
+    const vol = TC.cfg && TC.cfg.volume != null ? +TC.cfg.volume : 0.9;
+    au.volume = Math.max(0, Math.min(1, vol * (TC.voiceGain ? TC.voiceGain(c[1]) : 1)));
+    wordAu = au; au.onended = () => { if (wordAu === au) wordAu = null; };
+    said.push({ key, voice: c[1], at: Date.now() }); if (said.length > 40) said.shift();
+    try { const p = au.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    return true;
+  }
+  /** the label: English big, Chinese small — above the thing (or below it), kept inside the scene */
+  function showWord(key, r, below, heard) {
+    const w = WORDS[key]; if (!w) return null;
+    if (wordEl) wordEl.remove();
+    const d = el("div", "toy-fx word" + (heard ? " spk" : ""), `<b>${w[0]}</b><small>${w[1]}</small>`); fxLayer().append(d); wordEl = d;
+    const box = sceneBox(), W = d.offsetWidth, H = d.offsetHeight, gap = Math.max(6, innerHeight * 0.012), mx = 6 + W * 0.07;   // room for the pop-in (scale 1.12)
+    const top = Math.max(4, box.top + 2) + H * 0.13, bottom = Math.min(innerHeight - 4, (box.bottom || innerHeight) - 2);
+    const cx = (v) => Math.max(mx, Math.min(innerWidth - W - mx, v)), midY = r.top + r.height / 2 - H / 2;
+    const up = [cx(r.left + r.width / 2 - W / 2), r.top - gap - H], down = [cx(r.left + r.width / 2 - W / 2), r.bottom + gap];
+    const cand = (below ? [down, up] : [up, down]).concat([[r.left - gap - W, midY], [r.right + gap, midY]]);
+    const ok = (p) => p[0] >= mx && p[0] + W <= innerWidth - mx && p[1] >= top && p[1] + H <= bottom;
+    const keep = [...document.querySelectorAll(AVOID[curKey] || "#-none")].map(shown).filter(Boolean);
+    const free = (p) => !keep.some((k) => hit(k, { left: p[0], top: p[1], right: p[0] + W, bottom: p[1] + H }, 4));
+    let pos = cand.find((p) => ok(p) && free(p)) || cand.find(ok);
+    if (!pos) pos = [cx(r.left + r.width / 2 - W / 2), Math.max(top, Math.min(bottom - H, r.top + gap))];
+    d.style.left = pos[0] + "px"; d.style.top = pos[1] + "px";
+    const a = anim(d, [{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.12)", opacity: 1, offset: 0.08 }, { transform: "scale(1)", opacity: 1, offset: 0.14 },
+      { transform: "scale(1)", opacity: 1, offset: 0.86 }, { transform: "translateY(-12%) scale(.92)", opacity: 0 }], { duration: 2400, easing: "ease-out" });
+    if (a) a.onfinish = () => { d.remove(); if (wordEl === d) wordEl = null; }; else setTimeout(() => d.remove(), 2400);
+    return d;
+  }
+  /** show the word of a tapped thing and say it. `at` is the thing (an element) or a box {left, top, right, bottom, width, height} */
+  function sayWord(key, at, below) {
+    if (!key || !WORDS[key] || !at) return;
+    const now = Date.now(); if (key === lastWord && now - lastAt < 700) return; lastWord = key; lastAt = now;
+    let r = at.getBoundingClientRect ? at.getBoundingClientRect() : at;
+    if (r.height > innerHeight * 0.45 && at._tapAt) { const [x, y] = at._tapAt, s = innerHeight * 0.06; r = { left: x - s, right: x + s, top: y - s, bottom: y + s, width: 2 * s, height: 2 * s }; }
+    hush(); const heard = !!clipFor(key); showWord(key, r, below, heard); if (heard) playWord(key, 0);
+  }
+
   /* ---------- the toys' own tricks ---------- */
   const J = (t) => t.querySelector(".ty-j");
   const busy = (t, ms) => { t._busy = true; t.classList.add("busy"); later(ms, () => { t._busy = false; t.classList.remove("busy"); tidySoon(); }); };
@@ -272,7 +394,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
   function react(t) {
     if (t._busy) return;
     const [x, y] = centre(t), kind = t.dataset.toy;
-    bump(); roamHide();
+    bump(); roamHide(); sayWord(TOY_WORD[kind], t);
     if (SPECIAL[kind] && SPECIAL[kind](t, x, y)) return;
     MOVES.jump(t); sfx("pop"); burst(x, y, { n: 7 });
   }
@@ -324,14 +446,16 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
         burst(x, y - t.offsetHeight * 0.35, { n: 2, kind: "note", up: true, size: 1.1, reach: 0.8 }); }));
       return true;
     },
-    gift(t, x, y) {                       // something different jumps out of the box every time
+    gift(t, x, y) {                       // something different jumps out of the box every time — and says its word
       busy(t, 900); MOVES.jump(t); sfx("pop");
-      const names = TC.ART ? Object.keys(TC.ART).filter((n) => !/^(sit-|talk-|ollie|mystegg|gift|st-(wake|wash|clean|rest|hurt|bye|ground|crumbs))|-bg$/.test(n) && typeof TC.ART[n] === "function") : [];
-      let src = ""; if (names.length && TC.art) { try { src = TC.art(pick(names.slice(0, 48))); } catch (e) {} }
+      // only pictures whose word we can show and say (ART_WORD; the gift box itself is left out)
+      const names = TC.ART ? Object.keys(ART_WORD).filter((n) => n !== "gift" && typeof TC.ART[n] === "function" && WORDS[ART_WORD[n]]) : [];
+      let src = "", name = ""; if (names.length && TC.art) { try { name = pick(names); src = TC.art(name); } catch (e) {} }
       if (!src) { burst(x, y, { n: 12, kind: "heart", up: true }); return true; }
       const im = new Image(); im.src = src; im.className = "toy-fx pic"; im.draggable = false; fxLayer().append(im); const w = t.offsetWidth * 0.9;
       Object.assign(im.style, { width: w + "px", height: w + "px", left: x - w / 2 + "px", top: y - w / 2 + "px", objectFit: "contain" });
       const u = U(), sx = rnd(-10, 10) * u;
+      later(850, () => { const cx = x + sx * 0.55, cy = y - 16.3 * u; sayWord(ART_WORD[name], { left: cx - w / 2, right: cx + w / 2, top: cy - w / 2, bottom: cy + w / 2, width: w, height: w }); });
       end(im, anim(im, [{ transform: "translate(0,0) scale(.1) rotateY(0deg)", opacity: 1 }, { transform: `translate(${sx * 0.5}px,${-16 * u}px) scale(1.15) rotateY(360deg)`, opacity: 1, offset: 0.45 },
         { transform: `translate(${sx * 0.8}px,${-17 * u}px) scale(1) rotateY(720deg)`, opacity: 1, offset: 0.8 }, { transform: `translate(${sx}px,${-20 * u}px) scale(.6) rotateY(900deg)`, opacity: 0 }], { duration: 1700, easing: "ease-out" }));
       later(350, () => sfx("sparkle")); burst(x, y - t.offsetHeight * 0.2, { n: 10, up: true }); return true;
@@ -759,9 +883,10 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
   }
   function gymTap(x, y) {                // the gym: the hoop and the pennant
     const a = gymPt([HOOP.box[0], HOOP.box[1]]), b = gymPt([HOOP.box[2], HOOP.box[3]]);
-    if (a && x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]) { const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off")); if (ball && !ball._busy) { bump(); shoot(ball); } return true; }
+    const box = (p, q) => ({ left: p[0], top: p[1], right: q[0], bottom: q[1], width: q[0] - p[0], height: q[1] - p[1] });
+    if (a && x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]) { const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off")); if (ball && !ball._busy) { bump(); shoot(ball); sayWord("hoop", box(a, b)); } return true; }
     const c = gymPt([PENNANT[0], PENNANT[1]]), d = gymPt([PENNANT[2], PENNANT[3]]), s = gymSVG(), pen = s && s.querySelector('g[transform^="translate(300 236)"]');
-    if (c && pen && x >= c[0] && x <= d[0] && y >= c[1] && y <= d[1]) { const B = "translate(300px,236px) rotate(-4deg) ";
+    if (c && pen && x >= c[0] && x <= d[0] && y >= c[1] && y <= d[1]) { const B = "translate(300px,236px) rotate(-4deg) "; sayWord("flag", box(c, d));
       anim(pen, [{ transform: B }, { transform: B + "rotate(9deg) scaleX(.9)" }, { transform: B + "rotate(-7deg) scaleX(1.04)" }, { transform: B + "rotate(5deg) scaleX(.95)" }, { transform: B + "rotate(-3deg)" }, { transform: B }], { duration: 1000, easing: "ease-in-out" });
       sfx("whoosh"); bump(); burst(x, y, { n: 6, kind: "star", cols: ["#ffe066", "#fff"] }); return true; }
     return false;
@@ -771,18 +896,21 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     const playing = document.body.classList.contains("playing"), x = e.clientX, y = e.clientY;
     if (!sceneOK(e.target, playing)) return;      // the game's own buttons and cards: nothing extra
     if (playing && curKey === "tpr") { if (gymTap(x, y)) roamHide(); return; }
+    if (playing && inSel(COVER[curKey], x, y)) return;   // gate 4: a tap on the monster is not a tap on the letter behind it
     const b = sceneBest(x, y, playing); if (!b) return;
     const n = b.n; if ((n._toyUntil || 0) > Date.now()) return;
     try { TC.ac && TC.ac(); } catch (er) {}
+    const wk = wordOf(b.act, n); n._tapAt = [x, y];   // the word first: a letter turns into its other case during its story
     let ms = 700; try { ms = (ACT[b.act] || ACT.generic)(n, x, y) || 700; } catch (er) {}
     n._toyUntil = Date.now() + Math.min(ms, 3500); bump(); roamHide();
+    if (wk) sayWord(wk, n, BELOW[b.act]);
   }
 
   /* ---------- the hand that hops from one scene thing to the next ---------- */
   const seenAt = new WeakMap(); let roamGroup = 0;
   function roamTargets(playing) {
     const groups = [];
-    const okAt = (x, y) => { if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); return !!top && !top.closest("#toyLayer,#toyFx") && sceneOK(top, playing); };
+    const okAt = (x, y) => { if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; if (playing && inSel(COVER[curKey], x, y)) return false; const top = document.elementFromPoint(x, y); return !!top && !top.closest("#toyLayer,#toyFx") && sceneOK(top, playing); };
     if (playing && curKey === "tpr") {
       const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off") && !t._busy), h = gymPt([1421, 262]), p = gymPt([400, 280]);
       if (ball && h && okAt(h[0], h[1])) groups.push([{ n: gymSVG(), key: "hoop", x: h[0], y: h[1] }]);
@@ -829,7 +957,9 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
   setInterval(() => { if (layer && !document.hidden && Date.now() - lastTidy > 1400) tidy(); }, 1500);
   document.addEventListener("pointerdown", sceneTap, true);
 
-  TC.Toys = { mount, unmount, tidy, count: 0, get baskets() { return T.baskets; }, get key() { return curKey; }, act: (name, node) => { if (!ACT[name] || !node) return 0; roamHide(); const ms = ACT[name](node) || 700; node._toyUntil = Date.now() + Math.min(ms, 3500); return ms; } };
+  TC.Toys = { mount, unmount, tidy, hush, count: 0, get baskets() { return T.baskets; }, get key() { return curKey; },
+    act: (name, node) => { if (!ACT[name] || !node) return 0; roamHide(); const wk = wordOf(name, node); const ms = ACT[name](node) || 700; node._toyUntil = Date.now() + Math.min(ms, 3500); if (wk) sayWord(wk, node, BELOW[name]); return ms; },
+    words: WORDS, said, wordOf: (name, node) => wordOf(name, node) };   // words / said / wordOf: for tools/tests/toy-words.js
 
   /* start by itself as soon as the gate screen (station.js) is up — whether this file was loaded before or after it */
   function boot() {
