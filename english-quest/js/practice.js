@@ -82,6 +82,9 @@
     clean: [W("#7fd6a2"), r(38, 46, 44, 22, 6) + l(10, 78, 110, 78) + c(30, 40, 5) + c(92, 36, 6) + c(100, 52, 3) + spark(20, 62, 5)],
     tea: [W("#f39b54"), p("M34 48 H76 V64 q0 16 -21 16 q-21 0 -21 -16 Z") + p("M76 52 q14 0 12 11 q-2 7 -12 7") + p("M46 38 q-6 -8 0 -16") + p("M58 38 q-6 -8 0 -16")],
     hurry: [W("#f39b54"), run(62, 28)],
+    look: [W("#7fb0ea"), e(34, 48, 13, 16) + e(64, 48, 13, 16) + c(38, 50, 5, "f") + c(68, 50, 5, "f") + p("M22 28 q12 -8 24 0") + p("M52 28 q12 -8 24 0") + r(86, 30, 26, 34, 2) + p("M90 58 l7 -10 l5 6 l4 -4 l4 8") + c(104, 39, 2.5)],
+    star: [W("#f6c445"), p("M60 14 l11 24 l26 3 l-19 18 l5 26 l-23 -13 l-23 13 l5 -26 l-19 -18 l26 -3 Z") + c(52, 46, 1.6, "f") + c(68, 46, 1.6, "f") + p("M52 54 q8 8 16 0") + spark(102, 18, 5) + spark(18, 22, 4)],
+    thumb: [W("#7fd6a2"), p("M40 52 h14 v30 h-14 Z") + p("M54 54 q10 -8 12 -26 q10 -2 10 10 l-2 12 h14 q8 0 6 8 l-6 22 q-2 6 -10 6 h-24") + spark(100, 22, 5) + spark(24, 26, 4)],
     idea: [W("#f6c445"), bulb()],
     ear: [W("#b79af0"), p("M64 24 q24 0 24 26 q0 14 -12 22 q-7 5 -7 13 q0 9 -9 9") + p("M70 40 q8 2 6 12 q-2 6 -8 6") + p("M40 38 q-8 12 0 24") + p("M28 30 q-14 20 0 40")],
     gift: [W("#f59bb7"), r(30, 46, 60, 40, 3) + r(26, 34, 68, 13, 3) + l(60, 34, 60, 86) + p("M60 34 q-15 -18 -20 -4 q4 7 20 4") + p("M60 34 q15 -18 20 -4 q-4 7 -20 4")],
@@ -98,7 +101,10 @@
     late: "上課鐘響完了，你才跑到教室門口。", in: "你從外面回來，教室的門關著，你想進去。", restroom: "上課上到一半，你突然想上廁所。",
     water: "跑完步好渴，想去喝水。", lunchbox: "中午要吃飯了，你發現便當沒帶來。", hurt: "下課玩的時候跌倒了，膝蓋好痛。",
     morning: "早上一進教室，歐力跟大家打招呼。", good: "歐力關心你今天過得好不好。", yes: "要開始了，歐力問大家準備好了沒。",
-    okay: "你看起來不太舒服，歐力關心你。", welcome: "你幫歐力搬東西，歐力跟你說謝謝。", goodbye: "放學了，歐力跟大家說再見。",
+    okay: "你看起來不太舒服，歐力關心你。", great: "歐力又問你今天好不好，這次用另一個字回答。", sure: "歐力想去上廁所，問你可不可以。",
+    idea: "大家想不出辦法，你突然想到一個好主意！", help: "書掉了一地，同學幫你撿起來。", listening: "你上台說完故事，要謝謝大家。",
+    "3:look": "老師拿出一張圖，請大家看。", "3:clean": "吃完飯，桌子髒髒的。", "3:brush": "吃飽了，要把牙齒刷乾淨。",
+    welcome: "你幫歐力搬東西，歐力跟你說謝謝。", goodbye: "放學了，歐力跟大家說再見。",
     fun: "下課了，歐力約你去打籃球。", stand: "要上課了，大家站起來。", sit: "敬完禮，大家坐下。", bow: "站好了，向老師敬禮。",
     clap: "同學表演得很棒，大家給他拍拍手。", raise: "你知道答案，要先舉手。", down: "說完了，手放下來。", open: "要讀課文了，把書打開。",
     close: "讀完了，把書闔起來。", wash: "要吃飯了，先洗手。", wake: "午休結束了，歐力還在睡，把他叫醒！",
@@ -108,15 +114,18 @@
     mask: "感冒時戴在嘴巴上。", nurse: "受傷時，健康中心裡幫你擦藥的人。",
     "5:hands": "跟著節奏，一邊搓手一邊唸。", "5:table": "跟著節奏，一邊擦桌子一邊唸。", "5:teeth": "跟著節奏，一邊刷牙一邊唸。",
     "5:break": "跟著節奏，伸個懶腰休息一下。", "5:wake": "跟著節奏，張開眼睛伸懶腰。", "5:hurry": "跟著節奏，原地快快跑。",
-    "6:wake": "故事第一頁：早上，鬧鐘響了。", "6:wash": "故事第二頁：要吃午餐了，手髒髒的。", "6:clean": "故事第三頁：吃完飯，桌上有飯粒。",
-    "6:rest": "故事第四頁：午休時間到了。", "6:hurt": "故事第五頁：體育課跌倒了，歐力問你怎麼了。", "6:goodbye": "故事最後一頁：下課鐘響了。",
+    "5:good": "跟著節奏，比兩個讚。", "5:listening": "跟著節奏，雙手合起來鞠個躬。", "5:idea": "跟著節奏，手指往上比：想到了！",
+    "6:wake": "故事第一頁：早上，鬧鐘響了。", "6:hurry": "故事第二頁：上學快遲到了！", "6:wash": "故事第三頁：要吃午餐了，手髒髒的。",
+    "6:clean": "故事第四頁：吃完飯，桌上有飯粒。", "6:teeth": "故事第五頁：吃飽了，該刷牙了。", "6:rest": "故事第六頁：午休時間到了。",
+    "6:break": "故事第七頁：下課了，休息一下。", "6:hurt": "故事第八頁：體育課跌倒了，歐力問你怎麼了。", "6:goodbye": "故事最後一頁：下課鐘響了。",
     hi: "每一關一開始，歐力都會先跟大家打招呼。"
   };
   const PIC = { late: "late", in: "knock", restroom: "restroom", water: "water", lunchbox: "lunchbox", hurt: "hurt", morning: "sun", good: "smile", yes: "yay", okay: "worry",
     welcome: "help", goodbye: "bye", fun: "ball", stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", open: "open", close: "close", wash: "wash",
     rest: "rest", wake: "alarm", window: "window", table: "table", teeth: "teeth", light: "light", door: "door", drink: "drink", book: "book", brush: "brush", fan: "fan",
-    hands: "hands", mask: "mask", nurse: "nurse", break: "tea", hurry: "hurry", clean: "clean", idea: "idea", listening: "ear", hi: "wave" };
-  const MOVE = { "5:hands": "wash", "5:table": "clean", "5:teeth": "brush", "5:break": "tea", "5:wake": "alarm", "5:hurry": "hurry" };
+    hands: "hands", mask: "mask", nurse: "nurse", break: "tea", hurry: "hurry", clean: "clean", idea: "idea", listening: "ear", hi: "wave",
+    help: "help", great: "star", sure: "restroom", look: "look" };
+  const MOVE = { "5:hands": "wash", "5:table": "clean", "5:teeth": "brush", "5:break": "tea", "5:wake": "alarm", "5:hurry": "hurry", "5:good": "thumb", "5:listening": "bow", "5:idea": "idea" };
   const itIs = (w) => /^(teeth|hands)$/.test(w) ? "They're " + w + "." : "It's " + (/^(water)$/.test(w) ? "" : /^[aeiou]/.test(w) ? "an " : "a ") + w + ".";
 
   function chapters() {
@@ -134,7 +143,7 @@
     const g2 = G[2]; out.push({ id: "g2", g: 2, tab: "第 2 關", title: "第 2 關 " + g2.zh, desc: "歐力是主持人，他問一句，你回答一句。",
       items: extras(2, g2.qa.concat([g2.finale]).map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t, qzh: x.tzh, a: x.say, azh: x.zh, w: x.w, sit: SIT[x.w], pic: PIC[x.w] }))) });
     const g3 = G[3]; out.push({ id: "g3", g: 3, tab: "第 3 關", title: "第 3 關 " + g3.zh, desc: "看圖上的動作，用英文叫歐力做（低年級：聽單字，跟著做動作）。",
-      items: extras(3, g3.actions.map((x) => ({ id: x.w, kind: "say", follow: true, no: x.no, q: "Tell Ollie!", qzh: "用英文叫歐力做這個動作！", a: x.say, azh: x.zh, w: x.w, sit: SIT[x.w], pic: PIC[x.w] }))
+      items: extras(3, g3.actions.map((x) => ({ id: x.w, kind: "say", follow: true, no: x.no, q: "Tell Ollie!", qzh: "用英文叫歐力做這個動作！", a: x.say, azh: x.zh, w: x.w, sit: SIT["3:" + x.w] || SIT[x.w], pic: PIC[x.w] }))
         .concat([{ id: "quiet", kind: "listen", no: g3.quiet.no, q: g3.quiet.say, qzh: "", a: "", azh: g3.quiet.zh, w: g3.quiet.w, sit: "聽歐力說，做出他說的動作。", pic: "rest" },
           { id: "wake", kind: "say", follow: true, no: g3.wake.no, q: "Ollie is sleeping! Wake him up!", qzh: "歐力睡著了！用英文把他叫醒！", a: g3.wake.say, azh: g3.wake.zh, w: g3.wake.w, sit: SIT.wake, pic: "alarm" }])) });
     const g4 = G[4]; out.push({ id: "g4", g: 4, tab: "第 4 關", title: "第 4 關 " + g4.zh, desc: "看東西，說出它是什麼。注意第一個字母的聲音。",

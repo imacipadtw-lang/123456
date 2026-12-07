@@ -452,8 +452,9 @@
   .g4 .fly{position:absolute;z-index:14;pointer-events:none;filter:drop-shadow(0 .5rem .6rem rgba(10,0,60,.35))}
 
   /* picture cards: they drop from the top and bob on the floor */
-  .g4 .cards{position:absolute;left:0;right:0;bottom:2.2rem;height:20rem;display:flex;justify-content:center;align-items:flex-end;gap:2.6rem;z-index:8;pointer-events:none}
-  .g4 .slot{position:relative;width:15.5rem;height:19rem;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  /* (the row ends before the teacher's 🔊 聽示範 / ⏭ 跳過 in the bottom right corner: no card may lie under them) */
+  .g4 .cards{position:absolute;left:0;right:27.4rem;bottom:2.2rem;height:20rem;display:flex;justify-content:center;align-items:flex-end;gap:1.9rem;z-index:8;pointer-events:none}
+  .g4 .slot{position:relative;width:14rem;height:17.2rem;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .g4 .card{position:absolute;inset:0;border-radius:2.2rem;background:linear-gradient(180deg,#fff,#e9efff);border:.5rem solid var(--rim);display:flex;align-items:center;justify-content:center;
     box-shadow:0 .7rem 0 rgba(0,0,0,.28),0 1.4rem 2rem rgba(10,0,60,.35),inset 0 -1rem 1.4rem rgba(120,140,220,.28);animation:g4bob 2.3s ease-in-out infinite;animation-delay:var(--bd,0s)}
   .g4 .card img{width:94%;height:94%;display:block;pointer-events:none}
@@ -466,6 +467,10 @@
 
   /* the picture that is asked about */
   .g4 .big{position:absolute;left:56%;top:15.4rem;width:24rem;height:24rem;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  /* a two-line sticker on the plate's top left corner: below Ollie's caption, clear of the monster and of the toys (and their tapping hands) on the right */
+  .g4 .bonus{position:absolute;left:calc(56% - 10rem);top:16.2rem;transform:rotate(-6deg);z-index:7;display:flex;flex-direction:column;align-items:center;gap:.3rem;white-space:nowrap;padding:.7rem 1.5rem .8rem;border-radius:2rem;
+    background:linear-gradient(180deg,#fff3a8,#ffd23d 55%,#ffb020);color:#5a2a00;border:.4rem solid #fff;box-shadow:0 .6rem 0 rgba(0,0,0,.25),0 0 2.4rem rgba(255,210,61,.7);pointer-events:none}
+  .g4 .bonus b{font-size:3rem;line-height:1;letter-spacing:.06em}.g4 .bonus .zh{font-size:2rem;line-height:1.1;font-weight:900}
   .g4 .big .rays{position:absolute;inset:-26%;border-radius:50%;background:repeating-conic-gradient(rgba(255,238,150,.4) 0 9deg,transparent 9deg 20deg);
     -webkit-mask:radial-gradient(circle,#000 24%,transparent 66%);mask:radial-gradient(circle,#000 24%,transparent 66%);animation:g4spin 14s linear infinite}
   .g4 .big .plate{position:relative;width:22.6rem;height:22.6rem;border-radius:3.6rem;background:linear-gradient(180deg,#fff,#e9efff);border:.6rem solid #ffd23d;display:flex;align-items:center;justify-content:center;
@@ -545,6 +550,49 @@
     await anim(el, kf, { duration: ms, easing: "linear", fill: "backwards" });
   }
 
+  /** "What is it?" — "It's a door." for one picture (the monster rounds and the bonus pictures); false = the game was left */
+  async function askPicture(api, my, w, col) {
+    const G = api.G, plural = /^(teeth|hands)$/.test(w.w);
+    const mass = /^(water)$/.test(w.w); // uncountable: "It's water." (never "It's a water.")
+    const sentence = plural ? "They're " + w.w + "." : "It's " + (mass ? "" : /^[aeiou]/.test(w.w) ? "an " : "a ") + w.w + ".";
+    const r = await api.ask({ teacher: plural ? "What are they?" : G.teacher, tzh: plural ? "這些是什麼？" : G.tzh, say: sentence, zh: w.zh, keys: [[w.w]], word: w.w, hideKey: true });
+    TC.hideTalk(); if (dead(my)) return false;
+    if (r && r.ok) { TC.confetti(50, [col, "#ffd23d", "#fff", "#2ee6b6"]); await TC.praise(); }
+    else { // no answer: Ollie models it, the child repeats, and the game moves on
+      await TC.model(sentence, w.w); if (dead(my)) return false;
+      TC.floatText("跟著說 Say it!", 70, 30, "#ffd23d"); await TC.waitAction(5000);
+    }
+    return !dead(my);
+  }
+
+  /* ---- bonus pictures (the teacher, 2026-12-07: three more questions per gate): the things no monster eats — fan, hands, mask, nurse
+     (their letters have only one word, so they were never asked).  Each drops in on the big plate; the monster watches. ---- */
+  async function bonusPictures(api, my, mon, words, done, total) {
+    const col = getComputedStyle(root).getPropertyValue("--mc").trim() || "#9b6bff";
+    const layer = h("div", { class: "layer" }); root.append(layer);
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i]; api.progress(done + i, total); TC.hideTalk();
+      const chip = h("div", { class: "bonus" }, h("b", {}, "BONUS!"), h("span", { class: "zh" }, `加碼題 ${i + 1} / ${words.length}`));
+      const big = h("div", { class: "big" }, h("div", { class: "rays" }), h("div", { class: "plate" }, h("img", { class: "turn360", src: TC.art(w.img), alt: w.w })));
+      layer.append(chip, big); TC.sfx("whoosh");
+      anim(chip, [{ transform: "scale(.3) rotate(-14deg)", opacity: 0 }, { transform: "scale(1.14) rotate(-12deg)", opacity: 1, offset: 0.7 }, { transform: "rotate(-6deg)" }], { duration: 480, easing: "ease-out", fill: "backwards" });
+      if (mon && mon.isConnected) { const br = big.getBoundingClientRect(); mouth(mon, "open"); look(mon, br.left + br.width / 2, br.top + br.height / 2); }
+      await anim(big, [{ transform: "translateY(-70vh) rotate(-26deg) scale(.7)", opacity: 0 }, { transform: "translateY(1.6rem) rotate(5deg) scale(1.08)", opacity: 1, offset: 0.68 }, { transform: "translateY(-.8rem) rotate(-2deg)", offset: 0.84 }, { transform: "none" }], { duration: 820, easing: "ease-in", fill: "backwards" });
+      if (dead(my)) return false;
+      TC.sfx("pop"); TC.confetti(24, [col, "#ffd23d", "#fff"]);
+      if (mon && mon.isConnected) { mouth(mon, null); mon.classList.remove("giggle"); void mon.offsetWidth; mon.classList.add("giggle"); }
+      if (!(await askPicture(api, my, w, col))) return false;
+      TC.sfx("sparkle");
+      anim(chip, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+      await anim(big, [{ transform: "none", opacity: 1 }, { transform: "scale(1.16) rotate(6deg)", opacity: 1, offset: 0.3 }, { transform: "scale(.1) rotate(220deg)", opacity: 0 }], { duration: 620, easing: "ease-in", fill: "forwards" });
+      if (dead(my)) return false;
+      big.remove(); chip.remove();
+      if (mon && mon.isConnected) mon.classList.remove("giggle");
+    }
+    layer.remove();
+    return !dead(my);
+  }
+
   async function playRound(api, my, letter, idx, n, prev) {
     const G = api.G, M = monOf(letter);
     const words = G.words, right = shuffle(words.filter((w) => w.L === letter)).slice(0, 2);
@@ -584,7 +632,10 @@
       later(() => { d.ready = true; }, 700 + i * 140 + 950);
     });
 
-    await hop; if (dead(my)) return null;
+    // 🔊 聽示範 counts from the moment the cards are on the screen: a press while the monster is still hopping in is kept and done as soon as the cards can be fed
+    let demoAsked = false, runDemo = null;
+    const undoDemo = TC.setDemo(() => { demoAsked = true; if (runDemo) runDemo(); });
+    await hop; if (dead(my)) { undoDemo(); return null; }
     SND.grow(M.pitch); anim(mon.querySelector(".mfig"), [{ transform: "scale(1.1,.86)" }, { transform: "scale(.94,1.08)" }, { transform: "scale(1)" }], { duration: 420 });
     bubble.style.opacity = ""; slots.style.opacity = ""; TC.sfx("pop");
     anim(bubble, [{ transform: "scale(.2)", opacity: 0, transformOrigin: "0 80%" }, { transform: "scale(1.06)", opacity: 1, offset: 0.7, transformOrigin: "0 80%" }, { transform: "scale(1)", transformOrigin: "0 80%" }], { duration: 520, easing: "ease-out" });
@@ -647,10 +698,12 @@
       TC.ac(); st.lastTap = Date.now();
       if (d.ok) eat(d).then(afterEat); else reject(d);
     };
+    const rightCard = () => deck.find((x) => x.ok && !x.gone && !x.busy && x.ready);
     const afterEat = () => {
       st.locked = false;
       if (dead(my) || st.over) return;
-      if (st.eaten.length >= 2 || st.skip) finish();
+      if (st.eaten.length >= 2 || st.skip) { finish(); return; }
+      if (st.auto) { const d = rightCard(); if (d) later(() => tap(d), 350); } // 🔊 聽示範 was pressed: the second right card follows by itself
     };
     const finish = () => {
       if (st.over) return; st.over = true;
@@ -663,15 +716,24 @@
     let done = () => {}, hintTimer = null;
     const armPending = () => { myPending = () => { if (dead(my)) { finish(); return; } armPending(); if (st.locked || st.over) return; const d = deck.find((x) => x.ok && !x.gone && !x.busy && x.ready); if (d) tap(d); }; TC.pending = myPending; };
 
+    // 🔊 聽示範 on the picture cards: the monster is fed the right cards one after the other (the child watches which ones it likes)
+    let demoIv = null;
+    runDemo = () => {
+      if (dead(my) || st.over) return; st.auto = true;
+      deck.forEach((x) => { if (x.ok && !x.gone) x.slot.firstChild.classList.add("glowc"); });
+      const d = rightCard(); if (d && !st.locked) tap(d);
+      else if (!d && !st.locked && !demoIv) { demoIv = every(() => { if (dead(my) || st.over) { clearInterval(demoIv); timers.delete(demoIv); return; } const c = rightCard(); if (c && !st.locked) { clearInterval(demoIv); timers.delete(demoIv); demoIv = null; tap(c); } }, 200); } // the cards are still dropping in
+    };
     await new Promise((resolve) => {
       done = resolve; finishTap = finish;
+      if (demoAsked) runDemo();
       deck.forEach((d) => d.slot.addEventListener("pointerdown", (e) => { e.preventDefault(); tap(d); }));
       armPending();
       tapSkip = () => { if (st.over) return; st.skip = true; if (!st.locked) finish(); };
       // no tap for a while: the belly letter glows, later the right cards too
       hintTimer = every(() => { const idle = Date.now() - st.lastTap; if (idle > 14000) hintBelly(); if (idle > 28000) deck.forEach((x) => { if (x.ok && !x.gone) x.slot.firstChild.classList.add("glowc"); }); }, 1000);
     });
-    if (TC.pending === myPending) TC.pending = null; tapSkip = null; finishTap = null;
+    if (TC.pending === myPending) TC.pending = null; tapSkip = null; finishTap = null; undoDemo();
     if (dead(my)) return null;
     mon.classList.remove("hint", "no"); mouth(mon, null);
     await wait(250); if (dead(my)) return null;
@@ -689,17 +751,7 @@
     if (dead(my)) return null;
     mouth(mon, null); SND.giggle(M.pitch);
 
-    const plural = /^(teeth|hands)$/.test(w.w);
-    const mass = /^(water)$/.test(w.w); // uncountable: "It's water." (never "It's a water.")
-    const sentence = plural ? "They're " + w.w + "." : "It's " + (mass ? "" : /^[aeiou]/.test(w.w) ? "an " : "a ") + w.w + ".";
-    const r = await api.ask({ teacher: plural ? "What are they?" : G.teacher, tzh: plural ? "這些是什麼？" : G.tzh, say: sentence, zh: w.zh, keys: [[w.w]], word: w.w, hideKey: true });
-    TC.hideTalk(); if (dead(my)) return null;
-    if (r && r.ok) { TC.confetti(50, [M.col, "#ffd23d", "#fff", "#2ee6b6"]); await TC.praise(); }
-    else { // no answer: Ollie models it, the child repeats, and the game moves on
-      await TC.model(sentence, w.w); if (dead(my)) return null;
-      TC.floatText("跟著說 Say it!", 70, 30, "#ffd23d"); await TC.waitAction(5000);
-    }
-    if (dead(my)) return null;
+    if (!(await askPicture(api, my, w, M.col))) return null;
 
     /* ---- burp: a rainbow and letter bubbles ---- */
     mouth(mon, "wide"); SND.burp(M.pitch);
@@ -798,13 +850,17 @@
       wrapper.__g4 = true; TC.skipTurn = wrapper;
       let prev = null, res = { ok: false };
       try {
-        const eligible = shuffle(eligibleLetters(api.G)), n = Math.max(1, Math.min(TC.rounds(3), eligible.length)), letters = eligible.slice(0, n);
+        const all = eligibleLetters(api.G), eligible = shuffle(all), n = Math.max(1, Math.min(TC.rounds(3), eligible.length)), letters = eligible.slice(0, n);
+        // three bonus pictures after the monsters: the words whose letter has no monster (fan, hands, mask, nurse);
+        // none in quick mode (⚙ 快速: at most three rounds per child)
+        const extra = shuffle(api.G.words.filter((w) => all.indexOf(w.L) < 0)).slice(0, TC.cfg.rounds ? 0 : 3), total = n + extra.length;
         TC.preloadClips && TC.preloadClips(api.G.words.map((w) => w.w));
         for (let i = 0; i < n; i++) {
-          prev = await playRound(api, my, letters[i], i, n, prev);
+          prev = await playRound(api, my, letters[i], i, total, prev);
           if (dead(my) || !prev) return res;
         }
-        api.progress(n, n);
+        if (extra.length && !(await bonusPictures(api, my, prev, extra, n, total))) return res;
+        api.progress(total, total);
         await finale(api, my, letters, prev);
         if (dead(my)) return res;
         await TC.clapBanner();

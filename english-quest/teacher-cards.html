@@ -58,7 +58,7 @@
         <div class="box"><b>老師按鍵</b><br><span class="kbd">Enter</span>/<span class="kbd">空白</span> START／說得好 ✓（孩子說完就按）／DONE<br><span class="kbd">H</span> 🔊 聽示範　<span class="kbd">N</span> ⏭ 跳過　<span class="kbd">Esc</span> 回到開始畫面<br>📋 本關台詞　⚙ 設定<br>換年級：按左上角校徽回首頁重選</div>
       </div>
       <div class="box url" style="margin-top:3mm"><b>主網址</b>（GitHub）<code>${esc(TC_LINKS.gate(g).github)}</code><br><b>備用網址</b>（Claude，需登入老師帳號；主網址打不開時用）<code>${esc(TC_LINKS.gate(g).claude)}</code></div>
-      <h2>每位孩子的流程（估計約 3–4 分鐘；⚙ 快速模式約 2 分鐘）</h2>
+      <h2>每位孩子的流程（估計約 4–5 分鐘；⚙ 快速模式約 2 分鐘）</h2>
       <ol><li>年級在首頁選（低年級 1–2／中年級 3–4／高年級 5–6，電視會記住）→ 一次一位，按 START（Enter）</li><li>👋 暖身：歐力說 <b>${esc(gr.teacher)}</b> → 孩子說 <b>${esc(gr.say)}</b>（揮手打招呼）</li>
       <li>🎮 遊戲回合：${esc(TOUCH[G.key])} <b>歐力只問，孩子自己先念</b>（低年級：點大小寫字母＋跟立體歐力做動作；中年級：整句、不填空；高年級：先點字填空再念）；按 🔊 歐力才示範。</li><li>👏 答對時歐力會誇獎（Good job! 等護照 (5) 的句子）；最後全場拍手</li>
       <li>🧩 句子拼拼看：孩子點單字卡排好本關的一句英文，再唸出來</li><li>🎁 神秘禮物盒：孩子點一個禮物盒打開，念出裡面的句子。孩子不用帶護照。</li>
@@ -68,7 +68,7 @@
       <table class="${r.length > 7 ? "compact xs" : "compact"}"><tr><th style="width:27%">主持人／指令</th><th style="width:30%">畫面上的句子</th><th style="width:20%">關鍵字</th><th>中文</th></tr>
       ${r.map((x) => `<tr><td>${MARK[x.kind]}${esc(x.t)}</td><td class="en">${esc(x.say)}</td><td class="en"><b>${esc(x.word.split(" ").join(" / "))}</b></td><td>${esc(x.zh)}　<span class="en" style="color:#667">${esc(x.no ? "（" + x.no + "）" : "")}</span></td></tr>`).join("")}</table>
       <h2>狀況處理</h2>
-      <ul><li>孩子說完 → 老師按 ✓（Enter）；沒網路也一樣玩</li><li>要重來 → Esc，再按 START</li><li>畫面卡住 → 重新整理（貼紙在闖關小卡上，不會遺失）</li><li>孩子不會念 → 按 🔊 聽示範，再跟著說；低年級只要點字母、跟著歐力做動作；立體歐力可以用手指左右滑，轉 360 度</li></ul>`;
+      <ul><li>孩子說完 → 老師按 ✓（Enter）；沒網路也一樣玩</li><li>要重來 → Esc，再按 START</li><li>畫面卡住 → 重新整理（貼紙在闖關小卡上，不會遺失）</li><li>孩子不會念、不會點 → 按 🔊 聽示範（<b>每個畫面右下角都有</b>）：歐力示範，或幫忙做這一步（排字卡、開禮物盒、餵圖卡、刮刮卡），孩子跟著說，再按 ✓；低年級只要點字母、跟著歐力做動作</li></ul>`;
     out.append(pg);
   }
 </script>

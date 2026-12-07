@@ -364,6 +364,7 @@ void main(){
   A.thanks = { T: 2.6, f(t, P, u) { const k = seg(u, 0.18, 0.4) - seg(u, 0.7, 0.9); both(P, 62, 8, 56, 96); P.lean = 28 * k; P.hx = 10 * k; P.eye = 1 - 0.9 * k; } };
   A.idea = { f(t, P) { const k = seg(t, 0, 0.35); P.Ra = 172 * k; P.Rb = 6; P.Re = 6; P.lift = 0.12 * k * up(t, 1.2); P.hx = -10 * k; P.beak = 0.5; }, bulb: [0.95, 2.05, 0.3], fx: "sparks" };
   A.light = { T: 2.2, f(t, P, u) { const k = seg(u, 0.1, 0.3) - seg(u, 0.8, 1); P.Ra = 150 * k; P.Rb = 22; P.Re = 20; P.hx = -12 * k; P.bulbOn = u > 0.32 && u < 0.86 ? 1 : 0; }, bulb: [-1.25, 2.0, 0.3] };
+  A.look = { f(t, P) { const k = up(t, 1.3); P.Ra = 88 + 8 * k; P.Rb = 58; P.Rc = 0; P.Re = 6; P.hy = -30 + 10 * wave(t, 2.6); P.yaw = -12; P.hx = 4; P.lean = 6; P.La = 40; P.Lb = 18; P.Lc = 30; P.Le = 96; P.lift = 0.04 * k; P.beak = 0.35; } }; // "Look at the picture!": he points with one wing and looks that way (his wings are too short to shade his eyes)
   A.listen = { f(t, P) { P.Ra = 118; P.Rb = 44; P.Rc = -10; P.Re = 128; P.hz = -15; P.hy = -14 + 4 * wave(t, 2); P.lean = 6; } };
   A.ouch = { f(t, P) { P.eye = 0; P.Ra = 148; P.Rb = 20; P.Rc = 26; P.Re = 112; P.hz = 9 * wave(t, 0.5); P.lean = 10; P.sq = 0.97; P.La = 30; P.Le = 60; P.beak = 0.7; }, plaster: 1 };
   A.wipe = { hold: "cloth", f(t, P) { const w = wave(t, 0.9); P.Ra = 72; P.Rb = 10; P.Rc = 6 + 34 * w; P.Re = 22; P.lean = 16; P.hy = 8 * w; P.La = 20; P.Le = 40; } };
@@ -376,11 +377,11 @@ void main(){
   /* answer word → action (the 低年級 step and the TPR gate use the same movements) */
   const WORD = { hi: "wave", hello: "wave", goodbye: "wave", bye: "wave", morning: "wave", wash: "wash", hands: "wash", clean: "wipe", table: "wipe", brush: "brush", teeth: "brush", mask: "mask",
     door: "knock", close: "push", in: "walk", late: "run", hurry: "run", run: "run", walk: "walk", go: "walk", water: "drink", drink: "drink", lunch: "eat", eat: "eat", hurt: "ouch", nurse: "ouch",
-    rest: "sleep", break: "sleep", sleep: "sleep", quiet: "sleep", wake: "wake", window: "window", open: "open", light: "light", fan: "twirl", book: "read", idea: "idea", listen: "listen",
+    rest: "sleep", break: "sleep", sleep: "sleep", quiet: "sleep", wake: "wake", window: "window", open: "open", light: "light", fan: "twirl", book: "read", idea: "idea", listen: "listen", look: "look", picture: "look",
     done: "thumb", okay: "thumb", good: "thumb", sure: "nod", yes: "nod", please: "thanks", welcome: "hug", sorry: "thanks", "thank you": "thanks", help: "hug", happy: "clap", fun: "cheer", ready: "cheer",
     stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", attention: "attention" };
   const FLAT = { wave: "abWave", wash: "abScrub", wipe: "abWipe", brush: "abBrush", knock: "abKnock", push: "abKnock", walk: "abWalk", run: "abRun", drink: "abDrink", eat: "abEat", ouch: "abOuch", sleep: "abSleep", wake: "abStretch",
-    window: "abOpen", open: "abOpen", close: "abOpen", read: "abRead", light: "abFlick", twirl: "abTwirl", idea: "abIdea", listen: "abListen", thumb: "abThumb", nod: "abNod", thanks: "abBow", bow: "abBow", hug: "abHug", clap: "abClap",
+    window: "abOpen", open: "abOpen", close: "abOpen", read: "abRead", light: "abFlick", twirl: "abTwirl", idea: "abIdea", listen: "abListen", look: "abListen", thumb: "abThumb", nod: "abNod", thanks: "abBow", bow: "abBow", hug: "abHug", clap: "abClap",
     cheer: "abHop", stand: "abStretch", sit: "abNod", raise: "abStretch", down: "abNod", attention: "abStretch", mask: "abNod", idle: "", talk: "" };
 
   const O3 = (TC.O3 = { actions: Object.keys(A), forWord: (w) => WORD[String(w || "").toLowerCase().trim()] || "clap", EMBLEM: "" });

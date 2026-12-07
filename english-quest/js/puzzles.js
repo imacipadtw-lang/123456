@@ -66,10 +66,12 @@
       row.append(b);
     });
     document.body.append(box); TC.sfx("levelup");
-    TC.pending = () => { if (!picked) { picked = true; chosen((Math.random() * 3) | 0); } }; // teacher Enter = open one for the child
+    const openOne = () => { if (!picked) { picked = true; chosen((Math.random() * 3) | 0); } };
+    TC.pending = openOne; // teacher Enter / ⏭ = open one for the child
+    const undoDemo = TC.setDemo(openOne); // 🔊 聽示範: a box opens by itself, then Ollie can model its sentence
     await TC.speak("Open a box!");
     const k = await Promise.race([open, new Promise((r) => { const t = setInterval(() => { if (api && api.aborted) { clearInterval(t); r(-1); } }, 300); open.then(() => clearInterval(t)); })]);
-    TC.pending = null;
+    TC.pending = null; undoDemo();
     if (k < 0 || (api && api.aborted)) { box.remove(); return; }
     const e = picks[k];
     row.querySelectorAll(".mb-box").forEach((b, i) => b.classList.add(i === k ? "open" : "away"));
@@ -103,11 +105,11 @@
     document.body.append(box);
     let done;
     const finished = new Promise((r) => (done = r));
-    const placed = [];
+    const placed = []; let demoing = false; // while Ollie shows the order, a finger cannot move the tiles
     function render() {
       slots.innerHTML = ""; bank.innerHTML = "";
-      placed.forEach((t, k) => slots.append(h("div", { class: "tile", onclick: () => { placed.splice(k, 1); TC.sfx("click"); render(); } }, t.w)));
-      order.filter((t) => !placed.includes(t)).forEach((t) => bank.append(h("div", { class: "tile", onclick: () => { placed.push(t); TC.sfx("pop"); render(); check(); } }, t.w)));
+      placed.forEach((t, k) => slots.append(h("div", { class: "tile", onclick: () => { if (demoing) return; placed.splice(k, 1); TC.sfx("click"); render(); } }, t.w)));
+      order.filter((t) => !placed.includes(t)).forEach((t) => bank.append(h("div", { class: "tile", onclick: () => { if (demoing) return; placed.push(t); TC.sfx("pop"); render(); check(); } }, t.w)));
     }
     function check() {
       if (placed.length !== words.length) return;
@@ -118,10 +120,21 @@
       }
     }
     render();
-    TC.pending = () => { placed.length = 0; words.forEach((w) => placed.push(order.find((t) => t.w === w && !placed.includes(t)))); render(); check(); }; // teacher Enter = solve
+    const next = (w) => order.find((t) => t.w === w && !placed.includes(t));
+    TC.pending = () => { if (box.classList.contains("ok")) return; placed.length = 0; words.forEach((w) => placed.push(next(w))); render(); check(); }; // teacher Enter / ⏭ = solve at once
+    // 🔊 聽示範: the tiles walk into place one after the other, so the child sees the order; then "Say it!" comes as usual
+    const undoDemo = TC.setDemo(async () => {
+      if (demoing || box.classList.contains("ok")) return; demoing = true;
+      placed.length = 0; render();
+      for (const w of words) {
+        await sleep(430); if (!box.isConnected || box.classList.contains("ok") || (api && api.aborted)) return;
+        placed.push(next(w)); TC.sfx("pop"); render();
+      }
+      check();
+    });
     await TC.speak("Go!");
     await Promise.race([finished, new Promise((r) => { const t = setInterval(() => { if (api && api.aborted) { clearInterval(t); r(); } }, 300); finished.then(() => clearInterval(t)); })]);
-    TC.pending = null;
+    TC.pending = null; undoDemo();
     if (api && api.aborted) { box.remove(); return; }
     const r = await TC.ask({ teacher: "Say it!", tzh: "把句子唸出來！", say: sentence, zh: zh || "", keys, word: (keys && keys[0] && keys[0][0]) || "" });
     box.remove(); TC.hideTalk();
@@ -187,7 +200,7 @@
   .ab .w{font-size:min(11vh,9vw);font-weight:700;color:#fff;text-shadow:0 .5rem 0 #0a1633,0 0 3rem rgba(76,201,255,.8)}
   .ab .w b{color:var(--sun)}
   .ab .zh{font-size:min(4.4vh,3.6vw);color:var(--mint);font-weight:700;margin-top:.4rem}
-  .ab .done{position:absolute;right:4vw;bottom:5vh;font-size:min(4.4vh,3.6vw);padding:1rem 2.4rem;border-radius:2rem;border:0;cursor:pointer;touch-action:manipulation;color:#063a2c;font-weight:700;
+  .ab .done{position:absolute;right:1.4rem;bottom:8.4rem;width:25rem;font-size:min(4.4vh,3.6vw);padding:1rem .6rem;border-radius:2rem;border:0;cursor:pointer;touch-action:manipulation;color:#063a2c;font-weight:700;
      background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);box-shadow:0 .6rem 0 #0b7a5c}
   .ab .done:active{transform:translateY(.4rem);box-shadow:0 .2rem 0 #0b7a5c}
   @media (prefers-reduced-motion:reduce){.ab .spin,.ab .act,.ab .props i,.ab .floor,.ab .hold span{animation:none}}`;
@@ -233,6 +246,9 @@
     fan: ["fan", "abTwirl", ["🌀", "💨", "🌀"], "手臂轉圈圈，像電風扇！"],
     book: ["book", "abRead", ["📖", "✨", "📚"], "雙手打開書本，看書！"],
     idea: ["idea", "abIdea", ["💡", "✨", "💡"], "手指頭頂，叮！想到了！"],
+    look: ["look", "abListen", ["👀", "🖼️", "👀"], "手指著圖片，仔細看！"],
+    picture: ["look", "abListen", ["👀", "🖼️", "👀"], "手指著圖片，仔細看！"],
+    great: ["great", "abThumb", ["👍", "🌟", "👍"], "比兩個讚：太棒了！"],
     listen: ["listen", "abListen", ["👂", "🎵", "👂"], "手放耳朵旁，仔細聽！"],
     listening: ["listen", "abListen", ["👂", "🎵", "👂"], "手放耳朵旁，仔細聽！"],
     done: ["done", "abThumb", ["👍", "✅", "👍"], "比一個讚：我做好了！"],
@@ -300,10 +316,14 @@
         h("div", { class: "stage" + (use3d ? " s3d" : "") }, use3d ? null : h("div", { class: "floor" }), spin, P),
         h("div", { class: "txt" }, h("div", { class: "w" }, h("b", {}, W.slice(0, 1).toUpperCase()), W.slice(1) + "!"), h("div", { class: "zh" }, "🙌 " + (opt.zh || A.zh))),
         done);
-      let closed = false;
+      let closed = false, t = 0;
       const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
       let o3c = null;
-      const close = () => { if (closed) return; closed = true; clearTimeout(t); window.removeEventListener("keydown", key, true); if (o3c) o3c.destroy(); ov.remove(); resolve(); };
+      const sayIt = () => (TC.speak ? TC.speak(W.charAt(0).toUpperCase() + W.slice(1) + "!", { human: W.toLowerCase() }).catch(() => {}) : null);
+      // 🔊 聽示範 on this screen: Ollie says the word once more (he keeps doing the action) and the screen stays a little longer
+      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (closed || (TC.isQuiet && TC.isQuiet())) return; clearTimeout(t); t = setTimeout(close, opt.ms || 8000); sayIt(); }) : () => {};
+      const close = () => { if (closed) return; closed = true; clearTimeout(t); undoDemo(); if (TC._abClose === close) TC._abClose = null; window.removeEventListener("keydown", key, true); if (o3c) o3c.destroy(); ov.remove(); resolve(); };
+      TC._abClose = close; // ⏭ 跳過 ends the question and closes this screen with it
       window.addEventListener("keydown", key, true); // Enter / Space = 做好了 (the game underneath waits)
       done.onclick = () => { TC.ac(); TC.sfx && TC.sfx("pop"); close(); };
       ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
@@ -311,8 +331,8 @@
       // Ollie turns a full 360° when he comes in and again every few seconds; a finger can spin him too
       if (use3d) o3c = TC.O3.mount(spin, { action: TC.O3.forWord(word), spin: "auto", every: 3.4 });
       TC.sfx && TC.sfx("levelup"); TC.confetti && TC.confetti(90);
-      if (TC.speak) TC.speak(W.charAt(0).toUpperCase() + W.slice(1) + "!", { human: W.toLowerCase() }).catch(() => {});
-      const t = setTimeout(close, opt.ms || 8000);
+      sayIt();
+      t = setTimeout(close, opt.ms || 8000);
     });
   };
 })();

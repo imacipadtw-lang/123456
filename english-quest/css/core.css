@@ -544,3 +544,19 @@ body.room #scan .scan-o3{bottom:27vh} /* Ollie stands beside START, clear of the
 .k-line .pick-btn.bad{animation:shake .45s}
 .k-line .pick-opts.done .pick-btn:not(.ok),.k-line .pick-opts.done .pick-tip{display:none}
 .k-line:has(.abc-opts) .abc-btn{font-size:1.1em;min-width:1.9em;line-height:1.15}
+
+/* 🔊 聽示範 + ⏭ 跳過 on every screen of a gate (the teacher, 2026-12-07: 「不要只有跳過按鈕，每一個畫面都要有示範按鈕」).
+   While the question bar is up, its own three buttons are used; on every other screen of the game these two sit in the SAME
+   corner (bottom right), above the puzzles, the action screen and the scratch card. Not on the boarding pass and the stamp:
+   nothing is asked there. */
+#tdock{position:fixed;right:1.4rem;bottom:1.2rem;z-index:75;display:none;grid-template-columns:1fr 1fr;gap:.9rem;width:25rem}
+body.playing #tdock{display:grid}
+body:has(.overlay) #tdock,body:has(.settings) #tdock{display:none}
+/* the bar slides in from below: the two buttons stay in the corner until its own 🔊 is on the screen (#talk.in, set in
+   js/station.js), so there is never a moment without 🔊 */
+body.playing #talk.show.in~#tdock{display:none}
+#tdock .big-btn{font-size:2.3rem;padding:.9rem .4rem;border-radius:1.8rem;white-space:nowrap;min-height:5.6rem;touch-action:manipulation}
+#tdock .btn-skip{font-size:2.1rem!important}
+
+/* the 低年級 action screen lies over the question bar: there the two buttons show too (under 做好了 ✓) */
+body.playing:has(.ab) #talk.show~#tdock,body.playing:has(.ab) #tdock{display:grid}

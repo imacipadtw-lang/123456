@@ -30,6 +30,22 @@
   and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
   When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
   `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
+- Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」): gate 1 eight of its nine situations, gate 2 every
+  question once (eight; "How are you today?" has two answers in `qa`, one is drawn) + the finale, gate 3 eight of twelve commands +
+  the nap, gate 4 three monsters + three BONUS pictures (fan, hands, mask, nurse — the letters with only one word; no bonus in quick
+  mode), gate 5 seven of nine lines, gate 6 all nine pages. The added lines are booklet lines that ALREADY had clips in the gate's
+  voices (the ElevenLabs credits were used up: 5 left on 2026-12-07, refill 2026-12-21, after the event), so some lines appear in
+  two gates. A further new line needs credits first (the teacher adds them at elevenlabs.io → Subscription) — never a computer voice.
+- 🔊 聽示範 on EVERY screen (the teacher, 2026-12-07: 「不要只有跳過按鈕 每一個畫面都要有示範按鈕 避免學生答不出來的時候可以按下示範鈕過關」):
+  the question bar has ✓ / 🔊 / ⏭; on every other screen of a gate `#tdock` (🔊 聽示範 + ⏭ 跳過, `station.html`) sits in the SAME
+  bottom-right corner — it leaves only when the bar's own 🔊 is really on the screen (`#talk.in`, set in `js/station.js`), and on
+  the boarding pass, the stamp and the settings (nothing is asked there). 🔊 does the step for a stuck child: `TC.hearModel` in
+  `js/core.js` — a question: Ollie reads the whole sentence (高年級: the right word lights up and fills the blank first; 低年級: the
+  right letter is pressed); a step without the bar registers its own demonstration with `TC.setDemo(fn)` (word tiles walk into
+  place, a gift box opens, gate 4's monster is fed the two right cards, the scratch card scratches itself, the action screen says
+  the word again); between two questions the last line is said once more. Nothing a child taps may lie under the two buttons
+  (gate 4's card row and gate 5's pads end before them). A new kind of screen needs its `TC.setDemo`, and
+  `node tools/tests/demo-button.js <base> [classroom dir]` (only the teacher's buttons are pressed, every gate × level) must pass.
 - Gates 7–8 (Holiday Party, Hello, America!) were REMOVED on 2026-11-24 (the teacher: 「先刪除第七關節日大派對跟第八關美國文化」);
   the game has SIX gates, all from the booklet. Their code is only in git history (added in commit 85eca9a).
 - Levels: 低年級 = big/small letters and "Ollie says a word, do the action" only (no booklet sentence in the question bar);

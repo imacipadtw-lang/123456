@@ -390,6 +390,66 @@
     return s;
   });
 
+  /* ----- three more pages (the teacher, 2026-12-07): hurry to school · brush your teeth · take a break ----- */
+  def("st-hurry-bg", 306, 216, (c) => {
+    const W = 306, H = 216;
+    let s = `<defs><clipPath id="hur"><rect width="${W}" height="${H}" rx="14"/></clipPath><linearGradient id="hug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fbcff"/><stop offset=".6" stop-color="#bfe9ff"/><stop offset="1" stop-color="#fff3c4"/></linearGradient></defs><g clip-path="url(#hur)">`;
+    s += `<rect width="${W}" height="${H}" fill="url(#hug)"/>`;
+    [[96, 40, 30], [176, 78, 24], [150, 22, 18], [40, 104, 20]].forEach(([x, y, w]) => (s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${f1(w * 0.3)}" fill="#fff" opacity=".92"/><ellipse cx="${f1(x + w * 0.3)}" cy="${f1(y - w * 0.2)}" rx="${f1(w * 0.55)}" ry="${f1(w * 0.26)}" fill="#fff" opacity=".92"/>`));
+    s += st("M196 36 q4 -5 8 0 q4 -5 8 0 M218 52 q3 -4 6 0 q3 -4 6 0", INK, 2, 'opacity=".6"');
+    return s + `</g>`;
+  });
+  /* a child running to school: school bag, pumping arms, a drop of sweat (the crest is on the shirt) */
+  def("st-runkid", 130, 160, (c) => {
+    const hair = "#5a3518", shirt = "#ffb020", pants = "#3d4a8a";
+    let s = c.shadow(66, 156, 38, 6) + st("M2 66 H24 M0 90 H18 M4 114 H26", "#fff", 4.5, 'opacity=".9"');
+    s += `<g transform="rotate(42 58 112)"><rect x="50" y="110" width="15" height="36" rx="7" fill="${c.g(pants)}"/>${c.ell(57, 148, 12, 6, "#ff9a2e", 0, 0.4)}</g>`;
+    s += `<rect x="28" y="78" width="26" height="40" rx="10" fill="${c.g("#ff5f6d")}"/><rect x="33" y="90" width="16" height="12" rx="4" fill="#fff" opacity=".35"/>`;
+    s += st("M54 90 Q40 100 30 92", shirt, 12) + c.sphere(28, 90, 7.5, SKIN, 0.5);
+    s += `<g transform="rotate(-36 76 112)"><rect x="68" y="110" width="15" height="36" rx="7" fill="${c.g(pants)}"/>${c.ell(78, 148, 12, 6, "#ff9a2e", 0, 0.4)}</g>`;
+    s += `<g transform="rotate(9 66 100)"><rect x="44" y="76" width="44" height="50" rx="18" fill="${c.g(shirt)}"/><path d="M56 77 Q66 86 76 77" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>${mark(73, 100, 5.6, 0, "patch")}</g>`;
+    s += st("M86 90 Q102 98 106 82", shirt, 12) + c.sphere(107, 77, 8, SKIN, 0.5);
+    s += c.sphere(74, 46, 30, SKIN, 0.6) + c.path("M44 46 Q42 13 74 13 Q106 13 104 46 Q94 26 76 30 Q58 24 44 46Z", hair);
+    s += c.eyes(77, 49, 11, 5.2) + c.blush(76, 59, 21) + smileOpen(77, 58, 7);
+    s += `<path d="M112 26 q7 11 0 17 q-7 -6 0 -17z" fill="#9fe3ff" stroke="#4cc9ff" stroke-width="1.6"/>`;
+    return s;
+  });
+  /* a child with a big clean smile (the crest is on the shirt) and the toothbrush with its foam (the mark is printed on the handle) */
+  def("st-toothkid", 140, 138, (c) => {
+    const hair = "#3a2210", shirt = "#ff7ab0";
+    let s = c.shadow(70, 134, 46, 5);
+    s += `<rect x="24" y="104" width="92" height="36" rx="17" fill="${c.g(shirt)}"/><path d="M56 105 Q70 116 84 105" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>` + mark(100, 123, 6, 0, "patch");
+    s += c.sphere(18, 54, 13, hair, 0.4) + c.sphere(122, 54, 13, hair, 0.4) + `<circle cx="23" cy="41" r="6.5" fill="#ff5fa2"/><circle cx="117" cy="41" r="6.5" fill="#ff5fa2"/>`;
+    s += c.sphere(70, 62, 46, SKIN, 0.6) + c.path("M24 64 Q20 12 70 12 Q120 12 116 64 Q108 34 82 34 Q62 46 40 34 Q28 42 24 64Z", hair);
+    s += st("M40 64 Q49 54 58 64 M82 64 Q91 54 100 64", INK, 4) + c.blush(70, 79, 35);
+    s += `<path d="M44 81 Q70 118 96 81Z" fill="#7a1a2c" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M48 83 Q70 89 92 83 L88 93 Q70 99 52 93Z" fill="#fff" stroke="#d9e4ff" stroke-width="1"/>` + st("M59 86 V95 M70 88 V97 M81 86 V95", "#c9d6f0", 1.4);
+    return s;
+  });
+  def("st-tbrush", 112, 60, (c) => {
+    let s = [[12, 40, 9], [26, 46, 8], [38, 40, 6.5], [6, 26, 6], [30, 8, 5]].map(([x, y, r]) => c.sphere(x, y, r, "#ffffff", 0.3)).join("");
+    for (let i = 0; i < 5; i++) s += `<rect x="${10 + i * 6}" y="14" width="5" height="14" rx="2.5" fill="${i % 2 ? "#ffffff" : "#9fe3ff"}" stroke="#bfe6ff" stroke-width=".6"/>`;
+    s += `<rect x="8" y="26" width="96" height="11" rx="5.5" fill="${c.g("#2ee6b6")}"/><rect x="10" y="28" width="90" height="3" rx="1.5" fill="#fff" opacity=".6"/>` + mark(60, 31.5, 4, 0, "print");
+    return s + c.sphere(92, 34, 13, SKIN, 0.5) + c.sphere(83, 42, 6.5, SKIN, 0.4);
+  });
+  def("st-break-bg", 306, 216, (c) => {
+    const W = 306, H = 216;
+    let s = `<defs><clipPath id="bkr"><rect width="${W}" height="${H}" rx="14"/></clipPath><linearGradient id="bkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc8ff"/><stop offset="1" stop-color="#e6f8ff"/></linearGradient></defs><g clip-path="url(#bkr)">`;
+    s += `<rect width="${W}" height="${H}" fill="url(#bkg)"/>`;
+    [[110, 62, 28], [226, 74, 22], [262, 50, 16]].forEach(([x, y, w]) => (s += `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${f1(w * 0.3)}" fill="#fff" opacity=".92"/><ellipse cx="${f1(x + w * 0.3)}" cy="${f1(y - w * 0.2)}" rx="${f1(w * 0.55)}" ry="${f1(w * 0.26)}" fill="#fff" opacity=".92"/>`));
+    s += st("M0 14 Q76 40 153 18 T306 16", "#fff", 2);
+    ["#ff5f6d", "#ffc83d", "#2ee6b6", "#4cc9ff", "#9b6bff", "#ff9a2e", "#ff5fa2", "#8bdc3f"].forEach((col, i) => { const x = 14 + i * 38, y = f1(22 + Math.sin(i * 0.82 + 0.4) * 7); s += `<path d="M${x} ${y} h13 l-6.5 15Z" fill="${col}"/>`; });
+    s += `<path d="M0 130 Q60 104 130 122 T306 114 V${H} H0Z" fill="${c.v("#7fd67a", "#3f9b52")}"/><path d="M0 162 Q90 146 180 158 T306 152 V${H} H0Z" fill="${c.v("#a6e58a", "#62b85a")}"/>`;
+    s += `<rect x="268" y="92" width="11" height="44" rx="4" fill="${c.v("#a8703a", "#7a4a24")}"/>` + c.sphere(273, 78, 28, "#3fae5a", 0.5) + c.sphere(256, 94, 15, "#4fbe6a", 0.4) + c.sphere(291, 94, 15, "#4fbe6a", 0.4);
+    [[24, 178, "#ff5fa2"], [60, 196, "#ffc83d"], [150, 200, "#fff"], [246, 190, "#ff9a2e"], [286, 204, "#ff5fa2"], [112, 182, "#fff"]].forEach(([x, y, col]) => (s += `<circle cx="${x}" cy="${y}" r="4" fill="${col}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#ffd23d"/>`));
+    return s + `</g>`;
+  });
+  def("st-ball", 64, 64, (c) => {
+    let s = c.shadow(32, 60, 20, 4) + c.sphere(32, 30, 26, "#ffffff", 0.4);
+    s += `<path d="M32 4 Q52 12 58 30 Q44 26 32 30Z" fill="#ff5f6d"/><path d="M32 4 Q12 12 6 30 Q20 26 32 30Z" fill="#4cc9ff"/><path d="M6 30 Q12 50 32 56 Q28 42 32 30 Q20 26 6 30Z" fill="#ffc83d"/><path d="M58 30 Q52 50 32 56 Q36 42 32 30 Q44 26 58 30Z" fill="#2ee6b6"/>`;
+    s += `<ellipse cx="40" cy="42" rx="18" ry="13" fill="#000" opacity=".1"/><circle cx="32" cy="30" r="5.5" fill="#fff"/><circle cx="32" cy="30" r="26" fill="none" stroke="#b9c6e2" stroke-width="1.2"/>` + c.hl(21, 15, 9, 4.5, -30, 0.85) + mark(32, 30, 3.6, 0, "print");
+    return s;
+  });
+
   /* ----- scenes: the same layers stitched on one page = the page pictures st-wake … st-bye ----- */
   // l = {id, x, y (page space), z (pop-up height in em), d (rise delay s), flat (the printed picture, not a pop-up), cls, args}
   const SCENES = {
@@ -398,6 +458,9 @@
     "st-clean": [{ id: "st-clean-bg", x: 12, y: 12, flat: 1 }, { id: "st-table", x: 34, y: 104, z: 3, d: 0 }, { id: "st-crumbs", x: 76, y: 114, z: 3.4, d: 0.2, cls: "crumbs" }, { id: "st-cloth", x: 180, y: 60, z: 6, d: 0.35, cls: "cloth" }],
     "st-rest": [{ id: "st-rest-bg", x: 12, y: 12, flat: 1 }, { id: "st-moon", x: 220, y: 14, z: 4, d: 0.2, cls: "moon" }, { id: "st-sleepkid", x: 24, y: 94, s: 1.2, z: 4, d: 0, cls: "snooze" }],
     "st-hurt": [{ id: "st-hurt-bg", x: 12, y: 12, flat: 1 }, { id: "st-cross", x: 222, y: 26, z: 4, d: 0.25, cls: "cross" }, { id: "st-teddy", x: 14, y: 134, z: 5, d: 0.35, cls: "teddy" }, { id: "st-hurtkid", x: 70, y: 56, z: 3, d: 0, cls: "hkid" }],
+    "st-hurry": [{ id: "st-hurry-bg", x: 12, y: 12, flat: 1 }, { id: "st-sun", x: 22, y: 18, s: 0.62, z: 2, d: 0.1 }, { id: "st-ground", x: 12, y: 128, z: 3, d: 0 }, { id: "st-clock", x: 236, y: 46, z: 5, d: 0.3, cls: "ring" }, { id: "st-runkid", x: 58, y: 78, s: 0.95, z: 6, d: 0.4, cls: "rkid" }],
+    "st-brush": [{ id: "st-wash-bg", x: 12, y: 12, flat: 1 }, { id: "st-toothkid", x: 28, y: 34, z: 3.4, d: 0, cls: "tkid" }, { id: "st-sink", x: 170, y: 122, s: 0.8, z: 4, d: 0.15 }, { id: "st-tbrush", x: 82, y: 96, z: 6, d: 0.3, cls: "tb" }],
+    "st-break": [{ id: "st-break-bg", x: 12, y: 12, flat: 1 }, { id: "st-boy", x: 30, y: 64, s: 0.95, z: 4, d: 0.1, cls: "pkid" }, { id: "st-girl", x: 190, y: 64, s: 0.95, z: 4, d: 0.25, cls: "pkid" }, { id: "st-ball", x: 133, y: 152, z: 6, d: 0.4, cls: "ball" }],
     "st-bye": [{ id: "st-bye-bg", x: 12, y: 12, flat: 1 }, { id: "st-sun", x: 112, y: 52, z: 2, d: 0.1, cls: "sunl" }, { id: "st-ground", x: 12, y: 128, z: 3, d: 0 }, { id: "st-bus", x: 14, y: 150, s: 0.74, z: 5, d: 0.3, cls: "bus" }, { id: "st-hand", x: 264, y: 136, s: 0.72, z: 6, d: 0.45, cls: "hand" }]
   };
   Object.keys(SCENES).forEach((name) => {
@@ -573,6 +636,21 @@
   .dust{width:5em;height:5em;border-radius:50%;background:radial-gradient(circle,rgba(255,240,210,.9),rgba(255,230,190,0) 70%);opacity:0}
   .scene.alive .dust{animation:g6dust 1.4s ease-out infinite;animation-delay:var(--sd,0s)}
   @keyframes g6dust{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:.9}100%{opacity:0;transform:translate(-6em,-2em) scale(1.6)}}
+  /* hurry · brush · break (three more pages, 2026-12-07) */
+  .scene.set .rkid .pu img,.scene.up .rkid .pu img{transform-origin:50% 100%;animation:g6jog .26s ease-in-out infinite alternate 1.2s}
+  @keyframes g6jog{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4%) rotate(3deg)}}
+  .scene.alive .rkid .pu{animation:g6dash 1.5s cubic-bezier(.5,0,.6,1) both}
+  @keyframes g6dash{0%{transform:translateZ(var(--z)) translateX(0)}16%{transform:translateZ(var(--z)) translateX(-8%)}100%{transform:translateZ(var(--z)) translate(112%,-6%) scale(.6)}}
+  .scene.alive .rkid .psh{opacity:0!important}
+  .scene.set .tb .pu img,.scene.up .tb .pu img{animation:g6tb .22s ease-in-out infinite alternate 1.2s}
+  @keyframes g6tb{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
+  .scene.alive .tb .pu img{animation:g6tb .1s ease-in-out 14 alternate}
+  .scene.alive .tkid .pu img{animation:g6hop .5s cubic-bezier(.3,1.6,.5,1) 3}
+  .scene.set .ball .pu img,.scene.up .ball .pu img{animation:g6ball .46s cubic-bezier(.2,0,.8,1) infinite alternate 1.2s}
+  @keyframes g6ball{from{transform:translateY(0) scale(1.07,.9)}to{transform:translateY(-80%) rotate(50deg)}}
+  .scene.alive .ball .pu img{animation:g6ballhi 1.7s ease-in-out both}
+  @keyframes g6ballhi{0%{transform:none}32%{transform:translateY(-240%) rotate(220deg)}58%{transform:translateY(0) rotate(360deg) scale(1.1,.88)}78%{transform:translateY(-100%) rotate(450deg)}100%{transform:translateY(0) rotate(540deg)}}
+  .scene.alive .pkid .pu img{animation:g6hop .5s cubic-bezier(.3,1.6,.5,1) 4}
   /* leaves (the page that turns) */
   .leaf{position:absolute;left:62em;top:0;width:62em;height:45em;transform-origin:0 50%;transform-style:preserve-3d}
   .leaf .fr,.leaf .bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -702,6 +780,29 @@
         TC.sfx("ding"); await nap(350); TC.sfx("sparkle"); TC.confetti(50, ["#7dffb0", "#fff6a8", "#ffffff", "#ff9ab0"]); await nap(1000);
       };
     },
+    "st-hurry": (sc) => {
+      sc.append(ex("rings idle", 238, 16, 100, 70, svgHtml("0 0 100 70", `<path d="M20 48 Q4 36 12 18"/><path d="M10 52 Q-12 36 -2 8"/><path d="M82 48 Q98 36 90 18"/><path d="M92 52 Q114 36 104 8"/>`)));
+      for (let i = 0; i < 5; i++) sc.append(ex("dust live", 66 + i * 7, 198 + (i % 2) * 8, 18, 18, "", `--sd:${(i * 0.2).toFixed(2)}s`));
+      return async (nap) => { sc.classList.add("alive"); TC.sfx("boost"); await nap(600); TC.sfx("whoosh"); await nap(900); TC.sfx("ding"); TC.confetti(50, ["#ffd23d", "#6ec6ff", "#ffffff", "#ff8a4a"]); await nap(700); };
+    },
+    "st-brush": (sc) => {
+      const cols = [];
+      for (let i = 0; i < 10; i++) {
+        const sz = rnd(3, 6);
+        const b = h("div", { class: "ex bub idle", style: pos(rnd(60, 150), rnd(96, 150), sz * 5, sz * 5) + `;animation-delay:${-rnd(0, 2.6)}s;animation-duration:${rnd(1.8, 3.2)}s` });
+        b.style.height = ""; b.style.aspectRatio = "1"; sc.append(b); cols.push(b);
+      }
+      [[76, 110, 0], [116, 122, 0.35], [96, 100, 0.7]].forEach(([x, y, d]) => sc.append(ex("glint live", x, y, 26, 26, star4Svg, `animation-delay:${d + 0.9}s`)));
+      return async (nap) => {
+        sc.classList.add("alive"); TC.sfx("whoosh");
+        for (const b of cols) { b.classList.add("pop"); TC.sfx("pop"); await nap(90); }
+        TC.sfx("sparkle"); await nap(350); TC.sfx("ding"); TC.confetti(40, ["#9fe3ff", "#ffffff", "#2ee6b6", "#ffffff"]); await nap(700);
+      };
+    },
+    "st-break": (sc) => {
+      [[70, 36], [250, 40], [160, 30]].forEach(([x, y], i) => sc.append(ex("note live", x, y, 20, 20, "♪", `animation-delay:${i * 0.7}s`)));
+      return async (nap) => { sc.classList.add("alive"); TC.sfx("boost"); await nap(550); TC.sfx("pop"); await nap(450); TC.sfx("pop"); TC.confetti(60, ["#ff5f6d", "#ffc83d", "#2ee6b6", "#4cc9ff"]); await nap(800); };
+    },
     "st-bye": (sc) => {
       for (let i = 0; i < 5; i++) sc.append(ex("dust live", 18 + i * 3, 196 + (i % 2) * 8, 18, 18, "", `--sd:${(i * 0.22).toFixed(2)}s`));
       return async (nap) => { sc.classList.add("alive"); TC.sfx("coin"); await nap(260); TC.sfx("coin"); await nap(500); TC.sfx("whoosh"); TC.confetti(40, ["#ffd27a", "#ff9ab0", "#ffffff"]); await nap(2000); };
@@ -821,6 +922,7 @@
       const race = (p) => Promise.race([p, abortP]);
       const nap = (ms) => new Promise((r) => { const t0 = performance.now(); (function k() { const left = ms - (performance.now() - t0); if (api.aborted || left <= 0) r(); else setTimeout(k, Math.min(50, left)); })(); });
       const said = (t, o) => race(TC.speak(t, o));
+      let undoDemo = () => {};
       try {
         api.progress(0, n);
         const cover = book.querySelector(".leaf");
@@ -930,6 +1032,7 @@
         const nice = keep(h("div", { class: "nice" }, h("b", {}, E.say), h("span", { class: "zh" }, E.zh || "")));
         root.append(nice); TC.sfx("levelup"); TC.confetti(120);
         fx.shoot(); fx.shoot();
+        undoDemo = TC.setDemo(() => { if (!TC.isQuiet()) TC.speak(E.say); }); // 🔊 聽示範 at the ending: "Have a nice day!" once more
         await said(E.say);
         if (api.aborted) return null;
         await nap(500);
@@ -942,7 +1045,7 @@
         TC.lastSay = ""; // this game already did the room's "Goodbye!" — the station does not repeat it
         return { ok: true };
       } finally {
-        clearTemp();
+        undoDemo(); clearTemp();
       }
     }
   };

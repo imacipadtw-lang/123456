@@ -284,6 +284,7 @@
    */
   TC.speak = async function (text, opt = {}) {
     if (!text) return;
+    TC.stopModel(); // a 🔊 demonstration still being said stops when Ollie's next line starts (never two voices at once)
     const spoken = String(text).replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
     if (!TC.canSayHuman(text) && TC.canSentence()) { TC.caption(text, "tts"); return ttsSpeak(spoken, opt); }
     const line = opt.human != null && !TC.canSayHuman(text) ? opt.human : text, toks = TC.voiceTokens(text);
@@ -546,11 +547,12 @@
         // 2026-12-04: 「不要在同一行 題目答案分兩行」)
         $("#kLine").innerHTML = `<span class="abc-q">${low.props ? `<span class="abc-pic" aria-hidden="true">${low.props[0]}</span>` : ""}<span class="abc-big">${esc(show)}</span>`
           + `<span class="abc-do zh">的${bigShown ? "小寫" : "大寫"}是哪一個？</span></span>`
-          + `<span class="abc-opts"><span class="pick-tip zh" aria-hidden="true">👆</span>${opts.map((c) => `<button type="button" class="abc-btn" data-c="${c}" aria-label="${bigShown ? "小寫" : "大寫"} ${c}">${bigShown ? c.toLowerCase() : c}</button>`).join("")}</span>`;
+          + `<span class="abc-opts"><span class="pick-tip zh" aria-hidden="true">👆</span>${opts.map((c) => `<button type="button" class="abc-btn" data-c="${c}"${c === L ? ' data-ok="1"' : ""} aria-label="${bigShown ? "小寫" : "大寫"} ${c}">${bigShown ? c.toLowerCase() : c}</button>`).join("")}</span>`;
         $("#kLine").dataset.want = want;
         $("#kLine").querySelectorAll(".abc-btn").forEach((b) => b.addEventListener("click", () => {
           TC.ac();
-          if (b.dataset.c === L) { if (b.classList.contains("ok")) return; b.classList.add("ok"); TC.sfx("coin"); setTimeout(() => (TC.actionBuddy ? TC.actionBuddy(ans) : Promise.resolve()).then(() => TC.teacherOK()), 450); }
+          if (b.dataset.c === L) { if (b.classList.contains("ok")) return; b.classList.add("ok"); TC.sfx("coin"); const mine = turn;
+            setTimeout(() => { if (turn !== mine) return; (TC.actionBuddy ? TC.actionBuddy(ans) : Promise.resolve()).then(() => { if (turn === mine) TC.teacherOK(); }); }, 450); }
           else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); TC.sfx("wrong"); }
         }));
       }
@@ -593,8 +595,10 @@
       const wrongSeen = new Set();
       let finished = false, hintT = null, best = 0;
       const t0 = Date.now();
+      TC.lastAsk = spec; // 🔊 聽示範 between two questions says this line once more
       const finish = async (r) => {
         if (finished) return; finished = true; turn = null;
+        if (TC._abClose) TC._abClose(); // ⏭ 跳過 while Ollie shows the action: the action screen closes with the turn
         TC.stopModel(); // never two voices at once: Ollie's model line stops when the teacher presses ✓
         clearTimeout(hintT); ASR.stop();
         r.ms = Date.now() - t0;
@@ -650,7 +654,38 @@
   /** wait for a tap/swipe (or teacher Enter, or timeout) between turns */
   TC.waitAction = (ms = 6000) => new Promise((res) => { let t; const done = () => { clearTimeout(t); if (TC.pending === done) TC.pending = null; res(); }; TC.pending = done; t = setTimeout(done, ms); });
   TC.skipTurn = () => turn && turn.finish({ ok: false, skipped: true });
-  TC.hearModel = () => { if (!turn) return; revealKey(); TC.model(turn.spec.say, turn.spec.word); };
+  /* 🔊 聽示範 works on EVERY screen of a gate (the teacher, 2026-12-07: 「不要只有跳過按鈕，每一個畫面都要有示範按鈕，
+     避免學生答不出來的時候可以按下示範鈕過關」). What it does depends on what the child is asked to do there:
+       - a step without the question bar (word tiles, gift boxes, gate 4's picture cards, the scratch card, Ollie's action…)
+         registers its own demonstration with TC.setDemo(fn): the tiles go into place, a box opens, the right card is fed…;
+       - 低年級 letter question: the right letter is pressed for the child (Ollie then says the word and does the action);
+       - 高年級 word choice: the right word lights up, the blank fills in and Ollie reads the whole sentence;
+       - any other question: Ollie reads the whole sentence (as before);
+       - between two questions (an animation is running): the line that was just asked is said once more. */
+  TC.demoStep = null;
+  TC.setDemo = (fn) => { const prev = TC.demoStep; TC.demoStep = fn; return () => { if (TC.demoStep === fn) TC.demoStep = prev; }; };
+  TC.lastAsk = null;
+  TC.replayLast = () => {
+    const sp = TC.lastAsk; if (!sp || !sp.say || TC.isQuiet()) return; // never two voices at once
+    let line = sp.say, word = sp.word || ((sp.keys || [])[0] || [])[0] || "";
+    if (TC.kid && TC.kid.level === 1 && !sp.noAbc && word && TC.lowAction) { word = TC.lowAction(word).w; line = word.charAt(0).toUpperCase() + word.slice(1) + "!"; } // 低年級 heard the easy word, not the booklet sentence
+    TC.caption(line); TC.model(line, word);
+  };
+  TC.hearModel = () => {
+    if (TC.demoStep) { TC.demoStep(); return; }
+    if (!turn) { TC.replayLast(); return; }
+    const kl = $("#kLine"), abc = kl.querySelector('.abc-btn[data-ok="1"]');
+    if (abc) { if (!abc.classList.contains("ok")) abc.click(); return; }
+    const pick = kl.querySelector('.pick-btn[data-ok="1"]');
+    if (pick && !pick.classList.contains("ok")) { pick.classList.add("ok"); pick.parentNode.classList.add("done"); TC.sfx("coin"); }
+    revealKey(); TC.model(turn.spec.say, turn.spec.word);
+  };
+  /** ⏭ 跳過 on a screen without the question bar: the step that is waiting goes on (the same as Enter there) */
+  TC.skipAny = () => {
+    const hadTurn = !!turn, p = TC.pending;
+    TC.skipTurn();
+    if (!hadTurn && p && TC.pending === p) { TC.pending = null; p(); }
+  };
   TC.hideTalk = () => $("#talk").classList.remove("show");
   TC.stats = { lines: 0, stars: 0, turns: 0 };
 

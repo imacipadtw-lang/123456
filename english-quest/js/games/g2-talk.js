@@ -256,8 +256,58 @@
     return c.out(s);
   };
 
+
+  /* ---- three more questions (the teacher, 2026-12-07) ---- */
+  /* great: a gold star with a happy face on a blue prize rosette ("How are you today?" -> "Great!") */
+  A["talk-great"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 196, 56, 7);
+    s += `<path d="M80 128 L60 190 L84 176 L97 196 L106 134Z" fill="${c.g("#3d8bff")}" stroke="#1f4fb0" stroke-width="2" stroke-linejoin="round"/><path d="M120 128 L140 190 L116 176 L103 196 L94 134Z" fill="${c.g("#5aa2ff")}" stroke="#1f4fb0" stroke-width="2" stroke-linejoin="round"/>`;
+    s += Array.from({ length: 14 }, (_, i) => { const a = (i * Math.PI * 2) / 14; return `<circle cx="${f1(100 + Math.cos(a) * 62)}" cy="${f1(84 + Math.sin(a) * 62)}" r="15" fill="${c.g("#3d8bff")}"/>`; }).join("");
+    s += `<circle cx="100" cy="84" r="62" fill="${c.g("#4f9bff", 36, 28)}" stroke="#1f4fb0" stroke-width="2.4"/><circle cx="100" cy="84" r="53" fill="none" stroke="#fff" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/>`;
+    const P = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 25 : 50; P.push(f1(100 + Math.cos(a) * r) + " " + f1(86 + Math.sin(a) * r)); }
+    s += `<path d="M${P.join(" L")}Z" fill="${c.g("#ffd21f", 38, 26)}" stroke="#e8960c" stroke-width="3" stroke-linejoin="round"/>` + c.hl(88, 60, 12, 5, -30, 0.85);
+    s += st("M86 82 q5 -8 10 0 M104 82 q5 -8 10 0", INK, 3.4) + `<ellipse cx="83" cy="91" rx="4.6" ry="2.8" fill="#ff7aa8" opacity=".65"/><ellipse cx="117" cy="91" rx="4.6" ry="2.8" fill="#ff7aa8" opacity=".65"/>`;
+    s += `<path d="M90 90 Q100 106 110 90Z" fill="#7a1a2c" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += TC.seal(100, 157, 11, 0, "print"); // the knot of the rosette carries the school's mark
+    s += sparkle(22, 26, 10) + sparkle(180, 30, 9) + sparkle(184, 150, 7) + sparkle(18, 146, 7);
+    return c.out(s);
+  };
+  /* sure: the restroom door with its sign, and a big green tick ("May I go to the restroom?" -> "Sure.") */
+  A["talk-sure"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(92, 196, 72, 7);
+    s += `<rect x="26" y="8" width="126" height="186" rx="8" fill="${c.v("#d9a05a", "#96622a")}"/>`;
+    s += `<rect x="36" y="18" width="106" height="176" rx="5" fill="${c.g("#43c3a6", 30, 20)}" stroke="#1f8f77" stroke-width="2.4"/>` + c.hl(58, 30, 26, 5, 0, 0.35);
+    s += `<rect x="48" y="112" width="82" height="70" rx="6" fill="#fff" opacity=".14"/>` + c.sphere(128, 110, 7.5, "#ffd23d", 0.6);
+    s += `<rect x="50" y="28" width="78" height="68" rx="10" fill="${c.g("#3d8bff")}" stroke="#fff" stroke-width="3.5"/>`;
+    s += `<circle cx="72" cy="45" r="6.8" fill="#fff"/><rect x="65" y="54" width="14" height="26" rx="4" fill="#fff"/>`;
+    s += `<circle cx="106" cy="45" r="6.8" fill="#fff"/><path d="M106 55 L95 80 H117Z" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<path d="M89 36 V88" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>`;
+    s += TC.seal(74, 148, 11, 0, "sticker"); // a school sticker on the door
+    s += `<circle cx="150" cy="146" r="42" fill="#fff" stroke="#16a34a" stroke-width="2.6"/><circle cx="150" cy="146" r="35" fill="${c.g("#22c55e", 36, 26)}" stroke="#12813a" stroke-width="2.2"/>` + c.hl(136, 126, 17, 7, -25, 0.6);
+    s += st("M131 147 L145 162 L171 131", "#0e7a35", 17) + st("M131 147 L145 162 L171 131", "#fff", 11);
+    s += sparkle(172, 34, 9) + sparkle(12, 70, 7) + sparkle(186, 90, 6);
+    return c.out(s);
+  };
+  /* hurt: a scraped knee gets a plaster — an "Ouch!" star and a tear ("What's the matter?" -> "I'm hurt.") */
+  A["talk-hurt"] = () => {
+    const c = TC.ArtCtx(), L = "#d98f5c"; let s = c.shadow(108, 196, 76, 7);
+    s += `<path d="M12 96 Q12 64 46 64 L106 64 Q152 64 152 110 L152 152 H100 L100 120 Q100 112 92 112 L46 112 Q12 112 12 96Z" fill="${c.g(SKIN, 35, 25)}" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<path d="M12 96 Q12 64 46 64 L64 64 L64 112 L46 112 Q12 112 12 96Z" fill="${c.g("#3d4fb0")}" stroke="#27337a" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<rect x="96" y="148" width="60" height="22" rx="6" fill="${c.g("#ffffff")}" stroke="#c9d2ea" stroke-width="2"/>` + st("M100 155 H152 M100 162 H152", "#ff5fa2", 2.4);
+    s += `<path d="M94 168 H158 Q178 170 182 183 Q184 193 172 193 H100 Q92 193 92 185Z" fill="${c.g("#ff9a2e")}" stroke="#c0661a" stroke-width="2.4" stroke-linejoin="round"/>` + st("M152 178 H172", "#fff", 3);
+    s += `<circle cx="130" cy="86" r="18" fill="#ff7a7a" opacity=".5"/>`;
+    s += `<g transform="rotate(-24 130 88)"><rect x="97" y="76" width="66" height="24" rx="12" fill="${c.g("#ffd9a0")}" stroke="#d9a05a" stroke-width="2"/><rect x="118" y="76" width="24" height="24" fill="#fff3d6" stroke="#d9a05a" stroke-width="1.6"/>`
+      + [0, 1, 2].map((i) => `<circle cx="${104 + i * 4}" cy="${84 + (i % 2) * 8}" r="1.3" fill="#d9a05a"/><circle cx="${148 + i * 4}" cy="${84 + (i % 2) * 8}" r="1.3" fill="#d9a05a"/>`).join("") + `</g>`;
+    const P = []; for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8, r = i % 2 ? 21 : 31; P.push(f1(54 + Math.cos(a) * r) + " " + f1(36 + Math.sin(a) * r)); }
+    s += `<g transform="rotate(-8 54 36)"><path d="M${P.join(" L")}Z" fill="${c.g("#ffd21f")}" stroke="#ff7a2e" stroke-width="2.6" stroke-linejoin="round"/><text x="54" y="42" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,Arial Black,Arial" font-weight="900" font-size="15" fill="#d6204f">Ouch!</text></g>`;
+    s += `<path d="M176 30 q11 17 0 26 q-11 -9 0 -26z" fill="${c.g("#9fe3ff")}" stroke="#4cc9ff" stroke-width="2"/>` + `<path d="M158 58 q7 11 0 17 q-7 -6 0 -17z" fill="#bfeeff" stroke="#4cc9ff" stroke-width="1.6"/>`;
+    s += TC.seal(36, 88, 9.5, 0, "patch"); // the school's patch on the shorts
+    s += heart(c, 178, 112, 0.95);
+    return c.out(s);
+  };
+
   // every picture above draws its own 土城 mark where it belongs, so the engine must not add a pin
-  ["talk-morning", "talk-good", "talk-ready", "talk-okay", "talk-welcome", "talk-bye", "talk-basketball", "talk-tv", "talk-chair", "talk-kid", "talk-kid-up", "talk-mic", "talk-mug"]
+  ["talk-great", "talk-sure", "talk-hurt", "talk-morning", "talk-good", "talk-ready", "talk-okay", "talk-welcome", "talk-bye", "talk-basketball", "talk-tv", "talk-chair", "talk-kid", "talk-kid-up", "talk-mic", "talk-mug"]
     .forEach((n) => { TC.SEAL[n] = "none"; try { TC.art(n); } catch (e) { console.error(n, e); } });
 
 
@@ -662,9 +712,10 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
       if (!built) mount(a);
       resetScene();
       document.body.classList.add("tk-on");
-      const G = a.G, n = TC.rounds(5);
+      const G = a.G;
       try {
-        const order = shuffle(G.qa.slice()).slice(0, n);
+        // 8 of the questions (5 until 2026-12-07). "How are you today?" has two booklet answers — one play asks it only once.
+        const seenQ = new Set(), order = shuffle(G.qa.slice()).filter((x) => !seenQ.has(x.t) && seenQ.add(x.t)).slice(0, TC.rounds(8)), n = order.length;
         // curtain up: the audience welcomes the guest of honour
         TC.sfx("whoosh"); applause(1.4, 0.6, 2);
         await wait(1500);

@@ -15,7 +15,8 @@
   const BPM = 100, BREAK_BARS = 2; // the dance break is 4 beats (one bar) per bar, BREAK_BARS bars long
   const MOVES = {
     wash: { c: "#4cc9ff", zh: "洗洗手" }, clean: { c: "#ffc83d", zh: "清桌子" }, brush: { c: "#2ee6b6", zh: "刷刷牙" },
-    rest: { c: "#9b6bff", zh: "休息一下" }, wake: { c: "#ff9a2e", zh: "起床囉" }, run: { c: "#ff5fa2", zh: "快一點" }
+    rest: { c: "#9b6bff", zh: "休息一下" }, wake: { c: "#ff9a2e", zh: "起床囉" }, run: { c: "#ff5fa2", zh: "快一點" },
+    thumb: { c: "#8bdc3f", zh: "做得好" }, bow: { c: "#ff7a45", zh: "謝謝聆聽" }, idea: { c: "#5b8cff", zh: "好主意" } // three more lines (2026-12-07)
   };
   const PADS = [["#ff5fa2", "BOOM", "drum"], ["#4cc9ff", "CLAP", "clap"], ["#ffc83d", "TSS", "bell"], ["#2ee6b6", "YEAH", "zap"]];
   const PAL = [["#ff5fa2", "#4a2a14"], ["#4cc9ff", "#1b1d33"], ["#ffc83d", "#7a3a14"], ["#2ee6b6", "#2a2a5a"], ["#9b6bff", "#5a3518"], ["#ff9a2e", "#1b1d33"]];
@@ -83,6 +84,24 @@
         front = `<g class="clk" style="transform-origin:34px 262px"><circle cx="20" cy="228" r="9" fill="${c.g("#ffc83d")}"/><circle cx="48" cy="228" r="9" fill="${c.g("#ffc83d")}"/><rect x="29" y="232" width="10" height="10" fill="#b5850c" transform="rotate(0)"/><circle cx="34" cy="262" r="27" fill="${c.g("#ff5a5a")}"/><circle cx="34" cy="262" r="20" fill="#fff"/><path d="M34 262 L34 248 M34 262 L44 268" stroke="#1b1d33" stroke-width="3.5" stroke-linecap="round"/><circle cx="34" cy="262" r="3" fill="#1b1d33"/><path d="M12 290 L8 298 M56 290 L60 298" stroke="#b5850c" stroke-width="5" stroke-linecap="round"/></g>` +
           stroke("M2 232 Q-4 246 2 260", "#ff5a5a", 3.5, 'class="ringw"') + stroke("M66 232 Q72 246 66 260", "#ff5a5a", 3.5, 'class="ringw"');
         hdRot = ' transform="rotate(-4)"';
+        break; }
+      case "thumb": { // "Good job!": two thumbs up, pumping on the beat
+        const fist = (x, y) => hand(x, y) + stroke(`M${x} ${y - 8} L${x} ${y - 26}`, SKIN, 10) + stroke(`M${x - 2.5} ${y - 11} L${x - 2.5} ${y - 24}`, "#fff", 3, 'opacity=".5"');
+        back = spark(26, 58, 12, "#ffe58a", "tw", 0) + spark(214, 66, 10, "#ffe58a", "tw", 0.4) + spark(200, 22, 7, "#fff", "tw", 0.8) + spark(38, 124, 7, "#fff", "tw", 0.6);
+        arms = `<g class="amL" style="transform-origin:86px 166px">${sleeve("M86 166 L56 194 L42 160")}${fist(42, 156)}</g><g class="amR" style="transform-origin:154px 166px">${sleeve("M154 166 L184 194 L198 160")}${fist(198, 156)}</g>`;
+        face = eyes + blush + `<path d="M102 124 Q120 150 138 124Z" fill="#7a1a2c"/><path d="M105 125 Q120 130 135 125 L133 130 Q120 134 107 130Z" fill="#fff"/><ellipse cx="120" cy="139" rx="8" ry="5" fill="#ff7a9a"/>`;
+        break; }
+      case "bow": { // "Thank you for listening!": a deep bow beside the microphone
+        back = `<g>${stroke("M210 152 L210 288", "#9fb0d8", 6)}<ellipse cx="210" cy="290" rx="22" ry="6" fill="#5a6288"/>${c.sphere(210, 144, 13, "#3a4160", 0.45)}${stroke("M200 142 h20 M201 148 h18", "#9aa5c9", 2)}</g>` +
+          spark(30, 70, 9, "#ffe58a", "tw", 0.2) + spark(44, 30, 6, "#fff", "tw", 0.7);
+        arms = `<g class="amL" style="transform-origin:86px 166px">${sleeve("M86 166 L76 200 L110 211")}${hand(112, 211)}</g><g class="amR" style="transform-origin:154px 166px">${sleeve("M154 166 L164 200 L130 211")}${hand(128, 211)}</g>`;
+        face = shut + blush + c.smile(120, 130, 9);
+        break; }
+      case "idea": { // "I have an idea!": one finger up and a light bulb switches on
+        const rays = [-150, -110, -70, -30, 10].map((a) => { const q = (a * Math.PI) / 180; return stroke(`M${(198 + Math.cos(q) * 31).toFixed(1)} ${(46 + Math.sin(q) * 31).toFixed(1)} L${(198 + Math.cos(q) * 41).toFixed(1)} ${(46 + Math.sin(q) * 41).toFixed(1)}`, "#ffb020", 4.5); }).join("");
+        back = `<g class="bulb"><circle cx="198" cy="48" r="29" fill="#fff6a8" opacity=".6"/>${rays}${c.sphere(198, 46, 19, "#ffe14a", 0.7)}${stroke("M190 54 L193 42 L198 50 L203 42 L206 54", "#ff7a00", 2.6)}<rect x="189" y="62" width="18" height="12" rx="3" fill="${c.g("#aab4cc")}"/>${stroke("M189 66 h18 M189 70 h18", "#6f7a96", 1.6)}</g>`;
+        arms = arm("amR", 154, -150, 52, stroke("M154 222 L154 240", SKIN, 8.5)) + `<g>${sleeve("M86 166 L60 190 L84 214")}${hand(86, 216)}</g>`; // right arm up, left hand on the hip
+        face = eyes + blush + `<ellipse cx="120" cy="134" rx="10" ry="12" fill="#7a1a2c"/><ellipse cx="120" cy="141" rx="6" ry="5" fill="#ff7a9a"/>` + stroke("M96 87 Q105 80 114 86", INK, 3.6) + stroke("M144 87 Q135 80 126 86", INK, 3.6);
         break; }
       default: { // run
         back = `<g class="spd">${stroke("M8 120 L56 120", "#fff", 5, 'opacity=".7"')}${stroke("M0 150 L48 150", "#fff", 5, 'opacity=".55"')}${stroke("M14 180 L62 180", "#fff", 5, 'opacity=".7"')}${stroke("M2 208 L44 208", "#fff", 5, 'opacity=".5"')}</g>`;
@@ -256,6 +275,13 @@
   .g5 .sun{animation:g5spin 14s linear infinite}
   .g5 .clk{animation:g5shake .18s linear infinite}@keyframes g5shake{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
   .g5 .ringw{animation:g5rw .36s ease-in-out infinite alternate}@keyframes g5rw{from{opacity:.2}to{opacity:1}}
+  .g5 .mv-thumb .all,.g5 .mv-idea .all{animation:g5hop var(--spb) ease-in-out infinite}@keyframes g5hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .g5 .mv-thumb .amL{animation:g5tuL calc(var(--spb)/2) ease-in-out infinite alternate}.g5 .mv-thumb .amR{animation:g5tuR calc(var(--spb)/2) ease-in-out infinite alternate}
+  @keyframes g5tuL{from{transform:rotate(6deg)}to{transform:rotate(-10deg)}}@keyframes g5tuR{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
+  .g5 .mv-bow .all{animation:g5bow calc(var(--spb)*2) ease-in-out infinite}@keyframes g5bow{0%,15%,100%{transform:scale(1,1)}45%,72%{transform:scale(1.03,.9)}}
+  .g5 .mv-bow .hd{animation:g5nod calc(var(--spb)*2) ease-in-out infinite}@keyframes g5nod{0%,15%,100%{transform:translateY(0)}45%,72%{transform:translateY(17px)}}
+  .g5 .mv-idea .amR{animation:g5pt var(--spb) ease-in-out infinite alternate}@keyframes g5pt{from{transform:rotate(-144deg)}to{transform:rotate(-158deg)}}
+  .g5 .mv-idea .bulb{animation:g5bulb var(--spb) steps(1,end) infinite}@keyframes g5bulb{0%{opacity:.4}50%{opacity:1}}
   .g5 .mv-run .all{animation:g5runb calc(var(--spb)/2) ease-in-out infinite alternate}
   @keyframes g5runb{from{transform:rotate(6deg) translateY(0)}to{transform:rotate(6deg) translateY(-9px)}}
   .g5 .mv-run .lgL{animation:g5leg calc(var(--spb)/2) ease-in-out infinite alternate}.g5 .mv-run .lgR{animation:g5leg calc(var(--spb)/2) ease-in-out infinite alternate-reverse}
@@ -278,7 +304,8 @@
   .g5 .strip .ly .w.on{color:#fff;transform:scale(1.2) translateY(-.2rem);text-shadow:0 0 1.2rem #ff5fa2,0 0 3rem #ff5fa2}
   .g5 .strip .ly .w.last{text-decoration:underline;text-decoration-color:#ff5fa2;text-decoration-thickness:.35rem;text-underline-offset:.4rem}
   .g5 .strip .zh{font-size:2.1rem;font-weight:600;color:#d3defc;margin-top:.1rem}
-  .g5 .pads{position:absolute;left:5%;right:5%;top:84.2%;height:14.2%;display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;transition:opacity .3s,transform .4s;z-index:7}
+  /* (the row ends before the teacher's 🔊 聽示範 / ⏭ 跳過 in the bottom right corner: no pad may lie under them) */
+  .g5 .pads{position:absolute;left:5%;right:max(5%,27.6rem);top:84.2%;height:14.2%;display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;transition:opacity .3s,transform .4s;z-index:7}
   .g5 .pad{position:relative;border-radius:2rem;display:grid;place-items:center;font-size:3.6rem;font-weight:700;letter-spacing:.04em;color:#fff;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;
     background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--pc) 45%,#fff),var(--pc) 58%,color-mix(in srgb,var(--pc) 62%,#000));
     box-shadow:0 .8rem 0 color-mix(in srgb,var(--pc) 50%,#000),0 0 2.4rem color-mix(in srgb,var(--pc) 70%,transparent);text-shadow:0 .25rem 0 rgba(0,0,0,.35)}
@@ -299,7 +326,8 @@
   .g5.wide .pads,.g5.asking .pads{opacity:0;pointer-events:none;transform:translateY(12%)}
   .g5.asking .strip{opacity:0;transform:translateY(10%)}
   .g5.wide .combo{opacity:0}
-  .g5.wide .strip{top:82%}
+  /* (ALL TOGETHER: the strip is at the bottom, where the teacher's 🔊 聽示範 / ⏭ 跳過 sit on its right end — the words keep clear of them) */
+  .g5.wide .strip{top:82%;box-sizing:border-box;padding-right:max(0px,calc(27.6rem - 6%))}
   @media (prefers-reduced-motion:reduce){.g5 .beam,.g5 .ball{animation:none}}
   `;
 
@@ -528,7 +556,7 @@
      ==================================================================================================================== */
   async function play(api) {
     api0 = api; stopAll();
-    const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], n0 = Math.min(TC.rounds(4), pool.length);
+    const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], n0 = Math.min(TC.rounds(7), pool.length); // 7 of the 9 lines (4 of 6 until 2026-12-07)
     if (!pool.length) return { ok: true };
     while (lines.length < n0) lines.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
     const N = lines.length + 1, aborted = () => api.aborted;
@@ -558,10 +586,12 @@
         TC.hideTalk(); return true;
       };
       if (kidFirst) { setMove(mv); setLyric(x, "YOUR TURN 你先唸！", ""); if (!(await askKid())) return quit(); }
+      // 🔊 聽示範 while everybody chants and dances: Ollie says this line once more
+      const undoDemo = TC.setDemo(() => { if (!TC.isQuiet()) TC.teacherLine(x.say); });
       /* the bar restarts here (the music is silent after a question) */
       const bp = i === 0 && !kidFirst ? Promise.resolve(b0 + 4) : barStart(); // 低年級: the first line follows the count-in bar
       if (i > 0 || kidFirst) { root.classList.remove("asking"); music(0.85, 0.05); }
-      const B0 = await bp; if (aborted() || B0 < 0) return quit();
+      const B0 = await bp; if (aborted() || B0 < 0) { undoDemo(); return quit(); }
       setMove(mv); setLyric(x, kidFirst ? "ALL TOGETHER! 跟歐力一起唸！" : "LISTEN 聽 Ollie 唸！", "");
       const D0 = B0 + 4, DEND = D0 + 4 * BREAK_BARS;
       // 1. Ollie chants the line over the beat (words light up on the beat)
@@ -579,8 +609,8 @@
       cueAt(DEND - 1, () => {});
       cueAt(DEND, () => { danceOn = false; lyricAll(true); padEls.forEach((p) => p.classList.remove("cue")); const got = [...B.targets.values()].filter(Boolean).length; B.targets.clear();
         if (got >= 4) { TC.floatText(got >= 7 ? "AMAZING BEAT!" : "GREAT BEAT!", 50, 30, "#ffe58a"); TC.confetti(70); TC.sfx("levelup"); } });
-      await Promise.all([said, waitBeat(D0)]); if (aborted()) return quit();
-      await waitBeat(DEND); if (aborted()) return quit();
+      await Promise.all([said, waitBeat(D0)]); if (aborted()) { undoDemo(); return quit(); }
+      await waitBeat(DEND); undoDemo(); if (aborted()) return quit();
       // 3. 低年級: now it is the child's turn (letters + the action)
       if (!kidFirst && !(await askKid())) return quit();
     }

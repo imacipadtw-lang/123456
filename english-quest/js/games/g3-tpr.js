@@ -157,9 +157,6 @@
   .tpr .title .t4{display:table;margin:1rem auto 0;white-space:nowrap;padding:.5rem 2rem;border-radius:3rem;background:linear-gradient(180deg,#ff6a6a,#cf1f27);border:.3rem solid #fff;font-size:2.4rem;font-weight:700;color:#fff}
   @keyframes tprTitle{0%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}22%{transform:translate(-50%,-50%) scale(1.06);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
 
-  .tpr .next{position:absolute;right:1.6rem;bottom:1.6vh;z-index:8;border-radius:2rem;padding:.8rem 1.6rem;font-size:1.8rem;font-weight:700;background:rgba(10,22,51,.7);color:#d6e2ff;border:.2rem solid rgba(255,255,255,.3);opacity:0;pointer-events:none;transition:opacity .3s}
-  .tpr.playing .next{opacity:.85;pointer-events:auto}
-  .tpr.night .next{opacity:0;pointer-events:none}
   .tpr-flash{position:fixed;inset:0;z-index:70;background:#fff;pointer-events:none;animation:tprFlash .9s ease-out forwards}
   @keyframes tprFlash{0%{opacity:1}30%{opacity:1}100%{opacity:0}}
   `;
@@ -238,7 +235,7 @@
   const sceneHTML = () => `<div class="scene o3host"></div>`;
 
   /* ---------- state ---------- */
-  let root = null, host = null, ring = null, ban = null, nosay = null, nextBtn = null, sky = null, apiRef = null;
+  let root = null, host = null, ring = null, ban = null, nosay = null, sky = null, apiRef = null;
   let raf = 0, T0 = 0, mode = "idle", lastBeat = -1;
   let talking = false, active = false, cdStart = 0, cdBig = false;
   const temp = [];
@@ -386,6 +383,10 @@
 
   async function oneRound(api, x, twist) {
     if (api.level >= 2) return bossRound(api, x);
+    const undoDemo = TC.setDemo(() => { if (!TC.isQuiet()) TC.teacherLine(x.say); }); // 🔊 聽示範: Ollie says the command once more (he is still doing it)
+    try { return await lowRound(api, x, twist); } finally { undoDemo(); }
+  }
+  async function lowRound(api, x, twist) {
     setMode("ready"); showBanner(x, twist ? "nosay" : "says"); hideRing();
     if (twist) nosay.classList.add("show");
     talking = true; await raceSkip(TC.teacherLine(x.say)); talking = false;
@@ -416,6 +417,10 @@
     // quiet time: the room dims, moon and stars come out, soft lullaby, Ollie falls asleep
     hideBanner(); await TC.waitAction(250); if (api.aborted) return false;
     setMode("sleep"); root.classList.add("night"); lullaby();
+    let line = Qt.say; const undoDemo = TC.setDemo(() => { if (!TC.isQuiet()) TC.teacherLine(line); }); // 🔊 聽示範: the line of the moment once more
+    try { return await finaleRun(api, Qt, Wk, (t) => { line = t; }); } finally { undoDemo(); }
+  }
+  async function finaleRun(api, Qt, Wk, setLine) {
     showBanner(Qt, "quiet");
     talking = false; await raceSkip(TC.teacherLine(Qt.say));
     if (api.aborted) return false;
@@ -423,8 +428,9 @@
       // 中／高年級: nobody has to freeze — Ollie snores until the child shouts him awake
       await TC.waitAction(1200); if (api.aborted) return false;
       hideBanner();
+      const off = TC.setDemo(null); // the question bar's own 🔊 models "Wake up, everyone!"
       await api.ask({ teacher: "Ollie is sleeping! Wake him up!", tzh: "歐力睡著了！用英文把他叫醒！", say: Wk.say, zh: Wk.zh, keys: Wk.keys || [[Wk.w]], word: Wk.w, hideKey: true });
-      TC.hideTalk();
+      off(); TC.hideTalk();
     } else {
       setRing("big", "Eyes closed!", "閉上眼睛<br>不要動"); cdBig = true; cdStart = performance.now();
       await TC.waitAction(6000); cdBig = false; cdStart = 0;
@@ -434,6 +440,7 @@
     stopAudio(); hideRing();
     const fl = h("div", { class: "tpr-flash" }); document.body.append(fl); temp.push(fl); fl.addEventListener("animationend", () => fl.remove());
     alarm(); root.classList.add("sizzle", "wakeup"); root.classList.remove("night"); void root.offsetWidth;
+    setLine(Wk.say);
     setMode("wake"); bangAt = performance.now(); showBanner(Wk, "wake"); TC.confetti(260); TC.confetti(120, ["#ffd23d", "#fff", "#ff5fa2"]);
     if (api.level < 2) await raceSkip(TC.speak(Wk.say)); else await TC.waitAction(1600);
     root.classList.remove("sizzle");
@@ -464,8 +471,8 @@
       ring = h("div", { class: "ring", html: `<div class="rchip"></div><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="86"/><circle class="pl" cx="100" cy="100" r="58"/><circle class="pr" cx="100" cy="100" r="86" transform="rotate(-90 100 100)"/><text class="num" x="100" y="128" text-anchor="middle">1</text></svg><div class="dots"><i></i><i></i><i></i></div><div class="lbl zh"></div>` });
       ban = h("div", { class: "ban" });
       nosay = h("div", { class: "nosay", html: `<b>Ollie didn't say!</b><span class="zh">歐力沒有說！不要動！</span>` });
-      nextBtn = h("button", { class: "next zh", onpointerdown: (e) => { e.stopPropagation(); skipNow(); } }, "⏭ 下一步");
-      root.append(ring, ban, nosay, nextBtn);
+      // (the small "⏭ 下一步" button that stood alone here is gone: the station page shows 🔊 聽示範 + ⏭ 跳過 on every screen)
+      root.append(ring, ban, nosay);
       api.stage.append(root);
       host = root.querySelector(".o3host");
       ACTION_IDS = (api.G.actions || []).map((x) => x.id);
@@ -482,7 +489,7 @@
       document.addEventListener("keydown", onKey, true);
       root.classList.add("playing");
       try {
-        const n = TC.rounds(5), list = shuffle(api.G.actions).slice(0, n);
+        const n = TC.rounds(8), list = shuffle(api.G.actions).slice(0, n); // 8 of the 12 commands (5 of 9 until 2026-12-07: the teacher asked for three more per gate)
         // level 2 only: a few rounds where Ollie "didn't say" — everyone freezes (never judged)
         const twist = new Set();
         if (false && n >= 3) { const c = shuffle([1, 2, 3, 4].filter((i) => i < n)); twist.add(c[0]); const o = c.find((i) => Math.abs(i - c[0]) > 1); if (o != null && n >= 5) twist.add(o); }

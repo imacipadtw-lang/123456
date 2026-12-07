@@ -163,6 +163,61 @@
     return c.out(s, "0 0 280 200");
   });
 
+
+  /* ---------- three more situations (the teacher, 2026-12-07: 每個關卡多三題) ---------- */
+  /** a light bulb: glow, glass, filament, screw base (lit or dark) */
+  const bulbSvg = (c, x, y, k, lit) => `<g transform="translate(${x} ${y}) scale(${k})">` + (lit ? `<circle r="46" fill="#fff6a8" opacity=".6"/>` : "") +
+    `<path d="M-24 -4 A24 24 0 1 1 24 -4 Q24 10 13 20 V28 H-13 V20 Q-24 10 -24 -4Z" fill="${c.g(lit ? "#ffe14a" : "#cfd6e6", 36, 26)}" stroke="${lit ? "#f0a81a" : "#8a93b8"}" stroke-width="2.4" stroke-linejoin="round"/>` +
+    `<path d="M-9 14 L-6 -2 L0 8 L6 -2 L9 14" stroke="${lit ? "#ff7a00" : "#7a849e"}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<rect x="-12" y="27" width="24" height="15" rx="4" fill="${c.g("#aab4cc")}"/><path d="M-12 32 h24 M-12 37 h24" stroke="#6f7a96" stroke-width="2"/><rect x="-6" y="41" width="12" height="6" rx="3" fill="#5a6288"/>` +
+    c.hl(-10, -14, 7, 12, -25, 0.85) + `</g>`;
+  reg("sit-idea", "none", () => {
+    const c = Ctx();
+    let s = room(c, "#e8e2ff", "#c4b6f5", "#e6c493", "#c99a62");
+    // the question on the board that nobody could answer — and the bulb that lights up over Ollie's head
+    s += `<rect x="150" y="92" width="116" height="52" rx="6" fill="${c.v("#2f6b4f", "#1f4a36")}" stroke="#8a5527" stroke-width="5"/><text x="208" y="128" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="25" fill="#fff">1 + 2 = ?</text>` + TC.seal(256, 100, 5, 0, "print");
+    s += `<g stroke="#ffb020" stroke-width="5" stroke-linecap="round">` + [-150, -115, -80, -45, -10, 25].map((a) => { const q = (a * Math.PI) / 180; return `<path d="M${(128 + Math.cos(q) * 40).toFixed(1)} ${(40 + Math.sin(q) * 40).toFixed(1)}L${(128 + Math.cos(q) * 52).toFixed(1)} ${(40 + Math.sin(q) * 52).toFixed(1)}"/>`; }).join("") + `</g>`;
+    s += bulbSvg(c, 128, 40, 0.78, true);
+    s += ollieFig(c, 22, 62, 0.56, { eyes: "h", beak: "o", wl: 10, wr: -152, front: 1, screen: "!" });
+    s += `<text x="236" y="56" font-family="${FONT}" font-weight="700" font-size="40" fill="#ff9a2e" transform="rotate(12 236 56)">!</text><path d="${star5(196, 26, 9, 4)}" fill="#ffc83d"/><path d="${star5(260, 76, 7, 3.5)}" fill="#fff"/>`;
+    return c.out(s, "0 0 280 200");
+  });
+  const booksSvg = (c, x, y, k) => { const bk = (bx, by, w, col) => `<rect x="${bx}" y="${by}" width="${w}" height="16" rx="3.5" fill="${c.g(col)}"/><rect x="${bx + 4}" y="${by + 3.5}" width="${w - 8}" height="3" rx="1.5" fill="#fff" opacity=".75"/><rect x="${bx + w - 9}" y="${by}" width="5" height="16" fill="#000" opacity=".12"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${k})">` + bk(-33, 14, 66, "#4cc9ff") + bk(-29, -2, 58, "#ffc83d") + bk(-34, -18, 68, "#ff5f6d") + TC.seal(0, -10, 5.4, 0, "print") + `</g>`; };
+  reg("sit-help", "none", () => {
+    const c = Ctx();
+    let s = room(c, "#ffe9d6", "#ffc9a3", "#e7bd8a", "#c6935d");
+    // a friend's arm reaches in from the right and hands Ollie the books he dropped
+    s += `<rect x="206" y="92" width="86" height="28" rx="14" fill="${c.g("#ff7ab0")}"/><rect x="206" y="92" width="13" height="28" rx="6" fill="#fff" opacity=".55"/>`;
+    s += booksSvg(c, 170, 98, 1) + c.sphere(205, 113, 13, "#ffd3a8", 0.5) + c.sphere(193, 118, 6, "#ffd3a8", 0.4);
+    s += `<g stroke="#ff9a2e" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M150 62 q-10 -8 -4 -20M168 56 q-2 -12 8 -18"/></g>`;
+    [[232, 50, 1.1], [258, 66, 0.8], [214, 30, 0.7]].forEach(([hx, hy, k]) => { s += `<path transform="translate(${hx} ${hy}) scale(${k})" d="M0 6 C-14 -6 -6 -16 0 -8 C6 -16 14 -6 0 6Z" fill="${c.g("#ff5c8a")}" stroke="#d6204f" stroke-width="1.6" stroke-linejoin="round"/>`; });
+    s += `<path d="M132 172 l9 -5 M150 178 l10 -2 M200 176 l-9 -5" stroke="#000" stroke-opacity=".15" stroke-width="3" stroke-linecap="round"/>`;
+    s += ollieFig(c, 24, 52, 0.57, { eyes: "h", beak: "n", wl: 24, wr: -62, front: 1 });
+    return c.out(s, "0 0 280 200");
+  });
+  reg("sit-listening", "none", () => {
+    const c = Ctx();
+    // the stage of the school hall: curtains, a spotlight, the microphone — the story is over and everybody claps
+    let s = `<rect width="280" height="200" fill="${c.v("#3b2a7a", "#1e1650")}"/><path d="M140 -6 L52 150 H228Z" fill="#fff6c8" opacity=".26"/>`;
+    s += `<path d="M0 0 H56 Q42 70 54 150 H0Z" fill="${c.g("#e63946")}"/><path d="M280 0 H224 Q238 70 226 150 H280Z" fill="${c.g("#e63946")}"/><path d="M14 8 Q8 70 16 148M34 8 Q26 70 36 148M266 8 Q272 70 264 148M246 8 Q254 70 244 148" stroke="#8f1422" stroke-width="3" fill="none" opacity=".6"/>`;
+    s += `<path d="M0 0 H280 V16 Q256 30 232 16 Q208 30 186 16 Q163 30 140 16 Q117 30 94 16 Q72 30 48 16 Q24 30 0 16Z" fill="${c.g("#b81c2c")}"/>` + TC.seal(140, 13, 7, 0, "patch");
+    s += `<rect y="146" width="280" height="54" fill="${c.v("#c98f4a", "#8a5527")}"/><rect y="143" width="280" height="6" fill="#fff" opacity=".28"/><path d="M0 164H280M0 182H280" stroke="#000" stroke-opacity=".12" stroke-width="1.5"/>`;
+    s += `<ellipse cx="206" cy="160" rx="20" ry="5" fill="#3a4160"/><rect x="203.5" y="84" width="5" height="76" rx="2.5" fill="${c.v("#c9d2ea", "#8a93b8")}"/>` + c.sphere(206, 78, 11, "#3a4160", 0.45) + `<path d="M197 76 h18 M198 81 h16" stroke="#9aa5c9" stroke-width="1.6"/>`;
+    s += ollieFig(c, 74, 34, 0.56, { eyes: "h", beak: "o", wl: 36, wr: -36, front: 1, screen: "END" });
+    // the audience: heads and clapping hands along the bottom edge
+    [[30, "#5a3518"], [92, "#2a1a10"], [158, "#7a4a20"], [222, "#3a2210"], [272, "#5a3518"]].forEach(([x, col], i) => {
+      s += c.sphere(x, 208, 22, col, 0.3) + c.sphere(x - 23, 186 - (i % 2) * 5, 8, "#ffd3a8", 0.5) + c.sphere(x - 11, 184 - (i % 2) * 5, 8, "#ffd3a8", 0.5)
+        + `<path d="M${x - 30} ${172 - (i % 2) * 5} l-5 -7 M${x - 17} ${168 - (i % 2) * 5} v-9 M${x - 3} ${172 - (i % 2) * 5} l5 -7" stroke="#ffd23d" stroke-width="3" stroke-linecap="round"/>`; });
+    s += `<path d="${star5(70, 40, 8, 4)}" fill="#ffe27a"/><path d="${star5(214, 34, 7, 3.5)}" fill="#fff"/>`;
+    return c.out(s, "0 0 280 200");
+  });
+  reg("rq-bulb", "none", (lit) => { const c = Ctx(); return c.out(bulbSvg(c, 60, 56, 1.15, lit !== "off"), "0 0 120 120"); });
+  reg("rq-books", "none", () => { const c = Ctx(); return c.out(c.shadow(60, 104, 44, 6) + booksSvg(c, 60, 62, 1.5), "0 0 120 120"); });
+  reg("rq-clap", "none", () => { const c = Ctx(), L = "#d98f5c";
+    const hnd = (rot, col, dx) => `<g transform="translate(${dx} 0) rotate(${rot} 60 104)"><rect x="43" y="86" width="34" height="28" rx="9" fill="${c.g(col)}"/><ellipse cx="60" cy="56" rx="21" ry="33" fill="${c.g("#ffd3a8", 35, 25)}" stroke="${L}" stroke-width="2.2"/><path d="M60 30 V58 M50 36 V58 M70 36 V58" stroke="${L}" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>`;
+    return c.out(c.shadow(60, 114, 40, 5) + hnd(-17, "#4cc9ff", -13) + hnd(17, "#ff7ab0", 13) + `<g stroke="#ffb020" stroke-width="4.5" stroke-linecap="round"><path d="M60 6 V18 M36 12 L42 23 M84 12 L78 23"/></g>`, "0 0 120 120"); });
+
   /* ---------- rescue props and classroom pieces ---------- */
   reg("rq-door", "none", (col, wc) => { const c = Ctx(); let s = c.shadow(60, 212, 50, 6) + doorSvg(c, 14, 10, 92, 196, col || "#d9803a", !wc); if (wc) s += wcPlaque(c, 28, 24, 64, 54); return c.out(s, "0 0 120 220"); });
   reg("rq-bell", "none", () => { const c = Ctx(); return c.out(c.shadow(80, 170, 44, 6) + `<rect x="68" y="6" width="24" height="10" rx="5" fill="#8a5527"/>` + bellShape(c, 80, 86, 2.1), "0 0 160 180"); });
@@ -428,7 +483,7 @@
     card = q(".card"); pic = q(".front .pic"); pbox = q(".pbox"); fx = q(".fx"); bub = q(".bub"); ollie = q(".ollie"); siren = q(".siren"); bellw = q(".bellw"); redflash = q(".redflash"); disco = q(".disco"); meter = q(".rmeter");
     const tiles = q(".tiles"); for (let i = 0; i < 84; i++) tiles.append(h("i", { style: `animation-delay:${-((i * 7) % 13) * 0.12}s` }));
     const orb = q(".orbit"); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, st = rimg(rawStar()); st.style.left = Math.cos(a) * 34 + "vh"; st.style.top = Math.sin(a) * 22 + "vh"; orb.append(st); }
-    buildMeter(5);
+    buildMeter(8);
   }
   function buildMeter(n) {
     meter.innerHTML = ""; slots = [];
@@ -580,10 +635,48 @@
       put(b, h("div", { class: "abs", style: "left:0;right:0;margin:0 auto;width:max-content;top:6%;white-space:nowrap;padding:.1rem 1.8rem;border-radius:2rem;background:#fff;color:#ff3d77;font-weight:700;font-size:2.8rem;box-shadow:0 .4rem 0 rgba(0,0,0,.15);animation:rqpopr .4s both" }, "Get well soon!"));
       for (let k = 0; k < 3; k++) later(() => { TC.sfx("sparkle"); burst(b, 30 + Math.random() * 40, 30 + Math.random() * 30, 8, 2.6, 10); }, 300 + k * 380);
       await wait(1300);
+    },
+    /* idea: a dark bulb swings in, switches on with a "ding" and throws stars */
+    idea: async (b) => {
+      const off = put(b, art("rq-bulb", "", "", ["off"]), "position:absolute;left:30%;top:6%;width:40%;transform-origin:50% 0"), on = put(b, art("rq-bulb"), "position:absolute;left:30%;top:6%;width:40%;opacity:0");
+      TC.sfx("whoosh");
+      await an(off, [{ transform: "translateY(-120%) rotate(-30deg)" }, { transform: "translateY(0) rotate(14deg)", offset: 0.6 }, { transform: "rotate(-8deg)", offset: 0.8 }, { transform: "rotate(0)" }], { duration: 750, easing: "ease-out" });
+      for (let k = 0; k < 2; k++) { TC.sfx("tick"); await an(on, [{ opacity: 0 }, { opacity: 0.8 }, { opacity: 0 }], { duration: 220 }); }
+      TC.sfx("ding"); on.style.opacity = 1; off.style.opacity = 0; burst(b, 50, 30, 26, 3.2, 15); ringAt(b, 50, 32, 12);
+      on.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.12)", filter: "brightness(1.25)" }, { transform: "scale(1)", filter: "brightness(1)" }], { duration: 520, iterations: 3 });
+      put(b, h("div", { class: "abs", style: "left:0;right:0;margin:0 auto;width:max-content;top:66%;white-space:nowrap;padding:.1rem 1.8rem;border-radius:2rem;background:#fff;color:#ff8a00;font-weight:700;font-size:2.8rem;box-shadow:0 .4rem 0 rgba(0,0,0,.15);animation:rqpopr .4s both" }, "Good idea!"));
+      for (let k = 0; k < 3; k++) later(() => { TC.sfx("sparkle"); burst(b, 24 + Math.random() * 52, 20 + Math.random() * 30, 8, 2.6, 10); }, 250 + k * 360);
+      await wait(1300);
+    },
+    /* help: the books fly back into a neat pile, and a heart says thank you */
+    help: async (b) => {
+      const bk = put(b, art("rq-books"), "position:absolute;left:28%;top:26%;width:44%;z-index:2"), ht = put(b, art("rq-heart"), "position:absolute;left:36%;top:2%;width:28%;transform:scale(0);transform-origin:50% 60%");
+      TC.sfx("whoosh");
+      await an(bk, [{ transform: "translate(160%,-40%) rotate(160deg) scale(.5)" }, { transform: "translate(0,6%) rotate(-8deg) scale(1.1)", offset: 0.72 }, { transform: "translate(0,0) rotate(0) scale(1)" }], { duration: 760, easing: "ease-out" });
+      TC.sfx("stamp"); burst(b, 50, 52, 20, 3, 13); ringAt(b, 50, 54, 12);
+      await an(ht, [{ transform: "scale(0)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 460, easing: "ease-out" });
+      TC.sfx("pop"); ht.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, iterations: 3 });
+      put(b, h("div", { class: "abs", style: "left:0;right:0;margin:0 auto;width:max-content;top:74%;white-space:nowrap;padding:.1rem 1.8rem;border-radius:2rem;background:#fff;color:#ff3d77;font-weight:700;font-size:2.8rem;box-shadow:0 .4rem 0 rgba(0,0,0,.15);animation:rqpopr .4s both" }, "You're welcome!"));
+      for (let k = 0; k < 3; k++) later(() => { TC.sfx("sparkle"); burst(b, 26 + Math.random() * 48, 24 + Math.random() * 30, 8, 2.6, 10); }, 300 + k * 380);
+      await wait(1300);
+    },
+    /* listening: three pairs of hands pop up and clap in time */
+    listening: async (b) => {
+      const hands = [[8, 30, -8], [35, 10, 0], [62, 30, 8]].map(([x, y, r]) => put(b, art("rq-clap"), `position:absolute;left:${x}%;top:${y}%;width:30%;transform:scale(0) rotate(${r}deg);transform-origin:50% 90%`));
+      hands.forEach((el, i) => later(() => { TC.sfx("pop"); an(el, [{ transform: "scale(0)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" }); }, i * 180));
+      await wait(700);
+      for (let k = 0; k < 5; k++) {
+        TC.sfx("snare"); hands.forEach((el) => el.animate([{ transform: "scale(1,1)" }, { transform: "scale(.8,1.08)" }, { transform: "scale(1,1)" }], { duration: 230 }));
+        burst(b, 20 + Math.random() * 60, 18 + Math.random() * 26, 7, 2.6, 10);
+        if (k === 1) put(b, h("div", { class: "abs", style: "left:0;right:0;margin:0 auto;width:max-content;top:74%;white-space:nowrap;padding:.1rem 1.8rem;border-radius:2rem;background:#fff;color:#7c4ddb;font-weight:700;font-size:2.8rem;box-shadow:0 .4rem 0 rgba(0,0,0,.15);animation:rqpopr .4s both" }, "Well done!"));
+        await wait(300);
+      }
+      TC.sfx("sparkle"); ringAt(b, 50, 40, 14);
+      await wait(500);
     }
   };
   RESCUE.generic = async (b) => { const ht = put(b, art("rq-heart"), "position:absolute;left:30%;top:14%;width:40%"); TC.sfx("sparkle"); burst(b, 50, 40, 24, 3, 14); await an(ht, [{ transform: "scale(.2)" }, { transform: "scale(1.1)" }, { transform: "scale(1)" }], { duration: 600 }); await wait(700); };
-  const ZH = { late: "準時進教室！", in: "歡迎進來！", restroom: "衝向廁所！", water: "有水喝了！", lunchbox: "有便當吃了！", hurt: "快快好起來！" };
+  const ZH = { late: "準時進教室！", in: "歡迎進來！", restroom: "衝向廁所！", water: "有水喝了！", lunchbox: "有便當吃了！", hurt: "快快好起來！", idea: "好主意！", help: "互相幫忙真好！", listening: "大家鼓掌！" };
 
   async function rescue(sc, i) {
     bub.classList.remove("show"); siren.className = "siren calm off";
@@ -629,14 +722,14 @@
       const sc = (api.G.scenes || [])[0]; let k = 0;
       const show = () => { const s = api.G.scenes[k++ % api.G.scenes.length]; setCard(s); card.classList.add("show"); bub.classList.add("show"); };
       if (sc) { show(); idleT = setInterval(() => { card.classList.remove("show"); void card.offsetWidth; show(); }, 5200); }
-      siren.className = "siren calm"; buildMeter(5);
+      siren.className = "siren calm"; buildMeter(8);
     },
     async play(api) {
       api0 = api; const G = api.G;
       const quit = () => { discoOn = false; clearTimeout(discoT); resetScene(); return null; };
       resetScene();
       const pool = G.scenes.slice(), pick = [];
-      for (let k = Math.min(TC.rounds(5), pool.length); k > 0; k--) pick.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+      for (let k = Math.min(TC.rounds(8), pool.length); k > 0; k--) /* 8 of the 9 situations (5 of 6 until 2026-12-07) */ pick.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
       const n = pick.length;
       buildMeter(n);
       for (let i = 0; i < n; i++) {

@@ -123,7 +123,7 @@
     $("#scan").classList.add("hidden"); $("#startBtn").classList.remove("pressed");
     document.body.classList.add("playing");
     await playKid(newPlayer());
-    api.aborted = false; running = false; TC.kid = null;
+    api.aborted = false; running = false; TC.kid = null; TC.demoStep = null; TC.lastAsk = null;
     $("#kidChip").classList.add("hidden"); $("#pips").innerHTML = "";
     $("#scan").classList.remove("hidden"); document.body.classList.remove("playing");
     game.idle && game.idle(api);
@@ -134,7 +134,7 @@
     const s = ((Date.now() - kidStart) / 1000) | 0; c.textContent = `⏱ ${(s / 60) | 0}:${String(s % 60).padStart(2, "0")}`; c.style.color = s > 300 ? "#ff8a8a" : ""; }, 1000);
   async function playKid(kid) {
     TC.kid = kid; api.aborted = false; kidStart = Date.now();
-    TC.stats = { lines: 0, stars: 0, turns: 0 }; TC.lastSay = "";
+    TC.stats = { lines: 0, stars: 0, turns: 0 }; TC.lastSay = ""; TC.demoStep = null; TC.lastAsk = null;
     setKidChip(kid);
     const ov = h("div", { class: "overlay welcome" },
       h("div", { class: "bpass" },
@@ -161,7 +161,7 @@
       api.progress(-1, 0);
       await TC.ask({ teacher: gr.teacher, tzh: gr.tzh, say: fill(gr.say), zh: gr.zh || "先打招呼！", keys: gr.keys.map((g) => g.map(fill).filter(Boolean)), autoModel: false, noAbc: true, word: gr.word || (gr === TC_CONTENT.greetings.age ? age : "") });
       TC.hideTalk();
-      TC.lastSay = ""; // the warm-up greeting is never the class chorus line
+      TC.lastSay = ""; TC.lastAsk = null; // the warm-up greeting is never the class chorus line (nor the line 🔊 says again later)
       if (api.aborted) return;
     }
     let res = null;
@@ -222,7 +222,7 @@
     const ICON = { hello: "👋 ", q: "", extra: "＋ ", last: "★ " };
     const rows = TC_SCRIPT(gate).map((r) => [ICON[r.kind] + r.t, r.say, r.word, r.zh]);
     const card = h("div", { class: "card" }, h("h2", {}, `📋 Gate ${gate} ${G.title} · 老師台詞`),
-      h("p", { class: "zh" }, "主持人問左欄（電腦問模式由歐力唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。遊戲後有「句子拼拼看」、「神秘禮物盒」和刮刮卡（孩子不用帶護照）。Enter＝說得好 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
+      h("p", { class: "zh" }, "主持人問左欄（電腦問模式由歐力唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。遊戲後有「句子拼拼看」、「神秘禮物盒」和刮刮卡（孩子不用帶護照）。🔊 聽示範每個畫面右下角都有：孩子答不出來就按它。Enter＝說得好 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
       h("table", { style: "width:100%;border-collapse:collapse;font-size:1.3rem" },
         h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（說這個字）", "中文"].map((t) => h("th", { style: "text-align:left;border-bottom:2px solid var(--line);padding:.4rem" }, t))),
         ...rows.map((r) => h("tr", {}, ...r.map((t, i) => h("td", { style: "border-bottom:1px solid var(--line);padding:.4rem;vertical-align:top" + (i === 2 ? ";font-weight:700;color:#ffd23d" : "") }, t))))),
@@ -233,6 +233,18 @@
   $("#okBtn").onclick = () => TC.teacherOK();
   $("#hearBtn").onclick = () => TC.hearModel();
   $("#skipBtn").onclick = () => TC.skipTurn();
+  // the same two buttons on every screen without the question bar (the teacher, 2026-12-07: 每一個畫面都要有示範按鈕)
+  { const tap = (id, fn) => { const b = $(id); if (b) b.onclick = (e) => { e.stopPropagation(); TC.ac(); fn(); }; };
+    tap("#dockHear", () => TC.hearModel()); tap("#dockSkip", () => TC.skipAny());
+    // the question bar slides in from below: the two buttons keep their corner until the bar's own 🔊 is really on the screen
+    // (#talk.in), so there is never a moment without a 🔊 聽示範 — also on a slow computer, where the slide takes longer
+    const bar = $("#talk"), hb = $("#hearBtn"); let raf = 0;
+    // (classList.add / .remove write the class attribute even when nothing changes, which would call the observer again: so only on a real change)
+    const setIn = (on) => { if (bar.classList.contains("in") !== on) bar.classList.toggle("in", on); };
+    const arrived = () => { raf = 0; if (!bar.classList.contains("show")) { setIn(false); return; }
+      const r = hb.getBoundingClientRect(); if (r.height && r.top + r.height * 0.7 <= innerHeight) setIn(true); else raf = requestAnimationFrame(arrived); };
+    if (bar && hb && window.MutationObserver) new MutationObserver(() => { if (!bar.classList.contains("show")) setIn(false); else if (!bar.classList.contains("in") && !raf) raf = requestAnimationFrame(arrived); }).observe(bar, { attributes: true, attributeFilter: ["class"] });
+    else if (bar) bar.classList.add("in"); }
   document.addEventListener("pointerdown", () => TC.ac(), { once: true });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
   TC.onKey = (e, burst) => {
