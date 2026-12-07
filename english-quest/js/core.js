@@ -521,9 +521,16 @@
       $("#kLine").style.fontSize = ""; // a long 高年級 sentence may have been made smaller last time
       const keyWords = new Set((spec.keys || []).flat().flatMap((k) => TC.norm(k)));
       const sayWords = String(spec.say || "").split(/\s+/).filter(Boolean);
+      // 高年級 gets ONE blank (the teacher: one word to pick): the answer word (spec.word), else the first key word that is in
+      // the sentence — never two ("Thank you for listening" hid both thank and listening, and the button read "Thank listening")
+      let hideAt = -1;
+      if (spec.hideKey && (spec.hideAlways || (TC.kid && TC.kid.level === 3))) {
+        const cands = [spec.word].concat((spec.keys || [])[0] || []).filter(Boolean).flatMap((k) => TC.norm(k));
+        for (const c of cands) { hideAt = sayWords.findIndex((w) => TC.wordMatch(TC.norm(w)[0] || "", c)); if (hideAt >= 0) break; }
+      }
       $("#kLine").innerHTML = sayWords.map((w, i) => {
         const n = TC.norm(w)[0] || ""; const isKey = [...keyWords].some((k) => TC.wordMatch(n, k));
-        const hide = spec.hideKey && (spec.hideAlways || (TC.kid && TC.kid.level === 3)) && (spec.keys[0] || []).some((k) => TC.norm(k).some((kk) => TC.wordMatch(n, kk))); // hide only the mystery word
+        const hide = i === hideAt; // hide only the mystery word
         return `<span class="w${isKey ? " key" : ""}${hide ? " blank" : ""}" data-n="${esc(n)}" data-t="${esc(w)}">${hide ? "?" + w.replace(/[a-z]/gi, "").slice(-1) : esc(w)}</span>`;
       }).join(" ") + (spec.zh ? `<span class="t-zh">${esc(spec.zh)}</span>` : "");
       const kw = String(spec.word || ((spec.keys || [])[0] || [])[0] || "").trim();
