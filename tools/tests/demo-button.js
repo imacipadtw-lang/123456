@@ -123,6 +123,8 @@ const LV = ["", "低年級", "中年級", "高年級"];
         await until(() => !!document.querySelector("#talk.show"), 15000); continue; }
       if (st.cards) { await p.waitForTimeout(300); continue; }
       where = "scene"; await shot("scene"); await tap("#dockHear", "🔊 scene"); await p.waitForTimeout(1500);
+      // a question can arrive while 🔊 is being pressed (the bar still sliding in): 🔊 then answers it, which counts too
+      if (await p.evaluate(() => !!document.querySelector("#talk.show #kLine .abc-btn.ok")).catch(() => false)) { count("letter by 🔊"); askSeen = await p.evaluate(() => window.__askN); }
     }
     let home = "";
     if (done) { const s0 = Date.now(); let open = true;
