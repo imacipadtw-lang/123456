@@ -28,7 +28,6 @@ window.TC_VOICE_M = {
 "break": "m/el/break.mp3",
 "brush": "m/el/brush.mp3",
 "clean": "m/el/clean.mp3",
-"close": "m/el/close.mp3",
 "done": "m/el/done.mp3",
 "everyone": "m/el/everyone.mp3",
 "fan": "m/el/fan.mp3",

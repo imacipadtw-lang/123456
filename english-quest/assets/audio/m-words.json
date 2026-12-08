@@ -485,24 +485,6 @@
   "sha1": "b3e9bde2960f0d7307b7c6b76708c9328d5dfccb",
   "durationSec": 0.63
  },
- "close": {
-  "file": "m/el/close.mp3",
-  "text": "Close.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "2UUwFarV5NU5Ur48FOFc",
-  "generated": "2026-11-21T09:15:54Z",
-  "downloaded": "2026-11-21T09:17:19Z",
-  "licence": "ElevenLabs Starter (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "edbd7651f982fd0e83315ca953b91696a1f0a886",
-  "durationSec": 0.65
- },
  "done": {
   "file": "m/el/done.mp3",
   "text": "Done!",

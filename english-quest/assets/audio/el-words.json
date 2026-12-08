@@ -485,24 +485,6 @@
   "sha1": "b595f9c9eda760aa81778935a9b6d73f647c47d0",
   "durationSec": 0.78
  },
- "close": {
-  "file": "el/close.mp3",
-  "text": "Close.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Bella - Professional, Bright, Warm",
-  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label: Standard American)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "V5C3EsBAbtT7e1ybxHKR",
-  "generated": "2026-11-21T00:00:00Z",
-  "downloaded": "2026-11-20T16:05:33Z",
-  "licence": "ElevenLabs Starter (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "d0890ee46d7af3b932996b6c0f850a279b691627",
-  "durationSec": 0.86
- },
  "done": {
   "file": "el/done.mp3",
   "text": "Done!",

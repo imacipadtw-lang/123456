@@ -25,7 +25,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     const n4 = {}; C.gates[4].words.forEach((w) => (n4[w.L] = (n4[w.L] || 0) + 1));
     return {
       chapters: window.TC_PRACTICE.chapters.map((ch) => ({ id: ch.id, title: ch.title, desc: ch.desc,
-        items: ch.items.map((it) => { const lo = low(it.low || it.w); return { id: it.id, kind: it.kind, extra: it.extra || "", lv: it.lv || null, noAbc: !!it.noAbc, no: it.no || "", q: it.q, qzh: it.qzh, a: it.a, azh: it.azh, sit: it.sit, low: lo.w, lowzh: lo.zh }; }) })),
+        items: ch.items.map((it) => { const lo = window.TC_PRACTICE.low(it); return { id: it.id, kind: it.kind, extra: it.extra || "", lv: it.lv || null, noAbc: !!it.noAbc, no: it.no || "", q: it.q, qzh: it.qzh, a: it.a, azh: it.azh, sit: it.sit, low: lo.w, lowzh: lo.zh }; }) })),
       pool: { 1: pool(1), 2: pool(2), 3: pool(3), 4: pool(4), 5: pool(5), 6: pool(6) },
       g4ask: C.gates[4].words.filter((w) => n4[w.L] >= 2 && w.ask).map((w) => w.w),
       g4fed: C.gates[4].words.filter((w) => n4[w.L] >= 2 && !w.ask).map((w) => w.w),

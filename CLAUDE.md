@@ -21,10 +21,17 @@
   A new spoken line needs a clip in every voice that can speak it: `node tools/need_audio.js` must report 0 missing and
   `node tools/need_audio.js --voices` must show every voice complete (`node tools/prune_audio.js` lists clips no screen uses);
   `tools/verify_sentences.py` (with `MANIFEST=<manifest>.json`) must be run on new clips; report honestly which clips the recogniser
-  could not confirm. A line is ONE clip of the WHOLE line (2026-12-08): a comma line such as "Yes, I'm done." or "Can you close the
+  could not confirm. The second recogniser is `tools/verify_whisper.py` (faster-whisper, small.en; package and model live outside
+  the repo). A recogniser writes the same text for both readings of a TWO-READING word, so a line with one (bow, minute, read —
+  and later live, lead, wind, tear, record, present, use …) needs its row in `READINGS` of `tools/verify_readings.py`; the z / s of
+  "close" (the verb / "near") is measured by `tools/verify_voicing.py`. The day's raw results are kept in
+  `tools/el-checks-<date>.json` (2026-12-08: 702 clips, none unconfirmed by both recognisers). The lone word "Close." could not be
+  confirmed as the verb; no gate said it (only the practice book's 低年級 listening check of gate 3 could — it now says the whole
+  command): its two clips were removed on 2026-12-08 and `close` left the ACT table of
+  `js/puzzles.js` — do not make it a 低年級 word again without a clip that is confirmed. A line is ONE clip of the WHOLE line (2026-12-08): a comma line such as "Yes, I'm done." or "Can you close the
   door, please?" has its own clip — never two pieces with a gap (`TC.voicePieces` in `js/core.js` looks for the whole line first) —
   and the answer word needs no clip of its own (Ollie never says it alone). The account (2026-12-08, read with the ElevenLabs
-  connector's `account_get_usage`): Creator plan, 121,002 credits a month, 15,352 used, next refill 2027-01-07; the clips up to
+  connector's `account_get_usage`): Creator plan, 121,002 credits a month, 15,367 used (3,408 before the 225 clips of that day), next refill 2027-01-07; the clips up to
   2026-12-04 were made on the Starter plan. `tools/add_el_batch.py` writes the plan into each clip's licence line (`EL_PLAN`, default
   "Creator"); `tools/el-batches-*.json` keep what was generated and how each clip was chosen. `node tools/prune_audio.js --apply`
   removes the clips no screen says any more from all eight lists (run `python3 tools/pack_voice.py` after it).
@@ -51,7 +58,11 @@
   number (`api.progress`), never a row of dots — a row pushed the school name and the clock out of the header.
   `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers: the list
   once, then the ending). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
-  measured: say "simulated" for the figures in the guide (a robot that waits 14 s per question).
+  measured: say "simulated" for the figures in the guide (a robot that waits 5 / 14 / 30 s per question; 中年級, 2026-12-08: the stamp at
+  3:04–4:23 / 5:09–5:36 / 5:35–5:46). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
+  twice; only NEW booklet sentences could lengthen its visit (some twenty short ones are not used yet: Pretty good!, Of course., Two
+  minutes left. …). The robot's "DONE" time is the robot's own lag, not the game's: the DONE ✓ button can be pressed as soon as the
+  stamp is up (probed on 2026-12-08).
 - Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」; 2026-12-08: 「題目不能重複」). WITH the clock every
   gate asks its own list once: gate 1 nine situations, gate 2 nine questions (one answer each) + the finale, gate 3 twelve commands +
   the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 eight lines,
@@ -166,7 +177,8 @@
 - Practice before the day (the teacher, 2026-11-26): `practice.html` + `js/practice.js` is a quick listening / speaking practice book
   (not a game) with every line of the six gates, in a deliberately DIFFERENT picture style (ink doodles on notebook paper) so the
   day keeps its surprise; 高年級 there has the four steps listen → pick the word → say it covered → check. Its 低年級 cards follow
-  the gates (gate 3 and the gate-6 ending: no letter, copy Ollie). `node tools/tests/practice.js <base>` checks it.
+  the gates (gate 3 and the gate-6 ending: no letter, copy Ollie — those cards and their listening check say the WHOLE line, never
+  the lone word: "close" has no lone-word clip). `node tools/tests/practice.js <base>` checks it.
   The Word question bank for 低年級／中年級 (for 怡伶老師's lessons) is made by `node tools/practice_docx.js <base> <out.docx>` and kept
   as `english-quest/downloads/question-bank-low-mid.docx`; it describes each gate as the game code runs it (rounds, who speaks
   first, gate 4 asks only letters with two words), so rebuild and re-check it whenever a gate's content or flow changes.
@@ -187,7 +199,9 @@
   `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
   source and no page loads code from another site. Anything new (picture, sound, font, library) needs its source and licence in
   `credits.html` first; never add characters, logos, songs or pictures from elsewhere.
-- Before pushing: load every page in headless Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
+- Before pushing: `python3 tools/check_html.py` must say OK (the tags of every page are balanced: on 2026-12-08 the guide's gates
+  table had lost its `</table>` — no error, but the browser showed the sections in the wrong order); load every page in headless
+  Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
   6 sticker places); play at least one gate
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
   presses 🔊 so every model line plays, and lists the lines a computer voice had to read — there must be none);

@@ -27,3 +27,17 @@ the packed file (`toy-words.js` goes up for `credits.html`; `toy-words.json` and
 `deploy/claude-launch.html` shows the same one-screen home as `index.html`: the six gates round the 3D campus. Publish only what changed since the last publish
 (`git diff --name-only <last published commit> HEAD -- english-quest`); if another session published in between, list
 the published files first (`action: "list", scope: "files"`) and compare their hashes with that session's commit.
+
+Since 2026-12-08 the change list is worked out by a script and the state of the backup is written down in the repository:
+`deploy/published.json` holds the commit the backup was last published from, the date, the number of files and the hashes of the
+three packed lists as the backup holds them. After the commit that is to go up:
+
+    python3 tools/pack_voice.py --packed <A> --packed-x <B> --packed-toy <C>
+    python3 deploy/claude_changes.py --packed-m <A> --packed-x <B> --packed-toy <C> --out <map.json>
+    (publish deploy/claude-launch.html with root "english-quest" and the files map of <map.json>)
+    python3 deploy/claude_changes.py --packed-m <A> --packed-x <B> --packed-toy <C> --done
+
+The second command prints what will be sent (new, changed, removed as `null`) and how many files the new version will hold;
+`--done` writes the new state into `deploy/published.json` — commit it. The script stops when `english-quest/` has changes that
+are not committed, because the record names a commit. If the record is ever in doubt, list the published files
+(`action: "list", scope: "files"`) and compare their hashes with the commit it names.

@@ -172,7 +172,14 @@
   }
   const CH = chapters();
   /** 低年級: the easy word of a card and its action — the "low" of js/content.js (as on the day), else worked out from the answer word */
-  const lw = (it) => TC.lowAction(it.low || it.w);
+  // gate 3's commands are Ollie's own 3D actions (js/ollie3d.js): for "Open / Close your books!" he opens and closes a book, so
+  // these two cards describe THAT (the easy word "open" of the other gates pushes a window open, and "close" is not an easy word
+  // of the game at all: it has no lone-word clip, see js/puzzles.js — without this row its card would say "clap your hands")
+  const OWN = { open: { w: "open", zh: "雙手打開，像把書翻開！" }, close: { w: "close", zh: "雙手合起來，像把書闔上！" } };
+  const lw = (it) => (it.follow && OWN[it.w]) || TC.lowAction(it.low || it.w);
+  /** 低年級: what a card SAYS — the easy word, or the whole line where everybody copies Ollie (gate 3, the gate-6 ending), as on the day */
+  const cap1 = (w) => w.charAt(0).toUpperCase() + w.slice(1) + ".";
+  const said1 = (it) => (it.follow ? it.a : cap1(lw(it).w));
 
   /* ---------------- sound: the games' AI clips only ---------------- */
   let busy = false;
@@ -245,7 +252,7 @@
       const line = big ? "Find the small letter!" : "Find the big letter!";
       body += `<div class="q"><span class="who">歐力說</span><span class="big-en">${line}</span>${sbtn("🔊", line, vQ(ch))}<small>${big ? "找出小寫字母" : "找出大寫字母"}</small></div>
         <div class="letters"><span class="show">${show}</span><span>➜</span>${opts.map((o) => `<button type="button" class="btn" data-lt="${o === L ? 1 : 0}">${big ? o.toLowerCase() : o}</button>`).join("")}</div>
-        <div class="act"><span class="big-en">${esc(low.w)}</span>${sbtn("🔊 聽單字", low.w.charAt(0).toUpperCase() + low.w.slice(1) + ".", vA(ch), "say")}<div class="tip">做動作：${esc(low.zh)}</div></div>`;
+        <div class="act"><span class="big-en">${esc(low.w)}</span>${sbtn("🔊 聽單字", cap1(low.w), vA(ch), "say")}<div class="tip">做動作：${esc(low.zh)}</div></div>`;
     } else if (it.kind === "order") {
       const words = it.a.split(" ");
       body += qRow(it.q, it.qzh) + `<div class="tiles answer" data-order="${esc(it.a)}"></div>
@@ -271,7 +278,7 @@
 
   /* ---------------- listening check: 5 questions, hear English, tap the picture ---------------- */
   let quiz = null;
-  function quizItems(ch) { return visible(ch).filter((it) => it.kind === "say" && can(level === 1 ? lw(it).w : it.a)); }
+  function quizItems(ch) { return visible(ch).filter((it) => it.kind === "say" && can(level === 1 ? said1(it) : it.a)); }
   function newQuiz(ch) { const its = shuffle(quizItems(ch)); quiz = { ch, list: its.slice(0, Math.min(5, its.length)), i: 0, score: 0, answered: false }; }
   function quizHTML() {
     const q = quiz, ch = q.ch;
@@ -280,16 +287,16 @@
       const best = Math.max(q.score, store.get("tcp_best_" + level + "_" + ch.id, 0)); store.set("tcp_best_" + level + "_" + ch.id, best);
       return `<div class="quiz"><div class="score">答對 ${q.score} / ${q.list.length} 題 ${q.score === q.list.length ? "🎉 全對！" : ""}</div><p class="tip">最高紀錄：${best} / ${q.list.length}</p><button type="button" class="btn say" data-quiz="again">再測一次</button></div>`;
     }
-    const it = q.list[q.i], said = (x) => (level === 1 ? lw(x).w : x.a), others = [];
+    const it = q.list[q.i], said = (x) => (level === 1 ? said1(x) : x.a), others = [];
     shuffle(quizItems(ch).filter((x) => x !== it)).forEach((x) => { if (others.length < 2 && x.pic !== it.pic && said(x) !== said(it) && !others.some((o) => o.pic === x.pic || said(o) === said(x))) others.push(x); });
     const opts = shuffle([it].concat(others));
-    const text = level === 1 ? lw(it).w : it.a;
+    const text = said(it);
     if (level === 3) return `<div class="quiz"><div class="row"><b>第 ${q.i + 1} / ${q.list.length} 題</b><span class="tip">看圖、聽歐力問，選出你要回答的句子。</span></div>
       <div class="qz3"><div class="pic">${dd(it.pic, it.azh)}</div><div><p class="sit">${esc(it.sit || "")}</p>
       ${it.q ? `<div class="q"><span class="who">歐力問</span><span class="big-en">${esc(it.q)}</span>${sbtn("🔊", it.q, vQ(ch))}</div>` : ""}
       <div class="opts3">${opts.map((o) => `<button type="button" class="opt en3" data-opt="${o === it ? 1 : 0}">${esc(o.a)}</button>`).join("")}</div>
       <div class="row hide" data-after3="1">${sbtn("🔊 聽正確答案", it.a, vA(ch), "say")}<button type="button" class="btn" data-next="1">下一題 ➜</button></div></div></div></div>`;
-    return `<div class="quiz"><div class="row"><b>第 ${q.i + 1} / ${q.list.length} 題</b><span class="tip">聽英文，點出對的圖。</span>${sbtn("🔊 聽英文", level === 1 ? text.charAt(0).toUpperCase() + text.slice(1) + "." : text, vA(ch), "say")}</div>
+    return `<div class="quiz"><div class="row"><b>第 ${q.i + 1} / ${q.list.length} 題</b><span class="tip">聽英文，點出對的圖。</span>${sbtn("🔊 聽英文", text, vA(ch), "say")}</div>
       <div class="opts">${opts.map((o) => `<button type="button" class="opt" data-opt="${o === it ? 1 : 0}">${dd(o.pic, o.azh)}<div>${esc(o.azh)}</div></button>`).join("")}</div></div>`;
   }
 
@@ -343,9 +350,10 @@
   window.TC_PRACTICE = {
     chapters: CH,
     gaps: GAPS, // cards whose situation text or picture is missing from the SIT / PIC tables (a key word changed in js/content.js)
+    low: (it) => lw(it), // 低年級: a card's easy word and action, as the card shows them (tools/practice_docx.js prints the same)
     lines() {
       const s = new Set(["Find the small letter!", "Find the big letter!", "Friend!"]);
-      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc) { const w = lw(it).w; s.add(w.charAt(0).toUpperCase() + w.slice(1) + "."); } }));
+      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc && !it.follow) s.add(cap1(lw(it).w)); })); // a card where everybody copies Ollie says only its whole line
       return [...s];
     },
     missing() { return this.lines().filter((t) => !TC.canSayHuman(t)); }

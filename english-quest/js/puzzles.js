@@ -223,7 +223,8 @@
     teeth: ["teeth", "abBrush", ["🦷", "🪥", "✨"], "張開嘴，刷刷牙齒！"],
     mask: ["mask", "abNod", ["😷", "✨", "😷"], "雙手遮住嘴巴，戴口罩！"],
     door: ["door", "abKnock", ["🚪", "✊", "🚪"], "叩叩叩，敲敲門！"],
-    close: ["close", "abKnock", ["🚪", "✋", "🚪"], "伸手把門推上，關門！"],
+    // (no "close" in this table: no question uses it, and a lone "Close." can be read as the adjective, "near", with an s —
+    //  the measurement of 2026-12-08 could not show the two clips had the verb's z, so they were removed; see credits.html)
     in: ["in", "abWalkIn", ["🚪", "👣", "🏫"], "敲敲門，走進來！"],
     come: ["come", "abWalkIn", ["🚪", "👣", "🏫"], "招招手：進來吧！走進來！"],
     late: ["late", "abRun", ["⏰", "💨", "🏃"], "看手錶，原地快跑！"],
