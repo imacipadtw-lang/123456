@@ -746,6 +746,7 @@
     const last = st.eaten[st.eaten.length - 1], pick = st.eaten.map((d) => d.w).find((x) => x.ask), w = pick || last.w;
     deck.forEach((d, i) => { if (!d.gone) anim(d.slot, [{ transform: "none", opacity: 1 }, { transform: "translateY(70vh) rotate(26deg)", opacity: 0 }], { duration: 650, delay: i * 70, easing: "ease-in", fill: "forwards" }); });
     anim(bubble, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.2)", opacity: 0, transformOrigin: "0 80%" }], { duration: 380, fill: "forwards" }); anim(slots, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+    setTimeout(() => { bubble.remove(); slots.remove(); }, 420);   // gone from the page too: the toys keep the bubble's place free as long as it is there (js/toys.js, "room")
     TC.sfx("whoosh");
     const big = h("div", { class: "big" }, h("div", { class: "rays" }), h("div", { class: "plate" }, h("img", { class: "turn360", src: TC.art(w.img), alt: w.w }))); // the picture turns a full 360° in 3D
     layer.append(big);

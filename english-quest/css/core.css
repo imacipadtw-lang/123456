@@ -106,7 +106,6 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .scan-actions{display:flex;gap:1rem}
 .scan-actions .big-btn{padding:1rem 2rem;background:#2b3f7a}
 .scan-actions .go{background:var(--sun);color:#0a1633;font-size:2.2rem;padding:1rem 3rem}
-.hint{font-size:1.2rem;color:var(--ink2);opacity:.85}
 
 /* floating 3D items on the attract screen */
 .floaty{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}

@@ -1,7 +1,9 @@
 /* The words of the tapped things (the teacher, 2026-12-04: 「點下去要出現英語發音還有英語單字」).
    In every gate a finger taps, on the START screen, every floating picture and every toy, and, after START, every toy
    and every scene thing (gate 3: the hoop and the pennant). After each tap the test checks:
-     - the word label (.toy-fx.word) shows the expected English word (and its Chinese), inside the screen;
+     - the word label (.toy-fx.word) shows the expected English word (and its Chinese), inside the screen, and keeps its
+       shape: two lines high, as wide as its words (2026-12-08: in gate 6 the story's own ".spk" rule blew the label up to
+       a 389 px square — the label is "toy-fx word spk" when its word is heard; tests/css-scope.js guards the names);
      - the expected word was said, and the sound that played is that word's ElevenLabs clip (toy-voice.js, or el-words /
        voice-m) — and the page never started a computer voice (speechSynthesis).
    Then one toy and one scene thing per gate are tapped twice, 0.75 s apart: the second tap (often while the thing is still
@@ -62,14 +64,16 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
         const files = [TV[key] && TV[key][0], E[key] && E[key].file, M[key]].filter(Boolean).map((f) => (window.TC_AUDIO_DATA && window.TC_AUDIO_DATA[f]) || f);
         const ownClip = played.some((s) => files.some((f) => (/^data:/.test(f) ? s === f : s.endsWith(f))));
         return { text: lab ? lab.querySelector("b").textContent : "", zh: lab ? lab.querySelector("small").textContent : "", want: (TC.Toys.words[key] || [])[0], spk: !!lab && lab.classList.contains("spk"),
-          inside: !!rr && rr.left >= 0 && rr.top >= 0 && rr.right <= innerWidth && rr.bottom <= innerHeight, said, ownClip, played: played.map((s) => s.slice(0, 60)) };
+          inside: !!rr && rr.left >= 0 && rr.top >= 0 && rr.right <= innerWidth && rr.bottom <= innerHeight, said, ownClip, played: played.map((s) => s.slice(0, 60)),
+          tall: lab ? lab.offsetHeight / parseFloat(getComputedStyle(lab).fontSize) : 0, spill: lab ? lab.scrollWidth - lab.clientWidth : 0 }; // (its layout box: the pop-in only scales it)
       }, [before, key]);
-      const ok = r.text === r.want && !!r.want && r.zh && r.inside && r.spk && r.said.includes(key) && r.ownClip;
+      const shaped = r.tall > 1.2 && r.tall <= 2.6 && r.spill <= 2;   // English + Chinese = about 2.1 letter heights; nothing sticks out of the box
+      const ok = r.text === r.want && !!r.want && r.zh && r.inside && r.spk && r.said.includes(key) && r.ownClip && shaped;
       // a bobbing toy drifted in front of the thing just as the finger landed (the toy in front rightly takes the tap): once more
       // (its word may still be waiting for Ollie to finish, so only its label is up yet)
       const toyInFront = r.said.length ? r.said.every((k) => k !== key && Object.values(TOY).includes(k)) : r.text !== r.want && Object.values(TOY).includes(r.text);
       if (!ok && !again && toyInFront) { await p.waitForTimeout(1200); return check(x, y, key, what, story, true); }
-      if (!ok) bad.push(`${what} → want "${key}": label "${r.text}" ${r.zh}${r.inside ? "" : " (OFF SCREEN)"}${r.spk ? "" : " (no 🔊)"}, said [${r.said}], own clip ${r.ownClip ? "yes" : "NO"} ${r.played.join(" ")}`);
+      if (!ok) bad.push(`${what} → want "${key}": label "${r.text}" ${r.zh}${r.inside ? "" : " (OFF SCREEN)"}${r.spk ? "" : " (no 🔊)"}${shaped ? "" : ` (LABEL OUT OF SHAPE: ${r.tall.toFixed(1)} letter heights tall, words ${r.spill} px wider than the box)`}, said [${r.said}], own clip ${r.ownClip ? "yes" : "NO"} ${r.played.join(" ")}`);
       else { seen.push(key); words.add(key); }
       await p.waitForTimeout(800);   // the same word twice within 0.7 s is not repeated
       return ok;
@@ -138,6 +142,10 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       if (shots) { await p.screenshot({ path: path.join(shots, `toy-word-gate${g}.png`) }); shot = true; }
       await p.waitForTimeout(2600);
     }
+    // gate 4: the letters are looked at once the monster has landed and its speech bubble is up — a letter that is free while
+    // the monster is still hopping in lies BEHIND it a moment later, and the monster rightly takes that tap. (2026-12-08: the
+    // globe and the balloon step aside for the bubble now, so this step began two seconds earlier: in the middle of the hop.)
+    if (g === 4) { await p.waitForFunction(() => { const b = document.querySelector(".g4 .bubble"); return !!b && +getComputedStyle(b).opacity > 0.9; }, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500); }
     for (const [sel, want, story] of SCENE[g]) {
       const ts = await targets(sel);
       if (!ts.length) {   // e.g. the audience under the teacher bar, the ribbon while the book is closed: the same story and word, started by code

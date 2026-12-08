@@ -587,8 +587,8 @@
   @keyframes g6cl{50%{transform:translateX(-14%) rotate(-4deg)}}
   .scene.alive .crumbs .pu img{animation:g6vanish .9s ease-in .5s forwards}
   @keyframes g6vanish{to{opacity:0;transform:scale(.4)}}
-  .spk{width:6em;height:6em;opacity:0}
-  .spk svg{width:100%;height:100%;overflow:visible}
+  .g6 .spk{width:6em;height:6em;opacity:0}   /* (2026-12-08: never a bare ".spk" — the word label of a tapped toy is "toy-fx word spk" and was blown up to a 6em square in this gate) */
+  .g6 .spk svg{width:100%;height:100%;overflow:visible}
   .scene.alive .spk{animation:g6spk 1.8s ease-in-out infinite;animation-delay:var(--sd,0s)}
   @keyframes g6spk{0%,100%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1;transform:scale(1) rotate(35deg)}70%{opacity:.6;transform:scale(.7) rotate(70deg)}}
   /* rest */
@@ -609,7 +609,7 @@
   .scene.set .snooze .pu img,.scene.up .snooze .pu img{transform-origin:50% 90%;animation:g6snore 3.4s ease-in-out infinite 1.2s}
   @keyframes g6snore{50%{transform:scale(1.02,1.05)}}
   /* hurt */
-  .glow{border-radius:50%;background:radial-gradient(circle,rgba(255,255,200,.95),rgba(120,255,170,.55) 45%,transparent 70%);opacity:0;transform:scale(.2)}
+  .scene .glow{border-radius:50%;background:radial-gradient(circle,rgba(255,255,200,.95),rgba(120,255,170,.55) 45%,transparent 70%);opacity:0;transform:scale(.2)}
   .scene.alive .glow{animation:g6glow 1.1s ease-in-out infinite alternate;opacity:1;transform:none}
   @keyframes g6glow{from{transform:scale(.8);opacity:.7}to{transform:scale(1.5);opacity:1}}
   .hrt{width:4em;height:3.8em;opacity:0}

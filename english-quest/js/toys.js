@@ -553,7 +553,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     rescue: { wide: [["button", 61, 56.5, 0.78]], tall: [["button", 90, 60]], clear: ".rq .card.show,.rq .ollie,.rq .bub.show,.rq .board,.rq .clk,.rq .desk,.rq .fan,.rq .win" },
     talk: { wide: [["balloon", 10.5, 44]], tall: [["balloon", 30, 66]], clear: ".tk .seat,.tk .tv,.tk .desk,.tk .meter,.tk .onair,.tk .gsign,.tk .cannon" },
     tpr: { wide: [["bball", 88, 59], ["beach", 15, 59], ["star", 7.5, 43]], tall: [["bball", 88, 60], ["beach", 14, 60], ["star", 7, 50]], clear: ".tpr .nosay,.tpr .ring,.tpr .next" },
-    monster: { wide: [["gift", 8, 49], ["balloon", 90, 40], ["globe", 91, 20]], tall: [["gift", 8, 44], ["balloon", 91, 44], ["globe", 91, 24]], clear: ".g4 .mon,.g4 .cards .slot" },
+    monster: { wide: [["gift", 8, 49], ["balloon", 90, 40], ["globe", 91, 20]], tall: [["gift", 8, 44], ["balloon", 91, 44], ["globe", 91, 24]], clear: ".g4 .mon,.g4 .cards .slot", room: ".g4 .bubble,.g4 .slots" },   // (2026-12-08: the globe and the balloon stood ON the monster's speech bubble and its plate — "room": see tidy())
     chant: { wide: [["drum", 7.5, 43], ["star", 92.5, 40]], tall: [["drum", 8, 38], ["star", 92, 38]], clear: ".g5 .decks,.g5 .spk", hands: ".g5 .av,.g5 .dj" },
     story: { wide: [["button", 4.2, 59], ["star", 95.8, 59], ["globe", 93.5, 20]], tall: [["button", 7, 66], ["star", 93, 66], ["globe", 93, 52]], clear: ".g6>img.prop", hands: ".g6 .idle-cast" },
     quiz: { wide: [["globe", 7.5, 46], ["balloon", 92.5, 30], ["gift", 92.5, 54], ["star", 7.5, 63]], tall: [["globe", 8, 40], ["balloon", 92, 30], ["gift", 92, 52], ["star", 8, 58]], clear: "" },
@@ -565,6 +565,9 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     toys.forEach((t) => { const s = (tall ? t._slot.tall : t._slot.wide) || t._slot.wide; t.style.left = s[1] + "%"; t.style.top = s[2] + "%"; if (s[3]) t.style.setProperty("--ts", `calc(min(8.4vw,13vh)*${s[3]})`); else t.style.removeProperty("--ts"); });
   }
   const hit = (a, b, pad) => !(a.right + pad < b.left || a.left - pad > b.right || a.bottom + pad < b.top || a.top - pad > b.bottom);
+  /** where a thing is laid out: its pop-in (still invisible, still small) does not count — for a set's "room" list */
+  const laidOut = (n) => { const op = n.offsetParent, w = n.offsetWidth, hh = n.offsetHeight; if (!op || !w || !hh) return null;
+    const pr = op.getBoundingClientRect(), left = pr.left + op.clientLeft + n.offsetLeft, top = pr.top + op.clientTop + n.offsetTop; return { left, top, right: left + w, bottom: top + hh, width: w, height: hh }; };
   const shown = (n) => { const r = n.getBoundingClientRect(); if (!r.width || !r.height) return null; const cs = getComputedStyle(n); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return null; return r; };
   /* where the hand beside a toy goes: [name, x side, y side, how it points]; the tip touches the toy, the hand lies outward */
   const CORNERS = { br: [1, 1, -40], bl: [-1, 1, 40], tr: [1, -1, -140], tl: [-1, -1, 140], r: [1, 0, -90], l: [-1, 0, 90], b: [0, 1, 0], t: [0, -1, 180] };
@@ -581,6 +584,9 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     const playing = document.body.classList.contains("playing"), set = SETS[playing ? curKey : "start"] || SETS.quiz;
     const sel = HOT + ",#hud>*,.big-emb,[data-toys-clear],#talk.show" + (set.clear ? "," + set.clear : "") + (playing ? "" : "," + SETS.start.clear);
     const rects = []; document.querySelectorAll(sel).forEach((n) => { if (n.closest("#toyLayer,#toyFx")) return; if (n.offsetParent === null && getComputedStyle(n).position !== "fixed") return; const r = shown(n); if (r && r.width * r.height < innerWidth * innerHeight * 0.8) rects.push(r); });
+    // "room": the place a thing pops INTO is free from the moment the thing is in the page (gate 4's speech bubble and plate wait
+    // invisibly while the monster hops in, then pop up from a fifth of their size: the toys have stepped aside by then)
+    if (playing && set.room) document.querySelectorAll(set.room).forEach((n) => { const r = laidOut(n); if (r) rects.push(r); });
     const soft = []; if (playing && set.hands) document.querySelectorAll(set.hands).forEach((n) => { const r = shown(n); if (r) soft.push({ left: r.left + r.width * 0.14, right: r.right - r.width * 0.14, top: r.top + r.height * 0.1, bottom: r.bottom }); });   // the drawn child, not its empty margins   // a hand never lies on a character's face
     const talk = document.querySelector("#talk"); let floor = innerHeight;
     if (playing && talk) floor = innerHeight - talk.offsetHeight - parseFloat(getComputedStyle(talk).bottom || 0);   // the place the teacher bar slides into is always kept free

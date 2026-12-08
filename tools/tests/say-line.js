@@ -92,9 +92,22 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
       if (want) { s0 = await snap(); const bx = await (await p.$("#tLine")).boundingBox(); await tapAt(bx.x + Math.min(60, bx.width / 2), bx.y + Math.min(24, bx.height / 2)); count("Teacher line"); r = await spoke(s0);
         if (!r.said.length || norm(r.said[0].t) !== want) bad.push(`a tap on the Teacher line said ${r.said.length ? '"' + r.said[0].t + '"' : "nothing"}`); if (r.model.length) bad.push("the Teacher line played the model sentence");
         await quiet(); }
-      if (await p.evaluate(() => window.__reach(document.querySelector("#cap.show")))) { s0 = await snap(); await tap("#cap.show", "Ollie's bubble"); r = await spoke(s0);
-        if (!r.said.length || (want && norm(r.said[0].t) !== want)) bad.push(`a tap on Ollie's bubble said ${r.said.length ? '"' + r.said[0].t + '"' : "nothing"}`); if (r.model.length) bad.push("Ollie's bubble played the model sentence");
-        await quiet(); }
+      // Ollie's bubble is a subtitle: it leaves 2.6 s + 40 ms a letter after his line BEGAN — about one second after he has
+      // stopped. So the finger has to be quick: its place is read in the same round trip as the check, and the page notes whether
+      // the touch still met the bubble. On a slow machine (two plays at once, gate 5's lights) it came 0.8–1.5 s late and landed
+      // on the scene behind: 🦉 then brings the bubble back and the tap is tried once more. A bubble that WAS met and said
+      // nothing is the failure; one that was missed twice is written down in the counts, not failed.
+      for (let tryN = 0; tryN < 2; tryN++) {
+        s0 = await snap();
+        const c = await p.evaluate(() => { const e = document.querySelector("#cap.show"); if (!window.__reach(e)) return null; const q = e.getBoundingClientRect(); window.__capHit = null;
+          addEventListener("click", (ev) => { window.__capHit = !!(ev.target && ev.target.closest && ev.target.closest("#cap")); }, { capture: true, once: true }); return { x: q.left + q.width / 2, y: q.top + q.height / 2 }; });
+        if (!c) break;
+        await tapAt(c.x, c.y); r = await spoke(s0);
+        if (await p.evaluate(() => window.__capHit)) { count("Ollie's bubble");
+          if (!r.said.length || (want && norm(r.said[0].t) !== want)) bad.push(`a tap on Ollie's bubble said ${r.said.length ? '"' + r.said[0].t + '"' : "nothing"}`); if (r.model.length) bad.push("Ollie's bubble played the model sentence");
+          await quiet(); break; }
+        if (tryN === 0) { await quiet(); await tap("#sayBtn"); await p.waitForTimeout(300); await quiet(); } else count("Ollie's bubble (gone before the finger came)");
+      }
       // 3. the key R
       s0 = await snap(); await p.keyboard.press("r"); count("R"); r = await spoke(s0);
       if (!r.said.length || (want && norm(r.said[0].t) !== want)) bad.push("the key R did not say the question again"); if (r.model.length) bad.push("R played the model sentence");
@@ -168,17 +181,18 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
       const o = await p.evaluate((k) => window.__overlap.slice(k), o0); if (o.length) bad.push(`two voices at once after 🦉 + ${then === "ok" ? "✓" : then === "twice" ? "🔊🔊" : "🔊"}: ${o[0]}`);
     }
 
-    const t0 = Date.now(); let done = false, where = "", askSeen = 0, qN = 0, sceneDid = 0, sceneTries = 0, boxDid = 0, boxTried = false, abSeen = false, cardRound = -1, listDone = false;
+    const t0 = Date.now(); let done = false, where = "", askSeen = 0, qN = 0, sceneDid = 0, sceneTries = 0, boxDid = 0, boxTried = false, abSeen = false, cardRound = -1, listDone = false, pzIdle = 0, noBar = 0;
     while (Date.now() - t0 < 600000) {
       const st = await p.evaluate((sel) => {
         const R = window.__reach, q = (s) => document.querySelector(s);
         return { stamp: !!q(".overlay .stamp"), wait: !!q(".overlay, .settings"), talk: !!q("#talk.show"), bar: R(q("#hearBtn")), dock: R(q("#dockHear")), askN: window.__askN,
-          ab: !!q(".ab"), sc: !!q(".sc-ov"), scNext: R(q(".sc-next")), tiles: !!q(".pz .bank .tile") && !q(".pz.ok"), box: !!q(".pz .mb-row .mb-box") && !q(".mb-box.open, .mb-box.away"), inBox: !!q(".pz .ans [data-say]"),
+          ab: !!q(".ab"), sc: !!q(".sc-ov"), pz: !!q(".pz"), scNext: R(q(".sc-next")), tiles: !!q(".pz .bank .tile") && !q(".pz.ok"), box: !!q(".pz .mb-row .mb-box") && !q(".mb-box.open, .mb-box.away"), inBox: !!q(".pz .ans [data-say]"),
           cards: !!q(".cards .slot") && !!q(".bubble .b2") && !q("#talk.show") && !!q(".slots b") && /\/ 2/.test((q(".slots b") || {}).textContent || "") ? (q(".slots b").textContent || "").trim() : "",
           abc: !!q("#kLine .abc-btn"), abcOk: !!q("#kLine .abc-btn.ok"), blank: !!q("#kLine .w.blank"),
           free: !TC.isQuiet() && !q(".pz") && [...document.querySelectorAll(sel)].some((e) => !e.querySelector(".blank") && R(e)) };
       }, SCENE_SEL);
       if (st.stamp) { done = true; break; }
+      if (!st.pz || st.talk || st.tiles || st.box) pzIdle = 0;
       if (st.wait) { await p.waitForTimeout(300); continue; }
       if (st.sc) { where = "scratch card"; if (st.scNext) { await tap(".sc-next"); await p.waitForTimeout(600); continue; } if (!st.dock) { await p.waitForTimeout(200); continue; }
         await p.waitForTimeout(500); await tap("#dockHear"); await until(() => window.__reach(document.querySelector(".sc-next")), 5000); continue; }
@@ -187,7 +201,13 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
       // a sentence of the scene with a quiet moment (gate 6: at the question; gates 2, 3, 5: between two questions)
       if (L > 1 && st.free && !sceneDid && sceneTries < 4) { sceneTries++; sceneDid += await sceneChecks("scene", SCENE_SEL, !st.talk); if (!st.talk) continue; }
       if (st.talk) { where = "question";
-        if (!st.bar) { await p.waitForTimeout(200); continue; }
+        // the bar slides in within a second. A 🔊 that still cannot be pressed after 60 looks is a fault of the game, said at once
+        // (2026-12-08, gate 6: a style of the story pictures, ".glow", also caught the ✓ and 🔊 buttons when they began to glow
+        // for a child who had not answered for 12 s — they became invisible and tiny; this test then waited its ten minutes out)
+        if (!st.bar) { if (++noBar > 60) { const d = await p.evaluate(() => ["okBtn", "hearBtn"].map((id) => { const e = document.getElementById(id), r = e.getBoundingClientRect(), c = getComputedStyle(e); return `${id} ${Math.round(r.width)}×${Math.round(r.height)} px, opacity ${c.opacity}, class "${e.className}"`; }).join("; "));
+            bad.push("at a question the bar's 🔊 聽示範 could not be pressed by a finger (" + d + ")"); break; }
+          await p.waitForTimeout(200); continue; }
+        noBar = 0;
         if (st.askN !== askSeen) { askSeen = st.askN; qN++; await p.waitForTimeout(600);
           if (st.inBox && !boxTried) { boxTried = true; boxDid += await sceneChecks("gift box", ".pz .ans [data-say]"); } // the sentence out of the gift box
           else if (qN === 1) await barChecks();
@@ -201,9 +221,15 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
         await tap("#okBtn"); await p.waitForTimeout(700); continue; }
       if (!st.dock) { await p.waitForTimeout(200); continue; }
       if (st.tiles) { where = "sentence tiles"; await p.waitForTimeout(500); await tap("#dockHear"); await until(() => !!document.querySelector(".pz.ok"), 9000); continue; }
-      if (st.box) { where = "gift boxes"; await p.waitForTimeout(500); await tap("#dockHear"); await until(() => !!document.querySelector(".mb-box.open"), 3000); await p.waitForTimeout(700); continue; }
+      // the box's question opens 0.65 s after the box: wait for IT. (A fixed wait of 0.7 s ended within 50 ms of that moment; on a
+      // busy machine the next blind 🔊 below then landed on the question that had just opened and — 低年級 — pressed its letter,
+      // and gate 3 低年級 has no other question to try 🦉 and the 📋 list on.)
+      if (st.box) { where = "gift boxes"; await p.waitForTimeout(500); await tap("#dockHear"); await until(() => !!document.querySelector(".mb-box.open"), 3000); await until(() => !!document.querySelector("#talk.show"), 4000); continue; }
       if (st.cards && st.cards.startsWith("0")) { where = "picture cards"; if (cardRound !== st.askN) await p.waitForTimeout(300); cardRound = st.askN; await tap("#dockHear"); await until(() => !!document.querySelector("#talk.show"), 15000); continue; }
       if (st.cards) { await p.waitForTimeout(300); continue; }
+      // inside the ending (word tiles, gift boxes) every step that needs 🔊 is handled above: what is left there is a moment between
+      // two steps, where a blind 🔊 could answer the question that is about to open — wait (10 s at most, then press as before)
+      if (st.pz && ++pzIdle <= 50) { await p.waitForTimeout(200); continue; }
       where = "scene"; await tap("#dockHear"); await p.waitForTimeout(1500);
     }
     const s = await p.evaluate(() => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], overlap: [...new Set(window.__overlap)], plays: window.__plays })).catch(() => ({ ptr: {}, tts: [], overlap: [], plays: 0 }));

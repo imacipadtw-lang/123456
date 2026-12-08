@@ -113,6 +113,28 @@
   the word again); between two questions the last line is said once more. Nothing a child taps may lie under the two buttons
   (gate 4's card row and gate 5's pads end before them). A new kind of screen needs its `TC.setDemo`, and
   `node tools/tests/demo-button.js <base> [classroom dir]` (only the teacher's buttons are pressed, every gate × level) must pass.
+- Waiting, and style names (2026-12-08; found by playing as a group that does NOT answer — every other robot answers at once,
+  so nothing that only happens after WAITING had ever been looked at): (1) gate 6 — nine seconds without an answer the question
+  bar puts its hint class `glow` on ✓ 說得好 and 🔊 聽示範; gate 6's own sheet had a bare `.glow{opacity:0;transform:scale(.2)}`
+  for a light in one story picture, so the two buttons shrank to a fifth and went invisible exactly when a child was stuck (there
+  since 2026-11-20; Enter / H on a keyboard still worked); (2) gate 4 — fourteen seconds without a tap (or two wrong cards) the
+  monster gets its own class `hint`; a left-over `.hint{opacity:.85;…}` of `css/core.css` (its line was removed in November) made
+  the monster see-through; (3) gate 4 — the globe and the balloon stood on the monster's speech bubble and its "0 / 2" plate;
+  (4) gate 6 — a bare `.spk{width:6em;height:6em}` (story sparkles) caught the word label of a tapped toy (`toy-fx word spk`):
+  a 389 px white square in that gate (since 2026-12-04). The rules: a script's style sheet never has a bare class rule for a name
+  another script may put on ITS things — write it under the script's own root (`.g6 .spk`, `.scene .glow`; gates 1–5 are scoped
+  throughout, gate 6 still has global one-class rules for its story pictures: its look is approved, do not rescope it wholesale —
+  the test guards the names); `css/core.css` keeps no rule for a name a game uses as a passing state, and no dead rules; toys
+  never lie over words — the element goes into the `clear` list of its set (`SETS` in `js/toys.js`), or, when it pops up
+  (invisible first, then growing), into the set's `room` list: its place is kept free from the moment it is in the page, so
+  the toys have stepped aside before it shows (gate 4: `room: ".g4 .bubble,.g4 .slots"` — the game takes both out of the page
+  when they have faded, and the globe and the balloon come back for the question).
+  `node tools/tests/css-scope.js <base>` (half a minute: reads every style sheet of every page as the browser has it; a pair that
+  is MEANT goes into its `SHARED` table with the reason) and `node tools/tests/slow-child.js <base> [classroom dir]` (about 35 minutes
+  with two plays at a time, 19 plays: on every kind of screen it waits until the screen shows nothing more by itself — the bar's hint after
+  9 s, gate 4's two hints after 14 / 28 s, the scratch card that scratches itself after 14 s — and then presses only the
+  teacher's buttons; `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A new timer, hint or passing state needs its
+  place in `slow-child.js`.
 - Gates 7–8 (Holiday Party, Hello, America!) were REMOVED on 2026-11-24 (the teacher: 「先刪除第七關節日大派對跟第八關美國文化」);
   the game has SIX gates, all from the booklet. Their code is only in git history (added in commit 85eca9a).
 - Levels: 低年級 = big/small letters and "Ollie says a word, do the action" only (no booklet sentence in the question bar);
@@ -165,7 +187,7 @@
   `pack_voice.py`; packed with `--packed-toy` for the backup) or a word the game already has in both voices. Never a computer voice;
   the word waits while Ollie talks and `TC.quiet` stops it when he starts. A new word needs its clip (`node tools/need_audio.js`
   checks it) and `node tools/tests/toy-words.js <base> [classroom dir]` must pass (a thing counts as reachable only where a
-  finger-sized place round the point is free; gate 3's hoop must show and say "hoop" with its ball put away too — 高年級: the ball
+  finger-sized place round the point is free; the word label must keep its shape — two lines high, no word outside its box; gate 3's hoop must show and say "hoop" with its ball put away too — 高年級: the ball
   is under the tall bar at every question; gate 6's three listeners leave when the story starts, so their words are checked behind
   the START screen). The teacher, 2026-12-04: everything
   that answers a tap carries a STRONG hint — a tapping hand (`TC.tapHint`, js/art.js) beside every toy (never on a button, the
@@ -219,4 +241,6 @@
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
   presses 🔊 so every model line plays, and lists the lines a computer voice had to read — there must be none);
   `node tools/tests/opening.js <base>` does the same for the opening show; `node tools/tests/no-repeat.js <base>` must end with
-  "OK  nothing is asked twice (data + played)".
+  "OK  nothing is asked twice (data + played)"; `node tools/tests/css-scope.js <base>` must end with "OK  every global style rule
+  belongs to the module that owns the name"; after a change to a gate's flow, timers, hints or styles also
+  `node tools/tests/slow-child.js <base>` ("OK  the teacher's buttons stay in reach however long a group waits").
