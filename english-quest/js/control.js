@@ -174,5 +174,6 @@
   $("#setBtn").onclick = () => TC.openSettings();
   $("#okBtn").onclick = () => TC.teacherOK();
   $("#hearBtn").onclick = () => TC.hearModel();
+  { const sb = $("#sayBtn"); if (sb) sb.onclick = () => { TC.ac(); TC.sayAgain(); }; } // 🦉 念題目
   $("#skipBtn").onclick = () => TC.skipTurn();
 })();

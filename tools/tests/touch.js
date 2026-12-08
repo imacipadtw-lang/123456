@@ -79,7 +79,7 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
     const g = gates[gi], L = levels[gi % levels.length];
     const file = dir ? fs.readdirSync(dir).find((x) => new RegExp("(^gate" + g + "-|第" + g + "關).*\\.html$").test(x)) : "";
     if (dir && !file) { line(false, "gate " + g, "no file for it in " + dir); continue; }
-    const { p, f, ctx } = await open(dir ? "file://" + encodeURI(path.join(dir, file)) : `${base}/station.html?gate=${g}&lv=1`, !!dir);
+    const { p, f, ctx } = await open(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`, !!dir);
     const room = await p.evaluate(() => !!document.querySelector(".lvl-room .lr-b"));
     if (room) await f.tap((await p.$$(".lvl-room .lr-b"))[L - 1], "level"); else await f.sel(`#lvSwitch [data-l="${L}"]`, "level");
     await p.waitForTimeout(300); await f.sel("#startBtn", "start"); await p.waitForTimeout(800);

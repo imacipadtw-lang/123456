@@ -69,9 +69,16 @@
     get kid() { return TC.kid; },
     get level() { return TC.kid ? TC.kid.level : 2; },
     ask: (spec) => TC.ask(spec),
+    /* ⭐ N at the top: the questions that are done (without the clock "N/total"). ONE star and a number, never a row of
+       dots: a row of eight or more pushed the school name and the clock out of the header (found 2026-12-08). */
     progress(i, n) {
-      const p = $("#pips"); p.innerHTML = "";
-      for (let k = 0; k < n; k++) p.append(h("div", { class: "pip" + (k < i ? " done" : k === i ? " now" : "") }));
+      const p = $("#pips"); p.innerHTML = ""; p.classList.remove("open"); p.removeAttribute("title");
+      if (i < 0 || !(n > 0)) return;
+      const timed = TC.pace.on, done = timed ? i : Math.min(i, n);
+      p.append(h("div", { class: "pip pip-star" + (done ? " on" : "") }), h("b", { class: "pip-n" }, String(done)));
+      if (!timed) p.append(h("small", { class: "pip-of" }, "/" + n));
+      if (n > i) p.classList.add("open"); // a question is open: its star lands here and the number goes up by one (js/fx.js)
+      p.title = timed ? `答對 ${done} 題` : `答對 ${done} 題，共 ${n} 題`;
     }
   };
   TC.api = api;
@@ -123,17 +130,58 @@
     $("#scan").classList.add("hidden"); $("#startBtn").classList.remove("pressed");
     document.body.classList.add("playing");
     await playKid(newPlayer());
+    TC.pace.end(); closeClockMenu(); paintClock();
     api.aborted = false; running = false; TC.kid = null; TC.demoStep = null; TC.lastAsk = null;
     $("#kidChip").classList.add("hidden"); $("#pips").innerHTML = "";
     $("#scan").classList.remove("hidden"); document.body.classList.remove("playing");
     game.idle && game.idle(api);
   }
 
+  /* ⏱ the clock of this visit (the teacher, 2026-12-07: 每一關 6 分 30 秒).  With the clock on it counts DOWN and the bar behind the
+     numbers empties: mint → amber in the last 90 seconds → red in the last 30 (the stamp should be on the screen by then) → "+0:12"
+     when the time is over.  Without the clock (⚙ 不計時, quick mode) it shows the time played, as before.
+     A tap on it opens the teacher's little menu: 現在收尾 (straight to the scratch card) · one minute more · one minute less. */
   let kidStart = 0;
-  setInterval(() => { const c = $("#clock"); if (!c) return; if (!running || !kidStart) { c.textContent = `⏱ 0:00`; c.style.color = ""; return; }
-    const s = ((Date.now() - kidStart) / 1000) | 0; c.textContent = `⏱ ${(s / 60) | 0}:${String(s % 60).padStart(2, "0")}`; c.style.color = s > 300 ? "#ff8a8a" : ""; }, 1000);
+  const mmss = (s) => { s = Math.max(0, Math.round(s)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, "0")}`; };
+  const timeZh = (s) => (s % 60 ? `${(s / 60) | 0} 分 ${s % 60} 秒` : `${s / 60} 分鐘`);
+  function paintClock() {
+    const c = $("#clock"); if (!c) return;
+    const t = c.querySelector(".cl-t"), f = c.querySelector(".cl-fill"), P = TC.pace;
+    if (!running || !kidStart) { t.textContent = "⏱ 0:00"; c.className = "ai-pill clock"; f.style.width = "0%"; return; }
+    if (!P.on) { const s = (Date.now() - kidStart) / 1000; t.textContent = "⏱ " + mmss(s); c.className = "ai-pill clock up" + (P.wrap ? " wrap" : ""); f.style.width = "0%"; return; }
+    const left = P.left();
+    t.textContent = left >= 0 ? "⏱ " + mmss(Math.ceil(left)) : "⏱ +" + mmss(-left);
+    f.style.width = Math.max(0, Math.min(100, (left / P.total) * 100)).toFixed(1) + "%";
+    c.className = "ai-pill clock down" + (left < 0 ? " over" : left <= TC.PACE.STAMP ? " late" : left <= 90 ? " warn" : "") + (P.wrap ? " wrap" : "");
+  }
+  setInterval(paintClock, 500);
+  function closeClockMenu() { document.querySelectorAll(".clock-menu").forEach((m) => m.remove()); }
+  function clockMenu() {
+    if (document.querySelector(".clock-menu")) { closeClockMenu(); return; }
+    if (!running) return;
+    const P = TC.pace, info = h("div", { class: "cm-info zh" });
+    const paint = () => { info.textContent = (P.on ? `已用 ${mmss(P.elapsed())} · 還剩 ${P.left() >= 0 ? mmss(P.left()) : "0:00（超過 " + mmss(-P.left()) + "）"}` : `已玩 ${mmss((Date.now() - kidStart) / 1000)}（不計時）`) + (P.wrap ? " · 收尾中" : ""); };
+    const btn = (txt, sub, cls, fn) => h("button", { type: "button", class: "cm-b " + cls, onclick: (e) => { e.stopPropagation(); TC.ac(); TC.sfx("pop"); fn(); paint(); paintClock(); } }, h("b", {}, txt), h("i", { class: "zh" }, sub));
+    const menu = h("div", { class: "clock-menu", role: "dialog", "aria-label": "時間", "data-toys-clear": "" }, info,
+      btn("⏩ 現在收尾", "不再出題，直接刮刮卡、蓋章", "wrap", () => { P.wrapUp(); closeClockMenu(); TC.skipAny(); TC.toast("⏩ 收尾：接著是刮刮卡和蓋章", 2200); }),
+      ...(P.on ? [btn("＋1 分鐘", "多玩一分鐘", "plus", () => P.add(60)), btn("－1 分鐘", "少玩一分鐘", "minus", () => P.add(-60))] : []));
+    document.body.append(menu); paint();
+    const iv = setInterval(() => { if (!menu.isConnected) { clearInterval(iv); return; } paint(); }, 500);
+    setTimeout(() => { const off = (e) => { if (!menu.isConnected) { document.removeEventListener("pointerdown", off, true); return; } if (menu.contains(e.target) || (e.target.closest && e.target.closest("#clock"))) return; closeClockMenu(); document.removeEventListener("pointerdown", off, true); }; document.addEventListener("pointerdown", off, true); }, 0);
+  }
+  { const c = $("#clock"); if (c) { c.innerHTML = ""; c.append(h("span", { class: "cl-fill" }), h("b", { class: "cl-t" }, "⏱ 0:00")); c.setAttribute("role", "button"); c.setAttribute("tabindex", "0"); c.title = "這一關的時間（點一下：現在收尾／加一分鐘／減一分鐘）"; c.addEventListener("click", (e) => { e.stopPropagation(); TC.ac(); clockMenu(); }); } }
+  // the START button says how long this gate takes: 開始遊戲 ⏱ 6:30 (⚙ changes it)
+  function showTime() {
+    const sub = document.querySelector("#startBtn .tx i"); if (!sub) return;
+    let t = sub.querySelector(".st-time"); if (!t) { t = h("span", { class: "st-time" }); sub.append(" ", t); }
+    const s = TC.gateSeconds();
+    t.textContent = s ? "⏱ " + mmss(s) : TC.cfg.rounds ? "⚡ 快速" : "⏱ 不計時";
+    $("#startBtn").title = s ? `這一關 ${timeZh(s)}：題數跟著時間走，時間快到會自動收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "快速 3 回合（不計時）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
+  }
+  showTime(); TC.onCfg = showTime;
   async function playKid(kid) {
     TC.kid = kid; api.aborted = false; kidStart = Date.now();
+    TC.pace.begin(TC.gateSeconds()); paintClock();
     TC.stats = { lines: 0, stars: 0, turns: 0 }; TC.lastSay = ""; TC.demoStep = null; TC.lastAsk = null;
     setKidChip(kid);
     const ov = h("div", { class: "overlay welcome" },
@@ -169,23 +217,31 @@
     TC.hideTalk();
     if (api.aborted) return;
     // (115.11.20) the "everybody say it — the louder, the more fireworks" step was removed: the classrooms have no microphone
-    // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode)
-    if (!TC.cfg.rounds && kid.level >= 2) {
+    /* The rest of the visit follows the clock (TC.pace, 2026-12-07): the stamp is meant to be on the screen TC.PACE.STAMP seconds
+       before the time is up.  Short of time → first the word puzzle is left out, then the gift box; time left → a second and a
+       third gift box.  The scratch card and the stamp always come.  Without the clock: puzzle + one box, as before. */
+    const P = TC.pace, E = TC.PACE, c = (k) => P.cost(k), used = []; let boxes = 0;
+    // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode, and for a group that needs long for every question)
+    // (the gate let its last question through when half of it still fitted — PACE.GO — so the puzzle may be a little short of
+    //  time too: it is played when 60 % of it fits; then the stamp comes a few seconds later than planned, still inside STAMP)
+    if (!TC.cfg.rounds && P.puzzle(kid.level) && P.fits(c("PUZZLE") * 0.6 + c("BOX") + P.rest())) {
       const pool = TC_CONTENT.sentences[gate] || [];
       const pz = pool[(Math.random() * pool.length) | 0];
-      if (pz) await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api);
+      if (pz) { used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api); }
       if (api.aborted) return;
     }
     // 🎁 Mystery Box: tap a gift box, it opens to a sentence, say it (children do not bring passports)
-    await TC.mysteryBox(gate, api);
-    if (api.aborted) return;
+    if (P.fits(c("BOX") * 0.5 + P.rest())) { await TC.mysteryBox(gate, api, { used }); boxes++; if (api.aborted) return; }
+    while (P.on && boxes && boxes < 3 && P.fits(c("BOX") * 0.75 + P.rest())) { await TC.mysteryBox(gate, api, { used, again: true }); boxes++; if (api.aborted) return; }
     // 🎟 scratch card: points to trade for prizes
     // the sticker card has six places (the teacher, 2026-11-22): each of the six gates gives one points sticker
-    const pts = TC.pointsFor(kid.id, gate);
-    await TC.scratchCard({ id: kid.id, name: "", gate, city: G.city, points: pts });
+    const pts = TC.pointsFor(kid.id, gate), late = P.on && P.left() < E.STAMP + 6; // late: the card scratches itself sooner
+    await TC.scratchCard(Object.assign({ id: kid.id, name: "", gate, city: G.city, points: pts }, late ? { auto: 6000, stay: 5000 } : {}));
     if (api.aborted) return;
     TC.log({ type: "points", points: pts });
-    await showResult(kid, Object.assign(res || {}, { points: pts }));
+    const usedSec = Math.round((Date.now() - kidStart) / 1000);
+    TC.log({ type: "time", seconds: usedSec, asked: P.asked, plan: P.on ? P.total : 0 });
+    await showResult(kid, Object.assign(res || {}, { points: pts, seconds: usedSec }));
   }
 
   async function showResult(kid, res) {
@@ -199,6 +255,7 @@
       h("div", { class: "stars" }, ...[0, 1, 2].map((i) => TC.artImg("star", i < stars ? "" : "off"))),
       h("div", { class: "pts-chip" }, TC.artImg("star"), h("b", {}, "+" + (res.points || 0)), h("span", { class: "zh" }, "點 points")),
       h("div", { class: "zh", style: "font-size:2.6rem;font-weight:700" }, `第 ${gate} 關完成！把 ${res.points || 0} 點貼紙貼在闖關小卡上！`),
+      h("div", { class: "zh res-time" }, `⏱ 這一關用了 ${mmss(res.seconds || 0)}`),
       h("div", { class: "res-actions" }, next));
     ov.append(TC.badgeEl(gate, "res-badge bob")); // this gate's big 土城 badge beside the stamp
     document.body.append(ov);
@@ -222,16 +279,19 @@
     const ICON = { hello: "👋 ", q: "", extra: "＋ ", last: "★ " };
     const rows = TC_SCRIPT(gate).map((r) => [ICON[r.kind] + r.t, r.say, r.word, r.zh]);
     const card = h("div", { class: "card" }, h("h2", {}, `📋 Gate ${gate} ${G.title} · 老師台詞`),
-      h("p", { class: "zh" }, "主持人問左欄（電腦問模式由歐力唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。遊戲後有「句子拼拼看」、「神秘禮物盒」和刮刮卡（孩子不用帶護照）。🔊 聽示範每個畫面右下角都有：孩子答不出來就按它。Enter＝說得好 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
+      h("p", { class: "zh" }, "主持人問左欄（歐力會唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。🔈 點任何一句英文，歐力就會念（老師不用自己發音）。🦉 念題目＝歐力再問一次；🔊 聽示範＝歐力念答案（每個畫面右下角都有，孩子答不出來就按它）。⏱ 點右上角的時間：⏩ 現在收尾、＋1／－1 分鐘。Enter＝說得好 · R＝念題目 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
       h("table", { style: "width:100%;border-collapse:collapse;font-size:1.3rem" },
         h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（說這個字）", "中文"].map((t) => h("th", { style: "text-align:left;border-bottom:2px solid var(--line);padding:.4rem" }, t))),
-        ...rows.map((r) => h("tr", {}, ...r.map((t, i) => h("td", { style: "border-bottom:1px solid var(--line);padding:.4rem;vertical-align:top" + (i === 2 ? ";font-weight:700;color:#ffd23d" : "") }, t))))),
+        // 老師可按英語句子代替自己發音 (2026-12-07): a line that has a clip carries 🔈 and is said when it is tapped
+        ...rows.map((r) => h("tr", {}, ...r.map((t, i) => { const en = t.replace(/^[^A-Za-z]+/, "").replace(/[（(][^）)]*[）)]/g, "").trim(), can = i < 2 && TC.canSayLine(en);
+          return h("td", Object.assign({ style: "border-bottom:1px solid var(--line);padding:.4rem;vertical-align:top" + (i === 2 ? ";font-weight:700;color:#ffd23d" : "") }, can ? { "data-say": en, "data-who": i === 1 ? "model" : "", class: "say-row" } : {}), can ? "🔈 " + t : t); })))),
       h("div", { class: "row" }, h("button", { class: "save", onclick: () => wrap.remove() }, "關閉 Close")));
     const wrap = h("div", { class: "settings", onclick: (e) => { if (e.target === wrap) wrap.remove(); } }, card);
     document.body.append(wrap);
   };
   $("#okBtn").onclick = () => TC.teacherOK();
   $("#hearBtn").onclick = () => TC.hearModel();
+  { const sb = $("#sayBtn"); if (sb) sb.onclick = () => { TC.ac(); TC.sayAgain(); }; } // 🦉 念題目: Ollie says his question again (2026-12-07)
   $("#skipBtn").onclick = () => TC.skipTurn();
   // the same two buttons on every screen without the question bar (the teacher, 2026-12-07: 每一個畫面都要有示範按鈕)
   { const tap = (id, fn) => { const b = $(id); if (b) b.onclick = (e) => { e.stopPropagation(); TC.ac(); fn(); }; };
@@ -258,7 +318,8 @@
       else if (!running) start();
       else TC.teacherOK();
     } else if (k === "h" || k === "H") TC.hearModel();
-    else if (k === "n" || k === "N" || k === "ArrowRight") TC.skipTurn();
+    else if (k === "r" || k === "R") TC.sayAgain(); // 🦉 念題目
+    else if (k === "n" || k === "N" || k === "ArrowRight") TC.skipAny(); // the same as ⏭ on the screen: a question, or the step without the bar
     else if (k === "Escape") { if (running) { api.aborted = true; TC.skipTurn(); TC.ASR.stop(); document.querySelectorAll(".overlay,.pz,.actbtn,.lineup,.chorus").forEach((o) => o.remove()); if (TC.pending) { const p = TC.pending; TC.pending = null; p(); } if (resultOpen) resultOpen(); } }
     else if ((k === "s" || k === "S") && !running) TC.openSettings();
   };

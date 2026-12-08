@@ -10,7 +10,7 @@ const base = process.argv[2] || "http://localhost:8767", gates = (process.argv[3
     const p = await b.newPage({ viewport: { width: 1366, height: 768 } });
     const errs = [];
     p.on("pageerror", (e) => errs.push(e.message));
-    await p.goto(`${base}/station.html?gate=${g}&lv=1`);
+    await p.goto(`${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`);
     await p.waitForTimeout(900);
     await p.click("#startBtn", { force: true });
     const t0 = Date.now(), seen = [], problems = [];

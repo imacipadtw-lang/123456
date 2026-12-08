@@ -17,7 +17,7 @@ const { chromium } = require("playwright");
       window.__tts = []; const v = [{ name: "Fake US English", lang: "en-US", localService: true }];
       window.speechSynthesis = { getVoices: () => v, speak: (u) => { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 50); }, cancel() {}, onvoiceschanged: null }; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     });
-    await p.goto(`${base}/station.html?gate=${g}&lv=2`); await p.waitForTimeout(1200);
+    await p.goto(`${base}/station.html?gate=${g}&lv=2&t=${process.env.T || 0}`); await p.waitForTimeout(1200);
     await p.click("#startBtn", { force: true });
     const host = [], model = []; let asked = 0; const t0 = Date.now();
     while (Date.now() - t0 < 90000 && asked < 3) {

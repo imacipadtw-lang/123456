@@ -560,3 +560,60 @@ body.playing #talk.show.in~#tdock{display:none}
 
 /* the 低年級 action screen lies over the question bar: there the two buttons show too (under 做好了 ✓) */
 body.playing:has(.ab) #talk.show~#tdock,body.playing:has(.ab) #tdock{display:grid}
+
+/* 🦉 念題目 — one more teacher button (the teacher, 2026-12-07: 「要多一個按鈕讓老師按以自動念句子」): Ollie says his question
+   again. The colours tie each button to its line: sky blue like the "Teacher" tag = the question; gold like the "You 你說"
+   tag = the child's sentence (🔊 聽示範). The bottom row (🔊, ⏭) stays where it was, so the dock's two buttons still match. */
+.talk-side{grid-template-rows:1.25fr .8fr 1fr}
+.talk-side .btn-say{grid-column:1 / 3;font-size:2.4rem!important;padding:.4rem .8rem!important;white-space:nowrap}
+.btn-say{background-color:#4cc9ff;color:#06263d;box-shadow:0 .7rem 0 #1b7fae,0 1.2rem 2rem rgba(0,0,0,.35),inset 0 .3rem 0 rgba(255,255,255,.5)!important}
+.btn-say:active{transform:translateY(.6rem)}
+.talk-side .btn-hear{flex-direction:row;gap:.4rem;font-size:2.15rem!important;white-space:nowrap;padding-left:.3rem!important;padding-right:.3rem!important}
+.btn-hear{background-color:#ffc83d;color:#3a2300;box-shadow:0 .8rem 0 #b5850c,0 1.2rem 2rem rgba(0,0,0,.35),inset 0 .3rem 0 rgba(255,255,255,.55)!important}
+@keyframes glowHear{50%{filter:brightness(1.22) saturate(1.2)}}
+/* a tap on an English sentence says it (老師可按英語句子代替自己發音): Ollie's own lines carry a little speaker */
+.t-line,#cap.show,[data-say]{cursor:pointer}
+#cap.show{pointer-events:auto}
+.t-line:not(:empty)::after{content:"🔈";display:inline-block;margin-left:.7rem;font-size:.8em;vertical-align:middle;padding:.05em .3em;border-radius:1rem;background:rgba(76,201,255,.25);box-shadow:0 0 0 .15rem rgba(76,201,255,.6);animation:spkHint 2.6s ease-in-out infinite}
+.k-line:not(:has(.w.blank)):not(:has(.abc-opts)){cursor:pointer}
+@keyframes spkHint{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.22)}90%{transform:scale(.95)}}
+.said{animation:saidFlash .65s ease-out}
+@keyframes saidFlash{0%{filter:brightness(1.6);transform:scale(1.03)}100%{filter:none;transform:none}}
+#cap.said{animation:none;filter:brightness(1.12)}
+@media (prefers-reduced-motion:reduce){.t-line:not(:empty)::after,.said{animation:none}}
+
+/* ⏱ 每一關 6 分 30 秒 (2026-12-07): the countdown of the visit — big enough to read from across the room; the bar behind the numbers
+   empties (mint → amber in the last 90 s → red in the last 30 s → blinking "+0:12" when the time is over).  A tap opens the
+   teacher's little menu (現在收尾 · ＋1 分鐘 · －1 分鐘). */
+#clock.clock{position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation;justify-content:center;min-width:11.5rem;font-size:2.5rem;font-weight:700;line-height:1.15;
+  padding:.5rem 1.2rem;border-radius:2.4rem;color:#fff;background:linear-gradient(180deg,#1b2c6c,#0c1740);border:.22rem solid rgba(255,255,255,.3);box-shadow:0 .35rem 0 #0a1233;font-variant-numeric:tabular-nums}
+#clock .cl-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(180deg,#5cf0c8,#19b98f);opacity:.6;transition:width .5s linear}
+#clock .cl-t{position:relative;white-space:nowrap;text-shadow:0 .15rem .3rem rgba(0,0,0,.6)}
+#clock.warn{border-color:#ffc83d}
+#clock.warn .cl-fill{background:linear-gradient(180deg,#ffd76a,#f0a81a)}
+#clock.late,#clock.over{border-color:#ff8a8a}
+#clock.late{background:linear-gradient(180deg,#8a2433,#4d1220)}
+#clock.late .cl-fill{background:linear-gradient(180deg,#ff9a9a,#e84a4a)}
+#clock.over{background:linear-gradient(180deg,#c9303f,#7d1522);animation:clockOver 1s ease-in-out infinite}
+#clock.wrap .cl-t::after{content:" ⏩"}
+#clock:active{transform:translateY(.25rem);box-shadow:0 .1rem 0 #0a1233}
+@keyframes clockOver{50%{filter:brightness(1.4)}}
+.clock-menu{position:fixed;top:7.8rem;right:1.6rem;z-index:70;display:flex;flex-direction:column;gap:.9rem;min-width:26rem;padding:1.3rem;border-radius:2rem;background:rgba(10,22,51,.97);
+  border:.25rem solid rgba(255,255,255,.3);box-shadow:0 1.4rem 3rem rgba(0,0,0,.6);animation:cmIn .22s ease-out}
+@keyframes cmIn{from{transform:translateY(-1rem) scale(.9);opacity:0}}
+.clock-menu .cm-info{font-size:1.7rem;color:#dfe7ff;text-align:center;font-variant-numeric:tabular-nums}
+.clock-menu .cm-b{display:flex;flex-direction:column;align-items:center;gap:.1rem;border:0;border-radius:1.5rem;padding:.8rem 1.6rem;font:inherit;cursor:pointer;touch-action:manipulation;color:#0a1633;
+  background:linear-gradient(180deg,#fff,#dfe7ff);box-shadow:0 .5rem 0 #8fa2ff}
+.clock-menu .cm-b b{font-size:2.6rem;line-height:1.2}
+.clock-menu .cm-b i{font-style:normal;font-size:1.5rem;opacity:.8}
+.clock-menu .cm-b.wrap{background:linear-gradient(180deg,#ffe58a,#ffc83d);box-shadow:0 .5rem 0 #b5850c}
+.clock-menu .cm-b:active{transform:translateY(.35rem);box-shadow:0 .15rem 0 #8fa2ff}
+.start3d .st-time{display:inline-block;margin-left:.5rem;padding:.12rem .9rem .16rem;border-radius:2rem;background:#5a2d00;color:#fff3c4;font-size:.8em;vertical-align:.08em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pips{align-items:center;gap:.35rem;flex:none;filter:drop-shadow(0 .15rem .2rem rgba(0,0,0,.4))}
+.pip.pip-star{width:2.5rem;height:2.5rem;border:0;border-radius:0;flex:none;background:rgba(255,255,255,.3);box-shadow:none;animation:none;
+  clip-path:polygon(50% 0,62% 34%,98% 36%,69% 58%,80% 93%,50% 72%,20% 93%,31% 58%,2% 36%,38% 34%)}
+.pip.pip-star.on{background:linear-gradient(180deg,#fff6c2,#ffc83d 55%,#f59a1b)}
+.pip-n{font-size:2.1rem;font-weight:700;color:#ffe58a;line-height:1;font-variant-numeric:tabular-nums;display:inline-block}
+.pip-of{font-size:1.25rem;font-weight:700;color:var(--ink2);align-self:flex-end;margin-bottom:.3rem}
+.res-time{font-size:1.9rem;color:#cfe0ff;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){#clock.over{animation:none}}

@@ -598,6 +598,7 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
   function say(t, zh) {
     const b = el.hbub; b.classList.remove("on", "nozh"); void b.offsetWidth;
     if (!t) return;
+    b.dataset.say = t; // a tap on the bubble: Ollie asks again (the teacher need not say it, 2026-12-07)
     b.innerHTML = `<b>${esc(t)}</b><span class="zh">${esc(zh || "")}</span>`;
     // the bubble must end above the crest on Ollie's headrest: shrink the type until it fits; a very long line drops its
     // Chinese (the talk bar shows it too) rather than become too small to read
@@ -609,6 +610,7 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
   function guestSay(x, tryIt) {
     const g = el.gbub; g.classList.remove("on", "try"); void g.offsetWidth;
     const txt = esc(x.say).replace(new RegExp("(" + String(x.w).replace(/[^a-z]/gi, "") + ")", "i"), "<em>$1</em>");
+    g.dataset.say = x.say; g.dataset.who = "model"; // a tap on the guest's bubble says the answer
     g.innerHTML = `<b>${txt}</b><span class="zh">${tryIt ? "跟著歐力唸一次！" : esc(x.zh)}</span>`;
     // the answer stays on one line ("You're welcome."), so the bubble never reaches down to the crest on the guest's headrest
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, bb = g.firstChild;
@@ -714,22 +716,33 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
       document.body.classList.add("tk-on");
       const G = a.G;
       try {
-        // 8 of the questions (5 until 2026-12-07). "How are you today?" has two booklet answers — one play asks it only once.
-        const seenQ = new Set(), order = shuffle(G.qa.slice()).filter((x) => !seenQ.has(x.t) && seenQ.add(x.t)).slice(0, TC.rounds(8)), n = order.length;
+        /* How many questions?  With the clock (TC.pace, 每一關 6 分鐘): every question ONCE in a new order, until the clock says stop
+           (never fewer than four).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複).
+           Without the clock: eight of them (quick mode: 3). */
+        const timed = TC.pace.on, said = new Set();
+        const round = () => { const seen = new Set(); return shuffle(shuffle(G.qa.slice()).sort((p, q) => said.has(p.say) - said.has(q.say)).filter((x) => !seen.has(x.t) && seen.add(x.t))); };
+        let order = round(); if (!timed) order = order.slice(0, TC.rounds(8));
+        const L = order.length, max = L; let n = 0;
         // curtain up: the audience welcomes the guest of honour
         TC.sfx("whoosh"); applause(1.4, 0.6, 2);
         await wait(1500);
-        for (let i = 0; i < n; i++) {
+        for (let i = 0; i < max; i++) {
           if (a.aborted) return;
-          a.progress(i, n);
-          if (!(await turn(order[i], Math.round((5 * (i + 1)) / n)))) return;
+          if (!TC.pace.more(i, { tail: 9, keep: 1, unit: 18 })) break;
+          if (i === order.length) { const r2 = round(); if (r2.length > 1 && r2[0].t === order[i - 1].t) r2.push(r2.shift()); order = order.concat(r2); }
+          const x = order[i]; said.add(x.say);
+          a.progress(i, timed ? i + 1 : L);
+          // the applause meter: full after the eighth answer (with the clock nobody knows the last one beforehand; wow() fills the rest)
+          if (!(await turn(x, timed ? Math.min(5, Math.round((5 * (i + 1)) / 8)) : Math.round((5 * (i + 1)) / L)))) return;
+          n = i + 1;
         }
         if (a.aborted) return;
         a.progress(n, n);
         await wow();
         if (a.aborted) return;
         // finale (G.finale in content.js: "Wanna play basketball?" -> "Yeah, that sounds fun!"), then everybody claps
-        if (!(await turn(Object.assign({}, G.finale), 6))) return;
+        // (⏩ 現在收尾 in the clock menu: no more questions, not even this one)
+        if (!TC.pace.wrap && !(await turn(Object.assign({}, G.finale), 6))) return;
         applause(3.6, 1.2, 3); ollieCheer(3400);
         await guard(TC.clapBanner(3400));
         if (a.aborted) return;

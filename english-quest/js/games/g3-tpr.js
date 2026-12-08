@@ -329,6 +329,7 @@
   function showBanner(x, kind) {
     ban.classList.remove("show", "muted"); void ban.offsetWidth;
     ban.innerHTML = bannerHTML(x, kind); if (kind === "nosay") ban.classList.add("muted");
+    ban.dataset.say = x.say; // a tap on the banner: Ollie says the command again (2026-12-07)
     requestAnimationFrame(() => ban.classList.add("show"));
   }
   const hideBanner = () => ban && ban.classList.remove("show");
@@ -489,18 +490,22 @@
       document.addEventListener("keydown", onKey, true);
       root.classList.add("playing");
       try {
-        const n = TC.rounds(8), list = shuffle(api.G.actions).slice(0, n); // 8 of the 12 commands (5 of 9 until 2026-12-07: the teacher asked for three more per gate)
-        // level 2 only: a few rounds where Ollie "didn't say" — everyone freezes (never judged)
-        const twist = new Set();
-        if (false && n >= 3) { const c = shuffle([1, 2, 3, 4].filter((i) => i < n)); twist.add(c[0]); const o = c.find((i) => Math.abs(i - c[0]) > 1); if (o != null && n >= 5) twist.add(o); }
-        api.progress(0, n);
+        /* How many commands?  With the clock (TC.pace, 每一關 6 分鐘): every command ONCE in a new order, until the clock says stop
+           (never fewer than four).  No second round — a command never comes twice (the teacher, 2026-12-08: 題目不能重複).
+           Without the clock: 8 of them (quick mode: 3). */
+        const timed = TC.pace.on, A = api.G.actions, L = timed ? A.length : Math.min(TC.rounds(8), A.length), next = TC.laps(A), max = L;
+        let n = 0;
+        api.progress(0, timed ? 1 : L);
         await titleCard(api); if (api.aborted) return;
-        for (let i = 0; i < list.length; i++) {
-          api.progress(i, n);
-          if (!(await oneRound(api, list[i], twist.has(i)))) return;
+        for (let i = 0; i < max; i++) {
+          // 中／高年級: the nap ends with one more line of the children (keep: 1); 低年級: Ollie wakes up by himself
+          if (!TC.pace.more(i, api.level === 1 ? { tail: 22, unit: 22 } : { tail: 12, keep: 1, unit: 22 })) break;
+          api.progress(i, timed ? i + 1 : L);
+          if (!(await oneRound(api, next(i), false))) return;
+          n = i + 1;
         }
         api.progress(n, n);
-        if (!(await finale(api))) return;
+        if (!TC.pace.wrap && !(await finale(api))) return; // ⏩ 現在收尾 (the clock menu): no nap either
         await TC.clapBanner(); if (api.aborted) return;
         return { ok: true };
       } finally { cleanup(); }

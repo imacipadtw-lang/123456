@@ -14,7 +14,7 @@ const base = process.argv[2] || "http://localhost:8767", gates = (process.argv[3
       const v = [{ name: "Fake US English", lang: "en-US" }];
       Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices: () => v, cancel() {}, speak(u) { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 500); } } });
     });
-    await p.goto(`${base}/station.html?gate=${g}&lv=${L}`); await p.waitForTimeout(900);
+    await p.goto(`${base}/station.html?gate=${g}&lv=${L}&t=${process.env.T || 0}`); await p.waitForTimeout(900);
     await p.click("#startBtn", { force: true }); await p.waitForTimeout(700);
     const t0 = Date.now(), slow = +process.env.SLOW || 0; let done = false, scratch = false, last = "", picked = 0, auto = 0;
     while (Date.now() - t0 < (slow ? 420000 : 170000)) {

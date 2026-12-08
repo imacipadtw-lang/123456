@@ -7,7 +7,7 @@ const base = process.argv[2] || "http://localhost:8767", secs = +(process.argv[3
   for (let g = 1; g <= 6; g++) {
     const p = await b.newPage({ viewport: { width: 1366, height: 768 }, hasTouch: true }); const errs = [];
     p.on("pageerror", (e) => errs.push(e.message));
-    await p.goto(`${base}/station.html?gate=${g}${lv ? "&lv=" + lv : ""}`); await p.waitForTimeout(800);
+    await p.goto(`${base}/station.html?gate=${g}${lv ? "&lv=" + lv : ""}&t=${process.env.T || 0}`); await p.waitForTimeout(800);
     // the emblems are Home buttons (top-left in play, beside START on the start screen): leaving the page is not part of
     // random play, so they are made untouchable here (blocking the navigation instead would leave a browser error page)
     await p.addStyleTag({ content: ".home-link{pointer-events:none!important}" });

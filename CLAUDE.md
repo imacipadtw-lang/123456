@@ -30,14 +30,39 @@
   and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
   When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
   `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
-- Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」): gate 1 eight of its nine situations, gate 2 every
+- One visit = 6 min 30 s (the teacher, 2026-12-07: 「每一關要6.5分鐘 6關要40分鐘 請重新拿捏出題 不少不多剛剛好」): one press of START is
+  one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`TC.cfg.gateTime`, default 390 s;
+  ⚙ 每關時間 5:00–10:00 or 不計時; `?t=<seconds>` for one page; quick mode has no clock). Before every question a gate asks
+  `TC.pace.more(done, { tail, min, keep, unit })`: it measures how long the last three questions took and goes on only while the ending
+  still fits (always at least four questions; `unit` = the seconds one question of that gate takes an ordinary group, which scales
+  the cost of the ending — the `PACE` table in `js/core.js`). The gates ask their whole list in a new order and start a second round for a fast
+  group (two rounds at most; gate 6 reads the story once and leaves middle pages out when late). The ending in `js/station.js`
+  follows the clock too: the word puzzle only when it fits (never for a slow group), one to three gift boxes, the scratch card and
+  the stamp always; the stamp is meant to be up about 30 s before the time ends (stickers). `#clock` counts down (mint → amber
+  at 1:30 → red at 0:30 → "+m:ss"); a tap on it: ⏩ 現在收尾 (`TC.pace.wrapUp()`), ＋1 分鐘, －1 分鐘. The header shows ONE star and a
+  number (`api.progress`), never a row of dots — a row pushed the school name and the clock out of the header.
+  `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers).
+  The other suites play WITHOUT the clock (`t=0` in their addresses; `T=390 node …` plays with it). Times of real children are not
+  measured: say "simulated" for the figures in the guide (a robot that waits 14 s per question).
+- Questions per play WITHOUT the clock (⚙ 不計時; the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」): gate 1 eight of its nine situations, gate 2 every
   question once (eight; "How are you today?" has two answers in `qa`, one is drawn) + the finale, gate 3 eight of twelve commands +
   the nap, gate 4 three monsters + three BONUS pictures (fan, hands, mask, nurse — the letters with only one word; no bonus in quick
   mode), gate 5 seven of nine lines, gate 6 all nine pages. The added lines are booklet lines that ALREADY had clips in the gate's
   voices (the ElevenLabs credits were used up: 5 left on 2026-12-07, refill 2026-12-21, after the event), so some lines appear in
   two gates. A further new line needs credits first (the teacher adds them at elevenlabs.io → Subscription) — never a computer voice.
+- 🦉 念題目 (the teacher, 2026-12-07: 「老師可按英語句子代替自己發音 要多一個按鈕讓老師按以自動念句子」): the question bar has
+  ✓ / 🦉 / 🔊 / ⏭. 🦉 (key R, `TC.sayAgain`) = Ollie says HIS line again, never the answer. A tap on an English sentence says it
+  (`data-say` on the scene sentences of gates 2, 3, 5, 6, the gift box and the 📋 rows; the Teacher line = the question again; the
+  child's sentence = the same as 🔊, and nothing while a 高年級 blank is open). Only lines with a clip — never a computer voice.
+- Lively screens and sounds (the teacher, 2026-12-07: 「動畫非常可愛吸引人」「3D-5D可愛極了的活潑畫面」「音效要討小孩喜歡的方式」):
+  `js/fx.js` (own code; `station.html` and `control.html` only, not the home page) — a ring and a burst of stars/hearts under every
+  finger, a big star that flies to the counter on a right answer, jelly buttons, floating lights with parallax, words that hop
+  in; all of it off with `prefers-reduced-motion`, and nothing in it may catch a tap (`pointer-events:none`). The sound effects
+  (`TC.sfx` in `js/core.js`) are synthesised toy sounds — glockenspiel, xylophone, bubble pops, slide whistle, a soft "uh-oh" for
+  a wrong tap (never a buzzer); while a voice clip plays the effects step back to 60 % (`duck` in `TC.quiet`) so the English stays
+  clear. Nobody can listen to them in the build environment: say so, and let the teacher judge by ear.
 - 🔊 聽示範 on EVERY screen (the teacher, 2026-12-07: 「不要只有跳過按鈕 每一個畫面都要有示範按鈕 避免學生答不出來的時候可以按下示範鈕過關」):
-  the question bar has ✓ / 🔊 / ⏭; on every other screen of a gate `#tdock` (🔊 聽示範 + ⏭ 跳過, `station.html`) sits in the SAME
+  the question bar has ✓ / 🦉 / 🔊 / ⏭; on every other screen of a gate `#tdock` (🔊 聽示範 + ⏭ 跳過, `station.html`) sits in the SAME
   bottom-right corner — it leaves only when the bar's own 🔊 is really on the screen (`#talk.in`, set in `js/station.js`), and on
   the boarding pass, the stamp and the settings (nothing is asked there). 🔊 does the step for a stuck child: `TC.hearModel` in
   `js/core.js` — a question: Ollie reads the whole sentence (高年級: the right word lights up and fills the blank first; 低年級: the

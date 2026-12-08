@@ -818,7 +818,7 @@
     });
   }
   function textCard(i, n, P) {
-    const len = String(P.say || "").length, sent = h("div", { class: "sent " + (len <= 10 ? "s1" : len <= 20 ? "s2" : len <= 26 ? "s3" : len <= 40 ? "s4" : "s5") });
+    const len = String(P.say || "").length, sent = h("div", { class: "sent " + (len <= 10 ? "s1" : len <= 20 ? "s2" : len <= 26 ? "s3" : len <= 40 ? "s4" : "s5"), "data-say": P.say, "data-who": "model" });
     tokens(P).forEach((t) => sent.append(h("span", { class: "wd" }, t.pre, t.key ? h("span", { class: TC.kid && TC.kid.level === 1 ? "kw" : "kw blank" }, t.core) : t.core, t.suf)));
     return h("div", { class: "tcard" },
       h("div", { class: "trk" }, ...Array.from({ length: n }, (_, k) => h("i", { class: k < i ? "d" : k === i ? "c" : "" }))),
@@ -956,8 +956,14 @@
         await nap(600);
 
         // ---- 2. one page after another ----
+        // A story is read once, in its order.  With the clock (TC.pace, 每一關 6 分 30 秒): when the time runs short the pages in
+        // the middle are passed over (never the first four) — the last page, "Goodbye.", is always read.
+        let read = 0, rush = false;
         for (let i = 0; i < n && !api.aborted; i++) {
           const P = pages[i];
+          if (i > 0 && i < n - 1) { if (rush || !TC.pace.more(read, { tail: 12, keep: 1, unit: 22 })) { rush = true; continue; } }
+          else if (!TC.pace.more(read, { tail: 12, unit: 22 }) && TC.pace.wrap) continue; // 現在收尾 (the teacher's clock menu): not even the last page
+          read++;
           api.progress(i, n);
           rib.style.left = 6.2 + i * 8.4 + "em";
           if (i > 0) {

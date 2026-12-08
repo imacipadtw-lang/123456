@@ -567,12 +567,13 @@
 
   /* ---- bonus pictures (the teacher, 2026-12-07: three more questions per gate): the things no monster eats — fan, hands, mask, nurse
      (their letters have only one word, so they were never asked).  Each drops in on the big plate; the monster watches. ---- */
-  async function bonusPictures(api, my, mon, words, done, total) {
+  async function bonusPictures(api, my, mon, words, done, total, no) { // no: with the clock one picture comes at a time — its running number
     const col = getComputedStyle(root).getPropertyValue("--mc").trim() || "#9b6bff";
     const layer = h("div", { class: "layer" }); root.append(layer);
     for (let i = 0; i < words.length; i++) {
+      if (!no && !TC.pace.more(done + i)) break; // without the clock: counted here, and 現在收尾 (the clock menu) stops the pictures too
       const w = words[i]; api.progress(done + i, total); TC.hideTalk();
-      const chip = h("div", { class: "bonus" }, h("b", {}, "BONUS!"), h("span", { class: "zh" }, `加碼題 ${i + 1} / ${words.length}`));
+      const chip = h("div", { class: "bonus" }, h("b", {}, "BONUS!"), h("span", { class: "zh" }, no ? `加碼題 ${no}` : `加碼題 ${i + 1} / ${words.length}`));
       const big = h("div", { class: "big" }, h("div", { class: "rays" }), h("div", { class: "plate" }, h("img", { class: "turn360", src: TC.art(w.img), alt: w.w })));
       layer.append(chip, big); TC.sfx("whoosh");
       anim(chip, [{ transform: "scale(.3) rotate(-14deg)", opacity: 0 }, { transform: "scale(1.14) rotate(-12deg)", opacity: 1, offset: 0.7 }, { transform: "rotate(-6deg)" }], { duration: 480, easing: "ease-out", fill: "backwards" });
@@ -850,17 +851,36 @@
       wrapper.__g4 = true; TC.skipTurn = wrapper;
       let prev = null, res = { ok: false };
       try {
-        const all = eligibleLetters(api.G), eligible = shuffle(all), n = Math.max(1, Math.min(TC.rounds(3), eligible.length)), letters = eligible.slice(0, n);
-        // three bonus pictures after the monsters: the words whose letter has no monster (fan, hands, mask, nurse);
-        // none in quick mode (⚙ 快速: at most three rounds per child)
-        const extra = shuffle(api.G.words.filter((w) => all.indexOf(w.L) < 0)).slice(0, TC.cfg.rounds ? 0 : 3), total = n + extra.length;
+        const all = eligibleLetters(api.G), pics = api.G.words.filter((w) => all.indexOf(w.L) < 0); // the words whose letter has no monster (fan, hands, mask, nurse)
         TC.preloadClips && TC.preloadClips(api.G.words.map((w) => w.w));
-        for (let i = 0; i < n; i++) {
-          prev = await playRound(api, my, letters[i], i, total, prev);
-          if (dead(my) || !prev) return res;
+        let letters;
+        if (TC.pace.on) {
+          /* With the clock (TC.pace, 每一關 6 分鐘): monster · monster · monster · picture · picture · monster · picture · monster ·
+             picture — all five monsters and all four bonus pictures, each ONCE (the teacher, 2026-12-08: 題目不能重複) —
+             until the clock says stop (never fewer than four turns: three monsters and a picture). */
+          const round = () => { const M = shuffle(all).map((L) => ({ L })), X = shuffle(pics).map((w) => ({ w })); return [M[0], M[1], M[2], X[0], X[1], M[3], X[2], M[4], X[3]].filter(Boolean); };
+          const seq = round(), max = seq.length; let n = 0, pno = 0; letters = [];
+          for (let i = 0; i < max; i++) {
+            if (!TC.pace.more(i, { tail: 18, unit: 27 })) break;
+            const it = seq[i];
+            if (it.L) { prev = await playRound(api, my, it.L, i, i + 1, prev); if (dead(my) || !prev) return res; if (letters.indexOf(it.L) < 0) letters.push(it.L); }
+            else if (!(await bonusPictures(api, my, prev, [it.w], i, i + 1, ++pno))) return res;
+            n = i + 1;
+          }
+          api.progress(n, n);
+        } else {
+          // without the clock: three monsters, then three bonus pictures (none in quick mode — ⚙ 快速: at most three rounds per child)
+          const eligible = shuffle(all), n = Math.max(1, Math.min(TC.rounds(3), eligible.length));
+          letters = eligible.slice(0, n);
+          const extra = shuffle(pics).slice(0, TC.cfg.rounds ? 0 : 3), total = n + extra.length;
+          for (let i = 0; i < n; i++) {
+            if (!TC.pace.more(i)) { letters = letters.slice(0, i); break; }
+            prev = await playRound(api, my, letters[i], i, total, prev);
+            if (dead(my) || !prev) return res;
+          }
+          if (extra.length && !(await bonusPictures(api, my, prev, extra, n, total))) return res;
+          api.progress(total, total);
         }
-        if (extra.length && !(await bonusPictures(api, my, prev, extra, n, total))) return res;
-        api.progress(total, total);
         await finale(api, my, letters, prev);
         if (dead(my)) return res;
         await TC.clapBanner();

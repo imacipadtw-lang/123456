@@ -490,7 +490,7 @@
     meter.append(h("div", { class: "lab zh" }, "救援能量", h("br"), "RESCUE"));
     for (let i = 0; i < n; i++) { const s = h("div", { class: "slot" }, rimg(rawStar())); meter.append(s); slots.push(s); }
   }
-  function fillMeter(i) { const s = slots[i]; if (!s) return; s.classList.add("on"); TC.sfx("levelup"); const r = s.getBoundingClientRect(); burst(fx, (r.left + r.width / 2) / innerWidth * 100, (r.top + r.height / 2) / innerHeight * 100, 10, 3, 9); }
+  function fillMeter(i, soft) { const s = slots[i]; if (!s) return; s.classList.add("on"); TC.sfx(soft ? "tick" : "levelup"); const r = s.getBoundingClientRect(); burst(fx, (r.left + r.width / 2) / innerWidth * 100, (r.top + r.height / 2) / innerHeight * 100, 10, 3, 9); }
 
   /** show / hide pieces of the scene ------------------------------------------------ */
   /** put Ollie back in his place (cancels leftover WAAPI animations, e.g. the rocket flight) */
@@ -728,13 +728,18 @@
       api0 = api; const G = api.G;
       const quit = () => { discoOn = false; clearTimeout(discoT); resetScene(); return null; };
       resetScene();
-      const pool = G.scenes.slice(), pick = [];
-      for (let k = Math.min(TC.rounds(8), pool.length); k > 0; k--) /* 8 of the 9 situations (5 of 6 until 2026-12-07) */ pick.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
-      const n = pick.length;
-      buildMeter(n);
-      for (let i = 0; i < n; i++) {
-        const sc = pick[i];
-        api.progress(i, n);
+      /* How many situations?  With the clock (TC.pace, 每一關 6 分鐘): every situation ONCE in a new order, until the clock says stop
+         (never fewer than four).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複); a fast
+         group simply goes on to the ending.  Without the clock: 8 of them (quick mode: 3). */
+      const timed = TC.pace.on, L = timed ? G.scenes.length : Math.min(TC.rounds(8), G.scenes.length), next = TC.laps(G.scenes), max = L;
+      let n = 0;
+      buildMeter(L);
+      for (let i = 0; i < max; i++) {
+        if (!TC.pace.more(i, { tail: 15, unit: 22 })) break;
+        if (i > 0) resetOllie();
+        if (i && i % L === 0) buildMeter(L); // the second time round: the energy meter starts again
+        const sc = next(i);
+        api.progress(i, timed ? i + 1 : L);
         setCard(sc);
         await emergency();
         if (api.aborted) return quit();
@@ -743,15 +748,17 @@
         if (!r.ok) { await TC.model(sc.say, sc.w); if (api.aborted) return quit(); await TC.waitAction(3500); if (api.aborted) return quit(); }
         TC.hideTalk();
         const praise = r.ok ? TC.praise() : null;
-        await rescue(sc, i);
+        await rescue(sc, i % L);
         if (api.aborted) return quit();
         if (praise) await praise;
         if (api.aborted) return quit();
         await wait(500);
         if (api.aborted) return quit();
-        if (i < n - 1) resetOllie();
+        n = i + 1;
       }
       api.progress(n, n);
+      // the clock stopped the questions before the meter was full: the last stars light up by themselves, then the party
+      for (let k = slots.findIndex((s) => !s.classList.contains("on")); k >= 0 && k < slots.length; k++) { fillMeter(k, true); await wait(110); if (api.aborted) return quit(); }
       await discoParty();
       if (api.aborted) return quit();
       await TC.clapBanner(3600);

@@ -48,16 +48,19 @@
 
   /** Mystery Box 神秘禮物盒 (no passport needed): three wobbling gift boxes — the child taps one, it bursts open
       and shows a sentence from this gate; the child says it (the key word) for a bonus. Touch only, no timing. */
-  TC.mysteryBox = async function (gate, api) {
+  TC.mysteryBox = async function (gate, api, opt) {
+    opt = opt || {};
     const H = TC_CONTENT.hunt[gate]; if (!H) return;
     const pool = [{ text: H.text, zh: H.zh, w: H.w, keys: H.keys }].concat((TC_CONTENT.sentences[gate] || []).map((x) => ({ text: x.s, zh: x.zh, w: x.keys[0][0], keys: x.keys })));
-    const picks = shuffle(pool).slice(0, 3);
+    // opt.used (station.js, when the clock leaves time for another box): the sentences already opened in this visit are not put in again
+    const used = opt.used || [], fresh = pool.filter((x) => used.indexOf(x.text) < 0);
+    const picks = shuffle(fresh.length ? fresh : pool).slice(0, 3);
     while (picks.length < 3) picks.push(picks[0]);
     const COL = ["#ff5fa2", "#4cc9ff", "#2ee6b6"];
     const ans = h("div", { class: "ans" }, "");
     const row = h("div", { class: "mb-row" });
     const box = h("div", { class: "pz" },
-      h("h3", {}, "🎁 Mystery Box", h("span", { class: "zh" }, "神秘禮物盒")),
+      opt.again ? h("h3", {}, "🎁 One more box!", h("span", { class: "zh" }, "還有時間，再開一個！")) : h("h3", {}, "🎁 Mystery Box", h("span", { class: "zh" }, "神秘禮物盒")),
       h("div", { class: "sub zh" }, TC.kid && TC.kid.level === 1 ? "選一個禮物盒，點一下打開！裡面藏著一個英文字" : "選一個禮物盒，點一下打開！裡面藏著一句英文"), row, ans);
     let chosen, picked = false; const open = new Promise((r) => (chosen = r));
     picks.forEach((p, k) => {
@@ -73,13 +76,13 @@
     const k = await Promise.race([open, new Promise((r) => { const t = setInterval(() => { if (api && api.aborted) { clearInterval(t); r(-1); } }, 300); open.then(() => clearInterval(t)); })]);
     TC.pending = null; undoDemo();
     if (k < 0 || (api && api.aborted)) { box.remove(); return; }
-    const e = picks[k];
+    const e = picks[k]; used.push(e.text);
     row.querySelectorAll(".mb-box").forEach((b, i) => b.classList.add(i === k ? "open" : "away"));
     TC.sfx("pop"); TC.confetti(120); await sleep(650);
     row.remove();
     // 低年級: the box holds one easy word (with its picture), not a booklet sentence
     const low = TC.kid && TC.kid.level === 1 && TC.lowAction ? TC.lowAction(e.w) : null;
-    ans.append(h("div", { class: "mb-pop" }, "🎁✨"), h("div", { style: "font-size:4.4rem" }, low ? (low.props ? low.props[0] + " " : "") + low.w : e.text));
+    ans.append(h("div", { class: "mb-pop" }, "🎁✨"), h("div", Object.assign({ style: "font-size:4.4rem" }, low ? {} : { "data-say": e.text, "data-who": "model" }), low ? (low.props ? low.props[0] + " " : "") + low.w : e.text)); // a tap on the sentence: Ollie reads it
     const r = await TC.ask({ teacher: "What's in the box?", tzh: "盒子裡是哪一句？說說看！", say: e.text, zh: e.zh, keys: e.keys, word: e.w, hideKey: true, guideKid: "把盒子裡的句子念出來", guideTeacher: "說對 → ✓（Enter）· 不會 → 🔊 聽示範" });
     if (api && api.aborted) { box.remove(); return; }
     TC.hideTalk();

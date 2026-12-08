@@ -35,8 +35,8 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }); let fail = 0, total = 0;
   const words = new Set();
   for (const g of gates) {
-    let url = `${base}/station.html?gate=${g}&lv=2`;
-    if (dir) { const f = fs.readdirSync(dir).find((n) => n.startsWith(ROOM[g]) && n.endsWith(".html")) || fs.readdirSync(dir).find((n) => new RegExp("gate-?0?" + g + "\\b|第" + g + "關").test(n) && n.endsWith(".html")); if (!f) { console.log(`FAIL gate ${g}: no classroom file in ${dir}`); fail++; continue; } url = "file://" + encodeURI(path.join(dir, f)); }
+    let url = `${base}/station.html?gate=${g}&lv=2&t=${process.env.T || 0}`;
+    if (dir) { const f = fs.readdirSync(dir).find((n) => n.startsWith(ROOM[g]) && n.endsWith(".html")) || fs.readdirSync(dir).find((n) => new RegExp("gate-?0?" + g + "\\b|第" + g + "關").test(n) && n.endsWith(".html")); if (!f) { console.log(`FAIL gate ${g}: no classroom file in ${dir}`); fail++; continue; } url = "file://" + encodeURI(path.join(dir, f)) + `?t=${process.env.T || 0}`; }
     const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, hasTouch: true, offline: !!dir }), p = await ctx.newPage(), errs = [];
     p.on("pageerror", (e) => errs.push(e.message));
     await p.addInitScript(() => {

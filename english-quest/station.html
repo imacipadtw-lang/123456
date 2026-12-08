@@ -15,7 +15,7 @@
   <div class="kid-chip hidden" id="kidChip"><div class="av" id="kAv">A</div><span id="kName">Amy</span></div>
   <div class="lvl" id="lvlBtns"></div>
   <div class="pips" id="pips"></div>
-  <div class="ai-pill" id="clock" title="這位孩子已玩的時間">⏱ 0:00</div>
+  <div class="ai-pill clock" id="clock" title="這一關的時間（點一下：現在收尾／加一分鐘／減一分鐘）">⏱ 0:00</div>
   <div class="ai-pill" id="aiPill"><i></i>AI</div>
   <button class="icon-btn" id="helpBtn" title="Teacher script">📋</button>
   <button class="icon-btn" id="setBtn" title="Settings">⚙</button>
@@ -29,6 +29,7 @@
   </div>
   <div class="talk-side">
     <button class="big-btn btn-ok" id="okBtn">✓ <span class="zh">說得好</span></button>
+    <button class="big-btn btn-say" id="sayBtn" type="button" title="歐力再念一次題目（R）">🦉 <span class="zh">念題目</span></button>
     <button class="big-btn btn-hear" id="hearBtn">🔊 <span class="zh">聽示範</span></button>
     <div class="meter"><i id="micMeter"></i></div>
     <canvas id="wave" width="300" height="70"></canvas>
@@ -72,6 +73,7 @@
 <script src="js/games/g5-chant.js"></script>
 <script src="js/games/g6-story.js"></script>
 <script src="js/toys.js"></script>
+<script src="js/fx.js"></script>      <!-- lively touches: sparkles under every tap, a star for every right answer, jelly buttons -->
 <script src="js/station.js"></script>
 <script>if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>

@@ -66,7 +66,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
         }
       }, 100);
     });
-    await p.goto(dir ? "file://" + encodeURI(path.join(dir, file)) : `${base}/station.html?gate=${g}&lv=1`); await p.waitForTimeout(1500);
+    await p.goto(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`); await p.waitForTimeout(1500);
     await p.evaluate(() => { // count the questions and the model lines
       window.__askN = 0; window.__modelN = 0;
       const a = TC.ask; TC.ask = function () { window.__askN++; return a.apply(this, arguments); };

@@ -28,7 +28,7 @@
   TC.esc = esc;
 
   /* ---------------- settings (stored on this device only) ---------------- */
-  const DEF = { syncUrl: "", listen: false, /* no microphone at the venue: the host presses the tick; older saved "asr" settings are ignored on purpose */ volume: 0.9, voice: "", roster: "", hintAfter: 9, rounds: 0, ollieAsks: true, sentence: "auto", level: 1 };
+  const DEF = { syncUrl: "", listen: false, /* no microphone at the venue: the host presses the tick; older saved "asr" settings are ignored on purpose */ volume: 0.9, voice: "", roster: "", hintAfter: 9, rounds: 0, gateTime: 360, /* one gate = 6 minutes (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; it was 6 min 30 s on 2026-12-07); 0 = no clock, fixed number of questions */ ollieAsks: true, sentence: "auto", level: 1 };
   TC.cfg = Object.assign({}, DEF, safeJSON(localStorage.getItem("tc_cfg")) || {});
   delete TC.cfg.wordVoice; // 2026-12-04: the Wikimedia recordings are gone — every voice is ElevenLabs
   TC.cfg.ollieAsks = true; // 115.11.20: the 老師問 mode was removed — Ollie (the TV) always asks
@@ -42,6 +42,75 @@
   function safeJSON(s) { try { return JSON.parse(s); } catch (e) { return null; } }
   /** rounds per child: standard, or capped in quick mode */
   TC.rounds = (d) => (TC.cfg.rounds ? Math.min(d, TC.cfg.rounds) : d);
+
+  /* ---------------- 每一關 6 分鐘 (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」) ----------------
+     (2026-12-07: 「每一關要6.5分鐘 6關要40分鐘 請重新拿捏出題 不少不多剛剛好」 — the next day the teacher fixed it at six minutes.)
+     Nobody knows beforehand how fast a group answers, so the NUMBER of questions is not fixed any more: the clock decides.
+     station.js starts the clock at START (TC.pace.begin). Before every question a gate asks TC.pace.more(done, { tail }):
+     "is there time for one more — with my own finale (tail seconds), the word puzzle (中／高年級), one gift box, the scratch card and
+     the stamp still to come?"  A slow group is asked fewer questions, never fewer than PACE.MIN; a fast group gets the whole list ONCE
+     and then goes on to the ending — a list never starts again (the teacher, 2026-12-08: 「題目不能重複」); the stamp is meant to be on the screen PACE.STAMP seconds before the time is up (stickers, next room).
+     Off — ⚙ 每關時間 = 不計時, quick mode (快速 3 回合) or ?t=0 in the address: more() is always true and every gate asks its
+     fixed number as before.  ?t=<seconds> sets another length for this page only (the tests use it). */
+  /* Seconds, fitted to the simulated "ordinary" group of 2026-12-08 (a robot that waits 14 s before every ✓ and 3 s per word
+     tile — NOT real children): the word puzzle and a gift box are [fixed part, part that grows with the group's speed P.f];
+     the scratch card (the child scratches, or it scratches itself after 14 s; the points stay up to 9 s) does not depend on
+     the group, the stamp follows it at once (RESULT); STAMP is the time kept free after the stamp (stickers, next room). P.f = what a question took lately / what it takes the ordinary
+     group in this gate (o.unit of TC.pace.more, NOMINAL when a gate gives none); 1 = ordinary, above SLOW no word puzzle. */
+  const PACE = { MIN: 4, NOMINAL: 22, PUZZLE: [6, 28], BOX: [10, 14], SCRATCH: 18, RESULT: 1, STAMP: 30, SLOW: 1.3, GO: 0.5 };
+  TC.PACE = PACE;
+  { const q = new URLSearchParams(location.search).get("t"); if (q != null && q !== "" && isFinite(+q)) TC.paceQuery = Math.max(0, +q); }
+  /** the seconds one gate may take (0 = no clock) */
+  TC.gateSeconds = () => (TC.cfg.rounds ? 0 : TC.paceQuery != null ? TC.paceQuery : Math.max(0, +TC.cfg.gateTime || 0));
+  const P = (TC.pace = {
+    on: false, total: 0, t0: 0, wrap: false, marks: [], asked: 0, f: 1,
+    begin(sec) { P.total = Math.max(0, +sec || 0); P.on = P.total > 0; P.t0 = performance.now(); P.wrap = false; P.marks = []; P.asked = 0; P.f = 1; },
+    end() { P.on = false; P.wrap = false; },
+    elapsed() { return (performance.now() - P.t0) / 1000; },
+    left() { return P.on ? P.total - P.elapsed() : Infinity; },
+    /** the teacher's clock menu: one minute more / less */
+    add(sec) { if (P.on) { P.total = Math.max(P.elapsed() + 30, P.total + sec); P.wrap = false; } },
+    /** the teacher's clock menu 「現在收尾」: no further question, no puzzle, no gift box — straight to the scratch card and the stamp
+        (works without the clock too) */
+    wrapUp() { P.wrap = true; },
+    /** what this group needs for "PUZZLE" | "BOX" | "SCRATCH" (seconds) */
+    cost(k) { const v = PACE[k]; return Array.isArray(v) ? v[0] + v[1] * P.f : v; },
+    /** does the word puzzle belong to this visit?  中／高年級 only, and not for a group that needs long for every question
+        (a slow group keeps its time for the easy part: the questions of the gate) */
+    puzzle(level) { return level >= 2 && P.f <= PACE.SLOW; },
+    /** the seconds the rest of the visit needs once the gate's own game is over */
+    rest() { return PACE.SCRATCH + PACE.RESULT + PACE.STAMP; }, // from the scratch card to the end of the visit
+    ending(level) { return (P.puzzle(level) ? P.cost("PUZZLE") : 0) + P.cost("BOX") + P.rest(); },
+    /** may the gate ask one more question?  done = questions asked so far · o.tail = seconds of the gate's own finale ·
+        o.min = at least so many · o.keep = questions that must still come after this one (gate 6 always reads the last page,
+        gates 2 and 3 end with one more question) · o.unit = seconds of one question for an ordinary group in this gate.
+        P.asked counts the questions that were let through. */
+    more(done, o) { const yes = P.room(done, o || {}); if (yes) P.asked = done + 1; return yes; },
+    room(done, o) {
+      if (P.wrap && done) return false;
+      if (!P.on) return true;
+      const now = performance.now();
+      P.marks[done] = now;
+      if (!done || done < (o.min || PACE.MIN)) return true;
+      const k = Math.min(done, 3), from = P.marks[done - k] || P.t0;
+      const est = Math.max(8, Math.min(70, (now - from) / 1000 / k)); // what one question took lately (the last three)
+      P.f = Math.max(0.5, Math.min(1.8, est / (o.unit || PACE.NOMINAL))); // … and with it how fast this group is
+      // one more only if at least half of it fits: the stamp then comes at "end − STAMP" give or take half a question
+      return P.left() - (o.tail || 0) - P.ending(TC.kid ? TC.kid.level : 2) - (o.keep || 0) * est >= est * PACE.GO;
+    },
+    /** is there time for something that needs `need` seconds until the time is up?  (always yes without the clock) */
+    fits(need) { return !P.wrap && (!P.on || P.left() >= need); }
+  });
+  TC.shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  /** questions for a gate that follows the clock: next(i) gives the i-th — the whole list in a new order, then the list again in
+      another order (a fast group), and so on; a new round never begins with the question that was just asked */
+  TC.laps = function (pool) {
+    let list = [];
+    return (i) => {
+      while (list.length <= i && pool.length) { const lap = TC.shuffle(pool); if (list.length && lap.length > 1 && lap[0] === list[list.length - 1]) lap.push(lap.shift()); list = list.concat(lap); }
+      return list[i];
+    };
+  };
 
   /* ---------------- players (kept for the Live Board colours; passport scanning was removed) ----------------
      (a new player id is made each time START is pressed)  */
@@ -119,29 +188,58 @@
   }
   function sparkle(t0) { for (let i = 0; i < 6; i++) tone(2093 + Math.random() * 1500, t0 + i * 0.045, 0.12, "sine", 0.06); }
   TC.tone = tone; TC.noise = noise; // js/toys.js builds its own little sound effects (gulp, cuckoo, knock …) from these; nothing is spoken
+  /* Sounds children like (the teacher, 2026-12-07: 「音效要討小孩喜歡的方式」): xylophone and glockenspiel notes, bubbles, boings and
+     slide whistles instead of bare square and sawtooth beeps — and a soft "uh-oh" instead of a buzzer for a wrong tap, so nobody
+     is told off in front of the parents.  Everything is synthesised here from sine waves and noise: no sound file, no tune. */
+  /** a tone whose pitch slides through the points [[seconds, Hz], …] (boing, slide whistle, bubble) */
+  function bend(pts, t0, type = "sine", vol = 0.2, hold = 0.6) {
+    const c = TC.ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain(), T = c.currentTime + t0, end = pts[pts.length - 1][0], v = vol * TC.cfg.volume;
+    o.type = type; o.frequency.setValueAtTime(pts[0][1], T);
+    pts.slice(1).forEach(([t, f]) => o.frequency.exponentialRampToValueAtTime(f, T + t));
+    g.gain.setValueAtTime(0.0001, T); g.gain.exponentialRampToValueAtTime(v, T + 0.015); g.gain.setValueAtTime(v, T + end * hold); g.gain.exponentialRampToValueAtTime(0.0001, T + end);
+    o.connect(g).connect(out()); o.start(T); o.stop(T + end + 0.05);
+  }
+  /** a breath of air that sweeps up or down (swish) */
+  function swish(t0, dur, f1, f2, vol = 0.2) {
+    const c = TC.ac(); if (!c) return;
+    const len = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((Math.PI * i) / len);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), T = c.currentTime + t0;
+    f.type = "bandpass"; f.Q.value = 1.1; f.frequency.setValueAtTime(f1, T); f.frequency.exponentialRampToValueAtTime(f2, T + dur);
+    g.gain.value = vol * TC.cfg.volume; s.buffer = b; s.connect(f).connect(g).connect(out()); s.start(T);
+  }
+  const xylo = (f, t, v = 0.28) => { tone(f, t, 0.34, "sine", v); tone(f * 4, t, 0.07, "sine", v * 0.3); };                                   // a wooden bar
+  const glock = (f, t, v = 0.2, d = 0.7) => { tone(f, t, d, "sine", v); tone(f * 2.76, t, d * 0.35, "sine", v * 0.2); tone(f * 5.4, t, d * 0.15, "sine", v * 0.08); }; // a little metal bar
+  const bubble = (t, f = 440, v = 0.3) => bend([[0, f], [0.075, f * 2.5]], t, "sine", v, 0.35);
   TC.sfx = function (name) {
     switch (name) {
-      case "ding": [880, 1320, 1760].forEach((f, i) => { tone(f, i * 0.06, 0.5, "sine", 0.22); tone(f * 2.01, i * 0.06, 0.25, "sine", 0.05); }); sparkle(0.12); break;
+      case "ding": glock(1047, 0, 0.2, 0.5); glock(1319, 0.07, 0.2, 0.5); glock(1568, 0.14, 0.22, 0.8); sparkle(0.2); break;             // a right answer: ti-ti-ting
       case "sparkle": sparkle(0); break;
-      case "coin": tone(988, 0, 0.08, "square", 0.15); tone(1319, 0.07, 0.25, "square", 0.15); break;
-      case "pop": tone(500, 0, 0.12, "sine", 0.35, 1100); break;
-      case "click": tone(1200, 0, 0.04, "square", 0.1); break;
-      case "wrong": tone(300, 0, 0.18, "sawtooth", 0.15, 200); tone(220, 0.15, 0.3, "sawtooth", 0.15, 150); break;
-      case "boost": noise(0, 0.9, 0.25, 400); tone(200, 0, 0.9, "sawtooth", 0.12, 900); break;
-      case "whoosh": noise(0, 0.5, 0.25, 1500); break;
-      case "stamp": tone(90, 0, 0.35, "sine", 0.7, 40); noise(0, 0.15, 0.4, 200); break;
+      case "coin": glock(988, 0, 0.18, 0.14); glock(1319, 0.075, 0.22, 0.5); break;
+      case "pop": bubble(0, 460, 0.32); break;
+      case "click": tone(1300, 0, 0.05, "sine", 0.16, 900); break;                                                                          // a soft wooden tick
+      case "wrong": bend([[0, 392], [0.17, 370]], 0, "sine", 0.2, 0.7); bend([[0, 311], [0.3, 277]], 0.2, "sine", 0.2, 0.7); tone(196, 0, 0.16, "triangle", 0.07); tone(155.5, 0.2, 0.28, "triangle", 0.07); break; // "uh-oh", kindly
+      case "boost": bend([[0, 380], [0.75, 1500]], 0, "sine", 0.16, 0.8); swish(0, 0.8, 500, 3600, 0.16); break;                             // a slide whistle going up
+      case "whoosh": swish(0, 0.4, 500, 3200, 0.24); break;
+      case "stamp": tone(100, 0, 0.32, "sine", 0.65, 42); noise(0, 0.12, 0.3, 250); glock(784, 0.2, 0.18, 0.4); glock(1047, 0.3, 0.2, 0.9); break; // thump — ta-da
       case "drum": for (let i = 0; i < 14; i++) noise(i * 0.07, 0.06, 0.18 + i * 0.01, 300); break;
-      case "tick": tone(1800, 0, 0.03, "square", 0.08); break;
+      case "tick": tone(1000, 0, 0.05, "sine", 0.16, 720); break;
       case "kick": tone(150, 0, 0.18, "sine", 0.6, 45); break;
       case "snare": noise(0, 0.12, 0.25, 1200); break;
       case "hat": noise(0, 0.04, 0.12, 6000); break;
-      case "fanfare": [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.35, "triangle", 0.25)); [1047, 1319, 1568].forEach((f) => tone(f, 0.5, 1.1, "triangle", 0.16)); tone(131, 0.5, 1.1, "sine", 0.35); tone(262, 0.5, 1.1, "sine", 0.18); sparkle(0.55); break;
-      case "levelup": [392, 523, 659, 784, 1047].forEach((f, i) => { tone(f, i * 0.07, 0.22, "square", 0.09); tone(f, i * 0.07, 0.3, "sine", 0.12); }); sparkle(0.35); break;
+      case "fanfare": [523, 659, 784, 1047].forEach((f, i) => { tone(f, i * 0.12, 0.35, "triangle", 0.22); xylo(f * 2, i * 0.12, 0.1); }); [1047, 1319, 1568].forEach((f) => { tone(f, 0.5, 1.1, "triangle", 0.15); glock(f * 2, 0.5, 0.05, 1.1); }); tone(131, 0.5, 1.1, "sine", 0.35); tone(262, 0.5, 1.1, "sine", 0.18); sparkle(0.55); break;
+      case "levelup": [392, 523, 659, 784].forEach((f, i) => xylo(f, i * 0.07, 0.24)); glock(1047, 0.28, 0.22, 0.7); sparkle(0.36); break;    // a run up the xylophone
+      // new, for the lively touches of js/fx.js and the clock
+      case "boing": bend([[0, 190], [0.09, 560], [0.2, 300], [0.3, 470], [0.4, 330], [0.52, 400]], 0, "sine", 0.24, 0.5); break;
+      case "bubble": bubble(0, 520, 0.22); bubble(0.09, 700, 0.18); break;
+      case "slide": bend([[0, 1400], [0.45, 420]], 0, "sine", 0.16, 0.8); break;                                                             // a slide whistle going down
+      case "tada": xylo(392, 0, 0.24); xylo(523, 0.1, 0.24); [523, 659, 784, 1047].forEach((f) => glock(f, 0.22, 0.12, 1)); sparkle(0.3); break;
       // the campus surprises (js/campus3d.js): rain and the school bell
       case "rain": for (let i = 0; i < 26; i++) noise(i * 0.09, 0.12, 0.05, 2500 + Math.random() * 2500); break;
       case "bell": // the school chime everyone knows (the Westminster Quarters, a traditional tune from 1793): Mi Do Re Sol · Sol Re Mi Do
         [659, 523, 587, 392, 392, 587, 659, 523].forEach((f, i) => { const t = i * 0.55 + (i > 3 ? 0.45 : 0); tone(f, t, 1.6, "sine", 0.22); tone(f * 2.76, t, 0.5, "sine", 0.04); tone(f * 2, t, 0.9, "sine", 0.06); }); break;
-      case "catch": tone(660, 0, 0.1, "square", 0.15); tone(440, 0.12, 0.1, "square", 0.15); tone(880, 0.24, 0.3, "square", 0.15); break;
+      case "catch": xylo(659, 0, 0.22); xylo(440, 0.12, 0.22); glock(880, 0.24, 0.2, 0.5); break;
     }
   };
 
@@ -219,11 +317,18 @@
   /** true when every piece of the line (apart from the child's name) is one human recording */
   TC.canSayHuman = (text) => { const p = TC.voicePieces(text); return p.length > 0 && p.every((x) => x.clip || isName(x.text)); };
   /** play the pieces of a line that have a recording; onPiece(piece) fires as each starts. Resolves true if anything was played. */
+  /* Never two voices at once: a line that is still being said stops when the next one starts. (The teacher presses 🦉 念題目
+     or taps a sentence and then ✓ straight away, or ⏭ skips a line Ollie has not finished: without this the old line and
+     the new one were heard together.) The line that was cut gives its turn away: only the newest one ends the "quiet" time. */
+  let sayRun = 0, sayOn = 0;
+  const cutSay = () => { sayRun++; if (sayOn > 0 && curClip) { const c = curClip; try { c.au.pause(); } catch (e) {} c.done(false); } };
+  const quietEnd = () => { if (sayOn === 0 && modelOn === 0) TC.quiet(false); }; // the "quiet" time ends with the LAST line that is being said
   TC.sayHuman = async function (text, onPiece, voice) {
     const pieces = TC.voicePieces(text).filter((x) => x.clip); let any = false;
+    cutSay(); const my = sayRun; sayOn++;
     TC.quiet(true);
-    try { for (const pc of pieces) { onPiece && onPiece(pc); any = (await playClip(pc.clip, voice)) || any; await sleep(140); } }
-    finally { TC.quiet(false); onPiece && onPiece(null); }
+    try { for (const pc of pieces) { onPiece && onPiece(pc); any = (await playClip(pc.clip, voice)) || any; if (my !== sayRun) break; await sleep(140); if (my !== sayRun) break; } }
+    finally { sayOn--; quietEnd(); onPiece && onPiece(null); }
     return any;
   };
   /* subtitle for what Ollie says (the words light up as they are spoken) */
@@ -284,6 +389,7 @@
    */
   TC.speak = async function (text, opt = {}) {
     if (!text) return;
+    TC.lastSpoken = { text, opt }; // 🦉 念題目 between two questions says this line again
     TC.stopModel(); // a 🔊 demonstration still being said stops when Ollie's next line starts (never two voices at once)
     const spoken = String(text).replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
     if (!TC.canSayHuman(text) && TC.canSentence()) { TC.caption(text, "tts"); return ttsSpeak(spoken, opt); }
@@ -326,32 +432,33 @@
     const light = (on, words) => spans.forEach((sp) => sp.classList.toggle("saying", !!on && (words || []).some((w) => sp.dataset.n === TC.norm(w)[0])));
     const whole = TC.voicePieces(sentence), one = whole.length === 1 && whole[0].clip ? whole[0].clip : null;
     const wordKey = word && clipKey(normTok(word)), humanWord = wordKey || null; // the answer word's own clip (ElevenLabs or Wikimedia)
+    TC.stopModel(); cutSay(); // never two voices at once: a model line still being said (🔊 pressed twice) and a line Ollie is still saying (🦉 just before 🔊) stop
     const my = ++modelRun, clips = whole.map((x) => x.clip), mv = TC.voiceOf("model"); // the model answer: the other voice than Ollie's questions
     if (whole.length > 1 && clips.every(Boolean)) {
       // a line of several pieces, each with its own clip ("Sorry, | I am late."): just the sentence, piece by piece — no separate word first (the teacher, 2026-11-21)
       modelOn++;
       try {
         showSrc("ai", clips[0]); spans.forEach((sp) => sp.classList.add("saying")); TC.quiet(true);
-        for (const c of clips) { await playClip(c, mv); if (my !== modelRun) break; await sleep(140); }
-        TC.quiet(false); light(false);
-      } finally { modelOn--; TC.quiet(false); }
+        for (const c of clips) { await playClip(c, mv); if (my !== modelRun) break; await sleep(140); if (my !== modelRun) break; }
+        if (modelOn <= 1) light(false); // (not when a newer model line has already lit the words again)
+      } finally { modelOn--; quietEnd(); }
       return "ai";
     }
     if (one && one === humanWord) { // the line IS the word ("Yes!", "Bow!"): say it once
-      modelOn++; try { showSrc(clipOf(one).ai ? "aiword" : "human", one); spans.forEach((sp) => sp.classList.add("saying")); TC.quiet(true); await playClip(one, mv); TC.quiet(false); light(false); } finally { modelOn--; }
+      modelOn++; try { showSrc(clipOf(one).ai ? "aiword" : "human", one); spans.forEach((sp) => sp.classList.add("saying")); TC.quiet(true); await playClip(one, mv); if (modelOn <= 1) light(false); } finally { modelOn--; quietEnd(); }
       return "ai";
     }
     if (one && clipOf(one).ai) {
       // a whole-sentence AI clip: just the sentence, in one go — no separate word first (the teacher, 2026-11-21)
       modelOn++;
       try {
-        showSrc("ai", one); spans.forEach((sp) => sp.classList.add("saying")); TC.quiet(true); await playClip(one, mv); TC.quiet(false); light(false);
-      } finally { modelOn--; TC.quiet(false); }
+        showSrc("ai", one); spans.forEach((sp) => sp.classList.add("saying")); TC.quiet(true); await playClip(one, mv); if (modelOn <= 1) light(false);
+      } finally { modelOn--; quietEnd(); }
       return "ai";
     }
     const key = one || wordKey;
     const sentenceToo = !one && sentence && TC.canSentence(); // a separate sentence still to read → skip the lone word, read only the sentence (the teacher, 2026-11-21)
-    if (key && !sentenceToo) { showSrc(clipOf(key).ai ? "aiword" : "human", key); light(true, key.split(/[ -]/)); TC.quiet(true); await playClip(key); TC.quiet(false); light(false); }
+    if (key && !sentenceToo) { modelOn++; try { showSrc(clipOf(key).ai ? "aiword" : "human", key); light(true, key.split(/[ -]/)); TC.quiet(true); await playClip(key); if (modelOn <= 1) light(false); } finally { modelOn--; quietEnd(); } }
     if (sentenceToo) { showSrc("tts"); spans.forEach((sp) => sp.classList.add("saying")); await ttsSpeak(String(sentence).replace(/\[[^\]]*\]/g, " "), { rate: 0.85 }); light(false); return "tts"; }
     if (!key) { showSrc("none"); return "none"; }
     return "human";
@@ -370,7 +477,10 @@
   /* While the TV itself is talking, ignore what the recogniser hears (prevents the
      speakers' own model answer from counting as the child's answer). */
   let quietUntil = 0;
-  TC.quiet = (on) => { quietUntil = on ? Infinity : performance.now() + 900; if (on && TC.Toys && TC.Toys.hush) TC.Toys.hush(); };   // Ollie speaks: a toy's word stops
+  /* 「發音要自然清晰」(the teacher, 2026-12-07): while a voice clip plays, the sound effects step back a little (the effects bus
+     goes down to 60 %, and comes back when the line is over), so a ding or a pop never covers a word. */
+  const duck = (on) => { if (!bus || !ac) return; try { const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(on ? 0.6 : 1, t, on ? 0.03 : 0.2); } catch (e) {} };
+  TC.quiet = (on) => { quietUntil = on ? Infinity : performance.now() + 900; duck(on); if (on && TC.Toys && TC.Toys.hush) TC.Toys.hush(); };   // Ollie speaks: a toy's word stops
   TC.isQuiet = () => performance.now() < quietUntil;
 
   /* ---------------- microphone: level meter only (nothing is recorded or stored) ---------------- */
@@ -594,6 +704,8 @@
       revealKey = () => $("#kLine").querySelectorAll(".w.blank").forEach((w) => { w.classList.remove("blank"); w.textContent = w.dataset.t; });
       talk.classList.add("show");
       let asked = null;
+      // Ollie's own line of this question (🦉 念題目 and a tap on the Teacher line say it again)
+      const qLine = lowLine || (spec.teacher && !spec.silentTeacher ? spec.teacher.replace(/___/g, "") : "");
       if (lowLine) asked = TC.speak(lowLine); // 低年級: Ollie only says the letter task, not the booklet question
       else if (TC.cfg.ollieAsks && spec.teacher && !spec.silentTeacher) asked = TC.speak(spec.teacher.replace(/___/g, ""));
       // The child says the line FIRST (the teacher's rule, 2026-11-21). Ollie only asks the question; he never reads the
@@ -615,12 +727,13 @@
           revealKey();
           $("#kLine").querySelectorAll(".w").forEach((w) => w.classList.add("hit"));
           TC.sfx("ding");
+          if (TC.fx) TC.fx.star($("#talk").classList.contains("show") ? $("#kLine") : null); // a star flies up to the dots at the top (js/fx.js)
           TC.stats.lines++; TC.stats.stars += r.stars; TC.stats.turns++; TC.lastSay = spec.say;
           TC.log({ type: "line", say: spec.say, heard: r.heard || "", by: r.by });
         }
         resolve(r);
       };
-      turn = { finish, spec };
+      turn = { finish, spec, line: qLine };
       ASR.start((alts, isFinal) => {
         if (finished || TC.isQuiet()) return;
         const tokensList = alts.map((a) => TC.norm(a));
@@ -687,6 +800,43 @@
     if (pick && !pick.classList.contains("ok")) { pick.classList.add("ok"); pick.parentNode.classList.add("done"); TC.sfx("coin"); }
     revealKey(); TC.model(turn.spec.say, turn.spec.word);
   };
+  /* 🦉 念題目 (the teacher, 2026-12-07: 「老師可按英語句子代替自己發音，要多一個按鈕讓老師按以自動念句子」): one more teacher button.
+     Ollie says HIS line again — the question of the moment (低年級: the letter task), or, between two questions, the last
+     line he said. It never gives the answer away: that stays with 🔊 聽示範. A tap on an English sentence does the same job:
+       - the Teacher line of the question bar, or Ollie's subtitle bubble: his line once more;
+       - the child's sentence in the bar, once it is shown in full (中年級, or 高年級 after the word is picked): Ollie reads it
+         (the same as 🔊); while the 高年級 blank is still open a tap does nothing — the word is the child's to find;
+       - any element marked data-say="…" (the big sentences of the scenes, the rows of the 📋 list): that sentence.
+     Only lines that have a clip are said: never the computer voice. */
+  TC.lastSpoken = null;
+  TC.sayAgain = () => {
+    if (TC.isQuiet()) return false; // he is talking right now: never two voices at once
+    if (turn && turn.line) { TC.speak(turn.line); return true; }
+    const L = TC.lastSpoken; if (!L || !L.text) return false;
+    TC.speak(L.text, L.opt); return true;
+  };
+  TC.sayLine = (text, who) => {
+    const t = String(text || "").replace(/\s+/g, " ").trim();
+    if (!t || TC.isQuiet() || !TC.canSayHuman(t)) return false;
+    TC.speak(t, who ? { voice: TC.voiceOf(who) } : {}); return true;
+  };
+  /** can a tap on this sentence be answered with a clip? (the 📋 list marks only such lines) */
+  TC.canSayLine = (text) => { const t = String(text || "").replace(/\s+/g, " ").trim(); return !!t && TC.canSayHuman(t) && TC.voicePieces(t).every((x) => x.clip); };
+  /** the child's sentence of the open question, read by Ollie (a tap on it; the blank must already be filled) */
+  TC.modelLine = () => { if (!turn || TC.isQuiet()) return false; revealKey(); TC.model(turn.spec.say, turn.spec.word); return true; };
+  document.addEventListener("click", (e) => {
+    const t = e.target; if (!t || !t.closest) return;
+    const flash = (el) => { el.classList.remove("said"); void el.offsetWidth; el.classList.add("said"); setTimeout(() => el.classList.remove("said"), 700); };
+    const d = t.closest("[data-say]");
+    if (d) { if (d.querySelector(".blank")) return; TC.ac(); if (TC.sayLine(d.dataset.say, d.dataset.who)) flash(d); return; }
+    if (t.closest("button, a, input, select, label")) return; // a real control (word and letter buttons, links): not ours
+    const tl = t.closest("#tLine");
+    if (tl) { TC.ac(); if (TC.sayAgain()) flash(tl); return; }
+    const kl = t.closest("#kLine");
+    if (kl) { if (kl.querySelector(".w.blank, .abc-opts")) return; TC.ac(); if (TC.modelLine()) flash(kl); return; }
+    const cp = t.closest("#cap.show");
+    if (cp) { TC.ac(); if (TC.sayAgain()) flash(cp); }
+  });
   /** ⏭ 跳過 on a screen without the question bar: the step that is waiting goes on (the same as Enter there) */
   TC.skipAny = () => {
     const hadTurn = !!turn, p = TC.pending;
@@ -710,13 +860,20 @@
     if (!confCanvas.isConnected) document.body.append(confCanvas);
     const W = (confCanvas.width = innerWidth), H = (confCanvas.height = innerHeight);
     const cols = colors || ["#ffc83d", "#ff5fa2", "#2ee6b6", "#4cc9ff", "#9b6bff", "#ffffff"];
-    for (let i = 0; i < n; i++) parts.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.45, vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 26 - 8, r: 6 + Math.random() * 9, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, life: 1 });
+    for (let i = 0; i < n; i++) parts.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.45, vx: (Math.random() - 0.5) * 26, vy: -Math.random() * 26 - 8, r: 6 + Math.random() * 9, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.4, life: 1, s: (Math.random() * 6) | 0 /* 0–2 paper strip · 3 dot · 4 star · 5 heart */ });
     if (confRun) return; confRun = true;
     const ctx = confCanvas.getContext("2d");
     (function loop() {
       ctx.clearRect(0, 0, W, H);
       parts.forEach((p) => { p.vy += 0.7; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va; p.life -= 0.006;
-        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * 0.66); ctx.restore(); });
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+        if (p.s < 3) ctx.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * 0.66);
+        else { const R = p.r * 0.8; ctx.beginPath();
+          if (p.s === 3) ctx.arc(0, 0, R * 0.7, 0, 7);
+          else if (p.s === 4) for (let k = 0; k < 10; k++) { const q = (k * Math.PI) / 5 - Math.PI / 2, d = k % 2 ? R * 0.45 : R; ctx[k ? "lineTo" : "moveTo"](Math.cos(q) * d, Math.sin(q) * d); }
+          else { ctx.moveTo(0, R * 0.8); ctx.bezierCurveTo(-R * 1.5, -R * 0.2, -R * 0.7, -R * 1.2, 0, -R * 0.35); ctx.bezierCurveTo(R * 0.7, -R * 1.2, R * 1.5, -R * 0.2, 0, R * 0.8); }
+          ctx.fill(); }
+        ctx.restore(); });
       parts = parts.filter((p) => p.y < H + 40 && p.life > 0);
       if (parts.length) requestAnimationFrame(loop); else { confRun = false; ctx.clearRect(0, 0, W, H); }
     })();
@@ -803,7 +960,8 @@
     card.innerHTML = `<h2>⚙ 設定 Settings <small>（只存在這台電腦 · stored on this device）</small></h2>
       <label><span>關卡 Gate</span><select id="sGate">${Object.keys(TC_CONTENT.gates).map(Number).map((g) => `<option value="${g}" ${g === TC.gate ? "selected" : ""}>Gate ${g} · ${TC_CONTENT.gates[g].title}</option>`).join("")}</select></label>
       <label><span>麥克風／AI 語音辨識</span><select id="sAsr"><option value="0">關（建議：現場不收音，孩子說完老師按 ✓）</option><option value="1">開（需要麥克風和網路，Chrome / Edge）</option></select></label>
-      <label><span>每位孩子回合數</span><select id="sRounds"><option value="0">標準（約 3 分鐘／人）</option><option value="3">快速 3 回合（約 2 分鐘／人）</option></select></label>
+      <label><span>每關時間 Time</span><select id="sTime"><option value="360">6 分鐘（建議）：題數跟著時間走，時間快到自動收尾</option><option value="300">5 分鐘</option><option value="330">5 分 30 秒</option><option value="390">6 分 30 秒</option><option value="420">7 分鐘</option><option value="480">8 分鐘</option><option value="600">10 分鐘</option><option value="0">不計時：每關固定題數，問完就收尾</option></select></label>
+      <label><span>回合數</span><select id="sRounds"><option value="0">標準</option><option value="3">快速 3 回合（不計時，約 2 分鐘）</option></select></label>
       <label hidden><span>誰來問問題</span><select id="sOllie"><option value="1">電腦問：歐力用語音唸出問題</option></select></label>
       <label><span>整句怎麼唸</span><select id="sVMode"><option value="auto">整句一次唸完：有 ElevenLabs 錄音就用錄音，沒有就用電腦語音（建議）</option><option value="off">只唸單字，整句由老師親口示範</option></select></label>
 
@@ -811,16 +969,17 @@
       <label><span>音量 Volume</span><input id="sVol" type="range" min="0.2" max="1" step="0.05" value="${TC.cfg.volume}"></label>
       <label><span>幾秒後提示（秒）</span><input id="sHint" type="text" value="${TC.cfg.hintAfter}" style="max-width:6rem"></label>
       <label><span>同步網址 Google Apps Script（可空白）</span><input id="sSync" type="text" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(TC.cfg.syncUrl)}"></label>
-      <p><small>快捷鍵：Enter/空白鍵＝START／老師判定通過 ✓ · H＝聽示範 · N＝跳過 · Esc＝回到開始畫面</small></p>
+      <p><small>快捷鍵：Enter/空白鍵＝START／老師判定通過 ✓ · R＝念題目 · H＝聽示範 · N＝跳過 · Esc＝回到開始畫面</small></p>
       <div class="row"><button id="sTest">🎤 測試麥克風</button><button id="sCsv">⬇ 匯出紀錄 CSV</button><button id="sClose">取消</button><button class="save" id="sSave">儲存 Save</button></div>`;
     document.body.append(wrap);
-    $("#sAsr").value = TC.cfg.listen ? "1" : "0"; $("#sRounds").value = String(TC.cfg.rounds || 0); $("#sOllie").value = TC.cfg.ollieAsks ? "1" : "0"; $("#sVMode").value = TC.cfg.sentence === "off" ? "off" : "auto";
+    $("#sAsr").value = TC.cfg.listen ? "1" : "0"; $("#sRounds").value = String(TC.cfg.rounds || 0);
+    { const st = $("#sTime"), v = String(Math.max(0, +TC.cfg.gateTime || 0)); if (![...st.options].some((o) => o.value === v)) st.append(h("option", { value: v }, `${(v / 60) | 0} 分 ${v % 60} 秒`)); st.value = v; } $("#sOllie").value = TC.cfg.ollieAsks ? "1" : "0"; $("#sVMode").value = TC.cfg.sentence === "off" ? "off" : "auto";
     $("#sClose").onclick = () => wrap.remove();
     $("#sCsv").onclick = () => TC.exportCSV();
     $("#sTest").onclick = async () => { const ok = await Mic.init(); TC.toast(ok ? "🎤 麥克風 OK，請說話看下方音量條" : "❌ 麥克風無法開啟"); };
     $("#sSave").onclick = () => {
-      Object.assign(TC.cfg, { listen: $("#sAsr").value === "1", voice: $("#sVoice").value, volume: +$("#sVol").value, hintAfter: Math.max(3, +$("#sHint").value || 9), rounds: +$("#sRounds").value || 0, ollieAsks: true, sentence: $("#sVMode").value, syncUrl: $("#sSync").value.trim() });
-      TC.saveCfg(); setAIPill();
+      Object.assign(TC.cfg, { listen: $("#sAsr").value === "1", voice: $("#sVoice").value, volume: +$("#sVol").value, hintAfter: Math.max(3, +$("#sHint").value || 9), rounds: +$("#sRounds").value || 0, gateTime: Math.max(0, +$("#sTime").value || 0), ollieAsks: true, sentence: $("#sVMode").value, syncUrl: $("#sSync").value.trim() });
+      TC.saveCfg(); setAIPill(); TC.onCfg && TC.onCfg();
       const g = +$("#sGate").value; wrap.remove();
       if (!window.TC_CLASSROOM && TC_CONTENT.gates[TC.gate] && g !== TC.gate) location.href = "station.html?gate=" + g + "#gate-" + g;
     };

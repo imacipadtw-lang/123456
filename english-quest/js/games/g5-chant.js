@@ -445,6 +445,7 @@
     const words = String(x.say).split(/\s+/).filter(Boolean), lastN = String(x.w || "").toLowerCase();
     lyEl.innerHTML = ""; words.forEach((w) => lyEl.append(h("span", { class: "w" + (w.toLowerCase().replace(/[^a-z']/g, "") === lastN ? " last" : "") }, w)));
     zhEl.textContent = x.zh || ""; setChip(label, cls);
+    lyEl.dataset.say = x.say; // a tap on the line: Ollie says it (2026-12-07)
     if (lyEl.animate) lyEl.animate([{ transform: "translateX(35%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,1.2,.4,1)" });
   }
   function setChip(t, cls) { chipEl.textContent = t || ""; chipEl.className = "chip" + (cls ? " " + cls : ""); chipEl.style.display = t ? "" : "none"; }
@@ -556,10 +557,14 @@
      ==================================================================================================================== */
   async function play(api) {
     api0 = api; stopAll();
-    const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], n0 = Math.min(TC.rounds(7), pool.length); // 7 of the 9 lines (4 of 6 until 2026-12-07)
+    /* How many lines?  With the clock (TC.pace, 每一關 6 分鐘): every line ONCE in a new order, until the clock says stop (never
+       fewer than four).  No second round — a line is never asked twice (the teacher, 2026-12-08: 題目不能重複).
+       Without the clock: 7 of them (quick mode: 3).
+       `lines` holds the different lines that were chanted: the finale chants each of them once more. */
+    const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], timed = TC.pace.on;
     if (!pool.length) return { ok: true };
-    while (lines.length < n0) lines.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
-    const N = lines.length + 1, aborted = () => api.aborted;
+    const L = timed ? pool.length : Math.min(TC.rounds(7), pool.length), next = TC.laps(pool), max = L;
+    const N = L + 1, aborted = () => api.aborted; let asked = 0;
     const quit = () => { stopAll(); return null; };
     root.className = "g5 live"; hits = 0; setCombo(0); lyEl.innerHTML = ""; zhEl.textContent = "";
     api.progress(0, N);
@@ -567,13 +572,15 @@
     /* intro: count-in bar */
     startBeat(); const first = barStart(); const b0 = await first; if (aborted() || b0 < 0) return quit();
     music(0.85, 0.05);
-    setMove(lines[0].move); setChip("READY? 準備！", "ready"); lyEl.innerHTML = ""; zhEl.textContent = "跟著 Ollie 唸，跟著節奏拍！";
+    setMove(next(0).move); setChip("READY? 準備！", "ready"); lyEl.innerHTML = ""; zhEl.textContent = "跟著 Ollie 唸，跟著節奏拍！";
     ["1", "2", "3", "4"].forEach((t, k) => cueAt(b0 + k, () => { countEl.textContent = t; if (countEl.animate) countEl.animate([{ opacity: 1, transform: "translate(-50%,-50%) scale(1.5)" }, { opacity: 0, transform: "translate(-50%,-50%) scale(.8)" }], { duration: 560, easing: "ease-out" }); }));
     TC.floatText("CLASSROOM BEAT!", 50, 30, "#ffe58a");
     await waitBeat(b0 + 4); if (aborted()) return quit();
 
-    for (let i = 0; i < lines.length; i++) {
-      const x = lines[i]; api.progress(i, N); curLine = x;
+    for (let i = 0; i < max; i++) {
+      if (!TC.pace.more(i, { tail: 12 + 2.3 * Math.min(lines.length + 1, L), unit: 25 })) break; // the finale chants every line once more: the more lines, the longer it is
+      const x = next(i); api.progress(i, timed ? i + 1 : N); curLine = x;
+      if (lines.indexOf(x) < 0) lines.push(x);
       const mv = MOVES[x.move] ? x.move : "run";
       // 中／高年級: the CHILD reads the line first (the teacher's rule: Ollie never reads the answer before the child);
       // then Ollie and everybody chant it over the beat and dance. 低年級 (no sentence to say): Ollie chants first.
@@ -613,10 +620,11 @@
       await waitBeat(DEND); undoDemo(); if (aborted()) return quit();
       // 3. 低年級: now it is the child's turn (letters + the action)
       if (!kidFirst && !(await askKid())) return quit();
+      asked = i + 1;
     }
 
     /* finale */
-    api.progress(lines.length, N);
+    api.progress(timed ? asked : lines.length, timed ? asked + 1 : N);
     root.classList.remove("asking"); music(0.9, 0.05);
     const fp = barStart(); const F0 = await fp; if (aborted() || F0 < 0) return quit();
     setRow(lines.map((l) => l.move)); root.classList.add("wide", "finale"); setChip("ALL TOGETHER! 大家一起唸！", "dance"); lyEl.innerHTML = ""; zhEl.textContent = "";
@@ -636,7 +644,7 @@
     music(0.6, 0.2);
     await TC.clapBanner(); if (aborted()) return quit();
     rain(false); await sleep(700); if (aborted()) return quit();
-    api.progress(N, N);
+    api.progress(timed ? asked + 1 : N, timed ? asked + 1 : N);
     stopAll();
     return { ok: true };
   }
