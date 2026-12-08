@@ -78,17 +78,22 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
     const targets = (sel, only) => p.evaluate(([sel, only]) => [...document.querySelectorAll(sel)].map((n, i) => {
       if (only != null && i !== only) return null;
       const r = n.getBoundingClientRect(), cs = getComputedStyle(n); if (!r.width || !r.height || +cs.opacity === 0 || cs.visibility === "hidden" || cs.display === "none") return null;
+      const NOT = "#toyLayer,#toyFx,button,a,[role=button],.pick-btn,.abc-btn,#talk,#hud,.overlay,.sc-ov,.settings,.pz,.g4 .cards .slot";   // not the thing: a toy, a button, the teacher's bar, the header
       // the equaliser bars bounce (their top moves): tap them low, where a bar always is
       for (const [u, v] of (/\.eq i$/.test(sel) ? [[0.5, 0.9], [0.5, 0.8]] : [[0.5, 0.5], [0.5, 0.35], [0.5, 0.65], [0.35, 0.5], [0.65, 0.5]])) {
         const x = r.left + r.width * u, y = r.top + r.height * v; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) continue;
         const top = document.elementFromPoint(x, y);
-        if (!top || top.closest("#toyLayer,#toyFx,button,a,[role=button],.pick-btn,.abc-btn,#talk,#hud,.overlay,.sc-ov,.settings,.pz,.g4 .cards .slot")) continue;
+        if (!top || top.closest(NOT)) continue;
         if (!n.contains(top) && cs.pointerEvents !== "none") continue;   // something else lies on it here (it moves, or a part of the scene covers it)
+        // a finger is not one pixel (2026-12-08: the second lamp of gate 1 shows through an 18-px gap between the clock and the 📋
+        // button of the header — a touch there lands on the clock): the place has to be free a little way round the point too
+        if ([[-14, 0], [14, 0], [0, -14], [0, 14]].some(([dx, dy]) => { const t = document.elementFromPoint(x + dx, y + dy); return !!t && !!t.closest(NOT); })) continue;
         // right next to a toy: the toy bobs and may be in front a moment later (the toy in front rightly takes the tap)
         if ([...document.querySelectorAll("#toyLayer .toy:not(.off)")].some((t) => { const q = t.getBoundingClientRect(); return q.width && x >= q.left - 40 && x <= q.right + 40 && y >= q.top - 40 && y <= q.bottom + 40; })) continue;
         // the START button pulses and the pictures drift: a picture next to a button may be under it a moment later
         if (sel === "#scan .floaty img" && [...document.querySelectorAll("#scan button,#scan a,#lvSw button,.home-link")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left - 70 && x <= q.right + 70 && y >= q.top - 70 && y <= q.bottom + 70; })) continue;
-        if (sel === ".g4 .bgl" && [...document.querySelectorAll(".g4 .mon,.g4 .cards,.g4 .fin")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom; })) continue;   // behind the monster: not reachable
+        // behind the monster: not reachable — and the monster hops (its box moves): a letter right beside it may be behind it when the finger lands
+        if (sel === ".g4 .bgl" && [...document.querySelectorAll(".g4 .mon,.g4 .cards,.g4 .fin")].some((m) => { const q = m.getBoundingClientRect(); return q.width && x >= q.left - 60 && x <= q.right + 60 && y >= q.top - 60 && y <= q.bottom + 60; })) continue;
         return { i, x, y, text: (n.textContent || "").trim(), alt: n.alt || "", cls: n.className && n.className.baseVal != null ? n.className.baseVal : String(n.className) };
       }
       return null;
@@ -102,6 +107,15 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
     const pics = await targets("#scan .floaty img"); let nPic = 0;
     for (const d of pics) { const k = START_PIC[d.alt]; if (!k) continue; if (await check(["#scan .floaty img", d.i], 0, k, `START picture ${d.alt}`)) nPic++; }
     for (const t of await toyTargets("start")) { const q = await toyNow("start", t.i); if (q) await check(q[0], q[1], TOY[t.kind], `START toy ${t.kind}`); }
+    // gate 6: the three listeners (.idle-cast) wait behind the START screen and leave when the story starts (since 2026-12-08
+    // the story starts right after Ollie's opening line): their story and their words are checked here, started by code
+    const early = new Set();
+    for (const [sel, want, story] of SCENE[g].filter(([sel]) => sel === ".g6 .idle-cast")) {
+      const ds = await p.evaluate((sel) => [...document.querySelectorAll(sel)].map((n) => ({ text: (n.textContent || "").trim(), alt: n.alt || "" })), sel);
+      if (!ds.length) { bad.push(`${sel}: not behind the START screen`); continue; }
+      for (let i = 0; i < ds.length; i++) { const key = want(ds[i]); if (key) await check(0, 0, key, `${sel} ${ds[i].alt} (behind the START screen: started by TC.Toys.act)`, [sel, i, story]); }
+      early.add(sel); byCode.push(sel + " ×" + ds.length);
+    }
     if (shots) fs.mkdirSync(shots, { recursive: true });
     // 2. START, then the scene things and the toys of the game
     await p.touchscreen.tap(...(await p.evaluate(() => { const r = document.querySelector("#startBtn").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })));
@@ -109,7 +123,18 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
     let shot = false;
     if (g === 3) {
       const pts = await p.evaluate(() => { const s = document.querySelector("#stage .tpr svg.bg"), m = s && s.getScreenCTM(); if (!m) return null; const P = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; return { hoop: P(1421, 262), flag: P(400, 280) }; });
-      if (!pts) bad.push("gate 3: no gym picture"); else { await check(...pts.flag, "flag", "gym pennant"); await p.waitForTimeout(400); await check(...pts.hoop, "hoop", "gym hoop"); }
+      if (!pts) bad.push("gate 3: no gym picture"); else { await check(...pts.flag, "flag", "gym pennant"); await p.waitForTimeout(400); await check(...pts.hoop, "hoop", "gym hoop");
+        // the ball is put away while a tall question bar is up (高年級: at every question): the hoop must show and say its word
+        // all the same (2026-12-08). The ball is hidden and the hoop touched in ONE step, so that the page cannot bring it back between
+        total++; await p.waitForTimeout(3000); await quietWait();
+        const off = await p.evaluate(([x, y]) => { const t = document.querySelector('#toyLayer .toy[data-toy="bball"][data-when="play"]'), s0 = TC.Toys.said.length, top = document.elementFromPoint(x, y);
+          if (!t || !top) return { none: true }; const was = t.classList.contains("off"); t.classList.add("off");
+          top.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: "touch", isPrimary: true, button: 0 }));
+          if (!was) t.classList.remove("off");
+          return { s0 }; }, pts.hoop);
+        await p.waitForTimeout(450);
+        if (!off.none) Object.assign(off, await p.evaluate((s0) => { const lab = [...document.querySelectorAll(".toy-fx.word")].pop(); return { said: TC.Toys.said.slice(s0).map((q) => q.key), label: lab ? lab.querySelector("b").textContent : "" }; }, off.s0));
+        if (off.none || !off.said.includes("hoop") || off.label !== "hoop") bad.push(`gym hoop with the ball put away → want "hoop": label "${off.label || ""}", said [${off.said || ""}]`); else seen.push("hoop (ball put away)"); }
       if (shots) { await p.screenshot({ path: path.join(shots, `toy-word-gate${g}.png`) }); shot = true; }
       await p.waitForTimeout(2600);
     }
@@ -117,6 +142,7 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       const ts = await targets(sel);
       if (!ts.length) {   // e.g. the audience under the teacher bar, the ribbon while the book is closed: the same story and word, started by code
         const d = await p.evaluate((sel) => { const n = document.querySelector(sel); return n && { text: (n.textContent || "").trim(), alt: n.alt || "" }; }, sel);
+        if (!d && early.has(sel)) continue;   // (checked behind the START screen; gone now, as it should be)
         if (!d) { bad.push(`${sel}: not on the screen`); continue; }
         const key = typeof want === "function" ? want(d) : want; await check(0, 0, key, `${sel} (no finger can reach it now: started by TC.Toys.act)`, [sel, 0, story]); byCode.push(sel); continue;
       }

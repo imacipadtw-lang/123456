@@ -149,7 +149,7 @@
       items: extras(1, g1.scenes.map((x) => ({ id: x.w, kind: "say", no: x.no, q: g1.teacher, qzh: g1.tzh, a: x.say, azh: x.zh, w: x.blank || x.w, low: x.low, sit: SIT[x.w], pic: PIC[x.w] }))) }); // w = the 高年級 blank (the same word as in the game)
     const g2 = G[2]; out.push({ id: "g2", g: 2, tab: "第 2 關", title: "第 2 關 " + g2.zh, desc: "歐力是主持人，他問一句，你回答一句。",
       items: extras(2, g2.qa.concat([g2.finale]).map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t, qzh: x.tzh, a: x.say, azh: x.zh, w: x.w, low: x.low, sit: SIT[x.w], pic: PIC[x.w] }))) });
-    const g3 = G[3]; out.push({ id: "g3", g: 3, tab: "第 3 關", title: "第 3 關 " + g3.zh, desc: "看圖上的動作，用英文叫歐力做（低年級：聽單字，跟著做動作）。",
+    const g3 = G[3]; out.push({ id: "g3", g: 3, tab: "第 3 關", title: "第 3 關 " + g3.zh, desc: "看圖上的動作，用英文叫歐力做（低年級：聽歐力說指令，跟著做動作）。",
       items: extras(3, g3.actions.map((x) => ({ id: x.w, kind: "say", follow: true, no: x.no, q: "Tell Ollie!", qzh: "用英文叫歐力做這個動作！", a: x.say, azh: x.zh, w: x.w, sit: SIT["3:" + x.w] || SIT[x.w], pic: PIC[x.w] }))
         .concat([{ id: "quiet", kind: "listen", no: g3.quiet.no, q: g3.quiet.say, qzh: "", a: "", azh: g3.quiet.zh, note: "閉上眼睛，安靜不動！", w: g3.quiet.w, sit: "聽歐力說，做出他說的動作。", pic: "rest" },
           { id: "wake", kind: "say", follow: true, no: g3.wake.no, q: "Ollie is sleeping! Wake him up!", qzh: "歐力睡著了！用英文把他叫醒！", a: g3.wake.say, azh: g3.wake.zh, w: g3.wake.w, sit: SIT.wake, pic: "alarm" }])) });
@@ -175,8 +175,9 @@
   // gate 3's commands are Ollie's own 3D actions (js/ollie3d.js): for "Open / Close your books!" he opens and closes a book, so
   // these two cards describe THAT (the easy word "open" of the other gates pushes a window open, and "close" is not an easy word
   // of the game at all: it has no lone-word clip, see js/puzzles.js — without this row its card would say "clap your hands")
-  const OWN = { open: { w: "open", zh: "雙手打開，像把書翻開！" }, close: { w: "close", zh: "雙手合起來，像把書闔上！" } };
-  const lw = (it) => (it.follow && OWN[it.w]) || TC.lowAction(it.low || it.w);
+  // (and at the nap Ollie shouts "Wake up, everyone!" himself: the children open their eyes and stretch — not the hug of the easy word "everyone")
+  const OWN = { open: { w: "open", zh: "雙手打開，像把書翻開！" }, close: { w: "close", zh: "雙手合起來，像把書闔上！" }, wake: { w: "wake", zh: "張開眼睛，伸個大懶腰！" } };
+  const lw = (it) => (it.follow && OWN[it.id]) || TC.lowAction(it.low || it.w); // a command card's id is its word; the nap card's id is "wake"
   /** 低年級: what a card SAYS — the easy word, or the whole line where everybody copies Ollie (gate 3, the gate-6 ending), as on the day */
   const cap1 = (w) => w.charAt(0).toUpperCase() + w.slice(1) + ".";
   const said1 = (it) => (it.follow ? it.a : cap1(lw(it).w));

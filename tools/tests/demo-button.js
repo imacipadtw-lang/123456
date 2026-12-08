@@ -31,7 +31,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
       window.__tts = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
       try { Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices: () => [{ name: "Fake US English", lang: "en-US" }], cancel() {}, speak(u) { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 300); } } }); } catch (e) {}
       // every 100 ms: can a finger reach a 🔊 聽示範 button? do the teacher's two buttons cover something the child taps?
-      window.__gap = []; window.__cover = []; window.__did = { tiles: 0, box: 0, cards: 0, scratch: [] }; let bad0 = 0, badN = 0, told = false, was = {}, sc0 = 0;
+      window.__gap = []; window.__cover = []; window.__did = { tiles: 0, box: 0, cards: 0, letters: 0, scratch: [] }; let bad0 = 0, badN = 0, told = false, was = {}, sc0 = 0;
       const reach = (e) => { if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 30 && r.height > 30) || c.visibility === "hidden" || c.display === "none") return false;
         const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); return !!top && (top === e || e.contains(top)); };
       window.__reach = reach;
@@ -53,6 +53,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
         const q = (s) => document.querySelector(s);
         if (edge("tiles", !!q(".pz.ok"))) window.__did.tiles++;
         if (edge("box", !!q(".pz .mb-box.open"))) window.__did.box++;
+        if (edge("abc", !!q("#kLine .abc-btn.ok"))) window.__did.letters++;   // (no finger touches a letter in this test: 🔊 chose it)
         if (edge("cards", /^2/.test(((q(".g4 .slots b") || q(".slots b") || {}).textContent || "").trim()) && !q(".pz"))) window.__did.cards++;
         if (edge("sc", !!q(".sc-ov"))) sc0 = performance.now();
         if (edge("scDone", !!q(".sc-win.done"))) window.__did.scratch.push(Math.round(performance.now() - sc0));
@@ -132,6 +133,9 @@ const LV = ["", "低年級", "中年級", "高年級"];
       home = open ? "DONE did not close the stamp in 12 s" : ""; }
     const s = await p.evaluate(() => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], cover: window.__cover, did: window.__did })).catch(() => ({ ptr: {}, tts: [], gap: [], cover: [], did: { scratch: [] } }));
     if (s.did.tiles) n["tiles by 🔊"] = s.did.tiles; if (s.did.box) n["box by 🔊"] = s.did.box; if (s.did.cards) n["cards by 🔊"] = s.did.cards;
+    // the letters are counted in the page (2026-12-08): a 🔊 press meant for the scene can meet a letter question that is just
+    // sliding in and answer it — the loop above then never sees the chosen letter, the action screen is already up
+    if (s.did.letters) n["letter by 🔊"] = s.did.letters;
     if (s.did.scratch.length) { n["scratch by 🔊"] = s.did.scratch.map((ms) => (ms / 1000).toFixed(1) + " s").join(","); if (s.did.scratch.some((ms) => ms > 12000)) bad.push("the scratch card opened by its own timer, not by 🔊"); }
     if (!done) bad.push("did not reach the stamp (stopped at: " + (where || "the game") + ")"); if (home) bad.push(home);
     if (s.gap.length) bad.push("no 🔊 聽示範 for a finger on: " + s.gap.join(", "));

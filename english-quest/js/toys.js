@@ -884,10 +884,15 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     for (const [s, act] of list) document.querySelectorAll(s).forEach((n) => { const r = shown(n); if (!r || x < r.left || x > r.right || y < r.top || y > r.bottom) return; const A = r.width * r.height; if (A < bestA) { best = n; bestA = A; how = act; sel = s; } });
     return best ? { n: best, act: how, sel } : null;
   }
+  function netSwing() {                  // the hoop is tapped while its ball is put away: the net swings, a few stars
+    const s = gymSVG(), net = s && s.querySelector('path[d^="M1374 320"]'), rim = gymPt(HOOP.rim);
+    if (net) { net.style.transformOrigin = "1421px 320px"; anim(net, [{ transform: "rotate(0deg)" }, { transform: "rotate(10deg) scale(1,1.1)" }, { transform: "rotate(-8deg) scale(1,.96)" }, { transform: "rotate(5deg)" }, { transform: "rotate(-2deg)" }, { transform: "rotate(0deg)" }], { duration: 760, easing: "ease-in-out" }); }
+    sfx("whoosh"); if (rim) burst(rim[0], rim[1], { n: 6, kind: "star", cols: ["#ffe066", "#fff"] });
+  }
   function gymTap(x, y) {                // the gym: the hoop and the pennant
     const a = gymPt([HOOP.box[0], HOOP.box[1]]), b = gymPt([HOOP.box[2], HOOP.box[3]]);
     const box = (p, q) => ({ left: p[0], top: p[1], right: q[0], bottom: q[1], width: q[0] - p[0], height: q[1] - p[1] });
-    if (a && x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]) { const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off")); if (ball && !ball._busy) { bump(); shoot(ball); sayWord("hoop", box(a, b)); } else if (ball && !saying("hoop")) sayWord("hoop", box(a, b)); return true; }
+    if (a && x >= a[0] && x <= b[0] && y >= a[1] && y <= b[1]) { const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off")); if (ball && !ball._busy) { bump(); shoot(ball); sayWord("hoop", box(a, b)); } else { if (!ball) { bump(); netSwing(); } if (!saying("hoop")) sayWord("hoop", box(a, b)); } return true; }   // no ball in sight (it is put away while the question bar is tall): the net swings — the word is shown and said all the same (2026-12-08)
     const c = gymPt([PENNANT[0], PENNANT[1]]), d = gymPt([PENNANT[2], PENNANT[3]]), s = gymSVG(), pen = s && s.querySelector('g[transform^="translate(300 236)"]');
     if (c && pen && x >= c[0] && x <= d[0] && y >= c[1] && y <= d[1]) { const B = "translate(300px,236px) rotate(-4deg) "; sayWord("flag", box(c, d));
       anim(pen, [{ transform: B }, { transform: B + "rotate(9deg) scaleX(.9)" }, { transform: B + "rotate(-7deg) scaleX(1.04)" }, { transform: B + "rotate(5deg) scaleX(.95)" }, { transform: B + "rotate(-3deg)" }, { transform: B }], { duration: 1000, easing: "ease-in-out" });
@@ -915,8 +920,8 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     const groups = [];
     const okAt = (x, y) => { if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; if (playing && inSel(COVER[curKey], x, y)) return false; const top = document.elementFromPoint(x, y); return !!top && !top.closest("#toyLayer,#toyFx") && sceneOK(top, playing); };
     if (playing && curKey === "tpr") {
-      const ball = toys.find((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && !t.classList.contains("off") && !t._busy), h = gymPt([1421, 262]), p = gymPt([400, 280]);
-      if (ball && h && okAt(h[0], h[1])) groups.push([{ n: gymSVG(), key: "hoop", x: h[0], y: h[1] }]);
+      const flying = toys.some((t) => t.dataset.toy === "bball" && t.dataset.when === "play" && t._busy), h = gymPt([1421, 262]), p = gymPt([400, 280]);
+      if (!flying && h && okAt(h[0], h[1])) groups.push([{ n: gymSVG(), key: "hoop", x: h[0], y: h[1] }]);   // (the hoop answers a tap with or without its ball)
       if (p && okAt(p[0], p[1])) groups.push([{ n: gymSVG(), key: "pennant", x: p[0], y: p[1] }]);
       return groups;
     }

@@ -89,6 +89,10 @@
   ✓ / 🦉 / 🔊 / ⏭. 🦉 (key R, `TC.sayAgain`) = Ollie says HIS line again, never the answer. A tap on an English sentence says it
   (`data-say` on the scene sentences of gates 2, 3, 5, 6, the gift box and the 📋 rows; the Teacher line = the question again; the
   child's sentence = the same as 🔊, and nothing while a 高年級 blank is open). Only lines with a clip — never a computer voice.
+  The 📋 list of a gate (`#helpBtn` in `js/station.js`, `.tlist` in `css/core.css`) is ONE page: a wide card, tight rows, the
+  ✕ 關閉 Close button in its HEAD (2026-12-08: with the rows of the endings the list had grown to 14–19 rows and the close button
+  was out of sight below the screen). `node tools/tests/say-line.js <base> [classroom dir]` must pass (🦉, R, the tapped lines,
+  two 📋 rows, every gate × level; it fails when the list scrolls, a row is off the screen or the close button is out of reach).
 - Lively screens and sounds (the teacher, 2026-12-07: 「動畫非常可愛吸引人」「3D-5D可愛極了的活潑畫面」「音效要討小孩喜歡的方式」):
   `js/fx.js` (own code; `station.html` and `control.html` only, not the home page) — a ring and a burst of stars/hearts under every
   finger, a big star that flies to the counter on a right answer, jelly buttons, floating lights with parallax, words that hop
@@ -114,7 +118,10 @@
   高年級 = booklet answer sentences with the answer word blank and two word buttons — tap the right word, then read it out.
   The question and its answer buttons are NEVER on the same line (the teacher, 2026-12-04: 「不要在同一行會很混亂」「題目答案分兩行」):
   高年級 sentence (+ Chinese) on one line, 👆 and the two word buttons on the next; 低年級 picture + letter + 的小寫／大寫是哪一個？ on
-  one line, 👆 and the three letter buttons on the next. A long 高年級 sentence shrinks by up to 20 % so it stays on one line.
+  one line, 👆 and the three letter buttons on the next. A long 高年級 sentence shrinks by up to 20 % so its WORDS stay on one line;
+  where the Chinese does not fit beside them it drops to a line of its own (so since 2026-12-04; measured 2026-12-08 at 1920×1080:
+  the bar is 395 px, up to 505 px with that extra line; 中年級 309 px, 375 px when a line wraps) — the toys under a tall bar are
+  put away until it leaves.
 - The home page (and the backup launcher) is ONE screen with exactly the SIX gates (3 tiles left, 3 right, the 3D campus between them) plus the level buttons; nothing else can be
   tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). No copyright
   or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows
@@ -154,7 +161,10 @@
   ElevenLabs clip — 62 new ones in ONE voice each (Bella or Liam; `assets/audio/toy/`, `toy-words.json` → `toy-voice.js` by
   `pack_voice.py`; packed with `--packed-toy` for the backup) or a word the game already has in both voices. Never a computer voice;
   the word waits while Ollie talks and `TC.quiet` stops it when he starts. A new word needs its clip (`node tools/need_audio.js`
-  checks it) and `node tools/tests/toy-words.js <base> [classroom dir]` must pass. The teacher, 2026-12-04: everything
+  checks it) and `node tools/tests/toy-words.js <base> [classroom dir]` must pass (a thing counts as reachable only where a
+  finger-sized place round the point is free; gate 3's hoop must show and say "hoop" with its ball put away too — 高年級: the ball
+  is under the tall bar at every question; gate 6's three listeners leave when the story starts, so their words are checked behind
+  the START screen). The teacher, 2026-12-04: everything
   that answers a tap carries a STRONG hint — a tapping hand (`TC.tapHint`, js/art.js) beside every toy (never on a button, the
   teacher bar or a character's face: `SETS[…].clear` / `.hands`), one hand hopping between the scene things, one (not tappable)
   on the home campus; things children WANT to tap, drawn 3D (the gym hoop is a 3D board/rim/net in `g3-tpr.js`); and every scene

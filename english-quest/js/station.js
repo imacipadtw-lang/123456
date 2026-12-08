@@ -278,14 +278,17 @@
     if (document.querySelector(".settings")) return; // one teacher dialog at a time
     const ICON = { hello: "👋 ", q: "", extra: "", last: "★ " }; // (the 🧩 / 🎁 of the ending rows is in their Chinese)
     const rows = TC_SCRIPT(gate).map((r) => [ICON[r.kind] + r.t, r.say, r.word, r.low || "", r.zh]);
-    const card = h("div", { class: "card" }, h("h2", {}, `📋 Gate ${gate} ${G.title} · 老師台詞`),
-      h("p", { class: "zh" }, "主持人問左欄（歐力會唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。🔈 點任何一句英文，歐力就會念（老師不用自己發音）。🦉 念題目＝歐力再問一次；🔊 聽示範＝歐力念答案（每個畫面右下角都有，孩子答不出來就按它）。⏱ 點右上角的時間：⏩ 現在收尾、＋1／－1 分鐘。Enter＝說得好 · R＝念題目 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
-      h("table", { style: "width:100%;border-collapse:collapse;font-size:1.3rem" },
-        h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（高年級空格）", "低年級單字", "中文"].map((t) => h("th", { style: "text-align:left;border-bottom:2px solid var(--line);padding:.4rem" }, t))),
+    // ONE page (2026-12-08: with the endings' rows the list had grown past the screen and its close button was out of
+    // sight below): a wide card, tight rows, and the close button in the head, where it is always in sight — only the rows
+    // could scroll, on a screen that is too small for them
+    const card = h("div", { class: "card tlist" },
+      h("div", { class: "tl-head" }, h("h2", {}, `📋 Gate ${gate} ${G.title} · 老師台詞`), h("button", { class: "save", onclick: () => wrap.remove() }, "✕ 關閉 Close")),
+      h("p", { class: "zh tl-tip" }, "主持人問左欄（歐力會唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。🔈 點任何一句英文，歐力就會念（老師不用自己發音）。🦉 念題目＝歐力再問一次；🔊 聽示範＝歐力念答案（每個畫面右下角都有，孩子答不出來就按它）。⏱ 點右上角的時間：⏩ 現在收尾、＋1／－1 分鐘。Enter＝說得好 · R＝念題目 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
+      h("div", { class: "tl-rows" }, h("table", {},
+        h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（高年級空格）", "低年級單字", "中文"].map((t) => h("th", {}, t))),
         // 老師可按英語句子代替自己發音 (2026-12-07): a line that has a clip carries 🔈 and is said when it is tapped
         ...rows.map((r) => h("tr", {}, ...r.map((t, i) => { const en = t.replace(/^[^A-Za-z]+/, "").replace(/[（(][^）)]*[）)]/g, "").trim(), can = i < 2 && TC.canSayLine(en);
-          return h("td", Object.assign({ style: "border-bottom:1px solid var(--line);padding:.4rem;vertical-align:top" + (i === 2 ? ";font-weight:700;color:#ffd23d" : "") }, can ? { "data-say": en, "data-who": i === 1 ? "model" : "", class: "say-row" } : {}), can ? "🔈 " + t : t); })))),
-      h("div", { class: "row" }, h("button", { class: "save", onclick: () => wrap.remove() }, "關閉 Close")));
+          return h("td", can ? { "data-say": en, "data-who": i === 1 ? "model" : "", class: "say-row" } : {}, can ? "🔈 " + t : t); }))))));
     const wrap = h("div", { class: "settings", onclick: (e) => { if (e.target === wrap) wrap.remove(); } }, card);
     document.body.append(wrap);
   };

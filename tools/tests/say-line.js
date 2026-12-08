@@ -9,7 +9,8 @@
      - a sentence marked data-say (gate 6's page, the sentence out of the gift box; gates 2, 3, 5 between two questions when
        there is a quiet moment) is not said when tapped, is said in the wrong voice, or is said although its answer word is
        still covered;
-     - a row of the 📋 list marked 🔈 is not said when tapped;
+     - a row of the 📋 list marked 🔈 is not said when tapped, or the list does not fit the screen (it scrolls, a row is off
+       the screen, the close button is out of reach);
      - TWO VOICES are heard at once at any moment of the play — also when the teacher presses 🦉 and then ✓ or 🔊 straight
        away (the line that is still being said has to stop);
      - any line is read by the computer voice, the page saw a mouse pointer, or the page had an error.
@@ -140,6 +141,13 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
       await tap("#helpBtn"); await p.waitForTimeout(500);
       const rows = await p.evaluate(() => [...document.querySelectorAll(".settings td[data-say]")].map((e) => { const r = e.getBoundingClientRect(); return { text: e.dataset.say, who: e.dataset.who || "", voice: e.dataset.who ? TC.voiceOf(e.dataset.who) : "", x: r.left + Math.min(40, r.width / 2), y: r.top + r.height / 2, vis: r.top > 0 && r.bottom < innerHeight }; }));
       if (!rows.length) bad.push("the 📋 list has no row a tap can say");
+      // ONE page (2026-12-08: the list had grown past the screen, its close button out of sight below): nothing in it scrolls,
+      // every row is on the screen and a finger reaches the close button
+      const fit = await p.evaluate(() => { const s = document.querySelector(".settings"); if (!s) return "the 📋 list did not open";
+        const sc = [s, ...s.querySelectorAll("*")].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollHeight + " px of rows in " + e.clientHeight + " px");
+        const out = [...s.querySelectorAll("tr")].filter((r) => { const q = r.getBoundingClientRect(); return q.top < 0 || q.bottom > innerHeight; }).length;
+        return (sc.length ? "it scrolls (" + sc[0] + ")" : "") + (out ? " " + out + " rows off the screen" : "") + (window.__reach(s.querySelector(".save")) ? "" : " its close button is out of reach"); });
+      if (fit) bad.push("the 📋 list does not fit the screen: " + fit.trim());
       const pickRows = [rows.find((x) => x.vis && !x.who), rows.find((x) => x.vis && x.who)].filter(Boolean);
       for (const e of pickRows) { await quiet(); const s0 = await snap(); await tapAt(e.x, e.y); const r = await spoke(s0);
         if (!r.said.length || norm(r.said[0].t) !== norm(e.text)) bad.push(`📋: a tap on "${e.text}" said ${r.said.length ? '"' + r.said[0].t + '"' : "nothing"}`);
