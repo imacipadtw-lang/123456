@@ -17,6 +17,8 @@ const base = process.argv[2] || "http://localhost:8767";
     });
     await p.goto(base + "/practice.html"); await p.waitForTimeout(800);
     const missing = await p.evaluate(() => window.TC_PRACTICE.missing()), lines = await p.evaluate(() => window.TC_PRACTICE.lines().length);
+    // a card whose situation text or picture is missing (its key word changed in content.js but not in practice.js)
+    const gaps = await p.evaluate(() => window.TC_PRACTICE.gaps), gapList = Array.isArray(gaps) ? gaps : ["TC_PRACTICE.gaps is missing"];
     const res = { lines, missing, cards: {}, buttons: 0, silent: [], sideways: [] };
     for (const lv of [1, 2, 3]) {
       await p.click(`[data-lv="${lv}"]`);
@@ -52,9 +54,10 @@ const base = process.argv[2] || "http://localhost:8767";
     }
     const tts = await p.evaluate(() => window.__tts), parent = await p.evaluate(() => document.querySelector("#parent h2").textContent);
     if (w === 390) await p.screenshot({ path: process.argv[3] || "/dev/null" }).catch(() => {});
-    const ok = !missing.length && !errs.length && !tts.length && !res.silent.length && !res.sideways.length;
+    const ok = !missing.length && !errs.length && !tts.length && !res.silent.length && !res.sideways.length && !gapList.length;
     if (!ok) fail++;
     console.log(`${ok ? "PASS" : "FAIL"} ${w}x${h}: ${lines} lines, ${missing.length} without a clip${missing.length ? " (" + missing.join(" | ") + ")" : ""}; ${res.buttons} sound buttons pressed; computer voice ${tts.length}; ${parent.trim()}`
+      + (gapList.length ? " | cards without a situation or a picture: " + gapList.join(" ; ") : "")
       + (res.silent.length ? " | " + res.silent.slice(0, 6).join(" ; ") : "") + (res.sideways.length ? " | scrolls sideways: " + res.sideways.join(",") : "") + (errs.length ? " | " + errs.slice(0, 3).join(" | ") : ""));
     if (w === 1366) console.log("     cards per level:chapter " + JSON.stringify(res.cards));
     await p.close();

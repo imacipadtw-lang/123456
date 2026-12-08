@@ -11,7 +11,7 @@ const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767";
 const gates = (process.argv[3] || "1,2,3,4,5,6").split(",").map(Number), levels = (process.argv[4] || "1,2,3").split(",").map(Number), parts = process.argv[5] || "ABCD";
 const FIXED = { 1: 8, 2: 8, 3: 8, 4: 6, 5: 7, 6: 9 }; // gate questions without the clock, as the gate counts them (TC.pace.asked); the finales of gates 2 and 3 come on top
-const LIST2 = 8; // gate 2 with the clock: the questions of its list (the different host lines in content.js `qa`), each once
+const LIST2 = 9; // gate 2 with the clock: the questions of its list (the nine host lines in content.js `qa`), each once
 (async () => {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   let fail = 0; const out = [];

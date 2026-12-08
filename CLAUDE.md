@@ -21,7 +21,13 @@
   A new spoken line needs a clip in every voice that can speak it: `node tools/need_audio.js` must report 0 missing and
   `node tools/need_audio.js --voices` must show every voice complete (`node tools/prune_audio.js` lists clips no screen uses);
   `tools/verify_sentences.py` (with `MANIFEST=<manifest>.json`) must be run on new clips; report honestly which clips the recogniser
-  could not confirm. The ElevenLabs credits refill on the 20th of each month.
+  could not confirm. A line is ONE clip of the WHOLE line (2026-12-08): a comma line such as "Yes, I'm done." or "Can you close the
+  door, please?" has its own clip — never two pieces with a gap (`TC.voicePieces` in `js/core.js` looks for the whole line first) —
+  and the answer word needs no clip of its own (Ollie never says it alone). The account (2026-12-08, read with the ElevenLabs
+  connector's `account_get_usage`): Creator plan, 121,002 credits a month, 15,352 used, next refill 2027-01-07; the clips up to
+  2026-12-04 were made on the Starter plan. `tools/add_el_batch.py` writes the plan into each clip's licence line (`EL_PLAN`, default
+  "Creator"); `tools/el-batches-*.json` keep what was generated and how each clip was chosen. `node tools/prune_audio.js --apply`
+  removes the clips no screen says any more from all eight lists (run `python3 tools/pack_voice.py` after it).
 - The venue has no microphone and children do not carry the passport booklet: the microphone stays off by default, nothing may
   depend on listening or loudness, and no step may need the booklet. The level (低／中／高年級) is chosen on the home page.
 - Content (the teacher's decision, November 2026): in every gate every sentence comes from the school booklet 《校園生活英語》 units (1)–(9)
@@ -30,26 +36,44 @@
   and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
   When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
   `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
-- One visit = 6 min 30 s (the teacher, 2026-12-07: 「每一關要6.5分鐘 6關要40分鐘 請重新拿捏出題 不少不多剛剛好」): one press of START is
-  one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`TC.cfg.gateTime`, default 390 s;
+- One visit = 6 minutes (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; the day before it was 6 min 30 s: 「每一關要6.5分鐘 6關要40分鐘
+  請重新拿捏出題 不少不多剛剛好」): one press of START is
+  one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`TC.cfg.gateTime`, default 360 s;
   ⚙ 每關時間 5:00–10:00 or 不計時; `?t=<seconds>` for one page; quick mode has no clock). Before every question a gate asks
   `TC.pace.more(done, { tail, min, keep, unit })`: it measures how long the last three questions took and goes on only while the ending
   still fits (always at least four questions; `unit` = the seconds one question of that gate takes an ordinary group, which scales
-  the cost of the ending — the `PACE` table in `js/core.js`). The gates ask their whole list in a new order and start a second round for a fast
-  group (two rounds at most; gate 6 reads the story once and leaves middle pages out when late). The ending in `js/station.js`
+  the cost of the ending — the `PACE` table in `js/core.js`). A gate asks its whole list ONCE, in a new order, and never starts a
+  second round (see "Nothing is asked twice"): a slow group is asked fewer questions, a fast group finishes early (gate 6 reads the
+  story in its order and leaves middle pages out when late). The ending in `js/station.js`
   follows the clock too: the word puzzle only when it fits (never for a slow group), one to three gift boxes, the scratch card and
   the stamp always; the stamp is meant to be up about 30 s before the time ends (stickers). `#clock` counts down (mint → amber
   at 1:30 → red at 0:30 → "+m:ss"); a tap on it: ⏩ 現在收尾 (`TC.pace.wrapUp()`), ＋1 分鐘, －1 分鐘. The header shows ONE star and a
   number (`api.progress`), never a row of dots — a row pushed the school name and the clock out of the header.
-  `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers).
-  The other suites play WITHOUT the clock (`t=0` in their addresses; `T=390 node …` plays with it). Times of real children are not
+  `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers: the list
+  once, then the ending). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
   measured: say "simulated" for the figures in the guide (a robot that waits 14 s per question).
-- Questions per play WITHOUT the clock (⚙ 不計時; the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」): gate 1 eight of its nine situations, gate 2 every
-  question once (eight; "How are you today?" has two answers in `qa`, one is drawn) + the finale, gate 3 eight of twelve commands +
-  the nap, gate 4 three monsters + three BONUS pictures (fan, hands, mask, nurse — the letters with only one word; no bonus in quick
-  mode), gate 5 seven of nine lines, gate 6 all nine pages. The added lines are booklet lines that ALREADY had clips in the gate's
-  voices (the ElevenLabs credits were used up: 5 left on 2026-12-07, refill 2026-12-21, after the event), so some lines appear in
-  two gates. A further new line needs credits first (the teacher adds them at elevenlabs.io → Subscription) — never a computer voice.
+- Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」; 2026-12-08: 「題目不能重複」). WITH the clock every
+  gate asks its own list once: gate 1 nine situations, gate 2 nine questions (one answer each) + the finale, gate 3 twelve commands +
+  the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 eight lines,
+  gate 6 nine pages. WITHOUT the clock (⚙ 不計時) the fixed numbers: eight, eight + the finale, eight + the nap, three monsters + three
+  bonus pictures (no bonus in quick mode), seven, all nine pages. A further new line needs its clips first (credits: the teacher
+  adds them at elevenlabs.io → Subscription) — never a computer voice.
+- Nothing is asked twice (the teacher, 2026-12-08: 「請確認題目不能重複 有老師反映題目有重複」) — the rules stand at the top of
+  `js/content.js`: A) a sentence the child says belongs to ONE place in the whole game — one gate's questions, OR one gate's 🧩 word
+  puzzle (`TC_CONTENT.sentences[g]`: one sentence), OR one gate's 🎁 gift boxes (`TC_CONTENT.boxes[g]`: three); the puzzle and the
+  boxes never take a line the gate has just asked. B) Ollie's host lines (gate 2's questions, gate 6's page lines, gate 3's "It's
+  quiet time.") are nobody's answer, and no host line serves two questions; only his helper lines come back (What do you say? · What
+  do we do? · Tell Ollie! · Your turn! · What is it? · What are they? · What's in the box? · Say it! · Open a box! · the praise ·
+  Give him a big hand! · Welcome! · Hi, everyone!). "Hi, everyone!" is his opening line at every gate (`TC_CONTENT.opener`) and NOT
+  a question any more. C) 高年級: no blank word twice in the whole game — the blank is a row's `w`, or its `blank` when another word
+  is hidden (gate 1's "Thank you for listening." hides "Thank", because gate 3 hides "listen"). D) 低年級: inside a gate no letter
+  twice, in the whole game no easy word twice (a row's `low` = a key of the ACT table in `js/puzzles.js`; gate 3 asks no letters —
+  the children copy Ollie). E) Every list is asked ONCE: no second round for a fast group. F) Two forms of one word count as one
+  word in C and D (listen / listening, answer / answers, bye / goodbye — so gate 6's last page is "you" for 低年級, gate 2 has
+  "bye"). Gate 4: each monster asks ONE of its two cards (`ask: true` in `words`), the other is only fed; gate 5's last chorus chants
+  its lines once more (not questions). `node tools/tests/no-repeat.js <base>` must pass: it checks the data, then PLAYS every gate
+  × level with the clock and writes down everything that is asked (about ten minutes; without `<base>` only the data).
+  A new sentence, blank word or easy word must be new to the WHOLE game.
 - 🦉 念題目 (the teacher, 2026-12-07: 「老師可按英語句子代替自己發音 要多一個按鈕讓老師按以自動念句子」): the question bar has
   ✓ / 🦉 / 🔊 / ⏭. 🦉 (key R, `TC.sayAgain`) = Ollie says HIS line again, never the answer. A tap on an English sentence says it
   (`data-say` on the scene sentences of gates 2, 3, 5, 6, the gift box and the 📋 rows; the Teacher line = the question again; the
@@ -146,6 +170,10 @@
   The Word question bank for 低年級／中年級 (for 怡伶老師's lessons) is made by `node tools/practice_docx.js <base> <out.docx>` and kept
   as `english-quest/downloads/question-bank-low-mid.docx`; it describes each gate as the game code runs it (rounds, who speaks
   first, gate 4 asks only letters with two words), so rebuild and re-check it whenever a gate's content or flow changes.
+  The review list for Blooket / Gimkit (the teacher, 2026-12-01: `downloads/review-sentences-en-zh.txt`, English TAB Chinese) and its
+  MP3 pack (`downloads/review-sentences-mp3.zip`, Bella + Liam) are made by `python3 tools/review_pack.py` from `js/content.js`
+  (every line the six gates use, in the gates' order; each needs a whole-line clip in both voices and a Chinese line in the tool's
+  table); `python3 tools/review_pack.py --check` must say OK before pushing — a changed sentence makes both files stale.
 - Touch screens (the teacher, 2026-12-02: the classrooms' big screens are touch screens, the six teachers test them): everything a
   child or host does must work with a finger alone. `node tools/tests/touch.js <base> [dir with the classroom files]` plays the home
   page, every gate and the Final Gate with touch events only (no mouse, no keyboard) and fails if the page saw a mouse pointer.
@@ -163,4 +191,5 @@
   6 sticker places); play at least one gate
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
   presses 🔊 so every model line plays, and lists the lines a computer voice had to read — there must be none);
-  `node tools/tests/opening.js <base>` does the same for the opening show.
+  `node tools/tests/opening.js <base>` does the same for the opening show; `node tools/tests/no-repeat.js <base>` must end with
+  "OK  nothing is asked twice (data + played)".

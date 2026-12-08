@@ -1,7 +1,7 @@
 /* Gate 6 · Storybook Day — a giant premium 3D pop-up storybook lies open on a wooden table under a warm lamp.
    Every page is a pop-up scene of layered paper cut-outs (drawn in code) that rise up with a springy animation.
    The child says the missing word of the page sentence; the picture comes alive, the page turns; at the end the lamp dims,
-   the book closes, all the characters jump out and wave ("Have a nice day!"), the whole room says "Goodbye!" together and
+   the book closes, all the characters jump out and wave ("Have a nice day!") and
    every tap on the screen launches a firework (no microphone is used anywhere).
    Content is data: TC_CONTENT.gates[n].pages / .ending (key "story") — the English teacher's own story can replace it.
    The school's 土城 mark is part of every cut-out (TC.seal inside the art): an embroidered patch on shirts and blankets,
@@ -956,8 +956,8 @@
         await nap(600);
 
         // ---- 2. one page after another ----
-        // A story is read once, in its order.  With the clock (TC.pace, 每一關 6 分 30 秒): when the time runs short the pages in
-        // the middle are passed over (never the first four) — the last page, "Goodbye.", is always read.
+        // A story is read once, in its order.  With the clock (TC.pace, 每一關 6 分鐘): when the time runs short the pages in
+        // the middle are passed over (never the first four) — the last page ("See you next time.") is always read.
         let read = 0, rush = false;
         for (let i = 0; i < n && !api.aborted; i++) {
           const P = pages[i];
@@ -980,7 +980,7 @@
           }
           const kw = lp.querySelector(".kw");
           // ask: the engine prints the question + the sentence (key word blanked); the page mirrors it
-          const asked = api.ask({ teacher: P.t || G.teacher, tzh: P.tzh || G.tzh, say: P.say, zh: P.zh, keys: P.keys || [[P.w]], word: P.w, hideKey: true });
+          const asked = api.ask({ teacher: P.t || G.teacher, tzh: P.tzh || G.tzh, say: P.say, zh: P.zh, keys: P.keys || [[P.w]], word: P.w, low: P.low, hideKey: true });
           clearInterval(syncIv);
           syncIv = setInterval(() => { if (kw) kw.classList.toggle("blank", !!document.querySelector("#kLine .w.blank")); }, 150);
           const res = await race(asked);
@@ -1048,7 +1048,7 @@
         await race(TC.clapBanner());
         if (api.aborted) return null;
         await nap(400);
-        TC.lastSay = ""; // this game already did the room's "Goodbye!" — the station does not repeat it
+        TC.lastSay = ""; // this game already had its ending ("Have a nice day!") — the station does not repeat a line
         return { ok: true };
       } finally {
         undoDemo(); clearTemp();

@@ -137,7 +137,7 @@
     game.idle && game.idle(api);
   }
 
-  /* ⏱ the clock of this visit (the teacher, 2026-12-07: 每一關 6 分 30 秒).  With the clock on it counts DOWN and the bar behind the
+  /* ⏱ the clock of this visit (the teacher, 2026-12-08: 每一關 6 分鐘; the day before 6 分 30 秒).  With the clock on it counts DOWN and the bar behind the
      numbers empties: mint → amber in the last 90 seconds → red in the last 30 (the stamp should be on the screen by then) → "+0:12"
      when the time is over.  Without the clock (⚙ 不計時, quick mode) it shows the time played, as before.
      A tap on it opens the teacher's little menu: 現在收尾 (straight to the scratch card) · one minute more · one minute less. */
@@ -170,7 +170,7 @@
     setTimeout(() => { const off = (e) => { if (!menu.isConnected) { document.removeEventListener("pointerdown", off, true); return; } if (menu.contains(e.target) || (e.target.closest && e.target.closest("#clock"))) return; closeClockMenu(); document.removeEventListener("pointerdown", off, true); }; document.addEventListener("pointerdown", off, true); }, 0);
   }
   { const c = $("#clock"); if (c) { c.innerHTML = ""; c.append(h("span", { class: "cl-fill" }), h("b", { class: "cl-t" }, "⏱ 0:00")); c.setAttribute("role", "button"); c.setAttribute("tabindex", "0"); c.title = "這一關的時間（點一下：現在收尾／加一分鐘／減一分鐘）"; c.addEventListener("click", (e) => { e.stopPropagation(); TC.ac(); clockMenu(); }); } }
-  // the START button says how long this gate takes: 開始遊戲 ⏱ 6:30 (⚙ changes it)
+  // the START button says how long this gate takes: 開始遊戲 ⏱ 6:00 (⚙ changes it)
   function showTime() {
     const sub = document.querySelector("#startBtn .tx i"); if (!sub) return;
     let t = sub.querySelector(".st-time"); if (!t) { t = h("span", { class: "st-time" }); sub.append(" ", t); }
@@ -201,15 +201,15 @@
     await TC.speak("Welcome!");
     await sleep(600); ov.remove();
     TC.log({ type: "start" });
-    // 👋 warm-up chat with the teacher (standard mode)
+    // 👋 Ollie's opening line, booklet (1)-5 "Hi, everyone!" (standard mode).  It is NOT a question any more (the teacher,
+    // 2026-12-08: 「題目不能重複」 — the same "Hi, everyone! → Hi, Ollie!" was asked at the start of all six gates): Ollie says
+    // it, the children may wave or answer as they like, and the gate starts.  Nothing to press, no ✓.
     if (!TC.cfg.rounds) {
-      const gr = TC_CONTENT.greetings[TC_CONTENT.greetingOrder[gate]], L = kid.level;
-      const age = ["", "seven", "eight", "nine", "ten", "eleven", "twelve"][kid.grade] || "ten"; // typical age for the grade
-      const fill = (t) => t.replace(/\[Name\]/g, "___").replace(/\[name\]/g, "").replace("[Age]", age[0].toUpperCase() + age.slice(1)).replace("[age]", age); // no names: the child says their own
+      const O = TC_CONTENT.opener;
       api.progress(-1, 0);
-      await TC.ask({ teacher: gr.teacher, tzh: gr.tzh, say: fill(gr.say), zh: gr.zh || "先打招呼！", keys: gr.keys.map((g) => g.map(fill).filter(Boolean)), autoModel: false, noAbc: true, word: gr.word || (gr === TC_CONTENT.greetings.age ? age : "") });
-      TC.hideTalk();
-      TC.lastSay = ""; TC.lastAsk = null; // the warm-up greeting is never the class chorus line (nor the line 🔊 says again later)
+      await TC.speak(O.say);
+      await sleep(350);
+      TC.lastSay = ""; TC.lastAsk = null; // (🦉 念題目 pressed right now says "Hi, everyone!" once more: it is Ollie's own line)
       if (api.aborted) return;
     }
     let res = null;
@@ -225,9 +225,9 @@
     // (the gate let its last question through when half of it still fitted — PACE.GO — so the puzzle may be a little short of
     //  time too: it is played when 60 % of it fits; then the stamp comes a few seconds later than planned, still inside STAMP)
     if (!TC.cfg.rounds && P.puzzle(kid.level) && P.fits(c("PUZZLE") * 0.6 + c("BOX") + P.rest())) {
-      const pool = TC_CONTENT.sentences[gate] || [];
-      const pz = pool[(Math.random() * pool.length) | 0];
-      if (pz) { used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api); }
+      // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
+      const pz = (TC_CONTENT.sentences[gate] || [])[0];
+      if (pz) { used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api, pz.w); }
       if (api.aborted) return;
     }
     // 🎁 Mystery Box: tap a gift box, it opens to a sentence, say it (children do not bring passports)
@@ -276,12 +276,12 @@
   // 📋 teacher script for this gate, generated from the same content the game uses
   $("#helpBtn").onclick = () => {
     if (document.querySelector(".settings")) return; // one teacher dialog at a time
-    const ICON = { hello: "👋 ", q: "", extra: "＋ ", last: "★ " };
-    const rows = TC_SCRIPT(gate).map((r) => [ICON[r.kind] + r.t, r.say, r.word, r.zh]);
+    const ICON = { hello: "👋 ", q: "", extra: "", last: "★ " }; // (the 🧩 / 🎁 of the ending rows is in their Chinese)
+    const rows = TC_SCRIPT(gate).map((r) => [ICON[r.kind] + r.t, r.say, r.word, r.low || "", r.zh]);
     const card = h("div", { class: "card" }, h("h2", {}, `📋 Gate ${gate} ${G.title} · 老師台詞`),
       h("p", { class: "zh" }, "主持人問左欄（歐力會唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。🔈 點任何一句英文，歐力就會念（老師不用自己發音）。🦉 念題目＝歐力再問一次；🔊 聽示範＝歐力念答案（每個畫面右下角都有，孩子答不出來就按它）。⏱ 點右上角的時間：⏩ 現在收尾、＋1／－1 分鐘。Enter＝說得好 · R＝念題目 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
       h("table", { style: "width:100%;border-collapse:collapse;font-size:1.3rem" },
-        h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（說這個字）", "中文"].map((t) => h("th", { style: "text-align:left;border-bottom:2px solid var(--line);padding:.4rem" }, t))),
+        h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（高年級空格）", "低年級單字", "中文"].map((t) => h("th", { style: "text-align:left;border-bottom:2px solid var(--line);padding:.4rem" }, t))),
         // 老師可按英語句子代替自己發音 (2026-12-07): a line that has a clip carries 🔈 and is said when it is tapped
         ...rows.map((r) => h("tr", {}, ...r.map((t, i) => { const en = t.replace(/^[^A-Za-z]+/, "").replace(/[（(][^）)]*[）)]/g, "").trim(), can = i < 2 && TC.canSayLine(en);
           return h("td", Object.assign({ style: "border-bottom:1px solid var(--line);padding:.4rem;vertical-align:top" + (i === 2 ? ";font-weight:700;color:#ffd23d" : "") }, can ? { "data-say": en, "data-who": i === 1 ? "model" : "", class: "say-row" } : {}), can ? "🔈 " + t : t); })))),

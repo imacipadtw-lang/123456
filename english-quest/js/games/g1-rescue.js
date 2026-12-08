@@ -187,7 +187,8 @@
   reg("sit-help", "none", () => {
     const c = Ctx();
     let s = room(c, "#ffe9d6", "#ffc9a3", "#e7bd8a", "#c6935d");
-    // a friend's arm reaches in from the right and hands Ollie the books he dropped
+    // a friend dropped the books: Ollie has picked them up and holds them out — the friend's arm reaches in from the right
+    // (2026-12-08: the line of this picture is "May I help you?"; before, Ollie was the one who got help)
     s += `<rect x="206" y="92" width="86" height="28" rx="14" fill="${c.g("#ff7ab0")}"/><rect x="206" y="92" width="13" height="28" rx="6" fill="#fff" opacity=".55"/>`;
     s += booksSvg(c, 170, 98, 1) + c.sphere(205, 113, 13, "#ffd3a8", 0.5) + c.sphere(193, 118, 6, "#ffd3a8", 0.4);
     s += `<g stroke="#ff9a2e" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M150 62 q-10 -8 -4 -20M168 56 q-2 -12 8 -18"/></g>`;
@@ -656,7 +657,7 @@
       TC.sfx("stamp"); burst(b, 50, 52, 20, 3, 13); ringAt(b, 50, 54, 12);
       await an(ht, [{ transform: "scale(0)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 460, easing: "ease-out" });
       TC.sfx("pop"); ht.animate([{ transform: "scale(1)" }, { transform: "scale(1.14)" }, { transform: "scale(1)" }], { duration: 420, iterations: 3 });
-      put(b, h("div", { class: "abs", style: "left:0;right:0;margin:0 auto;width:max-content;top:74%;white-space:nowrap;padding:.1rem 1.8rem;border-radius:2rem;background:#fff;color:#ff3d77;font-weight:700;font-size:2.8rem;box-shadow:0 .4rem 0 rgba(0,0,0,.15);animation:rqpopr .4s both" }, "You're welcome!"));
+      put(b, h("div", { class: "abs", style: "left:0;right:0;margin:0 auto;width:max-content;top:74%;white-space:nowrap;padding:.1rem 1.8rem;border-radius:2rem;background:#fff;color:#ff3d77;font-weight:700;font-size:2.8rem;box-shadow:0 .4rem 0 rgba(0,0,0,.15);animation:rqpopr .4s both" }, "Thank you!")); // the friend's answer to "May I help you?" (2026-12-08; it was "You're welcome!" for "Thank you for your help.")
       for (let k = 0; k < 3; k++) later(() => { TC.sfx("sparkle"); burst(b, 26 + Math.random() * 48, 24 + Math.random() * 30, 8, 2.6, 10); }, 300 + k * 380);
       await wait(1300);
     },
@@ -737,15 +738,14 @@
       for (let i = 0; i < max; i++) {
         if (!TC.pace.more(i, { tail: 15, unit: 22 })) break;
         if (i > 0) resetOllie();
-        if (i && i % L === 0) buildMeter(L); // the second time round: the energy meter starts again
         const sc = next(i);
         api.progress(i, timed ? i + 1 : L);
         setCard(sc);
         await emergency();
         if (api.aborted) return quit();
-        const r = await api.ask({ teacher: G.teacher, tzh: G.tzh, say: sc.say, zh: sc.zh, keys: sc.keys, word: sc.w, hideKey: true });
+        const r = await api.ask({ teacher: G.teacher, tzh: G.tzh, say: sc.say, zh: sc.zh, keys: sc.keys, word: sc.blank || sc.w, low: sc.low, hideKey: true }); // "blank": the 高年級 word when it is not the scene's own name (js/content.js)
         if (api.aborted) return quit();
-        if (!r.ok) { await TC.model(sc.say, sc.w); if (api.aborted) return quit(); await TC.waitAction(3500); if (api.aborted) return quit(); }
+        if (!r.ok) { await TC.model(sc.say, sc.blank || sc.w); if (api.aborted) return quit(); await TC.waitAction(3500); if (api.aborted) return quit(); }
         TC.hideTalk();
         const praise = r.ok ? TC.praise() : null;
         await rescue(sc, i % L);

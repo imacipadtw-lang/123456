@@ -377,9 +377,12 @@ void main(){
   /* answer word → action (the 低年級 step and the TPR gate use the same movements) */
   const WORD = { hi: "wave", hello: "wave", goodbye: "wave", bye: "wave", morning: "wave", wash: "wash", hands: "wash", clean: "wipe", table: "wipe", brush: "brush", teeth: "brush", mask: "mask",
     door: "knock", close: "push", in: "walk", late: "run", hurry: "run", run: "run", walk: "walk", go: "walk", water: "drink", drink: "drink", lunch: "eat", eat: "eat", hurt: "ouch", nurse: "ouch",
-    rest: "sleep", break: "sleep", sleep: "sleep", quiet: "sleep", wake: "wake", window: "window", open: "open", light: "light", fan: "twirl", book: "read", idea: "idea", listen: "listen", look: "look", picture: "look",
+    rest: "sleep", break: "sleep", sleep: "sleep", quiet: "mask", wake: "wake", window: "window", open: "open", light: "light", fan: "twirl", book: "read", idea: "idea", listen: "listen", look: "look", picture: "look",
     done: "thumb", okay: "thumb", good: "thumb", sure: "nod", yes: "nod", please: "thanks", welcome: "hug", sorry: "thanks", "thank you": "thanks", help: "hug", happy: "clap", fun: "cheer", ready: "cheer",
-    stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", attention: "attention" };
+    stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", attention: "attention",
+    // the easy words of 2026-12-08 (js/content.js "low", the ACT table of js/puzzles.js)
+    come: "walk", me: "raise", friend: "hug", no: "wave", two: "raise", afternoon: "wave", everyone: "hug", spoon: "eat", eyes: "look", today: "down", one: "idea",
+    check: "idea", yeah: "cheer", awesome: "cheer", great: "thumb", up: "cheer", play: "cheer", story: "read", day: "wake", you: "look" };
   const FLAT = { wave: "abWave", wash: "abScrub", wipe: "abWipe", brush: "abBrush", knock: "abKnock", push: "abKnock", walk: "abWalk", run: "abRun", drink: "abDrink", eat: "abEat", ouch: "abOuch", sleep: "abSleep", wake: "abStretch",
     window: "abOpen", open: "abOpen", close: "abOpen", read: "abRead", light: "abFlick", twirl: "abTwirl", idea: "abIdea", listen: "abListen", look: "abListen", thumb: "abThumb", nod: "abNod", thanks: "abBow", bow: "abBow", hug: "abHug", clap: "abClap",
     cheer: "abHop", stand: "abStretch", sit: "abNod", raise: "abStretch", down: "abNod", attention: "abStretch", mask: "abNod", idle: "", talk: "" };

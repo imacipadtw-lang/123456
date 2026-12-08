@@ -47,15 +47,16 @@
   const cap = (w) => w[0].toUpperCase() + w.slice(1);
 
   /** Mystery Box 神秘禮物盒 (no passport needed): three wobbling gift boxes — the child taps one, it bursts open
-      and shows a sentence from this gate; the child says it (the key word) for a bonus. Touch only, no timing. */
+      and shows a sentence; the child says it (the key word) for a bonus. Touch only, no timing.
+      The sentences are the gate's OWN three box sentences (TC_CONTENT.boxes, 2026-12-08: 題目不能重複): none of them is a
+      question of any gate or a puzzle sentence, so a box never holds a line the child has just said. */
   TC.mysteryBox = async function (gate, api, opt) {
     opt = opt || {};
-    const H = TC_CONTENT.hunt[gate]; if (!H) return;
-    const pool = [{ text: H.text, zh: H.zh, w: H.w, keys: H.keys }].concat((TC_CONTENT.sentences[gate] || []).map((x) => ({ text: x.s, zh: x.zh, w: x.keys[0][0], keys: x.keys })));
-    // opt.used (station.js, when the clock leaves time for another box): the sentences already opened in this visit are not put in again
-    const used = opt.used || [], fresh = pool.filter((x) => used.indexOf(x.text) < 0);
-    const picks = shuffle(fresh.length ? fresh : pool).slice(0, 3);
-    while (picks.length < 3) picks.push(picks[0]);
+    const pool = (TC_CONTENT.boxes || {})[gate] || []; if (!pool.length) return;
+    // opt.used (station.js, when the clock leaves time for another box): a sentence opened in this visit is never put in again —
+    // with fewer than three left, the three boxes share the ones that are left (and with none left there is no box at all)
+    const used = opt.used || [], fresh = shuffle(pool.filter((x) => used.indexOf(x.text) < 0)); if (!fresh.length) return;
+    const picks = [0, 1, 2].map((k) => fresh[k % fresh.length]);
     const COL = ["#ff5fa2", "#4cc9ff", "#2ee6b6"];
     const ans = h("div", { class: "ans" }, "");
     const row = h("div", { class: "mb-row" });
@@ -81,9 +82,9 @@
     TC.sfx("pop"); TC.confetti(120); await sleep(650);
     row.remove();
     // 低年級: the box holds one easy word (with its picture), not a booklet sentence
-    const low = TC.kid && TC.kid.level === 1 && TC.lowAction ? TC.lowAction(e.w) : null;
+    const low = TC.kid && TC.kid.level === 1 && TC.lowAction ? TC.lowAction(e.low || e.w) : null;
     ans.append(h("div", { class: "mb-pop" }, "🎁✨"), h("div", Object.assign({ style: "font-size:4.4rem" }, low ? {} : { "data-say": e.text, "data-who": "model" }), low ? (low.props ? low.props[0] + " " : "") + low.w : e.text)); // a tap on the sentence: Ollie reads it
-    const r = await TC.ask({ teacher: "What's in the box?", tzh: "盒子裡是哪一句？說說看！", say: e.text, zh: e.zh, keys: e.keys, word: e.w, hideKey: true, guideKid: "把盒子裡的句子念出來", guideTeacher: "說對 → ✓（Enter）· 不會 → 🔊 聽示範" });
+    const r = await TC.ask({ teacher: "What's in the box?", tzh: "盒子裡是哪一句？說說看！", say: e.text, zh: e.zh, keys: e.keys, word: e.w, low: e.low, hideKey: true, guideKid: "把盒子裡的句子念出來", guideTeacher: "說對 → ✓（Enter）· 不會 → 🔊 聽示範" });
     if (api && api.aborted) { box.remove(); return; }
     TC.hideTalk();
     if (low) { TC.sfx("coin"); await sleep(300); } // the word was just said and acted out with Ollie
@@ -97,7 +98,7 @@
   TC.bookletHunt = TC.mysteryBox; // old name kept for any caller
 
   /** Sentence Builder: tap tiles in order, then read the sentence aloud. */
-  TC.sentencePuzzle = async function (sentence, zh, keys, api) {
+  TC.sentencePuzzle = async function (sentence, zh, keys, api, word) {
     const words = sentence.split(/\s+/);
     let order = shuffle(words.map((w, i) => ({ w, i })));
     if (order.every((t, k) => t.i === k)) order.reverse();
@@ -139,7 +140,7 @@
     await Promise.race([finished, new Promise((r) => { const t = setInterval(() => { if (api && api.aborted) { clearInterval(t); r(); } }, 300); finished.then(() => clearInterval(t)); })]);
     TC.pending = null; undoDemo();
     if (api && api.aborted) { box.remove(); return; }
-    const r = await TC.ask({ teacher: "Say it!", tzh: "把句子唸出來！", say: sentence, zh: zh || "", keys, word: (keys && keys[0] && keys[0][0]) || "" });
+    const r = await TC.ask({ teacher: "Say it!", tzh: "把句子唸出來！", say: sentence, zh: zh || "", keys, word: word || (keys && keys[0] && keys[0][0]) || "" });
     box.remove(); TC.hideTalk();
     return r;
   };
@@ -224,6 +225,7 @@
     door: ["door", "abKnock", ["🚪", "✊", "🚪"], "叩叩叩，敲敲門！"],
     close: ["close", "abKnock", ["🚪", "✋", "🚪"], "伸手把門推上，關門！"],
     in: ["in", "abWalkIn", ["🚪", "👣", "🏫"], "敲敲門，走進來！"],
+    come: ["come", "abWalkIn", ["🚪", "👣", "🏫"], "招招手：進來吧！走進來！"],
     late: ["late", "abRun", ["⏰", "💨", "🏃"], "看手錶，原地快跑！"],
     hurry: ["hurry", "abRun", ["💨", "🏃", "💨"], "原地快快跑！"],
     run: ["run", "abRun", ["💨", "🏃", "💨"], "原地快快跑！"],
@@ -239,10 +241,10 @@
     nurse: ["nurse", "abOuch", ["🩹", "👩‍⚕️", "🩹"], "貼 OK 繃，護理師幫你！"],
     rest: ["rest", "abSleep", ["💤", "🌙", "💤"], "趴下來，閉上眼睛休息！"],
     break: ["break", "abSleep", ["💤", "☕", "💤"], "伸伸懶腰，休息一下！"],
-    sleep: ["rest", "abSleep", ["💤", "🌙", "💤"], "雙手合起放臉旁，休息！"],
-    quiet: ["rest", "abSleep", ["🤫", "🌙", "🤫"], "閉上眼睛，安靜休息！"],
+    sleep: ["sleep", "abSleep", ["💤", "🌙", "💤"], "雙手合起放臉旁，睡覺！"],
+    quiet: ["quiet", "abNod", ["🤫", "✨", "🤫"], "手指放嘴巴前：噓——安靜！"],
     wake: ["wake", "abStretch", ["☀️", "⏰", "☀️"], "張開眼睛，伸個大懶腰！"],
-    everyone: ["wake", "abStretch", ["☀️", "⏰", "☀️"], "張開眼睛，伸個大懶腰！"],
+    everyone: ["everyone", "abHug", ["🤗", "👫", "🤗"], "張開雙手，抱抱大家！"],
     window: ["window", "abOpen", ["🪟", "🌤️", "🪟"], "雙手往旁邊推，打開窗戶！"],
     open: ["open", "abOpen", ["🪟", "✨", "🚪"], "雙手往旁邊推開！"],
     light: ["light", "abFlick", ["💡", "✨", "💡"], "伸手按開關，開燈！"],
@@ -250,7 +252,7 @@
     book: ["book", "abRead", ["📖", "✨", "📚"], "雙手打開書本，看書！"],
     idea: ["idea", "abIdea", ["💡", "✨", "💡"], "手指頭頂，叮！想到了！"],
     look: ["look", "abListen", ["👀", "🖼️", "👀"], "手指著圖片，仔細看！"],
-    picture: ["look", "abListen", ["👀", "🖼️", "👀"], "手指著圖片，仔細看！"],
+    picture: ["picture", "abListen", ["🖼️", "👀", "🖼️"], "手指著圖片，仔細看！"],
     great: ["great", "abThumb", ["👍", "🌟", "👍"], "比兩個讚：太棒了！"],
     listen: ["listen", "abListen", ["👂", "🎵", "👂"], "手放耳朵旁，仔細聽！"],
     listening: ["listen", "abListen", ["👂", "🎵", "👂"], "手放耳朵旁，仔細聽！"],
@@ -261,13 +263,12 @@
     please: ["please", "abBow", ["🙏", "💖", "🙏"], "雙手合十：拜託～"],
     welcome: ["welcome", "abHug", ["🤗", "💖", "🤗"], "張開雙手，歡迎你！"],
     goodbye: ["goodbye", "abWave", ["👋", "💖", "👋"], "揮揮手，說再見！"],
-    bye: ["goodbye", "abWave", ["👋", "💖", "👋"], "揮揮手，說再見！"],
+    bye: ["bye", "abWave", ["👋", "😊", "👋"], "揮揮手：Bye！"],
     hello: ["hello", "abWave", ["👋", "😊", "👋"], "揮揮手，打招呼！"],
     hi: ["hi", "abWave", ["👋", "😊", "👋"], "揮揮手，打招呼！"],
     sorry: ["sorry", "abBow", ["🙇", "💖", "🙇"], "鞠個躬：對不起！"],
     thank: ["thank you", "abBow", ["🙏", "💖", "🙏"], "鞠個躬：謝謝！"],
     help: ["help", "abHug", ["🤝", "💖", "🤝"], "伸出手，幫幫忙！"],
-    come: ["in", "abWalkIn", ["🚪", "👣", "🏫"], "敲敲門，走進來！"],
     course: ["sure", "abNod", ["👍", "😊", "👍"], "用力點點頭：好呀！"],
     class: ["goodbye", "abWave", ["👋", "🔔", "👋"], "下課了！揮揮手說再見！"],
     see: ["goodbye", "abWave", ["👋", "💖", "👋"], "揮揮手，下次見！"],
@@ -280,11 +281,31 @@
     yes: ["yes", "abNod", ["👍", "😊", "👍"], "用力點點頭：Yes！"],
     fun: ["fun", "abHop", ["🏀", "🎉", "🏀"], "開心地跳一跳！"],
     stand: ["stand", "abStretch", ["🧍", "⬆️", "🧍"], "起立，站得直直的！"],
+    attention: ["attention", "abStretch", ["🧍", "✨", "🧍"], "立正，雙手貼好，站直！"],
     sit: ["sit", "abNod", ["🪑", "⬇️", "🪑"], "坐下，坐得好好的！"],
     bow: ["bow", "abBow", ["🙇", "✨", "🙇"], "敬禮，彎彎腰！"],
     clap: ["clap", "abClap", ["👏", "✨", "👏"], "拍拍手！"],
     raise: ["raise", "abStretch", ["✋", "⬆️", "✋"], "把手舉高高！"],
-    down: ["down", "abNod", ["⬇️", "🙌", "⬇️"], "把手放下來！"]
+    down: ["down", "abNod", ["⬇️", "🙌", "⬇️"], "把手放下來！"],
+    // 2026-12-08 (題目不能重複): the easy words that js/content.js names with "low" — no letter twice in a gate, no word twice in the game
+    me: ["me", "abStretch", ["🙋", "💖", "🙋"], "舉起手：我來幫忙！"],
+    friend: ["friend", "abHug", ["🤝", "💖", "🤝"], "和旁邊的好朋友握握手！"], // the Final Gate: "We are friends!"
+    no: ["no", "abWave", ["🙅", "✋", "🙅"], "搖搖手：No！"],
+    ready: ["ready", "abHop", ["🏁", "💪", "🏁"], "握拳準備：Ready！"],
+    two: ["two", "abStretch", ["✌️", "2️⃣", "✌️"], "舉起手，比出兩根手指：2！"],
+    afternoon: ["afternoon", "abWave", ["🌤️", "👋", "🌤️"], "揮揮手說午安！"],
+    spoon: ["spoon", "abEat", ["🥄", "🍚", "🥄"], "拿湯匙，舀一口吃！"],
+    eyes: ["eyes", "abListen", ["👀", "✨", "👀"], "指指眼睛，眨一眨！"],
+    today: ["today", "abBow", ["📅", "☀️", "📅"], "指指地上：就是今天！"],
+    one: ["one", "abIdea", ["☝️", "1️⃣", "☝️"], "比出一根手指：1！"],
+    check: ["check", "abIdea", ["✅", "📝", "✅"], "用手指在空中打個勾！"],
+    yeah: ["yeah", "abHop", ["🙌", "🎉", "🙌"], "雙手舉高：Yeah！"],
+    awesome: ["awesome", "abHop", ["🌟", "🎉", "🌟"], "跳起來：太厲害了！"],
+    up: ["up", "abHop", ["⬆️", "🙌", "⬆️"], "雙手往上舉高高！"],
+    play: ["play", "abHop", ["⚽", "🎉", "⚽"], "開心跳一跳，去玩囉！"],
+    story: ["story", "abRead", ["📖", "✨", "📖"], "雙手打開，像翻開故事書！"],
+    day: ["day", "abStretch", ["☀️", "🌈", "☀️"], "雙手畫個大太陽！"],
+    you: ["you", "abListen", ["👉", "😊", "👈"], "伸出手，比比旁邊的好朋友：You！"] // gate 6's last page: "See YOU next time."
   };
   const DEF = ["happy", "abClap", ["👏", "⭐", "👏"], "拍拍手！"];
   /** 低年級: the easy word + action for an answer word (unknown words fall back to the word + clapping) */

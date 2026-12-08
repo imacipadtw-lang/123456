@@ -1,25 +1,27 @@
 # Tucheng English Day · 土城國小運動會英語日 英語護照闖關
 
-南投縣草屯鎮土城國民小學。六個大螢幕觸控遊戲（都是《校園生活英語》的句子），再加一個「終點登機門」。點左上角（或開始畫面）的土城校徽可以回首頁（遊戲中會先問一次）。孩子**不用帶護照**（空手來），一次一位，老師按 START 就開始；孩子說完，關主老師按 ✓，遊戲就往前走（教室沒有收音設備，不用麥克風）。
+南投縣草屯鎮土城國民小學。六個大螢幕觸控遊戲（都是《校園生活英語》的句子），再加一個「終點登機門」。點左上角（或開始畫面）的土城校徽可以回首頁（遊戲中會先問一次）。孩子**不用帶護照**（空手來），一組一組來（一組一關 6 分鐘），老師按 START 就開始；孩子說完，關主老師按 ✓，遊戲就往前走（教室沒有收音設備，不用麥克風）。
 
 **六關的所有句子都來自《校園生活英語》（Campus English @ Tucheng）第 (1)–(9) 頁，全部九個單元**，是孩子平常在教室就會用的句子：(1) Greeting 打招呼、(2) Time to begin 開始上課、(3) During the Class 上課中、(4) Question 提問、(5) Giving Feedback／End of the Class 給回饋、課程結束、(6) Lunch Time & Nap Time 午餐與午休、(7) When Students Are Sick 學生生病時、(8) Speech 上台朗讀或說故事、(9) Others 其他。只挑最短、最簡單的句子：孩子都學過，但不能讓他們在家長和來賓面前卡住。每一句都標「(頁)-句」，例如 **(4)-7** ＝第 (4) 頁第 7 句 *May I go to the restroom?*，老師可以直接在小冊子裡對照。
 
 每一題都是**孩子自己先念**，歐力只問問題；老師按 🔊 聽示範時歐力才示範（低年級不說句子：點大小寫字母，再跟著歐力做動作）。每答對一題，歐力就用護照 (5) 的句子誇獎（*Good job! Well done! Awesome! Excellent! That's right! You got it!*）；每關最後一定有 *Give him a big hand!*（(5)-4），全場家長一起拍手。過關得到全息印章和一張刮刮卡（10、20 或 30 點，老師發同樣點數的貼紙貼在闖關小卡上）；六關都完成後，到「終點登機門」說出 *“We are friends!”* 領取獎狀，憑獎狀上的點數合計兌換獎品。（原本每關還給一個秘密字母、終點要排出 FRIEND；115/12/4 依老師決定拿掉：大螢幕上大家都看得到答案。）
 
+**題目不重複**（2026-12-08 老師：「請確認題目不能重複，有老師反映題目有重複」）：孩子說的每一句只屬於**一個地方**——某一關的題目、某一關的句子拼拼看，或某一關的禮物盒——六關加起來沒有同一句出現兩次；歐力用來發問的主持句（例如第 2 關的 *Thank you for your help.*、第 6 關的 *Class is over.*）不會在別處變成孩子的句子；高年級的空格字整個遊戲不重複；低年級同一關不問同一個字母，整個遊戲不問同一個單字；同一個字的兩種寫法也算同一個字（listen／listening、answer／answers、bye／goodbye），所以第 1 關 *Thank you for listening.* 的空格是 Thank（第 3 關 *Please listen carefully.* 的空格是 listen），第 6 關最後一頁低年級做的是 you 的動作（第 2 關已經有 bye）；每一關的題目**只出一次**，答得快也不會再出第二輪。原本重複的地方：六關開頭都問同一題 *Hi, everyone!* → *Hi, Ollie!*；同一句在兩關都當題目（例如 *I have an idea.*、*Thank you for listening.*、*Hurry up!*、*I'm hurt.*、*Thank you for your help.*）；第 1 關孩子說的 *May I go to the restroom?* 在第 2 關又是歐力的問句；句子拼拼看和禮物盒用的是本關剛問過的句子。會再出現的只有歐力的固定用語（*What do you say?*、*What do we do?*、*Tell Ollie!*、*Your turn!*、*What is it?*／*What are they?*、*What's in the box?*、*Say it!*、*Open a box!*、誇獎句、*Give him a big hand!*、*Welcome!*、*Hi, everyone!*）和第 5 關最後的大合唱（全場把剛才唸過的句子再唸一遍，不是題目）。`node tools/tests/no-repeat.js` 檢查這些規則，並實際把六關各年級玩一遍、記下每一題，確認沒有重複。
+
 ## 六關：六個主題（校長指定：情境、對話、動作、字母與發音、唱跳、故事）
 
 | 關卡 | 主題 | 遊戲 | 孩子做什麼／說什麼 | 家長時刻 | 「哇！」的時刻 | 護照頁 |
 |---|---|---|---|---|---|---|
-| 1 San Diego | 情境題 | Classroom Rescue 教室大救援 | 警報響、鈴聲響，一張教室狀況的大圖卡掉下來。歐力問 *What do you say?*，孩子自己說出那句話救他（括號是關鍵字和出處）：*Sorry, I am late.*（late，(2)-6）、*May I come in?*（in，(4)-14）、*May I go to the restroom?*（restroom，(4)-7）、*May I get a drink of water?*（water，(4)-9）、*I forgot my lunchbox.*（lunchbox，(6)-5）、*I'm hurt.*（hurt，(7)-1）、*I have an idea.*（idea，(9)-4）、*Thank you for your help.*（help，(5)-9）、*Thank you for listening.*（listening，(8)-3）。每人 8 題（從 9 題隨機抽），救援星星集滿 | 結束時 *Give him a big hand!*，家長拍手 | 最後一次救援後，整間教室變成舞廳，歐力跳舞 | (2)、(4)–(9) |
-| 2 Tokyo | 對話 | Ollie Talk Show 歐力脫口秀 | 歐力是電視脫口秀主持人，孩子是來賓，回答每天都會說的招呼：*Good morning, everyone.* → *Good morning!*（(1)-5）、*How are you today?* → *I'm good, thanks!*（(1)-1）、*Are we ready?* → *Yes!*（(2)-8）、*Are you okay?* → *I'm okay.*（(4)-3）、*Thank you for your help.* → *You're welcome.*（(5)-9）、*Goodbye, everyone.* → *Goodbye!*（(5)-21）、*How are you today?* → *Great!*（(1)-6）、*May I go to the restroom?* → *Sure.*（(5)-17）、*What's the matter?* → *I'm hurt.*（(7)-3、(7)-1）（每人 8 題：每一種問題問一次，*How are you today?* 的兩種回答當天只出現一種）；最後一題 *Wanna play basketball?* → *Yeah, that sounds fun!*（(1)-3） | 家長就是現場觀眾，每答對一題就拍手；最後全場鼓掌 | 掌聲計量表滿了：ON AIR 燈變金色、彩帶砲、聚光燈轉圈 | (1)、(2)、(4)、(5)、(7) |
-| 3 Sydney | 動作 TPR | Ollie Says 歐力說 | **低年級不用開口**：歐力說指令，孩子跟著立體的大歐力做動作。**中、高年級角色對調**（*Tell Ollie!*）：孩子用英文下指令，歐力照做。指令是每一堂課都會用的：*Stand up! Sit down! Bow!*（(2)-1）、*Clap your hands! Raise your hand! Put your hands down!*（(3)-8）、*Open your books! Close your books!*（(3)-6）、*Wash your hands!*（(6)-1）、*Look at the picture!*（(3)-2）、*Clean up your table!*（(6)-3）、*Brush your teeth!*（(6)-4）（每人 8 個，從 12 個隨機抽） | 低年級全場一起做動作；中、高年級看歐力照指令做 | 午休時間 *It's quiet time. Close your eyes and rest.*（(6)-6）：燈變暗、月亮出來、搖籃曲，大家閉眼不動 → 突然一道閃光、鬧鐘大響 *Wake up, everyone!*（(6)-7） | (2)、(3)、(6) |
-| 4 Vancouver | 字母與發音 | Sound Monsters 音節怪獸 | 怪獸肚子上有一個大字母，牠只吃「這個音開頭」的東西（例如 /w/）。孩子在 5 張圖卡裡點對的 2 張（點錯怪獸會說 *Yuck!* 吐出來，不扣分），再回答 *What is it?*：自己說出最後吃下的東西，例如 *It's a window.*（water、window、table、teeth、lunchbox、light、door、drink、book、brush）。每人 3 隻怪獸，接著 3 題**加碼題 BONUS**：fan、hands、mask、nurse（沒有怪獸的字母）隨機出現 3 個，大圖直接掉下來，孩子說 *It's a fan.*／*They're hands.*（快速模式沒有加碼題） | 結束時 *Give him a big hand!*，家長拍手 | 怪獸打嗝噴出彩虹和字母泡泡；最後所有怪獸排成一排變大、跳舞，字母像雨一樣落下 | (2)–(7) 的單字 |
-| 5 Cairo | 唱跳 | Classroom Beat 教室節奏派對 | 中、高年級：*Your turn!* 孩子先念這一句 → DJ 歐力用節奏和全場一起唸，畫面上的小朋友示範動作 → **DANCE BREAK**：全場一起跳，孩子跟著拍子點四個鼓墊（沒點到不扣分）；低年級不念句子，順序是歐力先唸、全場跳，再換孩子（關鍵字 hands、table、teeth、break、wake、hurry，加上 *Good job!*（good）、*Thank you for listening!*（listening）、*I have an idea!*（idea））。每人 7 句（從 9 句隨機抽） | 全場一起跳、一起唸 | 鏡面球降下、雷射光、彩帶雨，所有句子全場一起唸一遍（ALL TOGETHER） | (5)、(6)、(8)、(9) |
-| 6 Paris | 故事 | Storybook Day 校園一天故事書 | 桌上一本立體繪本，翻開每一頁就跳出一個校園一天的場景。歐力問 *What do we do?*，孩子自己說出這一頁的句子（括號是關鍵字）：*Time to wake up!*（wake）、*Hurry up!*（hurry）、*Wash your hands before lunch.*（wash）、*Clean up your table.*（clean）、*Brush your teeth.*（teeth）、*Close your eyes and rest.*（rest）、*Take a break.*（break）、*What's the matter?* → *I'm hurt.*（hurt）、*Class is over.* → *Goodbye.*（goodbye）。共九頁，依序全部出現；說完圖會動起來，書翻到下一頁 | 說完 *Goodbye!* 放煙火 | 書闔起來，所有角色跳出來揮手說 *Have a nice day!*（(5)-22），煙火 | (5)、(6)、(7) |
+| 1 San Diego | 情境題 | Classroom Rescue 教室大救援 | 警報響、鈴聲響，一張教室狀況的大圖卡掉下來。歐力問 *What do you say?*，孩子自己說出那句話救他（括號是高年級的空格字和出處）：*Sorry, I am late.*（late，(2)-6）、*May I come in?*（in，(4)-14）、*May I go to the restroom?*（restroom，(4)-7）、*May I get a drink of water?*（water，(4)-9）、*I forgot my lunchbox.*（lunchbox，(6)-5）、*I'm hurt.*（hurt，(7)-1）、*I have an idea.*（idea，(9)-4）、*May I help you?*（help，(9)-2）、*Thank you for listening.*（Thank，(8)-3）。九個狀況各出一次，順序每次不同（時間不夠就少出幾題；不計時是 8 題），救援星星集滿 | 結束時 *Give him a big hand!*，家長拍手 | 最後一次救援後，整間教室變成舞廳，歐力跳舞 | (2)、(4)、(6)–(9) |
+| 2 Tokyo | 對話 | Ollie Talk Show 歐力脫口秀 | 歐力是電視脫口秀主持人，孩子是來賓，回答每天都會說的話：*Good morning, everyone.* → *Good morning!*（(1)-5）、*How are you today?* → *I'm good, thanks!*（(1)-1）、*Are we ready?* → *Yes!*（(2)-8）、*Are you okay?* → *I'm okay.*（(4)-3）、*Thank you for your help.* → *You're welcome.*（(5)-9）、*Goodbye, everyone.* → *Goodbye!*（(5)-21）、*How are you guys doing?* → *Great!*（(1)-6）、*Can you close the door, please?* → *Sure.*（(5)-19）、*Are you finished?* → *Yes, I'm done.*（(4)-5）。九個問題各問一次，每個問題只有一種回答（時間不夠就少問幾題；不計時是 8 題）；最後壓軸 *Wanna play basketball?* → *Yeah, that sounds fun!*（(1)-3） | 家長就是現場觀眾，每答對一題就拍手；最後全場鼓掌 | 掌聲計量表滿了：ON AIR 燈變金色、彩帶砲、聚光燈轉圈 | (1)、(2)、(4)、(5) |
+| 3 Sydney | 動作 TPR | Ollie Says 歐力說 | **低年級不用開口**：歐力說指令，孩子跟著立體的大歐力做動作。**中、高年級角色對調**（*Tell Ollie!*）：孩子用英文下指令，歐力照做。指令是每一堂課都會用的：*Stand up! Attention! Bow! Sit down!*（(2)-1）、*Clap your hands! Raise your hand! Put your hands down!*（(3)-8）、*Open your books! Close your books!*（(3)-6）、*Look at the picture!*（(3)-2）、*Please listen carefully.*（(3)-14）、*Please walk.*（(5)-10）。十二個指令各出一次（時間不夠就少幾個；不計時是 8 個） | 低年級全場一起做動作；中、高年級看歐力照指令做 | 午休時間 *It's quiet time.*（(6)-6）：燈變暗、月亮出來、搖籃曲。低年級大家閉眼不動 → 突然一道閃光、鬧鐘大響 *Wake up, everyone!*（(6)-7）；中、高年級是歐力睡著，孩子大聲說 *Wake up, everyone!* 把他叫醒 | (2)、(3)、(5)、(6) |
+| 4 Vancouver | 字母與發音 | Sound Monsters 音節怪獸 | 怪獸肚子上有一個大字母，牠只吃「這個音開頭」的東西（例如 /w/）。孩子在 5 張圖卡裡點對的 2 張（點錯怪獸會說 *Yuck!* 吐出來，不扣分），再回答 *What is it?*：說出**其中一張**是什麼，例如 *It's a window.*。每隻怪獸固定問一張：W 問 window、T 問 table、L 問 light、D 問 door、B 問 book；另一張（water、teeth、lunchbox、drink、brush）只餵不問。另外有 4 題**加碼題 BONUS**：fan、hands、mask、nurse（這四個字母只有一個單字，沒有怪獸），大圖直接掉下來，孩子說 *It's a fan.*／*They're hands.*。五隻怪獸和四題加碼題各出現一次（時間不夠就少幾題；不計時是 3 隻怪獸＋3 題加碼題；快速模式沒有加碼題） | 結束時 *Give him a big hand!*，家長拍手 | 怪獸打嗝噴出彩虹和字母泡泡；最後所有怪獸排成一排變大、跳舞，字母像雨一樣落下 | (2)–(4)、(6)、(7) 的單字 |
+| 5 Cairo | 唱跳 | Classroom Beat 教室節奏派對 | 中、高年級：*Your turn!* 孩子先念這一句 → DJ 歐力用節奏和全場一起唸，畫面上的小朋友示範動作 → **DANCE BREAK**：全場一起跳，孩子跟著拍子點四個鼓墊（沒點到不扣分）；低年級不念句子，順序是歐力先唸、全場跳，再換孩子點字母、做動作。句子：*Let's go!*（(1)-3）、*Let's take a rest!*（(5)-14）、*Great work!*（(5)-1）、*That's all for today!*（(5)-20）、*One minute left!*（(5)-16）、*Please be quiet!*（(3)-5）、*Check your answers!*（(5)-8）、*Fantastic!*（(5)-2）。八句各一次（時間不夠就少幾句；不計時是 7 句） | 全場一起跳、一起唸 | 鏡面球降下、雷射光、彩帶雨，剛才唸過的句子全場再一起唸一遍（ALL TOGETHER：大合唱，不是題目） | (1)、(3)、(5) |
+| 6 Paris | 故事 | Storybook Day 校園一天故事書 | 桌上一本立體繪本，翻開每一頁就跳出一個校園一天的場景。歐力問 *What do we do?*，孩子自己說出這一頁的句子（括號是高年級的空格字）：*Time to wake up!*（wake，(6)-7）、*Hurry up!*（hurry，(5)-12）、*Wash your hands before lunch.*（wash，(6)-1）、*Clean up your table.*（clean，(6)-3）、*Brush your teeth.*（teeth，(6)-4）、*Close your eyes and rest.*（eyes，(6)-6）、*Take a break.*（break，(5)-14）；第 8 頁同學受傷了，歐力問 *What do you say?*，孩子說 *What's the matter?*（matter，(7)-3）；第 9 頁歐力說 *Class is over.*，孩子說 *See you next time.*（time，(5)-21）。共九頁，依序各出現一次（時間不夠時跳過中間幾頁）；說完圖會動起來，書翻到下一頁 | 結束時 *Give him a big hand!*，家長拍手 | 書闔起來，所有角色跳出來揮手，歐力說 *Have a nice day!*（(5)-22），煙火 | (5)–(7) |
 
 - 第 5 關的節奏唸謠是**草稿**，用護照裡的指令句組成。英語老師怡伶之後會提供她上課真正用的歌，到時候換掉內容就好（只要改 `js/content.js` 第 5 關的 `lines`）。
 - 主持人的問句和指令一律由歐力唸。
-- 暖身每一關都一樣，是每一堂課的招呼：歐力說 *Hi, everyone!* → 孩子說 *Hi, Ollie!*（(1)-5）。
+- 每一關一開始，歐力先向全場說 *Hi, everyone!*（(1)-5）。這是他的**開場白，不是題目**：老師不用按任何按鈕，孩子想揮手或回答都可以，接著就開始這一關的遊戲（快速模式沒有開場白）。原本六關都用同一題 *Hi, everyone!* → *Hi, Ollie!* 暖身，2026-12-08 因為「題目不能重複」取消。
 - 每一關的完整台詞（問句、畫面上的句子、關鍵字、護照頁-句）由 `js/content.js` 自動產生，在 `guide.html`、關主一頁卡和電視上的 📋 都看得到，永遠和遊戲一致。
 
 ## 開始畫面
@@ -28,15 +30,15 @@
 - **年級在首頁選，每一關畫面上方也有低／中／高年級三個按鈕可以隨時換**（玩到一半換，下一題就用新年級）；首頁立體校園上點旗子 1–6 直接進入那一關：**低年級**（1–2 年級）不考手冊句子，只有兩件很簡單的事：① 大小寫字母（畫面出現一個大寫或小寫字母，從下一行的三個按鈕點出它的另一種寫法）；② 聽立體的歐力說一個簡單的字、跟著做動作。**中年級**（3–4 年級）和**高年級**（5–6 年級）是《校園生活英語》手冊的句子：中年級整句顯示、沒有填空，**孩子自己看著念**；高年級的答句有**一個空格**，**句子下面另一行有兩個單字按鈕**（題目和答案不在同一行），孩子點對的字（點錯只會搖一下），空格填好，再把整句念出來。歐力不先念答案；每一種都由老師按 ✓（或 Enter），孩子不會念時按 🔊 聽示範，歐力才念。
 - 選好的年級電視會記住。開始畫面右下角有立體的歐力，可以用手指轉。
 
-## 一組孩子在一關裡的流程（⏱ 6 分 30 秒）
-老師按 START（或 Enter）＝一組的一回合（孩子輪流回答，右上角 ⏱ 從 6:30 倒數），畫面 Welcome! → 👋 暖身 *Hi, everyone!* → *Hi, Ollie!* → 🎮 這一關的遊戲（每答對一題歐力誇獎；最後 *Give him a big hand!*，家長拍手）→ 🧩 句子拼拼看（點單字卡排出一句護照句子再唸，例如 *May I come in?*、*Wash your hands.*、*Take a break.*）→ 🎁 神秘禮物盒 → 🎟 刮刮卡 → 全息印章，畫面寫「第 N 關完成！把 N 點貼紙貼在闖關小卡上！」→ 老師發貼紙，按 DONE ✓ 回到 START 畫面。
+## 一組孩子在一關裡的流程（⏱ 6 分鐘）
+老師按 START（或 Enter）＝一組的一回合（孩子輪流回答，右上角 ⏱ 從 6:00 倒數），畫面 Welcome! → 👋 歐力的開場白 *Hi, everyone!*（不是題目，不用按）→ 🎮 這一關的遊戲（每答對一題歐力誇獎；最後 *Give him a big hand!*，家長拍手）→ 🧩 句子拼拼看（中、高年級，時間夠才有：點單字卡排出這一關自己的一句再唸——第 1 關 *Is it my turn?*、第 2 關 *Come in, please.*、第 3 關 *Everyone, please have a seat.*、第 4 關 *Take out your textbooks.*、第 5 關 *Please speak English.*、第 6 關 *Remember to do your homework.*）→ 🎁 神秘禮物盒（1–3 個）→ 🎟 刮刮卡 → 全息印章，畫面寫「第 N 關完成！把 N 點貼紙貼在闖關小卡上！」→ 老師發貼紙，按 DONE ✓ 回到 START 畫面。
 
-**🎁 神秘禮物盒**（115/11/20 取代「護照尋寶」，孩子不帶護照）：三個會搖的禮物盒，孩子點一個打開，裡面是本關的一句英文（`TC_CONTENT.hunt` 那一句或本關句子拼拼看的句子，隨機），孩子念出來。老師按 Enter 會替孩子開一個。
+**🎁 神秘禮物盒**（115/11/20 取代「護照尋寶」，孩子不帶護照）：三個會搖的禮物盒，孩子點一個打開，裡面是一句手冊短句，孩子念出來（低年級是一個簡單的單字：點字母、跟歐力做動作）。每一關有自己的三句（`TC_CONTENT.boxes`），別的關、別的題目都不會再出現：第 1 關 *I don't understand.*、*Could you say that again?*、*No, not yet.*；第 2 關 *Yes, please.*、*No problem.*、*Hey, what's up?*；第 3 關 *Please come to the front.*、*Please go back to your seat.*、*Please repeat after me.*；第 4 關 *Hand in your homework.*、*Please turn to the next page.*、*Don't forget to write your name.*；第 5 關 *Let's read together.*、*I have a question.*、*I don't know the answer.*；第 6 關 *Are you feeling alright?*、*You look a little sick.*、*Don't forget your mask.*。還有時間就再開第二、第三個（每個盒子的句子都不同；不計時只開一個）。老師按 Enter 或 🔊 會替孩子開一個。
 
 
-快速模式（⚙ 回合數：快速 3 回合）每關最多 3 回合、不計時，並略過暖身和句子拼拼看。
+快速模式（⚙ 回合數：快速 3 回合）每關最多 3 回合、不計時，並略過開場白和句子拼拼看。
 
-時間：每一關預設 **6 分 30 秒**（六關約 40 分鐘，換教室另計），電視看時鐘自己增減題數，目標是大約 6:00 出現過關印章。自動程式模擬（每題等 5／14／30 秒才按 ✓）的結果在老師指南第 4 節；**真的孩子要多久還沒有量過**，請在預演時實際玩一關。⚙「每關時間」可改成 5–10 分鐘或「不計時」（固定題數）；「快速 3 回合」不計時，約 2 分鐘。
+時間：每一關預設 **6 分鐘**（六關 36 分鐘，加上換教室約 40 分鐘）。電視看時鐘出題：每一題只出一次，時間不夠就少出幾題（至少 4 題），收尾（句子拼拼看、禮物盒 1–3 個）也看時間，目標是最晚大約 5:30 出現過關印章，留 30 秒發貼紙。因為題目不重複，**答得快的組會提早結束**，不會把 6 分鐘用完。自動程式模擬（每題等 5／14／30 秒才按 ✓）的結果在老師指南第 4 節；**真的孩子要多久還沒有量過**，請在預演時實際玩一關。⚙「每關時間」可改成 5–10 分鐘或「不計時」（固定題數）；「快速 3 回合」不計時，約 2 分鐘。
 
 ## 刮刮卡（換獎品）
 - 每過一關，孩子用手指在觸控螢幕上刮開銀色區塊，露出 **10、20 或 30 點**（隨機；同一台電視不會連續兩張一樣）。
@@ -59,14 +61,14 @@
 
 ## 技術重點
 - 純 HTML/JS，不需要安裝；Chrome 或 Edge。第一次開過後可離線使用（service worker）。
-- 內容都在 `js/content.js`（六關、神秘禮物盒 `TC_CONTENT.hunt`、誇獎句、台詞表 `TC_SCRIPT`）；六關的遊戲各一個檔案，在 `js/games/`（規則見 `tools/GAME-SPEC.md`）；立體的歐力在 `js/ollie3d.js`。
+- 內容都在 `js/content.js`（六關的題目、每關一句句子拼拼看 `TC_CONTENT.sentences`、每關三句神秘禮物盒 `TC_CONTENT.boxes`、歐力的開場白 `TC_CONTENT.opener`、誇獎句、台詞表 `TC_SCRIPT`；檔案開頭寫著「題目不重複」的規則）；六關的遊戲各一個檔案，在 `js/games/`（規則見 `tools/GAME-SPEC.md`）；立體的歐力在 `js/ollie3d.js`。
 - 教室沒有收音：不靠麥克風、不比音量。孩子說完由老師按 ✓（或 Enter）。
 - 沒有人會在大家面前失敗：孩子不會念時，老師按 🔊 聽示範，歐力念一次，孩子跟著說；高年級點錯單字只會搖一下，遊戲照樣往下走。
 - **每個畫面都有 🔊 聽示範**（2026-12-07 老師：「不要只有跳過按鈕」）：有題目列時在題目列右邊，其他畫面（句子拼拼看、神秘禮物盒、第 4 關圖卡、低年級做動作、刮刮卡、動畫中）和 ⏭ 跳過一起固定在右下角。按下去：題目＝歐力念整句（高年級先亮出正確單字、低年級幫忙點字母）；句子拼拼看＝字卡自己排好；禮物盒＝自動開一個；第 4 關圖卡＝怪獸自己吃掉對的兩張；刮刮卡＝自動刮開；動畫中＝再說一次剛才那一句。登機證和過關印章畫面沒有題目，不放按鈕。`node tools/tests/demo-button.js <base> [教室版資料夾]` 只按老師的按鈕把每一關玩到過關，檢查每個畫面都按得到 🔊。
-- **每關比原來多 3 題**（2026-12-07 老師：「題目太少，每個關卡多三題」）：新題目都是護照裡的短句，而且都是已經錄好語音的句子（學校 ElevenLabs 帳號當月額度已用完，12/21 才補，在活動之後；所以有些句子在兩關都會出現，例如 *I have an idea.*、*Thank you for listening.*、*Hurry up!*）。
+- **每關的題數**（2026-12-07 老師：「題目太少，每個關卡多三題」；2026-12-08：「題目不能重複」「6 分鐘一個關卡」）：有時鐘時每一關把自己的題目各出一次——第 1 關 9 個狀況、第 2 關 9 個問題＋壓軸題、第 3 關 12 個指令＋午休、第 4 關 5 隻怪獸＋4 題加碼題、第 5 關 8 句、第 6 關 9 頁；時間不夠就少出幾題。不計時是固定題數：8 題、8 題＋壓軸題、8 個指令＋午休、3 隻怪獸＋3 題加碼題、7 句、9 頁。為了不重複而換上的新句子（例如 *May I help you?*、*How are you guys doing?*、*Please listen carefully.*、*Great work!*、*See you next time.*）都是手冊裡的短句，2026-12-08 用學校的 ElevenLabs 帳號補做了 225 個 AI 語音檔（六種聲音，每一句都有會念到它的那幾種聲音）。
 - 老師按鈕（大、立體）：✓ 說得好、🦉 念題目、🔊 聽示範、⏭ 跳過、⏱、📋、⚙。按鍵：Enter／空白鍵＝START／說得好 ✓／DONE、R＝念題目、H＝聽示範、N＝跳過、Esc＝回到開始畫面。
 - **老師不用自己發音**（2026-12-07 老師：「老師可按英語句子代替自己發音，要多一個按鈕讓老師按以自動念句子」）：🦉 念題目（R）＝歐力把問題再念一次，不會說出答案；直接點畫面上的英文句子，歐力就念那一句（題目列、對話泡泡、指令牌、節奏句、故事頁、禮物盒裡的句子、📋 台詞表有 🔈 的每一句）。高年級空格還沒填好時點句子沒有反應。念的都是 ElevenLabs AI 語音檔，不會出現電腦合成音。
-- **每一關 6 分 30 秒，六關約 40 分鐘**（2026-12-07 老師）：按一次 START 是一組的一回合，電視自己看時鐘出題（`TC.pace`，`js/core.js`）——答得快就多問（題庫出完會換順序再出一輪），答得慢就少問（至少 4 題）；句子拼拼看時間夠才有，禮物盒開 1–3 個，刮刮卡和印章一定有，目標是大約 6:00 出現印章、留 30 秒發貼紙。⏱ 會變色（綠 → 剩 1:30 黃 → 剩 0:30 紅 → 超過時間閃爍），點它可以「⏩ 現在收尾」「＋1 分鐘」「－1 分鐘」。⚙「每關時間」可改成 5–10 分鐘或「不計時」（不計時＝固定題數）。上排只有一顆星星和數字（答對幾題），不再是一排圓點。
+- **每一關 6 分鐘，六關 36 分鐘，加上換教室約 40 分鐘**（2026-12-08 老師：「抓定時間 6 分鐘一個關卡」；12-07 原訂 6 分 30 秒）：按一次 START 是一組的一回合，電視自己看時鐘出題（`TC.pace`，`js/core.js`）——每一題只出一次，答得慢就少問（至少 4 題），答得快的組會提早結束（題目不重複，不會再出第二輪）；句子拼拼看時間夠才有，禮物盒開 1–3 個，刮刮卡和印章一定有，目標是最晚大約 5:30 出現印章、留 30 秒發貼紙。⏱ 會變色（綠 → 剩 1:30 黃 → 剩 0:30 紅 → 超過時間閃爍），點它可以「⏩ 現在收尾」「＋1 分鐘」「－1 分鐘」。⚙「每關時間」可改成 5–10 分鐘或「不計時」（不計時＝固定題數）。上排只有一顆星星和數字（答對幾題），不再是一排圓點。
 - **更活潑的畫面和音效**（2026-12-07 老師：「動畫非常可愛吸引人」「音效要討小孩喜歡」）：`js/fx.js`（自己寫的）讓手指點到哪裡就噴出星星和愛心、答對時大星星飛到上排、按鈕像果凍一樣彈、畫面前有漂浮的光點、句子一個字一個字跳出來；音效換成鐵琴、木琴、泡泡聲、滑哨這類玩具聲音（程式合成），答錯只有輕輕的「嗯喔」。系統設定「減少動態效果」時這些動畫會關掉。
 - 不用登記孩子：老師按 START，一組一起玩；玩完按 DONE ✓ 回到開始畫面，換下一組。
 
@@ -74,7 +76,7 @@
 - **全部都有音檔**：六關和終點登機門裡，歐力說的每一句（問題、指令、示範、誇獎、點數）都有 **ElevenLabs AI 語音**檔，用學校自己的 ElevenLabs 付費帳號產生（是 AI 語音，不是真人錄音）。六種聲音，三位女聲、三位男聲，每兩關換一組：第 1–2 關 Bella 和 Liam，第 3–4 關 Jessica 和 Chris，第 5–6 關 Matilda 和 Brian（都是 ElevenLabs 內建聲音，美式口音）。每一組裡，單數關歐力的問題用女聲、示範用男聲，雙數關相反，誇獎隨機，所以整場活動男女聲各半；終點登機門和開場動畫用第一組。沒有網路也聽得到；任何一句都不會退回瀏覽器的電腦語音（`node tools/need_audio.js` 缺 0 個，`node tools/need_audio.js --voices` 每種聲音都齊全）。
 - **萬一有一句沒有音檔**（例如以後加了新句子）：電視改用瀏覽器的電腦語音。Edge 的「Natural」和 Chrome 的「Google US English」語音要連網；沒有網路時程式自動改用電腦本機的英文語音（Windows 的 Microsoft Zira／David、Mac 的 Samantha）；沒有本機英文語音時那一句不出聲。加音檔：批次用 `tools/add_el_batch.py`，單句用 `tools/add_el_clip.py`。
 - **教室版**（活動當天建議用）：`python3 tools/build_classroom.py <資料夾>` 做出每間教室一個獨立的 `.html` 檔（六關各一個；另有終點登機門 `final-gate.html`、開場動畫 `opening-show.html`），程式、字型、校徽和兩種聲音的所有音檔都內建在檔案裡，另附全螢幕啟動用的 `START-….bat`。不用網路、不用安裝；每個闖關檔只含那一關的題目；年級在開始畫面選。`node tools/tests/room-fit.js <資料夾>` 會離線把每個檔案玩到蓋章，檢查沒有捲動、沒有按鈕跑出畫面、沒有讀取其他檔案、沒有電腦語音。
-- **機器檢查**（程式做的檢查，有它的限制，不能證明發音正確）：用語音辨識程式（CMU PocketSphinx，`tools/verify_sentences.py`，`MANIFEST=<清單>.json`）檢查每個音檔，結果和需要再確認的字列在 `credits.html`。2026-12-04 新做的 282 個音檔（Jessica、Chris、Matilda、Brian，以及 Bella、Liam 新增的 look、stand、sit、raise）也都檢查過。AI 這一邊沒有人用耳朵聽過，請老師活動前把自己那一關聽一遍。
+- **機器檢查**（程式做的檢查，有它的限制，不能證明發音正確）：六種聲音的每個音檔（704 個）都用兩種語音辨識程式檢查——CMU PocketSphinx（`tools/verify_sentences.py`，`MANIFEST=<清單>.json`：從這一種聲音自己的句子裡選）和 OpenAI Whisper（small.en 模型：不給選項，直接聽寫）；結果，以及有一種程式沒聽出來的音檔，都列在 `credits.html`。2026-12-08 為了「題目不重複」新做的 225 個音檔也都檢查過。AI 這一邊沒有人用耳朵聽過，請老師活動前把自己那一關聽一遍。
 - 電視**不把單字錄音接成句子**（接起來的句子聽起來不對，例如 a 聽起來像字母 A）；整句一定一次唸完。
 - 老師在 ⚙「整句怎麼唸」選「只唸單字」時，整句由老師親口示範（🔊 旁會出現提示）。
 - **不再使用 Wikimedia 的志工錄音**（2026-12-04）：原本留著當設定的 203 個錄音檔已全部移除，所有聲音都來自學校的 ElevenLabs 帳號。`python3 tools/audit_assets.py` 會檢查每個聲音、圖片、字型檔都有來源紀錄。舊版遊戲留下、已經沒有任何畫面會用的音檔用 `node tools/prune_audio.js` 清除。
@@ -96,13 +98,16 @@
 **備用網址（Claude）**：https://claude.ai/artifact/EGDBXGnMnVbkMtdUMgWxjn（每關加 `#gate-1`…`#gate-6`、`#final`、`#opening`）。主網址打不開時使用；需登入老師的 claude.ai 帳號，沒有相機、不能列印。所有網址見 `links.html`。
 
 ## 測試（Playwright／Chromium）
-- `tools/tests/e2e.js`：六關（預設第 1–6 關）從 START 到刮刮卡、印章完整跑完（每題按 ✓ 立刻通過），檢查沒有頁面錯誤
-- `tools/tests/pages.js`：`guide.html`、`index.html`、`credits.html` 和第 1–6 關等 15 個頁面在 headless Chromium 載入無錯誤，自動產生的台詞表、網址表、發音表都有內容；關主一頁卡要有 6 張、闖關小卡要有 6 個貼紙圓圈
+- `tools/tests/e2e.js`：六關（預設第 1–6 關、三個年級）從 START 到刮刮卡、印章完整跑完（每題按 ✓ 立刻通過），檢查沒有頁面錯誤；有任何一關失敗，程式以非 0 結束（2026-12-08 修正：原本失敗的計數寫在註解裡，永遠回報成功）
+- `tools/tests/pages.js`：`guide.html`、`index.html`、`credits.html`、`practice.html` 和第 1–6 關等 16 個頁面在 headless Chromium 載入無錯誤，自動產生的台詞表、網址表、發音表都有內容；關主一頁卡要有 6 張、闖關小卡要有 6 個貼紙圓圈
 - `tools/tests/home-fit.js`：首頁一個畫面剛好六關、不捲動
+- `tools/tests/no-repeat.js`：**題目不重複**——先檢查 `js/content.js` 的資料（同一句不在兩個地方、主持句不當題目、高年級空格字不重複、低年級字母和單字不重複），再把六關三個年級實際玩一遍，記下每一題，確認一次闖關裡和六關之間都沒有重複
+- `tools/tests/pace.js`：每關 6 分鐘的時鐘（時間短、不計時、⏱ 選單、時間長而且立刻作答時每一題仍然只出一次）
+- `tools/tests/demo-button.js`（每個畫面的 🔊 聽示範）、`say-line.js`（🦉 念題目和點句子發音）、`touch.js`（只用手指）、`toy-words.js`（點東西出現單字和發音）、`practice.js`（練習本）、`opening.js`（開場動畫）、`room-fit.js`（教室版一頁不捲動）
 - `tools/tests/chaos.js`：隨機點擊／按鍵／Esc 的壓力測試
 - 發音是否正確，需在學校現場由老師確認
 
 ## 授權
 - 護照句子（六關）：© 南投縣草屯鎮土城國小（《校園生活英語》）。
-- 發音檔：全部是學校 ElevenLabs Starter（付費）方案產生的 AI 語音；依 ElevenLabs 說明，付費方案期間產生的內容可以公開使用（詳見 credits）。
+- 發音檔：全部是學校 ElevenLabs 付費方案產生的 AI 語音（2026-12-04 以前是 Starter 方案，2026-12-08 是 Creator 方案）；依 ElevenLabs 說明，付費方案期間產生的內容可以公開使用（詳見 credits）。
 - 原創圖案、立體的歐力（模型與動畫）與程式：本活動自用；校徽屬於學校。字型 Fredoka（OFL 1.1）。

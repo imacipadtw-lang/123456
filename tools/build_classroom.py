@@ -99,7 +99,7 @@ def content_for(gate):
       const fs = require("fs"); global.window = global; eval(fs.readFileSync(process.argv[1], "utf8"));
       const keep = +process.argv[2], C = TC_CONTENT;
       for (const n of Object.keys(C.gates)) if (+n !== keep) for (const k of ["scenes", "qa", "finale", "actions", "quiet", "wake", "words", "lines", "pages", "ending", "items", "q"]) delete C.gates[n][k];
-      for (const part of ["hunt", "sentences"]) for (const n of Object.keys(C[part] || {})) if (+n !== keep) delete C[part][n];
+      for (const part of ["sentences", "boxes"]) for (const n of Object.keys(C[part] || {})) if (+n !== keep) delete C[part][n];
       process.stdout.write("window.TC_SCHOOL = " + JSON.stringify(TC_SCHOOL) + ";\nwindow.TC_CONTENT = " + JSON.stringify(C) + ";\nwindow.TC_SCRIPT = " + TC_SCRIPT.toString() + ";\n");
     """
     return subprocess.run(["node", "-e", js, str(APP / "js/content.js"), str(gate)], capture_output=True, text=True, check=True).stdout

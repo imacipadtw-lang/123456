@@ -11,6 +11,8 @@ SUB = sys.argv[4] if len(sys.argv) > 4 else "ai"; MAN = sys.argv[5] if len(sys.a
 OUT = os.path.join(AUD, SUB); os.makedirs(OUT, exist_ok=True)
 VOICE = {"name": "Bella - Professional, Bright, Warm", "id": "hpp4J3VqNfWAUOO0d1Us", "kind": "ElevenLabs premade voice", "accent": "American (ElevenLabs label: Standard American)"}
 # another voice: EL_VOICE_NAME / EL_VOICE_ID (and EL_VOICE_ACCENT) in the environment, e.g. the male voice of the second set
+# EL_PLAN: the plan the school's account was on when the clip was made (the clips up to 2026-12-04 say "Starter"; on 2026-12-08
+# the account's own usage report said "creator", so that is the default now)
 if os.environ.get("EL_VOICE_ID"): VOICE = {"name": os.environ["EL_VOICE_NAME"], "id": os.environ["EL_VOICE_ID"], "kind": "ElevenLabs premade voice", "accent": os.environ.get("EL_VOICE_ACCENT", "American (ElevenLabs label)")}
 def key(t): return re.sub(r"[^a-z0-9' -]", "", t.lower().replace("’", "'")).strip()
 def slug(t): return re.sub(r"[^a-z0-9]+", "-", t.lower().replace("'", "")).strip("-")
@@ -41,7 +43,7 @@ for b in batches:
         man[k0 or key(t)] = {"file": SUB + "/" + name, "text": t, "ai": True, "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
             "voice": VOICE["name"], "voiceId": VOICE["id"], "voiceKind": VOICE["kind"], "accent": VOICE["accent"], "model": "eleven_multilingual_v2",
             "generationId": b["gen"], "generated": b.get("created", ""), "downloaded": now,
-            "licence": "ElevenLabs Starter (paid) plan output — see credits.html for the terms",
+            "licence": "ElevenLabs " + os.environ.get("EL_PLAN", "Creator") + " (paid) plan output — see credits.html for the terms",
             "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
             "sha1": hashlib.sha1(open(dst, "rb").read()).hexdigest(), "durationSec": round(d, 2)}
         print(f"{d:4.2f}s  {name:28s} {t}")

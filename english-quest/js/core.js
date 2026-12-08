@@ -311,7 +311,12 @@
       A line is cut at its punctuation; a piece is a human recording only when ONE recording covers the whole piece
       ("Yes!", "Tiger!", "Good morning!"). Anything longer is a sentence: see TC.speak. */
   TC.voicePieces = function (text) {
-    return String(text || "").replace(/\[[^\]]*\]/g, " ").split(/[.!?…,;:]+/).map((x) => x.trim()).filter(Boolean)
+    const src = String(text || "").replace(/\[[^\]]*\]/g, " ");
+    // a line with a clip of its own is said in ONE go, commas and all ("Can you close the door, please?", "No, not yet.",
+    // 2026-12-08: the comma lines recorded whole sound like one sentence, not like two pieces with a gap)
+    const all = TC.voiceTokens(src);
+    if (all.length === 1 && all[0].clip) return [{ text: src.trim(), clip: all[0].clip }];
+    return src.split(/[.!?…,;:]+/).map((x) => x.trim()).filter(Boolean)
       .map((seg) => { const t = TC.voiceTokens(seg); return { text: seg, clip: t.length === 1 && t[0].clip ? t[0].clip : null }; });
   };
   /** true when every piece of the line (apart from the child's name) is one human recording */
@@ -648,8 +653,11 @@
       //   1. big and small letters — the first letter of an easy word is shown in one case, the child taps its partner
       //      in the other case ("H" → h, or "h" → H);  2. Ollie says the word and does its action, the child copies it.
       let lowLine = "";
-      if (TC.kid && TC.kid.level === 1 && !spec.noAbc && kw && /^[a-z]/i.test(kw)) {
-        const ans = kw, low = TC.lowAction ? TC.lowAction(kw) : { w: kw }, word = low.w; // easy word + its own action
+      // spec.low (2026-12-08): the easy word of this question, chosen in js/content.js so that no letter comes twice in a gate
+      // and no easy word twice in the game; without it the word is worked out from the answer word, as before
+      const lw = String(spec.low || kw).trim();
+      if (TC.kid && TC.kid.level === 1 && !spec.noAbc && lw && /^[a-z]/i.test(lw)) {
+        const ans = lw, low = TC.lowAction ? TC.lowAction(lw) : { w: lw }, word = low.w; // easy word + its own action
         const L = word[0].toUpperCase(), l = L.toLowerCase();
         // true: "H" is shown, the child finds "h". A lone "l" looks like "I", so L and I are always shown as capitals
         const bigShown = L === "L" || L === "I" || Math.random() < 0.5;
@@ -763,8 +771,8 @@
   };
   /** the key words of the gate on screen (the wrong choice for a 高年級 blank comes from here) */
   TC.gateWords = function () {
-    const C = window.TC_CONTENT || {}, G = (C.gates || {})[TC.gate] || {}, H = (C.hunt || {})[TC.gate];
-    const out = [].concat(G.scenes || [], G.qa || [], G.finale ? [G.finale] : [], G.actions || [], G.words || [], G.lines || [], G.pages || [], H ? [H] : []).map((x) => x.w).filter(Boolean);
+    const C = window.TC_CONTENT || {}, G = (C.gates || {})[TC.gate] || {};
+    const out = [].concat(G.scenes || [], G.qa || [], G.finale ? [G.finale] : [], G.actions || [], G.words || [], G.lines || [], G.pages || [], (C.sentences || {})[TC.gate] || [], (C.boxes || {})[TC.gate] || []).map((x) => x.blank || x.w).filter(Boolean); // "blank": js/content.js
     return [...new Set(out)];
   };
   TC.teacherOK = () => {
@@ -788,7 +796,7 @@
   TC.replayLast = () => {
     const sp = TC.lastAsk; if (!sp || !sp.say || TC.isQuiet()) return; // never two voices at once
     let line = sp.say, word = sp.word || ((sp.keys || [])[0] || [])[0] || "";
-    if (TC.kid && TC.kid.level === 1 && !sp.noAbc && word && TC.lowAction) { word = TC.lowAction(word).w; line = word.charAt(0).toUpperCase() + word.slice(1) + "!"; } // 低年級 heard the easy word, not the booklet sentence
+    if (TC.kid && TC.kid.level === 1 && !sp.noAbc && (sp.low || word) && TC.lowAction) { word = TC.lowAction(sp.low || word).w; line = word.charAt(0).toUpperCase() + word.slice(1) + "!"; } // 低年級 heard the easy word, not the booklet sentence
     TC.caption(line); TC.model(line, word);
   };
   TC.hearModel = () => {

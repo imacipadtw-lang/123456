@@ -272,42 +272,48 @@
     s += sparkle(22, 26, 10) + sparkle(180, 30, 9) + sparkle(184, 150, 7) + sparkle(18, 146, 7);
     return c.out(s);
   };
-  /* sure: the restroom door with its sign, and a big green tick ("May I go to the restroom?" -> "Sure.") */
+  /* sure: the classroom door (a window in it, an arrow that swings it shut) and a big green tick
+     ("Can you close the door, please?" -> "Sure.", booklet (5)-19; 2026-12-08: it was the restroom door of "May I go to the
+     restroom?", which is gate 1's question) */
   A["talk-sure"] = () => {
     const c = TC.ArtCtx(); let s = c.shadow(92, 196, 72, 7);
     s += `<rect x="26" y="8" width="126" height="186" rx="8" fill="${c.v("#d9a05a", "#96622a")}"/>`;
     s += `<rect x="36" y="18" width="106" height="176" rx="5" fill="${c.g("#43c3a6", 30, 20)}" stroke="#1f8f77" stroke-width="2.4"/>` + c.hl(58, 30, 26, 5, 0, 0.35);
     s += `<rect x="48" y="112" width="82" height="70" rx="6" fill="#fff" opacity=".14"/>` + c.sphere(128, 110, 7.5, "#ffd23d", 0.6);
-    s += `<rect x="50" y="28" width="78" height="68" rx="10" fill="${c.g("#3d8bff")}" stroke="#fff" stroke-width="3.5"/>`;
-    s += `<circle cx="72" cy="45" r="6.8" fill="#fff"/><rect x="65" y="54" width="14" height="26" rx="4" fill="#fff"/>`;
-    s += `<circle cx="106" cy="45" r="6.8" fill="#fff"/><path d="M106 55 L95 80 H117Z" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>`;
-    s += `<path d="M89 36 V88" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>`;
+    s += `<rect x="50" y="28" width="78" height="68" rx="10" fill="${c.g("#bfe9ff")}" stroke="#fff" stroke-width="3.5"/>`;
+    s += `<path d="M89 31 V93 M53 62 H125" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".9"/>` + c.hl(66, 42, 9, 4, -30, 0.75) + c.hl(104, 74, 7, 3, -30, 0.5);
     s += TC.seal(74, 148, 11, 0, "sticker"); // a school sticker on the door
+    // the arrow: push the door shut
+    s += st("M190 78 Q196 34 160 30", "#c0661a", 11) + st("M190 78 Q196 34 160 30", "#ff9a2e", 7);
+    s += `<path d="M146 30 L168 16 L166 44Z" fill="#ff9a2e" stroke="#c0661a" stroke-width="2.4" stroke-linejoin="round"/>`;
     s += `<circle cx="150" cy="146" r="42" fill="#fff" stroke="#16a34a" stroke-width="2.6"/><circle cx="150" cy="146" r="35" fill="${c.g("#22c55e", 36, 26)}" stroke="#12813a" stroke-width="2.2"/>` + c.hl(136, 126, 17, 7, -25, 0.6);
     s += st("M131 147 L145 162 L171 131", "#0e7a35", 17) + st("M131 147 L145 162 L171 131", "#fff", 11);
-    s += sparkle(172, 34, 9) + sparkle(12, 70, 7) + sparkle(186, 90, 6);
+    s += sparkle(12, 70, 7) + sparkle(14, 150, 6);
     return c.out(s);
   };
-  /* hurt: a scraped knee gets a plaster — an "Ouch!" star and a tear ("What's the matter?" -> "I'm hurt.") */
-  A["talk-hurt"] = () => {
-    const c = TC.ArtCtx(), L = "#d98f5c"; let s = c.shadow(108, 196, 76, 7);
-    s += `<path d="M12 96 Q12 64 46 64 L106 64 Q152 64 152 110 L152 152 H100 L100 120 Q100 112 92 112 L46 112 Q12 112 12 96Z" fill="${c.g(SKIN, 35, 25)}" stroke="${L}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    s += `<path d="M12 96 Q12 64 46 64 L64 64 L64 112 L46 112 Q12 112 12 96Z" fill="${c.g("#3d4fb0")}" stroke="#27337a" stroke-width="2.4" stroke-linejoin="round"/>`;
-    s += `<rect x="96" y="148" width="60" height="22" rx="6" fill="${c.g("#ffffff")}" stroke="#c9d2ea" stroke-width="2"/>` + st("M100 155 H152 M100 162 H152", "#ff5fa2", 2.4);
-    s += `<path d="M94 168 H158 Q178 170 182 183 Q184 193 172 193 H100 Q92 193 92 185Z" fill="${c.g("#ff9a2e")}" stroke="#c0661a" stroke-width="2.4" stroke-linejoin="round"/>` + st("M152 178 H172", "#fff", 3);
-    s += `<circle cx="130" cy="86" r="18" fill="#ff7a7a" opacity=".5"/>`;
-    s += `<g transform="rotate(-24 130 88)"><rect x="97" y="76" width="66" height="24" rx="12" fill="${c.g("#ffd9a0")}" stroke="#d9a05a" stroke-width="2"/><rect x="118" y="76" width="24" height="24" fill="#fff3d6" stroke="#d9a05a" stroke-width="1.6"/>`
-      + [0, 1, 2].map((i) => `<circle cx="${104 + i * 4}" cy="${84 + (i % 2) * 8}" r="1.3" fill="#d9a05a"/><circle cx="${148 + i * 4}" cy="${84 + (i % 2) * 8}" r="1.3" fill="#d9a05a"/>`).join("") + `</g>`;
-    const P = []; for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8, r = i % 2 ? 21 : 31; P.push(f1(54 + Math.cos(a) * r) + " " + f1(36 + Math.sin(a) * r)); }
-    s += `<g transform="rotate(-8 54 36)"><path d="M${P.join(" L")}Z" fill="${c.g("#ffd21f")}" stroke="#ff7a2e" stroke-width="2.6" stroke-linejoin="round"/><text x="54" y="42" text-anchor="middle" font-family="Fredoka,Arial Rounded MT Bold,Arial Black,Arial" font-weight="900" font-size="15" fill="#d6204f">Ouch!</text></g>`;
-    s += `<path d="M176 30 q11 17 0 26 q-11 -9 0 -26z" fill="${c.g("#9fe3ff")}" stroke="#4cc9ff" stroke-width="2"/>` + `<path d="M158 58 q7 11 0 17 q-7 -6 0 -17z" fill="#bfeeff" stroke="#4cc9ff" stroke-width="1.6"/>`;
-    s += TC.seal(36, 88, 9.5, 0, "patch"); // the school's patch on the shorts
-    s += heart(c, 178, 112, 0.95);
+  /* done: a finished worksheet on a clipboard — every line ticked, the pencil put down, a gold star on it
+     ("Are you finished?" -> "Yes, I'm done.", booklet (4)-5; 2026-12-08) */
+  A["talk-done"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(98, 196, 74, 7);
+    s += `<rect x="26" y="22" width="132" height="170" rx="13" fill="${c.v("#d9a05a", "#96622a")}"/>`;
+    s += `<rect x="37" y="36" width="110" height="146" rx="6" fill="${c.g("#ffffff", 30, 20)}" stroke="#c9d2ea" stroke-width="2"/>`;
+    s += `<rect x="68" y="10" width="48" height="26" rx="9" fill="${c.g("#aab4d0")}" stroke="#6f7aa0" stroke-width="2.2"/><circle cx="92" cy="21" r="5" fill="#fff" stroke="#6f7aa0" stroke-width="1.6"/>`;
+    [62, 92, 122].forEach((y) => { s += st(`M49 ${y} l7 8 l13 -16`, "#12813a", 8) + st(`M49 ${y} l7 8 l13 -16`, "#22c55e", 5) + st(`M80 ${y - 3} H136`, "#b9c4e2", 5.5) + st(`M80 ${y + 8} H118`, "#d5dcf0", 4.5); });
+    s += TC.seal(128, 160, 9, 0, "print"); // the school's mark printed at the foot of the worksheet
+    // the pencil, put down across the corner
+    s += `<g transform="rotate(-32 60 166)"><rect x="24" y="158" width="74" height="16" rx="3" fill="${c.g("#ffb020")}" stroke="#c0661a" stroke-width="2"/><rect x="24" y="163" width="74" height="4" fill="#fff" opacity=".35"/>`
+      + `<path d="M98 158 L120 166 L98 174Z" fill="#ffe2b8" stroke="#c0661a" stroke-width="2" stroke-linejoin="round"/><path d="M112 163 L120 166 L112 169Z" fill="#2b3152"/>`
+      + `<rect x="12" y="158" width="14" height="16" rx="4" fill="${c.g("#ff7aa8")}" stroke="#c0661a" stroke-width="2"/><rect x="24" y="158" width="6" height="16" fill="#c9d2ea" stroke="#8d97b8" stroke-width="1.4"/></g>`;
+    // a big gold star: all done!
+    const P = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 19 : 40; P.push(f1(156 + Math.cos(a) * r) + " " + f1(58 + Math.sin(a) * r)); }
+    s += `<path d="M${P.join(" L")}Z" fill="${c.g("#ffd21f", 38, 26)}" stroke="#e8960c" stroke-width="3" stroke-linejoin="round"/>` + c.hl(146, 40, 10, 4.5, -30, 0.85);
+    s += st("M146 56 q4 -6 8 0 M160 56 q4 -6 8 0", INK, 3) + st("M149 64 Q157 73 165 64", INK, 3);
+    s += sparkle(18, 40, 8) + sparkle(186, 112, 8) + sparkle(176, 176, 6);
     return c.out(s);
   };
 
   // every picture above draws its own 土城 mark where it belongs, so the engine must not add a pin
-  ["talk-great", "talk-sure", "talk-hurt", "talk-morning", "talk-good", "talk-ready", "talk-okay", "talk-welcome", "talk-bye", "talk-basketball", "talk-tv", "talk-chair", "talk-kid", "talk-kid-up", "talk-mic", "talk-mug"]
+  ["talk-great", "talk-sure", "talk-done", "talk-morning", "talk-good", "talk-ready", "talk-okay", "talk-welcome", "talk-bye", "talk-basketball", "talk-tv", "talk-chair", "talk-kid", "talk-kid-up", "talk-mic", "talk-mug"]
     .forEach((n) => { TC.SEAL[n] = "none"; try { TC.art(n); } catch (e) { console.error(n, e); } });
 
 
@@ -670,7 +676,7 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
     el.gbub.classList.remove("on");
     if (api.level === 1) say(""); else say(x.t, x.tzh); // 低年級: no booklet question — the bar asks for a letter, then an action
     showProp(x.img, x.w);
-    const r = await api.ask({ teacher: x.t, tzh: x.tzh, say: x.say, zh: x.zh, keys: x.keys, word: x.w, hideKey: true });
+    const r = await api.ask({ teacher: x.t, tzh: x.tzh, say: x.say, zh: x.zh, keys: x.keys, word: x.w, low: x.low, hideKey: true });
     if (api.aborted) return false;
     if (r.ok) {
       setMeter(seg); TC.hideTalk(); guestSay(x);
@@ -719,9 +725,9 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
         /* How many questions?  With the clock (TC.pace, 每一關 6 分鐘): every question ONCE in a new order, until the clock says stop
            (never fewer than four).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複).
            Without the clock: eight of them (quick mode: 3). */
-        const timed = TC.pace.on, said = new Set();
-        const round = () => { const seen = new Set(); return shuffle(shuffle(G.qa.slice()).sort((p, q) => said.has(p.say) - said.has(q.say)).filter((x) => !seen.has(x.t) && seen.add(x.t))); };
-        let order = round(); if (!timed) order = order.slice(0, TC.rounds(8));
+        const timed = TC.pace.on, seen = new Set();
+        // every host line once (js/content.js gives each row its own question; the filter is only a safety net)
+        let order = shuffle(G.qa.slice()).filter((x) => !seen.has(x.t) && seen.add(x.t)); if (!timed) order = order.slice(0, TC.rounds(8));
         const L = order.length, max = L; let n = 0;
         // curtain up: the audience welcomes the guest of honour
         TC.sfx("whoosh"); applause(1.4, 0.6, 2);
@@ -729,8 +735,7 @@ body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
         for (let i = 0; i < max; i++) {
           if (a.aborted) return;
           if (!TC.pace.more(i, { tail: 9, keep: 1, unit: 18 })) break;
-          if (i === order.length) { const r2 = round(); if (r2.length > 1 && r2[0].t === order[i - 1].t) r2.push(r2.shift()); order = order.concat(r2); }
-          const x = order[i]; said.add(x.say);
+          const x = order[i];
           a.progress(i, timed ? i + 1 : L);
           // the applause meter: full after the eighth answer (with the clock nobody knows the last one beforehand; wow() fills the rest)
           if (!(await turn(x, timed ? Math.min(5, Math.round((5 * (i + 1)) / 8)) : Math.round((5 * (i + 1)) / L)))) return;

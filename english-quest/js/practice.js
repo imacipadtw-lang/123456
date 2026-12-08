@@ -2,7 +2,8 @@
    運動會英語練習本 (practice.html) — listening and speaking practice before the sports day (the teacher, 2026-11-26)
    ---------------------------------------------------------------------
    Every line the six gates use, built from js/content.js (so the practice always matches the day), grouped as on the day:
-   warm-up, gates 1–6 (with the mystery-box sentence and the word-order puzzles), and the Final Gate.
+   Ollie's opening line, gates 1–6 (each with its word-order puzzle and its three gift-box sentences), and the Final Gate.
+   No sentence is in two places (2026-12-08, 題目不能重複) — the chapters only show what js/content.js gives them.
    No game: short cards. The child says the line first, then taps 🔊 to check, as on the day (the teacher's rule).
    Levels as on the day: 低年級 = big/small letter + listen-and-act word, 中年級 = the whole sentence, 高年級 = tap the
    right word for the blank. A one-minute listening check per chapter. Progress is kept in this browser for the parents.
@@ -91,6 +92,10 @@
     cards: [W("#f6c445"), `<g transform="rotate(-10 34 52)">${r(16, 34, 34, 40, 4)}</g>` + r(44, 30, 34, 40, 4) + `<g transform="rotate(10 90 52)">${r(74, 34, 34, 40, 4)}</g>` + l(22, 86, 98, 86)],
     friends: [W("#f59bb7"), kid(38, 32, { a: [[-9, 12], [20, 6]] }) + kid(82, 32, { a: [[-20, 6], [9, 12]] }) + heart(60, 12)],
     trophy: [W("#f6c445"), p("M40 20 H80 V40 q0 20 -20 20 q-20 0 -20 -20 Z") + p("M40 26 q-14 0 -12 12 q2 8 14 8") + p("M80 26 q14 0 12 12 q-2 8 -14 8") + l(60, 60, 60, 74) + r(44, 74, 32, 10, 2) + spark(98, 16) + spark(20, 14, 4)],
+    attention: [W("#7fd6a2"), kid(54, 22, { a: [[-4, 17], [4, 17]], l: [[-3, 17], [3, 17]] }) + l(86, 16, 86, 86) + l(79, 16, 93, 16) + l(79, 86, 93, 86) + spark(26, 30, 4)],
+    walk: [W("#7fb0ea"), kid(48, 26, { a: [[-8, 11], [8, 11]], l: [[-8, 14], [8, 14]] }) + e(80, 82, 5, 3) + e(96, 74, 5, 3) + e(20, 84, 5, 3) + l(8, 92, 112, 92)],
+    paper: [W("#bfe36b"), r(34, 12, 52, 72, 4) + l(44, 28, 76, 28) + l(44, 40, 76, 40) + l(44, 52, 66, 52) + p("M46 68 l7 8 l16 -18") + spark(102, 22, 5) + spark(18, 70, 4)],
+    shh: [W("#7fb0ea"), c(54, 46, 24) + c(45, 41, 1.8, "f") + c(63, 41, 1.8, "f") + c(54, 57, 3) + p("M56 78 V50 q0 -4 -3 -4 q-3 0 -3 4 V60") + p("M90 30 q7 8 0 16") + p("M99 22 q12 16 0 32")],
     nice: [W("#bfe36b"), c(60, 52, 18) + p("M52 50 q2 -3 4 0") + p("M64 50 q2 -3 4 0") + p("M52 58 q8 8 16 0") + heart(96, 20, 0.8) + heart(22, 26, 0.7)]
   };
   const dd = (id, label) => { const d = D[id] || D.smile; return `<svg class="dd" viewBox="0 0 120 100" role="img" aria-label="${esc(label || "")}"><g class="wash">${d[0]}</g><g class="ink" filter="url(#rough)">${d[1]}</g></svg>`; };
@@ -101,64 +106,73 @@
     late: "上課鐘響完了，你才跑到教室門口。", in: "你從外面回來，教室的門關著，你想進去。", restroom: "上課上到一半，你突然想上廁所。",
     water: "跑完步好渴，想去喝水。", lunchbox: "中午要吃飯了，你發現便當沒帶來。", hurt: "下課玩的時候跌倒了，膝蓋好痛。",
     morning: "早上一進教室，歐力跟大家打招呼。", good: "歐力關心你今天過得好不好。", yes: "要開始了，歐力問大家準備好了沒。",
-    okay: "你看起來不太舒服，歐力關心你。", great: "歐力又問你今天好不好，這次用另一個字回答。", sure: "歐力想去上廁所，問你可不可以。",
-    idea: "大家想不出辦法，你突然想到一個好主意！", help: "書掉了一地，同學幫你撿起來。", listening: "你上台說完故事，要謝謝大家。",
-    "3:look": "老師拿出一張圖，請大家看。", "3:clean": "吃完飯，桌子髒髒的。", "3:brush": "吃飽了，要把牙齒刷乾淨。",
+    okay: "你看起來不太舒服，歐力關心你。", great: "歐力問大家今天過得好不好。", sure: "風好大，歐力請你把教室的門關上。", done: "你把學習單寫完了，歐力問你做完了沒。",
+    idea: "大家想不出辦法，你突然想到一個好主意！", help: "同學的書掉了一地，你想幫他撿。", listening: "你上台說完故事，要謝謝大家。",
+    "3:look": "老師拿出一張圖，請大家看。", "3:attention": "站起來以後，要站直、立正。", "3:listen": "老師要說重要的事，請大家仔細聽。", "3:walk": "走廊上不能跑，要慢慢走。",
     welcome: "你幫歐力搬東西，歐力跟你說謝謝。", goodbye: "放學了，歐力跟大家說再見。",
     fun: "下課了，歐力約你去打籃球。", stand: "要上課了，大家站起來。", sit: "敬完禮，大家坐下。", bow: "站好了，向老師敬禮。",
     clap: "同學表演得很棒，大家給他拍拍手。", raise: "你知道答案，要先舉手。", down: "說完了，手放下來。", open: "要讀課文了，把書打開。",
-    close: "讀完了，把書闔起來。", wash: "要吃飯了，先洗手。", wake: "午休結束了，歐力還在睡，把他叫醒！",
+    close: "讀完了，把書闔起來。", wake: "午休結束了，歐力還在睡，把他叫醒！",
     water4: "口渴的時候喝它。", window: "打開它，風就吹進教室。", table: "吃飯、寫字都在它上面。", teeth: "吃完飯要刷它們。",
     lunchbox4: "裝午餐的盒子。", light: "教室暗暗的，打開它就亮了。", door: "進教室前要先敲敲它。", drink: "可以喝的飲料。",
     book: "上課要打開的。", brush: "刷牙要用它。", fan: "好熱喔，打開它就涼快了。", hands: "吃飯前要洗乾淨的。",
     mask: "感冒時戴在嘴巴上。", nurse: "受傷時，健康中心裡幫你擦藥的人。",
-    "5:hands": "跟著節奏，一邊搓手一邊唸。", "5:table": "跟著節奏，一邊擦桌子一邊唸。", "5:teeth": "跟著節奏，一邊刷牙一邊唸。",
-    "5:break": "跟著節奏，伸個懶腰休息一下。", "5:wake": "跟著節奏，張開眼睛伸懶腰。", "5:hurry": "跟著節奏，原地快快跑。",
-    "5:good": "跟著節奏，比兩個讚。", "5:listening": "跟著節奏，雙手合起來鞠個躬。", "5:idea": "跟著節奏，手指往上比：想到了！",
+    "5:go": "跟著節奏，原地快快跑：出發！", "5:rest": "跟著節奏，伸個懶腰休息一下。", "5:work": "跟著節奏，比兩個讚。",
+    "5:today": "跟著節奏，鞠個躬：今天就到這裡。", "5:left": "跟著節奏，比出一根手指：只剩一分鐘！", "5:quiet": "跟著節奏，手指放在嘴巴前：噓——",
+    "5:answers": "跟著節奏，在空中打個勾：檢查答案。", "5:fantastic": "跟著節奏，雙手舉高跳起來！",
     "6:wake": "故事第一頁：早上，鬧鐘響了。", "6:hurry": "故事第二頁：上學快遲到了！", "6:wash": "故事第三頁：要吃午餐了，手髒髒的。",
-    "6:clean": "故事第四頁：吃完飯，桌上有飯粒。", "6:teeth": "故事第五頁：吃飽了，該刷牙了。", "6:rest": "故事第六頁：午休時間到了。",
-    "6:break": "故事第七頁：下課了，休息一下。", "6:hurt": "故事第八頁：體育課跌倒了，歐力問你怎麼了。", "6:goodbye": "故事最後一頁：下課鐘響了。",
-    hi: "每一關一開始，歐力都會先跟大家打招呼。"
+    "6:clean": "故事第四頁：吃完飯，桌上有飯粒。", "6:teeth": "故事第五頁：吃飽了，該刷牙了。", "6:eyes": "故事第六頁：午休時間到了。",
+    "6:break": "故事第七頁：下課了，休息一下。", "6:matter": "故事第八頁：體育課同學跌倒了，你要關心他。", "6:time": "故事最後一頁：下課鐘響了，歐力說下課了，你跟大家說下次見。",
+    hi: "每一關一開始，歐力都會先跟大家打招呼。這一句不是題目：聽到了，揮揮手就好。"
   };
   const PIC = { late: "late", in: "knock", restroom: "restroom", water: "water", lunchbox: "lunchbox", hurt: "hurt", morning: "sun", good: "smile", yes: "yay", okay: "worry",
     welcome: "help", goodbye: "bye", fun: "ball", stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", open: "open", close: "close", wash: "wash",
     rest: "rest", wake: "alarm", window: "window", table: "table", teeth: "teeth", light: "light", door: "door", drink: "drink", book: "book", brush: "brush", fan: "fan",
     hands: "hands", mask: "mask", nurse: "nurse", break: "tea", hurry: "hurry", clean: "clean", idea: "idea", listening: "ear", hi: "wave",
-    help: "help", great: "star", sure: "restroom", look: "look" };
-  const MOVE = { "5:hands": "wash", "5:table": "clean", "5:teeth": "brush", "5:break": "tea", "5:wake": "alarm", "5:hurry": "hurry", "5:good": "thumb", "5:listening": "bow", "5:idea": "idea" };
+    help: "help", great: "star", sure: "door", done: "paper", look: "look", attention: "attention", listen: "ear", walk: "walk", matter: "worry", time: "bye", eyes: "rest" };
+  const MOVE = { "5:go": "hurry", "5:rest": "rest", "5:work": "thumb", "5:today": "bow", "5:left": "alarm", "5:quiet": "shh", "5:answers": "paper", "5:fantastic": "yay" };
   const itIs = (w) => /^(teeth|hands)$/.test(w) ? "They're " + w + "." : "It's " + (/^(water)$/.test(w) ? "" : /^[aeiou]/.test(w) ? "an " : "a ") + w + ".";
 
+  const GAPS = []; // cards without a situation text or a picture (tools/tests/practice.js wants none)
   function chapters() {
-    const G = C.gates, gr = C.greetings[C.greetingOrder[1]], out = [];
-    out.push({ id: "hi", g: 1, tab: "熱身", title: "見面打招呼", desc: "每一關一開始，歐力都會先跟你打招呼，你要回答他。", items: [
-      { id: "hi", kind: "say", noAbc: true, no: gr.no, q: gr.teacher, qzh: gr.tzh, a: gr.say, azh: gr.zh, w: gr.word, sit: SIT.hi, pic: "wave" }] });
+    const G = C.gates, O = C.opener, out = [];
+    // Ollie's opening line of every gate: he says it, nobody has to answer (it was a question until 2026-12-08)
+    out.push({ id: "hi", g: 1, tab: "開場", title: "歐力的開場白", desc: "每一關一開始，歐力都會先跟大家打招呼。這一句不是題目，聽到揮揮手就好。", items: [
+      { id: "hi", kind: "listen", no: O.no, q: O.say, qzh: "", a: "", azh: O.zh, note: "聽到了就揮揮手，不用回答。", w: "hi", sit: SIT.hi, pic: "wave" }] });
+    // the ending of a visit: 🧩 the gate's own puzzle sentence (中／高年級) and 🎁 its three gift-box sentences (one box is opened, up to three)
     const extras = (g, items) => {
-      const H = C.hunt[g];
-      if (H) items.push({ id: "box", kind: "say", no: H.page + "-" + H.line, extra: "🎁 神秘禮物盒", q: "What's in the box?", qzh: "盒子裡是哪一句？說說看！", a: H.text, azh: H.zh, w: H.w, sit: "過關前會打開一個禮物盒，裡面有一句話。", pic: "gift" });
-      (C.sentences[g] || []).forEach((s, i) => items.push({ id: "order" + i, kind: "order", no: s.no, extra: "🧩 句子拼拼看", lv: [2, 3], q: "Say it!", qzh: "把句子排好，再唸出來！", a: s.s, azh: s.zh, w: s.keys[0][0], sit: "把字卡排成一句話。", pic: "cards" }));
+      (C.sentences[g] || []).forEach((s, i) => items.push({ id: "order" + i, kind: "order", no: s.no, extra: "🧩 句子拼拼看", lv: [2, 3], q: "Say it!", qzh: "把句子排好，再唸出來！", a: s.s, azh: s.zh, w: s.w, sit: "把字卡排成一句話。", pic: "cards" }));
+      ((C.boxes || {})[g] || []).forEach((b, i) => items.push({ id: "box" + i, kind: "say", no: b.no, extra: "🎁 神秘禮物盒 " + (i + 1), q: "What's in the box?", qzh: "盒子裡是哪一句？說說看！", a: b.text, azh: b.zh, w: b.w, low: b.low, sit: "過關前會打開禮物盒，裡面是這三句裡的一句。", pic: "gift" }));
       return items;
     };
     const g1 = G[1]; out.push({ id: "g1", g: 1, tab: "第 1 關", title: "第 1 關 " + g1.zh, desc: "看看教室裡發生什麼事，說出這時候該說的話。",
-      items: extras(1, g1.scenes.map((x) => ({ id: x.w, kind: "say", no: x.no, q: g1.teacher, qzh: g1.tzh, a: x.say, azh: x.zh, w: x.w, sit: SIT[x.w], pic: PIC[x.w] }))) });
+      items: extras(1, g1.scenes.map((x) => ({ id: x.w, kind: "say", no: x.no, q: g1.teacher, qzh: g1.tzh, a: x.say, azh: x.zh, w: x.blank || x.w, low: x.low, sit: SIT[x.w], pic: PIC[x.w] }))) }); // w = the 高年級 blank (the same word as in the game)
     const g2 = G[2]; out.push({ id: "g2", g: 2, tab: "第 2 關", title: "第 2 關 " + g2.zh, desc: "歐力是主持人，他問一句，你回答一句。",
-      items: extras(2, g2.qa.concat([g2.finale]).map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t, qzh: x.tzh, a: x.say, azh: x.zh, w: x.w, sit: SIT[x.w], pic: PIC[x.w] }))) });
+      items: extras(2, g2.qa.concat([g2.finale]).map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t, qzh: x.tzh, a: x.say, azh: x.zh, w: x.w, low: x.low, sit: SIT[x.w], pic: PIC[x.w] }))) });
     const g3 = G[3]; out.push({ id: "g3", g: 3, tab: "第 3 關", title: "第 3 關 " + g3.zh, desc: "看圖上的動作，用英文叫歐力做（低年級：聽單字，跟著做動作）。",
       items: extras(3, g3.actions.map((x) => ({ id: x.w, kind: "say", follow: true, no: x.no, q: "Tell Ollie!", qzh: "用英文叫歐力做這個動作！", a: x.say, azh: x.zh, w: x.w, sit: SIT["3:" + x.w] || SIT[x.w], pic: PIC[x.w] }))
-        .concat([{ id: "quiet", kind: "listen", no: g3.quiet.no, q: g3.quiet.say, qzh: "", a: "", azh: g3.quiet.zh, w: g3.quiet.w, sit: "聽歐力說，做出他說的動作。", pic: "rest" },
+        .concat([{ id: "quiet", kind: "listen", no: g3.quiet.no, q: g3.quiet.say, qzh: "", a: "", azh: g3.quiet.zh, note: "閉上眼睛，安靜不動！", w: g3.quiet.w, sit: "聽歐力說，做出他說的動作。", pic: "rest" },
           { id: "wake", kind: "say", follow: true, no: g3.wake.no, q: "Ollie is sleeping! Wake him up!", qzh: "歐力睡著了！用英文把他叫醒！", a: g3.wake.say, azh: g3.wake.zh, w: g3.wake.w, sit: SIT.wake, pic: "alarm" }])) });
-    const g4 = G[4]; out.push({ id: "g4", g: 4, tab: "第 4 關", title: "第 4 關 " + g4.zh, desc: "看東西，說出它是什麼。注意第一個字母的聲音。",
-      items: extras(4, g4.words.map((x) => { const pl = /^(teeth|hands)$/.test(x.w); return { id: x.w, kind: "say", no: x.no, q: pl ? "What are they?" : g4.teacher, qzh: pl ? "這些是什麼？" : g4.tzh, a: itIs(x.w), azh: x.zh + "（" + x.L.toUpperCase() + " 開頭）", w: x.w, sit: SIT[x.w + "4"] || SIT[x.w], pic: PIC[x.w] }; })) });
+    // gate 4 as the game plays it (2026-12-08, 題目不重複): each letter monster eats its two cards, but only the picture marked `ask`
+    // is asked ("What is it?"); the letters with one word are the four bonus pictures. The other card is only named in the note.
+    const g4 = G[4]; out.push({ id: "g4", g: 4, tab: "第 4 關", title: "第 4 關 " + g4.zh, desc: "字母怪獸要吃兩張「同一個字母開頭」的卡片；餵完以後看圖說出它是什麼。注意第一個字母的聲音。",
+      items: extras(4, g4.words.filter((x) => x.ask || g4.words.filter((y) => y.L === x.L).length === 1).map((x) => {
+        const pl = /^(teeth|hands)$/.test(x.w), mate = g4.words.filter((y) => y.L === x.L && y !== x).map((y) => y.w);
+        return { id: x.w, kind: "say", no: x.no, q: pl ? "What are they?" : g4.teacher, qzh: pl ? "這些是什麼？" : g4.tzh, a: itIs(x.w),
+          azh: x.zh + "（" + x.L.toUpperCase() + " 開頭" + (mate.length ? "；" + x.L.toUpperCase() + " 怪獸還會吃 " + mate.join("、") : "；加碼題") + "）", w: x.w, low: x.w, sit: SIT[x.w + "4"] || SIT[x.w], pic: PIC[x.w] }; })) });
     const g5 = G[5]; out.push({ id: "g5", g: 5, tab: "第 5 關", title: "第 5 關 " + g5.zh, desc: "跟著節奏唸，一邊做動作；最後一個字要大聲說出來。",
-      items: extras(5, g5.lines.map((x) => ({ id: x.w, kind: "say", no: x.no, q: "Your turn!", qzh: "換你唸！", a: x.say, azh: x.zh, w: x.w, sit: SIT["5:" + x.w], pic: MOVE["5:" + x.w] }))) });
+      items: extras(5, g5.lines.map((x) => ({ id: x.w, kind: "say", no: x.no, q: "Your turn!", qzh: "換你唸！", a: x.say, azh: x.zh, w: x.w, low: x.low, sit: SIT["5:" + x.w], pic: MOVE["5:" + x.w] }))) });
     const g6 = G[6]; out.push({ id: "g6", g: 6, tab: "第 6 關", title: "第 6 關 " + g6.zh, desc: "校園的一天，故事的每一頁說一句。",
-      items: extras(6, g6.pages.map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t || g6.teacher, qzh: x.tzh || g6.tzh, a: x.say, azh: x.zh, w: x.w, sit: SIT["6:" + x.w], pic: PIC[x.w] }))
+      items: extras(6, g6.pages.map((x) => ({ id: x.w, kind: "say", no: x.no, q: x.t || g6.teacher, qzh: x.tzh || g6.tzh, a: x.say, azh: x.zh, w: x.w, low: x.low, sit: SIT["6:" + x.w], pic: PIC[x.w] }))
         .concat([{ id: "ending", kind: "say", follow: true, no: g6.ending.no, q: "", qzh: "故事說完了，大家一起說：", a: g6.ending.say, azh: g6.ending.zh, w: "nice", sit: "故事說完了，全班一起說最後一句。", pic: "nice" }])) });
     out.push({ id: "final", g: 1, tab: "終點", title: "終點登機門", desc: "六關都過了！到終點說出最後一句，領獎狀。", items: [
       { id: "friends", kind: "say", q: "Who are we? We are…", qzh: "我們是什麼？", a: C.finalLine.say, azh: "我們是好朋友！", w: "friend", sit: "六關都過了！歐力問：我們是什麼？", pic: "friends" }] });
-    out.forEach((ch) => ch.items.forEach((it, i) => { it.key = ch.id + ":" + it.id; it.ch = ch; it.pic = it.pic || "smile"; it.n = i + 1; }));
+    out.forEach((ch) => ch.items.forEach((it, i) => { it.key = ch.id + ":" + it.id; it.ch = ch; if (!it.sit || !it.pic) GAPS.push(it.key + (it.sit ? "" : " — no situation") + (it.pic ? "" : " — no picture")); it.pic = it.pic || "smile"; it.n = i + 1; }));
     return out;
   }
   const CH = chapters();
+  /** 低年級: the easy word of a card and its action — the "low" of js/content.js (as on the day), else worked out from the answer word */
+  const lw = (it) => TC.lowAction(it.low || it.w);
 
   /* ---------------- sound: the games' AI clips only ---------------- */
   let busy = false;
@@ -214,13 +228,13 @@
     return pool[0] || fall[0];
   }
   function card(it) {
-    const ch = it.ch, d = done(), isDone = !!d[it.key], low = TC.lowAction(it.w); let rowOpen = false;
+    const ch = it.ch, d = done(), isDone = !!d[it.key], low = lw(it); let rowOpen = false;
     let body = `<div class="num">${it.extra ? esc(it.extra) : "第 " + it.n + " 題"}</div><p class="sit">${esc(it.sit || "")}</p>`;
     const qRow = (en, zh) => en ? `<div class="q"><span class="who">歐力問</span><span class="big-en">${esc(en)}</span>${sbtn("🔊", en, vQ(ch))}<small>${esc(zh || "")}</small></div>` : (zh ? `<div class="q"><small>${esc(zh)}</small></div>` : "");
     if (it.kind === "listen") {
       body += `<div class="q"><span class="who">歐力說</span>${sbtn("🔊 聽歐力說", it.q, vQ(ch), "say")}</div>
         <div class="row"><button type="button" class="btn" data-reveal="1">聽懂了嗎？看答案</button></div>
-        <div class="a hide"><span class="big-en">${esc(it.q)}</span><small>${esc(it.azh)}——閉上眼睛，安靜不動！</small></div>`;
+        <div class="a hide"><span class="big-en">${esc(it.q)}</span><small>${esc(it.azh)}——${esc(it.note || "")}</small></div>`;
     } else if (level === 1 && it.follow) {
       // 低年級 on the day (g3-tpr.js "Ollie Says", g6-story.js ending): no letter here — Ollie says the line and everybody copies him
       body += `<div class="q"><span class="who">歐力說</span><span class="big-en">${esc(it.a)}</span>${sbtn("🔊", it.a, vQ(ch))}<small>${esc(it.azh)}</small></div>
@@ -257,7 +271,7 @@
 
   /* ---------------- listening check: 5 questions, hear English, tap the picture ---------------- */
   let quiz = null;
-  function quizItems(ch) { return visible(ch).filter((it) => it.kind === "say" && can(level === 1 ? TC.lowAction(it.w).w : it.a)); }
+  function quizItems(ch) { return visible(ch).filter((it) => it.kind === "say" && can(level === 1 ? lw(it).w : it.a)); }
   function newQuiz(ch) { const its = shuffle(quizItems(ch)); quiz = { ch, list: its.slice(0, Math.min(5, its.length)), i: 0, score: 0, answered: false }; }
   function quizHTML() {
     const q = quiz, ch = q.ch;
@@ -266,10 +280,10 @@
       const best = Math.max(q.score, store.get("tcp_best_" + level + "_" + ch.id, 0)); store.set("tcp_best_" + level + "_" + ch.id, best);
       return `<div class="quiz"><div class="score">答對 ${q.score} / ${q.list.length} 題 ${q.score === q.list.length ? "🎉 全對！" : ""}</div><p class="tip">最高紀錄：${best} / ${q.list.length}</p><button type="button" class="btn say" data-quiz="again">再測一次</button></div>`;
     }
-    const it = q.list[q.i], said = (x) => (level === 1 ? TC.lowAction(x.w).w : x.a), others = [];
+    const it = q.list[q.i], said = (x) => (level === 1 ? lw(x).w : x.a), others = [];
     shuffle(quizItems(ch).filter((x) => x !== it)).forEach((x) => { if (others.length < 2 && x.pic !== it.pic && said(x) !== said(it) && !others.some((o) => o.pic === x.pic || said(o) === said(x))) others.push(x); });
     const opts = shuffle([it].concat(others));
-    const text = level === 1 ? TC.lowAction(it.w).w : it.a;
+    const text = level === 1 ? lw(it).w : it.a;
     if (level === 3) return `<div class="quiz"><div class="row"><b>第 ${q.i + 1} / ${q.list.length} 題</b><span class="tip">看圖、聽歐力問，選出你要回答的句子。</span></div>
       <div class="qz3"><div class="pic">${dd(it.pic, it.azh)}</div><div><p class="sit">${esc(it.sit || "")}</p>
       ${it.q ? `<div class="q"><span class="who">歐力問</span><span class="big-en">${esc(it.q)}</span>${sbtn("🔊", it.q, vQ(ch))}</div>` : ""}
@@ -328,9 +342,10 @@
   // for tools/tests/practice.js: every English line this page can play
   window.TC_PRACTICE = {
     chapters: CH,
+    gaps: GAPS, // cards whose situation text or picture is missing from the SIT / PIC tables (a key word changed in js/content.js)
     lines() {
       const s = new Set(["Find the small letter!", "Find the big letter!", "Friend!"]);
-      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc) { const w = TC.lowAction(it.w).w; s.add(w.charAt(0).toUpperCase() + w.slice(1) + "."); } }));
+      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc) { const w = lw(it).w; s.add(w.charAt(0).toUpperCase() + w.slice(1) + "."); } }));
       return [...s];
     },
     missing() { return this.lines().filter((t) => !TC.canSayHuman(t)); }

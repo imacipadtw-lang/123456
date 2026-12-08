@@ -14,22 +14,23 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   await p.goto(base + "/practice.html"); await p.waitForTimeout(800);
   const D = await p.evaluate(() => {
     const C = TC_CONTENT, low = (w) => TC.lowAction(w);
-    // 🎁 Mystery Box = the gate's hunt line + its sentences (puzzles.js); 🧩 Sentence Builder = its sentences (station.js, 中／高年級)
-    const pool = (g) => { const m = new Map(), H = C.hunt[g];
-      const add = (text, zh, w, no, k) => { const key = text.replace(/[.!?]$/, ""); const o = m.get(key) || { text, zh, w, no, box: false, order: false }; o[k] = true; m.set(key, o); };
-      if (H) add(H.text, H.zh, H.w, H.page + "-" + H.line, "box");
-      (C.sentences[g] || []).forEach((s) => { add(s.s, s.zh, s.keys[0][0], s.no, "box"); add(s.s, s.zh, s.keys[0][0], s.no, "order"); });
-      return [...m.values()].map((o) => Object.assign(o, { low: low(o.w).w, lowzh: low(o.w).zh })); };
-    // gate 4: only letters with two or more words get a monster (g4-monster.js eligibleLetters); the other words are wrong-choice cards
-    // in the monster rounds and the three BONUS pictures after them (bonusPictures)
+    // 🧩 Sentence Builder = the gate's OWN puzzle sentence (中／高年級); 🎁 Mystery Box = the gate's OWN three box sentences
+    // (js/content.js, 2026-12-08: none of them is a question of any gate)
+    const pool = (g) => (C.sentences[g] || []).map((x) => ({ text: x.s, zh: x.zh, w: x.w, lowKey: x.w, no: x.no, box: false, order: true }))
+      .concat(((C.boxes || {})[g] || []).map((x) => ({ text: x.text, zh: x.zh, w: x.w, lowKey: x.low || x.w, no: x.no, box: true, order: false })))
+      .map((o) => Object.assign(o, { low: low(o.lowKey).w, lowzh: low(o.lowKey).zh }));
+    // gate 4: only letters with two or more words get a monster (g4-monster.js eligibleLetters); of a monster's two pictures the
+    // one marked `ask` gets the question (the other is only fed); the words whose letter has no monster are wrong-choice cards
+    // in the monster rounds and the BONUS pictures (bonusPictures)
     const n4 = {}; C.gates[4].words.forEach((w) => (n4[w.L] = (n4[w.L] || 0) + 1));
     return {
       chapters: window.TC_PRACTICE.chapters.map((ch) => ({ id: ch.id, title: ch.title, desc: ch.desc,
-        items: ch.items.map((it) => { const lo = low(it.w); return { id: it.id, kind: it.kind, extra: it.extra || "", lv: it.lv || null, noAbc: !!it.noAbc, no: it.no || "", q: it.q, qzh: it.qzh, a: it.a, azh: it.azh, sit: it.sit, low: lo.w, lowzh: lo.zh }; }) })),
+        items: ch.items.map((it) => { const lo = low(it.low || it.w); return { id: it.id, kind: it.kind, extra: it.extra || "", lv: it.lv || null, noAbc: !!it.noAbc, no: it.no || "", q: it.q, qzh: it.qzh, a: it.a, azh: it.azh, sit: it.sit, low: lo.w, lowzh: lo.zh }; }) })),
       pool: { 1: pool(1), 2: pool(2), 3: pool(3), 4: pool(4), 5: pool(5), 6: pool(6) },
-      g4ask: C.gates[4].words.filter((w) => n4[w.L] >= 2).map((w) => w.w),
+      g4ask: C.gates[4].words.filter((w) => n4[w.L] >= 2 && w.ask).map((w) => w.w),
+      g4fed: C.gates[4].words.filter((w) => n4[w.L] >= 2 && !w.ask).map((w) => w.w),
       size: { 1: C.gates[1].scenes.length, 2: C.gates[2].qa.length, 3: C.gates[3].actions.length, 5: C.gates[5].lines.length, 6: C.gates[6].pages.length },
-      q2: new Set(C.gates[2].qa.map((x) => x.t)).size, // gate 2 asks every QUESTION once ("How are you today?" has two answers in the list)
+      q2: new Set(C.gates[2].qa.map((x) => x.t)).size, // gate 2: every row has its own question
       g4bonus: C.gates[4].words.filter((w) => n4[w.L] < 2).map((w) => w.w),
       quiet: C.gates[3].quiet.say, wake: C.gates[3].wake.say
     };
@@ -59,26 +60,25 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   const pair = (L) => para(en(L.toUpperCase() + "  ↔  " + L.toLowerCase(), 28));
   const gOf = (ch) => (/^g\d$/.test(ch.id) ? +ch.id.slice(1) : 0);
 
-  /* what happens at each gate on the day, per level (from the game code). Since 2026-12-08 a gate is ONE group's visit of 6 min 30 s
-     and fits its questions to the clock (TC.pace in js/core.js): the whole list in a new order, a second round for a fast group,
-     fewer questions for a slow one (never fewer than four). N = the numbers without the clock (⚙ 每關時間：不計時). */
-  const N = { 1: Math.min(8, S[1]), 2: Math.min(8, D.q2), 3: Math.min(8, S[3]), 5: Math.min(7, S[5]), b4: Math.min(3, D.g4bonus.length) }; // TC.rounds(…) in the gate files
-  const two2 = D.q2 < S[2] ? `（How are you today? 有兩種回答，當天只會出現其中一種）` : "";
-  const DAY2 = { hi: "每一關開始時都有這一題。",
-    g1: `每一關一組玩 6 分 30 秒，電視看時間出題：這 ${S[1]} 題用隨機順序出，一組孩子輪流回答；時間夠就全部出完，還會換順序再出一輪，時間不夠就少出幾題（至少 4 題）。`,
-    g2: `每一關一組玩 6 分 30 秒，電視看時間出題：第 1–${S[2]} 題每一種問題問一次，共 ${N[2]} 題${two2}，順序隨機；時間夠會再問一輪，時間不夠就少問幾題。最後一定是第 ${S[2] + 1} 題。`,
-    g3: `每一關一組玩 6 分 30 秒，電視看時間出題：第 1–${S[3]} 題用隨機順序出（時間夠就全部出完、再出一輪；時間不夠就少幾題，至少 4 題）：孩子用英文下指令，歐力照著做。最後是午休：歐力說完第 ${S[3] + 1} 題就睡著了，孩子說第 ${S[3] + 2} 題把他叫醒。`,
-    g4: `每一關一組玩 6 分 30 秒，電視看時間出題：怪獸題和加碼題穿插出現（先 3 隻怪獸，再 2 題加碼題，之後輪流），時間夠的話全部都會出現。怪獸題：怪獸說「我只吃 /W/ 開頭的東西」，孩子從圖卡中點出 2 個這個字母開頭的東西餵牠，再回答最後吃下去的那一個是什麼（下表第 1–${D.g4ask.length} 題）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 題）：圖片直接出現，孩子回答它是什麼。`,
-    g5: `每一關一組玩 6 分 30 秒，電視看時間出題：這 ${S[5]} 句用隨機順序出，時間夠就全部唸完（還會再來一輪），時間不夠就少幾句（至少 4 句）。中年級：孩子先唸，然後大家跟歐力一起唸、跟著節奏跳。`,
-    g6: `每一關一組玩 6 分 30 秒，電視看時間出題：故事 ${S[6]} 頁依序出現，每頁說一句（時間不夠時中間幾頁會跳過，第一頁和最後一頁一定有）；最後歐力說 Have a nice day!，大家可以一起說。`,
+  /* what happens at each gate on the day, per level (from the game code). A gate is ONE group's visit of six minutes (the teacher,
+     2026-12-08) and fits its questions to the clock (TC.pace in js/core.js): the whole list ONCE in a new order — no second
+     round, nothing is asked twice — and fewer questions for a slow group (never fewer than four). */
+  const CLOCK = "一組一關 6 分鐘，電視看時間出題：";
+  const DAY2 = { hi: "每一關一開始，歐力都會說這一句。這不是題目：孩子揮揮手就可以。",
+    g1: `${CLOCK}這 ${S[1]} 題各出一次，順序每次不同，一組孩子輪流回答；時間不夠就少出幾題（至少 4 題）。`,
+    g2: `${CLOCK}第 1–${S[2]} 題各問一次，順序每次不同；時間不夠就少問幾題。最後一定是第 ${S[2] + 1} 題。`,
+    g3: `${CLOCK}第 1–${S[3]} 題各出一次，順序每次不同（時間不夠就少幾題，至少 4 題）：孩子用英文下指令，歐力照著做。最後是午休：歐力說完第 ${S[3] + 1} 題就睡著了，孩子說第 ${S[3] + 2} 題把他叫醒。`,
+    g4: `${CLOCK}怪獸題和加碼題穿插出現（先 3 隻怪獸，再 2 題加碼題，之後輪流），各出現一次。怪獸題：怪獸說「我只吃 /W/ 開頭的東西」，孩子從圖卡中點出 2 個這個字母開頭的東西餵牠，再回答其中一個是什麼（下表第 1–${D.g4ask.length} 題；每隻怪獸固定問這一個，另一個 ${D.g4fed.join("、")} 只餵不問）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 題）：圖片直接出現，孩子回答它是什麼。`,
+    g5: `${CLOCK}這 ${S[5]} 句各一次，順序每次不同，時間不夠就少幾句（至少 4 句）。中年級：孩子先唸，然後大家跟歐力一起唸、跟著節奏跳；最後全場把唸過的句子再一起唸一遍。`,
+    g6: `${CLOCK}故事 ${S[6]} 頁依序出現，每頁說一句（時間不夠時中間幾頁會跳過，第一頁和最後一頁一定有）；最後歐力說 Have a nice day!，大家可以一起說。`,
     final: "六關都過了，到終點登機門。" };
-  const DAY1 = { hi: "每一關開始時都有這一題（不用配對字母）。",
-    g1: `每一關一組玩 6 分 30 秒，電視看時間出題：這 ${S[1]} 題用隨機順序出，一組孩子輪流；時間夠就全部出完，還會換順序再出一輪，時間不夠就少出幾題（至少 4 題）。`,
-    g2: `每一關一組玩 6 分 30 秒，電視看時間出題：第 1–${S[2]} 題每一種問題問一次，共 ${N[2]} 題${two2}，順序隨機；時間夠會再問一輪，時間不夠就少問幾題。最後一定是第 ${S[2] + 1} 題。`,
-    g3: `低年級這一關是「歐力說」：不用配對字母。歐力說一句（例如 Stand up!）並做動作，大家跟著做。每一關一組玩 6 分 30 秒，電視看時間出題：第 1–${S[3]} 題用隨機順序出（時間夠就全部出完，還會多出幾題；時間不夠就少幾題），最後是午休：閉上眼睛不動，歐力會自己大喊 Wake up, everyone! 起床。`,
-    g4: `每一關一組玩 6 分 30 秒，電視看時間出題：怪獸題和加碼題穿插出現（先 3 隻怪獸，再 2 題加碼題，之後輪流），時間夠的話全部都會出現。怪獸題：怪獸只吃某個字母開頭的東西，孩子點圖卡餵牠，每吃一個，歐力就說出它的英文；最後一個再做字母配對和動作（下表第 1–${D.g4ask.length} 個）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 個）：圖片直接出現，做字母配對和動作。`,
-    g5: `每一關一組玩 6 分 30 秒，電視看時間出題：這 ${S[5]} 句用隨機順序出，時間夠就全部出現（還會再來一輪），時間不夠就少幾句（至少 4 句）。歐力先跟著節奏唸、大家跳舞，然後才輪到孩子：字母配對＋動作。`,
-    g6: `每一關一組玩 6 分 30 秒，電視看時間出題：故事 ${S[6]} 頁依序出現（時間不夠時中間幾頁會跳過，第一頁和最後一頁一定有）；最後歐力說 Have a nice day!，大家可以一起說、揮揮手。`,
+  const DAY1 = { hi: "每一關一開始，歐力都會說這一句。這不是題目（不用配對字母）：孩子揮揮手就可以。",
+    g1: `${CLOCK}這 ${S[1]} 題各出一次，順序每次不同，一組孩子輪流；時間不夠就少出幾題（至少 4 題）。`,
+    g2: `${CLOCK}第 1–${S[2]} 題各問一次，順序每次不同；時間不夠就少問幾題。最後一定是第 ${S[2] + 1} 題。`,
+    g3: `低年級這一關是「歐力說」：不用配對字母。歐力說一句（例如 Stand up!）並做動作，大家跟著做。${CLOCK}第 1–${S[3]} 題各出一次，順序每次不同（時間不夠就少幾題），最後是午休：閉上眼睛不動，歐力會自己大喊 Wake up, everyone! 起床。`,
+    g4: `${CLOCK}怪獸題和加碼題穿插出現（先 3 隻怪獸，再 2 題加碼題，之後輪流），各出現一次。怪獸題：怪獸只吃某個字母開頭的東西，孩子點圖卡餵牠，每吃一個，歐力就說出它的英文；吃完再用其中一個字做字母配對和動作（下表第 1–${D.g4ask.length} 個，每隻怪獸固定是這一個）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 個）：圖片直接出現，做字母配對和動作。`,
+    g5: `${CLOCK}這 ${S[5]} 句各一次，順序每次不同，時間不夠就少幾句（至少 4 句）。歐力先跟著節奏唸、大家跳舞，然後才輪到孩子：字母配對＋動作。`,
+    g6: `${CLOCK}故事 ${S[6]} 頁依序出現（時間不夠時中間幾頁會跳過，第一頁和最後一頁一定有）；最後歐力說 Have a nice day!，大家可以一起說、揮揮手。`,
     final: "六關都過了，到終點登機門。" };
 
   /* ---------- the opening page ---------- */
@@ -90,12 +90,13 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   body.push(para(t("運動會當天，孩子要在家長面前自己把英文唸出來。這份題庫收錄六關會出現的每一句，請在課堂上先讓孩子練熟。"), { after: 120 }));
   body.push(H2("當天怎麼進行"));
   const bullet = (runs) => body.push(para(runs, { bullet: true }));
-  bullet([t("每一關一開始，歐力（大螢幕上的機器貓頭鷹）會說 "), en("Hi, everyone!", 22), t("，孩子回答 "), en("Hi, Ollie!", 22), t("。")]);
+  bullet([t("每一關一開始，歐力（大螢幕上的機器貓頭鷹）會說 "), en("Hi, everyone!", 22), t(" 跟大家打招呼。這一句不是題目，孩子揮揮手就可以。")]);
   bullet([t("孩子先說", { bold: true }), t("：歐力只問問題，不會先唸答案；關主老師需要時才按「🔊 聽示範」。課堂練習時也請讓孩子先說，說不出來再給示範。")]);
   bullet([t("中年級：", { bold: true }), t("畫面上整句都看得到，孩子看著唸出來，不用填空。")]);
   bullet([t("低年級：", { bold: true }), t("不用說句子。歐力說 "), en("Find the small letter!", 22), t("（或 "), en("Find the big letter!", 22), t("），孩子從三個字母中點出對的那一個；接著歐力說一個單字並做動作，孩子跟著說、跟著做。第 3 關例外，見第二部分。")]);
-  bullet([t("每一關玩完、拿點數之前，還有 "), t("🎁 神秘禮物盒", { bold: true }), t("（三個盒子選一個打開，中年級唸出裡面的句子，低年級是一個單字；時間夠會開到 2–3 個）；中年級時間夠的話另外還有 "), t("🧩 句子拼拼看", { bold: true }), t("（把字卡排成一句再唸）。")]);
-  bullet([t("一組一關 6 分 30 秒", { bold: true }), t("（六關約 40 分鐘）：一組孩子一起進教室、輪流回答。電視會看時間出題——題目從題庫用隨機順序出，時間夠就整份都會出現（還會再出一輪），時間不夠就少出幾題，所以整份都要練。")]);
+  bullet([t("每一關玩完、拿點數之前，還有 "), t("🎁 神秘禮物盒", { bold: true }), t("（三個盒子選一個打開，中年級唸出裡面的句子，低年級是一個單字；時間夠會開到 2–3 個，每一盒都不一樣）；中年級時間夠的話另外還有 "), t("🧩 句子拼拼看", { bold: true }), t("（把字卡排成一句再唸）。")]);
+  bullet([t("一組一關 6 分鐘", { bold: true }), t("（六關 36 分鐘，加上換教室約 40 分鐘）：一組孩子一起進教室、輪流回答。電視會看時間出題——每一題只出一次，順序每次不同；時間不夠就少出幾題，所以整份都要練。")]);
+  bullet([t("題目不重複", { bold: true }), t("：每一句只在一個地方出現（某一關的題目、句子拼拼看或禮物盒），同一句不會在兩關都考；低年級的單字也都不一樣，同一關裡不會出現兩次同一個字母。")]);
   bullet([t("題目全部來自《校園生活英語》護照，表格最右欄是護照的「單元-句號」，例如 (4)-7。終點的 We are friends! 不在護照裡。")]);
   body.push(H2("線上練習本（可以聽聲音跟讀）"));
   body.push(para([new ExternalHyperlink({ link: LINK, children: [new TextRun({ text: LINK, style: "Hyperlink", font: EN, size: 20 })] })], { after: 40 }));
@@ -115,6 +116,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     let main = ch.items.filter((it) => !it.extra && it.kind !== "order");
     if (g === 4) main = main.slice().sort((a, b2) => (D.g4ask.includes(b2.id) ? 1 : 0) - (D.g4ask.includes(a.id) ? 1 : 0)); // the askable ones first
     const rows = main.map((it, i) => {
+      if (it.id === "hi") return [num(i + 1), t(it.sit || "每一關一開始"), two(it.q, "歐力說", 21), [para(t("（不用回答）", { bold: true }), { after: 10 }), para(zhSmall("這不是題目，揮揮手就可以"), { after: 10 })], ref(it.no)];
       if (it.kind === "listen") return [num(i + 1), t("午休時間到了。"), two(it.q, "歐力說", 20), [para(t("（不用說話）", { bold: true }), { after: 10 }), para(zhSmall("歐力說完就睡著了，下一題把他叫醒"), { after: 10 })], ref(it.no)];
       if (it.id === "ending") return [num(i + 1), t(it.sit), para(t("歐力說，大家一起說：")), two(it.a, it.azh, 25), ref(it.no)];
       const off = g === 4 && !D.g4ask.includes(it.id);
@@ -122,7 +124,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     });
     body.push(table(cols, ["題", "情境", "歐力問", "孩子說", "護照"], rows));
     if (g) {
-      body.push(para(t("過關前的加分活動（看時間決定有沒有）：🧩 句子拼拼看抽一句；🎁 神秘禮物盒每次出現其中三句，孩子選一個盒子打開。", { size: 20, color: "555555" }), { before: 120, keepNext: true }));
+      body.push(para(t("過關前的活動（看時間決定有沒有）：🧩 句子拼拼看是有 🧩 的那一句；🎁 神秘禮物盒是有 🎁 的三句，孩子選一個盒子打開（時間夠會開到三個）。這四句不是任何一關的題目。", { size: 20, color: "555555" }), { before: 120, keepNext: true }));
       body.push(table([620, 5182, 2000, 1000, 800], ["", "孩子說", "意思", "會出現在", "護照"],
         D.pool[g].map((o, i) => [num(i + 1), para(en(o.text, 25)), t(o.zh), t([o.box ? "🎁" : "", o.order ? "🧩" : ""].join(" ").trim()), ref(o.no)])));
     }
@@ -140,7 +142,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     body.push(H2(ch.title)); body.push(day(DAY1[ch.id] || ""));
     const rows = items.map((it, i) => {
       const L = it.low.charAt(0), n = i + 1;
-      if (it.noAbc) return [num(n), t(it.sit), para(t("（不用配對）")), two(it.a, "孩子回答歐力", 24), t("揮揮手，跟歐力打招呼！")];
+      if (it.id === "hi") return [num(n), t(it.sit || "每一關一開始"), para(t("（不用配對）")), two(it.q, "歐力說的話", 22), t("揮揮手，跟歐力打招呼！（不是題目）")];
       if (g === 3 && it.kind === "listen") return [num(n), t("午休時間到了。"), para(t("（不用配對）")), two(D.quiet, "歐力說的話", 19), t("閉上眼睛，安靜不動，等歐力大喊起床。")];
       if (g === 3 && it.id === "wake") return [num(n), t("午休結束。"), para(t("（不用配對）")), two(D.wake, "歐力自己大喊", 22), t("張開眼睛，伸個大懶腰！")];
       if (g === 3) return [num(n), t(it.sit || ""), para(t("（不用配對）")), two(it.a, "歐力說的話", 22), t("跟著歐力做：" + it.lowzh)];
@@ -149,12 +151,12 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     });
     body.push(table(lcols, ["題", "情境", "大小寫配對", g === 3 ? "歐力說" : "歐力說的單字", "一起做的動作"], rows));
     if (g) {
-      const seen = new Set(), box = D.pool[g].filter((o) => !seen.has(o.low) && seen.add(o.low));
-      body.push(para(t("🎁 神秘禮物盒：過關前選一個盒子打開，裡面是下面其中一個字（先配對字母，再跟歐力說、做動作）。", { size: 20, color: "555555" }), { before: 120, keepNext: true }));
+      const seen = new Set(), box = D.pool[g].filter((o) => o.box && !seen.has(o.low) && seen.add(o.low)); // (低年級 has no word puzzle)
+      body.push(para(t("🎁 神秘禮物盒：過關前選一個盒子打開，裡面是下面其中一個字（先配對字母，再跟歐力說、做動作）；時間夠會開到三個，每一盒的字都不一樣。", { size: 20, color: "555555" }), { before: 120, keepNext: true }));
       body.push(table([620, 2700, 1700, 1900, 2682], ["", "", "大小寫配對", "盒子裡的字", "一起做的動作"], box.map((o, i) => [num(i + 1), t("🎁 神秘禮物盒"), pair(o.low.charAt(0)), two(o.low, "", 26), t(o.lowzh)])));
     }
   });
-  body.push(para(t("依 115 年 12 月 7 日的闖關內容整理；題目若有更動，會再更新這份題庫。", { size: 18, color: "777777" }), { before: 240 }));
+  body.push(para(t("依 115 年 12 月 8 日的闖關內容整理（每關 6 分鐘、題目不重複）；題目若有更動，會再更新這份題庫。", { size: 18, color: "777777" }), { before: 240 }));
 
   const doc = new Document({
     creator: "土城國小英語闖關", title: "運動會英語闖關 題庫（低年級・中年級）",

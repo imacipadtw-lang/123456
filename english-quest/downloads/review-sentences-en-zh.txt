@@ -1,5 +1,4 @@
 Hi, everyone!	大家好！
-Hi, Ollie!	嗨，歐力！
 Welcome!	歡迎！
 What do you say?	這時候要說什麼？
 Sorry, I am late.	對不起，我遲到了。
@@ -8,6 +7,13 @@ May I go to the restroom?	我可以去上廁所嗎？
 May I get a drink of water?	我可以去喝水嗎？
 I forgot my lunchbox.	我忘了帶便當。
 I'm hurt.	我受傷了。
+I have an idea.	我有一個想法。
+May I help you?	我可以幫你嗎？
+Thank you for listening.	謝謝聆聽。
+Is it my turn?	輪到我了嗎？
+I don't understand.	我聽不懂。
+Could you say that again?	可以請你再說一次嗎？
+No, not yet.	還沒有。
 Good morning, everyone.	大家早安。
 Good morning!	早安！
 How are you today?	你今天好嗎？
@@ -20,49 +26,83 @@ Thank you for your help.	謝謝你的幫忙。
 You're welcome.	不客氣。
 Goodbye, everyone.	大家再見。
 Goodbye!	再見！
+How are you guys doing?	大家今天過得好嗎？
+Great!	很棒！
+Can you close the door, please?	可以請你把門關上嗎？
+Sure.	當然可以。
+Are you finished?	你做完了嗎？
+Yes, I'm done.	是的，我做完了。
 Wanna play basketball?	要不要打籃球？
 Yeah, that sounds fun!	好啊，聽起來很好玩！
-Class is over.	下課了。
+Come in, please.	請進。
+Yes, please.	好的，麻煩你。
+No problem.	沒問題。
+Hey, what's up?	嘿，最近怎麼樣？
 Tell Ollie!	跟歐力說！
 Stand up!	起立！
-Sit down!	坐下！
+Attention!	立正！
 Bow!	敬禮！
+Sit down!	坐下！
 Clap your hands!	拍拍手！
 Raise your hand!	舉手！
 Put your hands down!	把手放下！
 Open your books!	把書本打開！
 Close your books!	把書本闔上！
-Wash your hands!	洗手！
-It's quiet time. Close your eyes and rest.	安靜時間到了，閉上眼睛休息。
-Ollie is sleeping! Wake him up!	歐力睡著了！把他叫醒！
+Look at the picture!	看這張圖！
+Please listen carefully.	請仔細聽。
+Please walk.	請用走的。
+It's quiet time.	現在是午休的安靜時間。
+Ollie is sleeping!	歐力睡著了！
+Wake him up!	把他叫醒！
 Wake up, everyone!	大家起床囉！
-Wash your hands before lunch.	午餐前先洗手。
-Brush your teeth!	刷牙！
-Clean up your table!	把桌子收拾乾淨！
+Everyone, please have a seat.	大家請坐。
+Please come to the front.	請到前面來。
+Please go back to your seat.	請回到座位。
+Please repeat after me.	請跟我念一遍。
 What is it?	這是什麼？
-What are they?	這些是什麼？
-It's water.	這是水。
 It's a window.	這是窗戶。
 It's a table.	這是桌子。
-They're teeth.	這些是牙齒。
-It's a lunchbox.	這是便當盒。
 It's a light.	這是電燈。
 It's a door.	這是門。
-It's a drink.	這是飲料。
 It's a book.	這是書。
-It's a brush.	這是刷子。
-Hurry up!	快一點！
-Look at the picture.	看這張圖。
-I have an idea.	我有一個想法。
+It's a fan.	這是電扇。
+It's a mask.	這是口罩。
+It's a nurse.	這是護理師。
+What are they?	這些是什麼？
+They're hands.	這些是手。
+Take out your textbooks.	把課本拿出來。
+Hand in your homework.	交作業。
+Please turn to the next page.	請翻到下一頁。
+Don't forget to write your name.	別忘了寫名字。
 Your turn!	換你了！
-Take a break!	休息一下！
-Time to wake up!	該起床了！
-Thank you for listening.	謝謝聆聽。
+Let's go!	出發囉！
+Let's take a rest!	我們休息一下！
+Great work!	做得真好！
+That's all for today!	今天就到這裡！
+One minute left!	剩下一分鐘！
+Please be quiet!	請安靜！
+Check your answers!	檢查答案！
+Fantastic!	太精彩了！
+Please speak English.	請說英語。
+Let's read together.	我們一起念。
+I have a question.	我有問題。
+I don't know the answer.	我不知道答案。
 What do we do?	我們要做什麼？
+Time to wake up!	該起床了！
+Hurry up!	快一點！
+Wash your hands before lunch.	午餐前先洗手。
+Clean up your table.	把桌子收拾乾淨。
+Brush your teeth.	去刷牙。
 Close your eyes and rest.	閉上眼睛休息。
+Take a break.	休息一下。
 What's the matter?	怎麼了？
-Have a nice day!	祝你有美好的一天！
+Class is over.	下課了。
 See you next time.	下次見。
+Have a nice day!	祝你有美好的一天！
+Remember to do your homework.	記得寫回家作業。
+Are you feeling alright?	你身體還舒服嗎？
+You look a little sick.	你看起來有點不舒服。
+Don't forget your mask.	別忘了戴口罩。
 What's in the box?	盒子裡是什麼？
 Open a box!	打開一個盒子！
 Say it!	說說看！

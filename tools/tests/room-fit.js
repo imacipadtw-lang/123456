@@ -38,7 +38,7 @@ const fit = () => {
       p.on("request", (r) => { const u = r.url().split("?")[0]; if (!/^data:|^blob:/.test(u) && !u.endsWith(encodeURI(f)) && !u.endsWith(f)) other.push(u.slice(-60)); });
       await p.addInitScript(() => { window.__tts = []; const v = [{ name: "Fake US English", lang: "en-US", localService: true }];
         window.speechSynthesis = { getVoices: () => v, speak: (u) => { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 50); }, cancel() {}, onvoiceschanged: null }; window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
-      await p.goto("file://" + path.join(dir, f) + `?t=${process.env.T || 0}`); await p.waitForTimeout(1200); // t=0: no clock, the fixed number of questions (T=390 node … plays with the clock)
+      await p.goto("file://" + path.join(dir, f) + `?t=${process.env.T || 0}`); await p.waitForTimeout(1200); // t=0: no clock, the fixed number of questions (T=360 node … plays with the clock)
       const add = async (where) => { for (const x of await p.evaluate(fit)) bad.add(where + ": " + x); };
       await add("first screen");
       let done = !gate, lv = "-";

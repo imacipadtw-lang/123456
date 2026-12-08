@@ -14,9 +14,10 @@
 
   const BPM = 100, BREAK_BARS = 2; // the dance break is 4 beats (one bar) per bar, BREAK_BARS bars long
   const MOVES = {
-    wash: { c: "#4cc9ff", zh: "洗洗手" }, clean: { c: "#ffc83d", zh: "清桌子" }, brush: { c: "#2ee6b6", zh: "刷刷牙" },
-    rest: { c: "#9b6bff", zh: "休息一下" }, wake: { c: "#ff9a2e", zh: "起床囉" }, run: { c: "#ff5fa2", zh: "快一點" },
-    thumb: { c: "#8bdc3f", zh: "做得好" }, bow: { c: "#ff7a45", zh: "謝謝聆聽" }, idea: { c: "#5b8cff", zh: "好主意" } // three more lines (2026-12-07)
+    // 2026-12-08 (題目不能重複): the chant has its own eight lines — wash / clean / brush / wake / idea went (they are the lines
+    // of gate 6's story and of gate 1); clock, quiet, check and cheer came
+    run: { c: "#ff5fa2", zh: "出發囉" }, rest: { c: "#9b6bff", zh: "休息一下" }, thumb: { c: "#8bdc3f", zh: "做得真好" }, bow: { c: "#ff7a45", zh: "今天到這裡" },
+    clock: { c: "#ff9a2e", zh: "剩一分鐘" }, quiet: { c: "#4cc9ff", zh: "請安靜" }, check: { c: "#2ee6b6", zh: "檢查答案" }, cheer: { c: "#ffc83d", zh: "太精彩了" }
   };
   const PADS = [["#ff5fa2", "BOOM", "drum"], ["#4cc9ff", "CLAP", "clap"], ["#ffc83d", "TSS", "bell"], ["#2ee6b6", "YEAH", "zap"]];
   const PAL = [["#ff5fa2", "#4a2a14"], ["#4cc9ff", "#1b1d33"], ["#ffc83d", "#7a3a14"], ["#2ee6b6", "#2a2a5a"], ["#9b6bff", "#5a3518"], ["#ff9a2e", "#1b1d33"]];
@@ -49,25 +50,6 @@
     let back = "", mid = "", front = "", arms = "", face = eyes + blush + smile, hat = `<path d="M69 98 Q64 42 120 42 Q176 42 171 98 Q160 70 138 68 Q124 78 104 68 Q82 72 69 98Z" fill="${c.g(hairC)}"/>${c.hl(98, 54, 22, 8, -10, 0.45)}<path d="M104 46 Q118 22 140 44Z" fill="${c.g(hairC)}"/>`;
     let legs = leg(104, "lgL") + leg(136, "lgR"), hdRot = "", allRot = "";
     switch (move) {
-      case "wash": {
-        back = `<g>${stroke("M204 112 L204 170 Q204 188 186 188 L130 188", "#9fb0d8", 12)}${stroke("M204 112 L204 170 Q204 188 186 188 L130 188", "#eef2ff", 4, 'transform="translate(-2 -2)" opacity=".85"')}<circle cx="204" cy="106" r="10" fill="${c.g("#ff5fa2")}"/></g><path class="wat" d="M129 192 L129 214" stroke="#7fd8ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="6 8"/>`;
-        mid = `<rect x="38" y="228" width="164" height="90" rx="12" fill="${c.v("#9fd8ff", "#4f9fd6")}"/><rect x="38" y="228" width="164" height="14" fill="#fff" opacity=".25"/><ellipse cx="120" cy="229" rx="88" ry="16" fill="${c.g("#ffffff")}"/><ellipse cx="120" cy="231" rx="66" ry="9.5" fill="#6fcfff"/><ellipse cx="104" cy="229" rx="22" ry="3" fill="#fff" opacity=".7"/>`;
-        arms = `<g class="amL" style="transform-origin:86px 166px">${sleeve("M86 166 L70 198 L108 207")}${hand(110, 207)}</g><g class="amR" style="transform-origin:154px 166px">${sleeve("M154 166 L170 198 L132 207")}${hand(130, 207)}</g>`; // elbows out: the crest on the chest stays visible
-        front = `<g><circle cx="120" cy="206" r="13" fill="#fff"/><circle cx="108" cy="210" r="9" fill="#fff"/><circle cx="133" cy="209" r="10" fill="#fff"/><circle cx="116" cy="199" r="8" fill="#eaf6ff"/></g>` +
-          [[96, 190, 7], [176, 190, 6], [104, 172, 6], [74, 200, 5], [168, 204, 6], [88, 176, 5]].map((b, i) => `<circle class="bub" style="--dl:${-i * 0.45}s" cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="#dff6ff" stroke="#7fd8ff" stroke-width="2"/>`).join("");
-        break; }
-      case "clean": {
-        mid = `<path d="M14 234 L46 202 L194 202 L226 234Z" fill="${c.g("#f2b866")}"/><path d="M22 232 L50 207 L190 207 L218 232Z" fill="#ffd9a0" opacity=".55"/><rect x="14" y="234" width="212" height="18" rx="4" fill="${c.v("#c9863a", "#8f5a22")}"/><rect x="22" y="252" width="12" height="52" fill="#8f5a22"/><rect x="206" y="252" width="12" height="52" fill="#8f5a22"/>` +
-          spark(92, 216, 9, "#fff", "tw", 0) + spark(150, 214, 7, "#fff", "tw", 0.3) + spark(120, 222, 6, "#fff7b0", "tw", 0.6) +
-          `<circle cx="68" cy="218" r="3" fill="#8f5a22"/><circle cx="168" cy="220" r="3" fill="#8f5a22"/><circle cx="178" cy="213" r="2.5" fill="#8f5a22"/>`;
-        arms = arm("amL", 86, -24, 50, `<g transform="rotate(6 86 216)"><rect x="64" y="208" width="34" height="20" rx="8" fill="${c.g("#ffe45e")}"/><path d="M66 222 q5.5 6 11 0 q5.5 6 11 0 q5.5 6 11 0" stroke="#e0a21a" stroke-width="2.5" fill="none"/></g>`) + arm("amR", 154, -8, 50); // wipes with the right hand, the left chest (crest) stays free
-        break; }
-      case "brush": {
-        arms = `<g class="amR" style="transform-origin:154px 166px" transform="rotate(-30)">${sleeve("M154 166 L174 196 L144 214")}${hand(144, 214)}</g>` +
-          `<g>${sleeve("M86 166 L64 198")}</g><g class="fa" style="transform-origin:64px 198px">${sleeve("M64 198 L90 154")}${hand(90, 152)}${stroke("M94 146 L102 134", "#4cc9ff", 10)}${stroke("M94 146 L102 134", "#bff0ff", 3, 'transform="translate(-2 -1)"')}<rect x="96" y="121" width="36" height="12" rx="5" fill="${c.g("#ffffff")}"/><rect x="98" y="127" width="32" height="7" rx="3" fill="#2ee6b6"/></g>`;
-        face = eyes + blush + `<ellipse cx="120" cy="131" rx="21" ry="12" fill="#7a1a2c"/><path d="M101 126 Q120 120 139 126 L139 130 Q120 125 101 130Z" fill="#fff"/><ellipse cx="120" cy="138" rx="10" ry="5" fill="#ff7a9a"/>`;
-        front = [[98, 142, 7], [108, 148, 6], [142, 144, 8], [150, 136, 5], [92, 134, 5]].map((b, i) => `<circle class="bub" style="--dl:${-i * 0.35}s" cx="${b[0]}" cy="${b[1]}" r="${b[2]}" fill="#fff" stroke="#bff0ff" stroke-width="1.5"/>`).join("");
-        break; }
       case "rest": {
         back = `<path d="M26 38 Q4 58 26 84 Q10 58 38 40Z" fill="${c.g("#fff2a8")}"/>` + spark(34, 104, 8, "#fff7b0", "tw", 0) + spark(204, 40, 9, "#fff7b0", "tw", 0.4) + spark(214, 96, 6, "#cfe3ff", "tw", 0.8);
         arms = sleeve("M86 166 L54 138 L78 112") + sleeve("M154 166 L186 138 L162 112"); // leaning back, hands behind the head
@@ -75,15 +57,6 @@
         hat = `<path d="M66 94 Q62 40 120 38 Q178 40 174 94 Q120 78 66 94Z" fill="${c.g("#6f7fd8")}"/><path d="M150 48 Q202 50 194 106 Q178 80 150 66Z" fill="${c.g("#6f7fd8")}"/><path d="M64 94 Q120 78 176 94 L176 104 Q120 90 64 104Z" fill="#fff"/>${c.sphere(194, 108, 11, "#ffffff", 0.5)}${spark(96, 62, 5, "#ffe58a")}${spark(130, 56, 4, "#ffe58a")}${spark(150, 80, 4, "#ffe58a")}`;
         hdRot = ' transform="rotate(9)"';
         front = `<text class="zz" x="176" y="66" font-size="30" font-weight="900" font-family="Arial Rounded MT Bold,Arial,sans-serif" fill="#cfe3ff" stroke="#6f7fd8" stroke-width="1.5" style="--dl:0s">Z</text><text class="zz" x="196" y="44" font-size="22" font-weight="900" font-family="Arial Rounded MT Bold,Arial,sans-serif" fill="#cfe3ff" stroke="#6f7fd8" stroke-width="1.5" style="--dl:-1.2s">z</text><text class="zz" x="210" y="28" font-size="16" font-weight="900" font-family="Arial Rounded MT Bold,Arial,sans-serif" fill="#cfe3ff" stroke="#6f7fd8" stroke-width="1.5" style="--dl:-2.4s">z</text>`;
-        break; }
-      case "wake": {
-        const rays = Array.from({ length: 12 }, (_, i) => `<path d="M120 118 L${(120 + 112 * Math.cos((i * Math.PI) / 6 - 0.13)).toFixed(1)} ${(118 + 112 * Math.sin((i * Math.PI) / 6 - 0.13)).toFixed(1)} L${(120 + 112 * Math.cos((i * Math.PI) / 6 + 0.13)).toFixed(1)} ${(118 + 112 * Math.sin((i * Math.PI) / 6 + 0.13)).toFixed(1)}Z" fill="#ffd54a" opacity=".55"/>`).join("");
-        back = `<g class="sun" style="transform-origin:120px 118px">${rays}</g><circle cx="120" cy="118" r="82" fill="${c.g("#ffd54a")}" opacity=".9"/>`;
-        arms = arm("amL", 86, 152, 54) + arm("amR", 154, -152, 54);
-        face = shut + blush + `<ellipse cx="120" cy="136" rx="13" ry="17" fill="#7a1a2c"/><ellipse cx="120" cy="147" rx="8" ry="7" fill="#ff7a9a"/>`;
-        front = `<g class="clk" style="transform-origin:34px 262px"><circle cx="20" cy="228" r="9" fill="${c.g("#ffc83d")}"/><circle cx="48" cy="228" r="9" fill="${c.g("#ffc83d")}"/><rect x="29" y="232" width="10" height="10" fill="#b5850c" transform="rotate(0)"/><circle cx="34" cy="262" r="27" fill="${c.g("#ff5a5a")}"/><circle cx="34" cy="262" r="20" fill="#fff"/><path d="M34 262 L34 248 M34 262 L44 268" stroke="#1b1d33" stroke-width="3.5" stroke-linecap="round"/><circle cx="34" cy="262" r="3" fill="#1b1d33"/><path d="M12 290 L8 298 M56 290 L60 298" stroke="#b5850c" stroke-width="5" stroke-linecap="round"/></g>` +
-          stroke("M2 232 Q-4 246 2 260", "#ff5a5a", 3.5, 'class="ringw"') + stroke("M66 232 Q72 246 66 260", "#ff5a5a", 3.5, 'class="ringw"');
-        hdRot = ' transform="rotate(-4)"';
         break; }
       case "thumb": { // "Good job!": two thumbs up, pumping on the beat
         const fist = (x, y) => hand(x, y) + stroke(`M${x} ${y - 8} L${x} ${y - 26}`, SKIN, 10) + stroke(`M${x - 2.5} ${y - 11} L${x - 2.5} ${y - 24}`, "#fff", 3, 'opacity=".5"');
@@ -97,11 +70,34 @@
         arms = `<g class="amL" style="transform-origin:86px 166px">${sleeve("M86 166 L76 200 L110 211")}${hand(112, 211)}</g><g class="amR" style="transform-origin:154px 166px">${sleeve("M154 166 L164 200 L130 211")}${hand(128, 211)}</g>`;
         face = shut + blush + c.smile(120, 130, 9);
         break; }
-      case "idea": { // "I have an idea!": one finger up and a light bulb switches on
-        const rays = [-150, -110, -70, -30, 10].map((a) => { const q = (a * Math.PI) / 180; return stroke(`M${(198 + Math.cos(q) * 31).toFixed(1)} ${(46 + Math.sin(q) * 31).toFixed(1)} L${(198 + Math.cos(q) * 41).toFixed(1)} ${(46 + Math.sin(q) * 41).toFixed(1)}`, "#ffb020", 4.5); }).join("");
-        back = `<g class="bulb"><circle cx="198" cy="48" r="29" fill="#fff6a8" opacity=".6"/>${rays}${c.sphere(198, 46, 19, "#ffe14a", 0.7)}${stroke("M190 54 L193 42 L198 50 L203 42 L206 54", "#ff7a00", 2.6)}<rect x="189" y="62" width="18" height="12" rx="3" fill="${c.g("#aab4cc")}"/>${stroke("M189 66 h18 M189 70 h18", "#6f7a96", 1.6)}</g>`;
-        arms = arm("amR", 154, -150, 52, stroke("M154 222 L154 240", SKIN, 8.5)) + `<g>${sleeve("M86 166 L60 190 L84 214")}${hand(86, 216)}</g>`; // right arm up, left hand on the hip
+      case "clock": { // "One minute left!": one finger up, the alarm clock rings beside the feet
+        const one = `<g class="one"><circle cx="200" cy="44" r="27" fill="#fff6a8" opacity=".65"/>${c.sphere(200, 42, 20, "#ff9a2e", 0.6)}<text x="200" y="53" text-anchor="middle" font-size="30" font-weight="900" font-family="Arial Rounded MT Bold,Arial,sans-serif" fill="#fff">1</text></g>`;
+        back = one + spark(30, 66, 9, "#ffe58a", "tw", 0.2) + spark(46, 28, 6, "#fff", "tw", 0.7);
+        arms = arm("amR", 154, -150, 52, stroke("M154 222 L154 240", SKIN, 8.5)) + arm("amL", 86, 30, 46); // right arm up with ONE finger, the left hand points down at the clock
         face = eyes + blush + `<ellipse cx="120" cy="134" rx="10" ry="12" fill="#7a1a2c"/><ellipse cx="120" cy="141" rx="6" ry="5" fill="#ff7a9a"/>` + stroke("M96 87 Q105 80 114 86", INK, 3.6) + stroke("M144 87 Q135 80 126 86", INK, 3.6);
+        front = `<g class="clk" style="transform-origin:34px 262px"><circle cx="20" cy="228" r="9" fill="${c.g("#ffc83d")}"/><circle cx="48" cy="228" r="9" fill="${c.g("#ffc83d")}"/><rect x="29" y="232" width="10" height="10" fill="#b5850c"/><circle cx="34" cy="262" r="27" fill="${c.g("#ff5a5a")}"/><circle cx="34" cy="262" r="20" fill="#fff"/><path d="M34 262 L34 248 M34 262 L44 268" stroke="#1b1d33" stroke-width="3.5" stroke-linecap="round"/><circle cx="34" cy="262" r="3" fill="#1b1d33"/><path d="M12 290 L8 298 M56 290 L60 298" stroke="#b5850c" stroke-width="5" stroke-linecap="round"/></g>` +
+          stroke("M2 232 Q-4 246 2 260", "#ff5a5a", 3.5, 'class="ringw"') + stroke("M66 232 Q72 246 66 260", "#ff5a5a", 3.5, 'class="ringw"');
+        break; }
+      case "quiet": { // "Please be quiet!": a finger on the lips — shh! — the other hand on the hip
+        const sh = (x, y, sz, dl, t) => `<text class="zz" x="${x}" y="${y}" font-size="${sz}" font-weight="900" font-family="Arial Rounded MT Bold,Arial,sans-serif" fill="#fff" stroke="#3d8bd6" stroke-width="1.4" style="--dl:${dl}s">${t}</text>`;
+        back = spark(30, 60, 8, "#dff6ff", "tw", 0.3) + spark(212, 118, 7, "#dff6ff", "tw", 0.8);
+        arms = `<g class="amR" style="transform-origin:154px 166px" transform="rotate(-30)">${sleeve("M154 166 L174 196 L144 214")}${hand(144, 214)}</g>` + `<g>${sleeve("M86 166 L64 198")}</g>`;
+        face = eyes + blush + `<ellipse cx="121" cy="133" rx="6.5" ry="5.5" fill="#7a1a2c"/>`;
+        // the forearm, the hand and the finger come in front of the face
+        front = `<g class="fa" style="transform-origin:64px 198px">${sleeve("M64 198 L103 163")}${hand(107, 158)}${stroke("M110 152 L117 124", SKIN, 9.5)}${stroke("M108.4 149 L114.6 127", "#fff", 2.6, 'opacity=".5"')}</g>` +
+          sh(166, 72, 26, 0, "Shh") + sh(194, 46, 19, -1.3, "sh") + sh(208, 26, 14, -2.6, "h");
+        break; }
+      case "check": { // "Check your answers!": the worksheet in one hand, a finger up, a green tick lights up
+        back = `<g class="tick"><circle cx="198" cy="48" r="30" fill="#d9ffe6" opacity=".75"/>${c.sphere(198, 46, 21, "#22c55e", 0.6)}${stroke("M187 47 L195 56 L210 36", "#0e7a35", 9)}${stroke("M187 47 L195 56 L210 36", "#fff", 5.5)}</g>` + spark(32, 64, 8, "#ffe58a", "tw", 0.2);
+        mid = `<g transform="rotate(-9 76 224)"><rect x="52" y="194" width="50" height="60" rx="5" fill="${c.g("#ffffff")}" stroke="#c9d2ea" stroke-width="2"/>${stroke("M60 206 h34 M60 217 h34 M60 228 h34", "#b9c4e2", 3.4)}${stroke("M60 240 l5 6 l10 -12", "#22c55e", 4)}</g>`;
+        arms = arm("amR", 154, -150, 52, stroke("M154 222 L154 240", SKIN, 8.5)) + `<g>${sleeve("M86 166 L60 190 L84 214")}${hand(86, 216)}</g>`; // right arm up, the left hand holds the worksheet
+        face = eyes + blush + smile + stroke("M96 88 Q105 83 114 88", INK, 3.4) + stroke("M144 86 Q135 79 126 85", INK, 3.4);
+        break; }
+      case "cheer": { // "Fantastic!": both arms up, a jump on every beat
+        back = spark(24, 70, 12, "#ffe58a", "tw", 0) + spark(216, 76, 11, "#ffe58a", "tw", 0.4) + spark(120, 14, 8, "#fff", "tw", 0.8) + spark(40, 150, 7, "#fff", "tw", 0.6) + spark(204, 160, 7, "#fff", "tw", 0.2) +
+          [[58, 26, "#ff5fa2"], [186, 22, "#4cc9ff"], [16, 118, "#2ee6b6"], [226, 124, "#ff9a2e"]].map((d, i) => `<rect class="tw" style="transform-box:fill-box;transform-origin:50% 50%;animation-delay:${i * 0.25}s" x="${d[0]}" y="${d[1]}" width="9" height="9" rx="2" fill="${d[2]}" transform="rotate(${20 + i * 25} ${d[0] + 4} ${d[1] + 4})"/>`).join("");
+        arms = arm("amL", 86, 152, 54) + arm("amR", 154, -152, 54);
+        face = eyes + blush + `<path d="M102 124 Q120 152 138 124Z" fill="#7a1a2c"/><path d="M105 125 Q120 130 135 125 L133 130 Q120 134 107 130Z" fill="#fff"/><ellipse cx="120" cy="140" rx="8" ry="5" fill="#ff7a9a"/>`;
         break; }
       default: { // run
         back = `<g class="spd">${stroke("M8 120 L56 120", "#fff", 5, 'opacity=".7"')}${stroke("M0 150 L48 150", "#fff", 5, 'opacity=".55"')}${stroke("M14 180 L62 180", "#fff", 5, 'opacity=".7"')}${stroke("M2 208 L44 208", "#fff", 5, 'opacity=".5"')}</g>`;
@@ -248,40 +244,29 @@
   .g5.wide.finale .dj{top:36.5%;height:42.5%}
   .g5.wide .podium,.g5.wide .pring{opacity:0}
   /* avatar parts (animations run on the beat: --spb) */
-  .g5 .mv-wash .all,.g5 .mv-clean .all,.g5 .mv-brush .all{animation:g5sway calc(var(--spb)*2) ease-in-out infinite alternate}
+  .g5 .mv-quiet .all{animation:g5sway calc(var(--spb)*2) ease-in-out infinite alternate}
   @keyframes g5sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg) translateY(-3px)}}
-  .g5 .mv-wash .amL,.g5 .mv-wash .amR{animation:g5wL calc(var(--spb)/2) ease-in-out infinite alternate}
-  @keyframes g5wL{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-  .g5 .wat{animation:g5wat .35s linear infinite}@keyframes g5wat{to{stroke-dashoffset:-14}}
-  .g5 .bub{animation:g5bub calc(var(--spb)*3) ease-out infinite;animation-delay:var(--dl);transform-box:fill-box;transform-origin:50% 50%}
-  @keyframes g5bub{0%{transform:translateY(8px) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-34px) scale(1.15);opacity:0}}
-  .g5 .mv-clean .amL{animation:g5cL var(--spb) ease-in-out infinite}.g5 .mv-clean .amR{animation:g5cR calc(var(--spb)*2) ease-in-out infinite alternate}
-  @keyframes g5cL{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(-40deg)}}
-  @keyframes g5cR{from{transform:rotate(-9deg)}to{transform:rotate(-4deg)}}
   .g5 .tw{animation:g5tw calc(var(--spb)*2) ease-in-out infinite}@keyframes g5tw{0%,100%{transform:scale(.3);opacity:.2}50%{transform:scale(1.25);opacity:1}}
-  .g5 .mv-brush .fa{animation:g5scrub calc(var(--spb)/2) ease-in-out infinite}
-  @keyframes g5scrub{0%,100%{transform:translate(6px,3px) rotate(3deg)}50%{transform:translate(-6px,-3px) rotate(-3deg)}}
-  .g5 .mv-brush .amR{animation:g5hip calc(var(--spb)*2) ease-in-out infinite alternate}@keyframes g5hip{from{transform:rotate(-30deg)}to{transform:rotate(-22deg)}}
+  .g5 .mv-quiet .fa{animation:g5shh var(--spb) ease-in-out infinite}@keyframes g5shh{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-4px)}}
+  .g5 .mv-quiet .amR{animation:g5hip calc(var(--spb)*2) ease-in-out infinite alternate}@keyframes g5hip{from{transform:rotate(-30deg)}to{transform:rotate(-22deg)}}
   .g5 .mv-rest .all{animation:g5rest calc(var(--spb)*4) ease-in-out infinite alternate}
   @keyframes g5rest{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(3px)}}
   .g5 .zz{animation:g5zz calc(var(--spb)*4) ease-out infinite;animation-delay:var(--dl)}
   @keyframes g5zz{0%{transform:translate(0,12px);opacity:0}20%{opacity:1}100%{transform:translate(8px,-24px);opacity:0}}
   .g5 .snore{animation:g5snore calc(var(--spb)*4) ease-in-out infinite}@keyframes g5snore{0%,100%{transform:scale(.3)}50%{transform:scale(1.5)}}
-  .g5 .mv-wake .all{animation:g5stretch calc(var(--spb)*2) ease-in-out infinite alternate}
-  @keyframes g5stretch{from{transform:scale(1,1)}to{transform:scale(.97,1.05)}}
-  .g5 .mv-wake .amL{animation:g5kL calc(var(--spb)*2) ease-in-out infinite alternate}.g5 .mv-wake .amR{animation:g5kR calc(var(--spb)*2) ease-in-out infinite alternate}
-  @keyframes g5kL{from{transform:rotate(150deg)}to{transform:rotate(176deg)}}@keyframes g5kR{from{transform:rotate(-150deg)}to{transform:rotate(-176deg)}}
-  .g5 .mv-wake .hd{animation:g5yawn calc(var(--spb)*2) ease-in-out infinite alternate}@keyframes g5yawn{from{transform:rotate(0deg)}to{transform:rotate(-8deg)}}
-  .g5 .sun{animation:g5spin 14s linear infinite}
+  .g5 .mv-cheer .all{animation:g5jump var(--spb) ease-in-out infinite}@keyframes g5jump{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-16px) scale(.98,1.04)}}
+  .g5 .mv-cheer .amL{animation:g5kL calc(var(--spb)/2) ease-in-out infinite alternate}.g5 .mv-cheer .amR{animation:g5kR calc(var(--spb)/2) ease-in-out infinite alternate}
+  @keyframes g5kL{from{transform:rotate(140deg)}to{transform:rotate(166deg)}}@keyframes g5kR{from{transform:rotate(-140deg)}to{transform:rotate(-166deg)}}
   .g5 .clk{animation:g5shake .18s linear infinite}@keyframes g5shake{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
   .g5 .ringw{animation:g5rw .36s ease-in-out infinite alternate}@keyframes g5rw{from{opacity:.2}to{opacity:1}}
-  .g5 .mv-thumb .all,.g5 .mv-idea .all{animation:g5hop var(--spb) ease-in-out infinite}@keyframes g5hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .g5 .mv-thumb .all,.g5 .mv-clock .all,.g5 .mv-check .all{animation:g5hop var(--spb) ease-in-out infinite}@keyframes g5hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   .g5 .mv-thumb .amL{animation:g5tuL calc(var(--spb)/2) ease-in-out infinite alternate}.g5 .mv-thumb .amR{animation:g5tuR calc(var(--spb)/2) ease-in-out infinite alternate}
   @keyframes g5tuL{from{transform:rotate(6deg)}to{transform:rotate(-10deg)}}@keyframes g5tuR{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
   .g5 .mv-bow .all{animation:g5bow calc(var(--spb)*2) ease-in-out infinite}@keyframes g5bow{0%,15%,100%{transform:scale(1,1)}45%,72%{transform:scale(1.03,.9)}}
   .g5 .mv-bow .hd{animation:g5nod calc(var(--spb)*2) ease-in-out infinite}@keyframes g5nod{0%,15%,100%{transform:translateY(0)}45%,72%{transform:translateY(17px)}}
-  .g5 .mv-idea .amR{animation:g5pt var(--spb) ease-in-out infinite alternate}@keyframes g5pt{from{transform:rotate(-144deg)}to{transform:rotate(-158deg)}}
-  .g5 .mv-idea .bulb{animation:g5bulb var(--spb) steps(1,end) infinite}@keyframes g5bulb{0%{opacity:.4}50%{opacity:1}}
+  .g5 .mv-clock .amR,.g5 .mv-check .amR{animation:g5pt var(--spb) ease-in-out infinite alternate}@keyframes g5pt{from{transform:rotate(-144deg)}to{transform:rotate(-158deg)}}
+  .g5 .mv-clock .amL{animation:g5ptd var(--spb) ease-in-out infinite alternate}@keyframes g5ptd{from{transform:rotate(26deg)}to{transform:rotate(36deg)}}
+  .g5 .mv-clock .one,.g5 .mv-check .tick{animation:g5bulb var(--spb) steps(1,end) infinite}@keyframes g5bulb{0%{opacity:.45}50%{opacity:1}}
   .g5 .mv-run .all{animation:g5runb calc(var(--spb)/2) ease-in-out infinite alternate}
   @keyframes g5runb{from{transform:rotate(6deg) translateY(0)}to{transform:rotate(6deg) translateY(-9px)}}
   .g5 .mv-run .lgL{animation:g5leg calc(var(--spb)/2) ease-in-out infinite alternate}.g5 .mv-run .lgR{animation:g5leg calc(var(--spb)/2) ease-in-out infinite alternate-reverse}
@@ -335,7 +320,7 @@
      STATE
      ==================================================================================================================== */
   let root, api0, ballw, djEl, ollSvg, avwrap, avBump, avEl, rowEls = [], podium, floorEl, tiles = [], stripEl, lyEl, zhEl, chipEl, dotEls = [], padEls = [], comboEl, countEl, flashEl, rainEl, spkEls = [];
-  let combo = 0, hits = 0, danceOn = false, curMove = "wash", curLine = null, rainOn = false, rainParts = [], rainRAF = 0, tileN = 0;
+  let combo = 0, hits = 0, danceOn = false, curMove = "run", curLine = null, rainOn = false, rainParts = [], rainRAF = 0, tileN = 0;
   const B = { on: false, spb: 60 / BPM, next: 0, n: 0, cur: -1, k: 0, origin: 0, restart: false, rw: null, times: new Map(), cues: new Map(), waiters: [], tos: new Set(), timer: 0, ctx: null, out: null, noise: null, targets: new Map() };
   const now = () => performance.now() / 1000;
 
@@ -425,7 +410,7 @@
     dotEls.forEach((d, i) => d.classList.toggle("on", i === k));
   }
   function ripple(col) {
-    const r = h("div", { class: "pring", style: `--pc:${col || (MOVES[curMove] || MOVES.wash).c}` });
+    const r = h("div", { class: "pring", style: `--pc:${col || (MOVES[curMove] || MOVES.run).c}` });
     root.append(r);
     if (r.animate) { const a = r.animate([{ transform: "scale(.7)", opacity: 0.9 }, { transform: "scale(1.45,1.7)", opacity: 0 }], { duration: 700, easing: "ease-out" }); a.onfinish = () => r.remove(); } else r.remove();
   }
@@ -543,12 +528,12 @@
     comboEl = h("div", { class: "combo" }, h("small", {}, "COMBO"), h("b", {}, "0")); comboEl.style.visibility = "hidden"; root.append(comboEl);
     countEl = h("div", { class: "count" }); flashEl = h("div", { class: "flash" }); rainEl = h("canvas", { class: "rain" }); root.append(flashEl, rainEl, countEl);
     api.stage.append(root);
-    setMove("wash"); setRow(["wash", "brush", "run", "wake"]); lyEl.innerHTML = "";
+    setMove("run"); setRow(["cheer", "thumb", "quiet", "check"]); lyEl.innerHTML = "";
   }
 
   function attract() {
     stopAll(); if (!root) return;
-    root.className = "g5 wide"; setRow(["wash", "brush", "run", "wake"]); setCombo(0); music(0);
+    root.className = "g5 wide"; setRow(["cheer", "thumb", "run", "quiet"]); setCombo(0); music(0);
     root.querySelectorAll(".fx").forEach((e) => e.remove());
   }
 
@@ -587,7 +572,7 @@
       const kidFirst = api.level >= 2;
       const askKid = async () => {
         music(0, 0.06); root.classList.add("asking"); setChip("");
-        const r = await api.ask({ teacher: "Your turn!", tzh: kidFirst ? "你先唸！" : "換你唸！", say: x.say, zh: x.zh, keys: [[x.w]], word: x.w, hideKey: true });
+        const r = await api.ask({ teacher: "Your turn!", tzh: kidFirst ? "你先唸！" : "換你唸！", say: x.say, zh: x.zh, keys: [[x.w]], word: x.w, low: x.low, hideKey: true });
         if (aborted()) return false;
         if (r && r.ok) { TC.confetti(110); TC.floatText("YEAH!", 50, 30, MOVES[mv].c); ripple(MOVES[mv].c); await TC.praise(); if (aborted()) return false; }
         TC.hideTalk(); return true;
@@ -650,7 +635,7 @@
   }
 
   TC.games.chant = {
-    startArt: ["chant-dj", "chant-ball", "chant-vinyl", "chant-wash", "chant-brush", "chant-run"],
+    startArt: ["chant-dj", "chant-ball", "chant-vinyl", "chant-rest", "chant-thumb", "chant-run"],
     mount(api) { build(api); attract(); },
     idle() { attract(); },
     play

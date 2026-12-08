@@ -13,7 +13,17 @@ global.window = global;
 for (const f of ["js/content.js", "assets/audio/el-words.js", "assets/audio/ai-sentences.js"]) eval(fs.readFileSync(path.join(R, f), "utf8"));
 const norm = (t) => t.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9' -]/g, "").replace(/\s+/g, " ").trim();
 const have = (k) => !!(TC_EL_AUDIO[k] || TC_AI_AUDIO[k]);
-const texts = new Set(), add = (t) => { if (t && /[a-z]/i.test(t)) String(t).replace(/\[[^\]]*\]/g, " ").split(/[.!?…,;:]+/).map((x) => x.trim()).filter((x) => /[a-z]/i.test(x)).forEach((x) => texts.add(x)); };
+/* A line is one clip when a clip of the WHOLE line exists (commas and all: "Can you close the door, please?" → key
+   "can you close the door please" — TC.voicePieces in js/core.js looks for it first); else it is cut at its punctuation and
+   every piece needs a clip ("Yes! Tiger!").  A sentence with a comma that has neither is asked for WHOLE: one clip sounds like
+   one sentence, two pieces have a gap in the middle (2026-12-08). */
+const texts = new Set(), add = (t) => {
+  if (!t || !/[a-z]/i.test(t)) return;
+  String(t).replace(/\[[^\]]*\]/g, " ").split(/[.!?…]+/).map((x) => x.trim()).filter((x) => /[a-z]/i.test(x)).forEach((sen) => {
+    const parts = sen.split(/[,;:]+/).map((x) => x.trim()).filter((x) => /[a-z]/i.test(x));
+    if (parts.length < 2 || have(norm(sen)) || !parts.every((x) => have(norm(x)))) texts.add(sen); else parts.forEach((x) => texts.add(x));
+  });
+};
 const C = TC_CONTENT;
 const ONLY = ((process.argv.find((a) => a.startsWith("--gates=")) || "").slice(8).split(",").filter(Boolean)).map(Number); // [] = every gate
 // 低年級: the easy word Ollie says while he does the action (the ACT table of js/puzzles.js: item word → easy word)
@@ -22,22 +32,24 @@ const low = (w) => { const k = String(w || "").toLowerCase().trim(); if (k) add(
 for (const g of Object.keys(C.gates).map(Number)) {
   if (ONLY.length && !ONLY.includes(g)) continue;
   const G = C.gates[g]; add(G.teacher);
-  [].concat(G.scenes || [], G.qa || [], G.finale ? [G.finale] : [], G.actions || [], G.quiet ? [G.quiet, G.wake] : [], G.words || [], G.lines || [], G.pages || [], C.hunt[g] ? [C.hunt[g]] : []).forEach((x) => low(x.w));
-  (C.sentences[g] || []).forEach((x) => low(x.keys[0][0]));
-  (G.items || []).forEach((x) => add(x.say)); // gates 7 and 8 (picture quizzes): the English word the child says
-  (G.scenes || []).forEach((x) => { add(x.say); add(x.w); });
-  (G.qa || []).forEach((x) => { add(x.t); add(x.say); add(x.w); }); if (G.finale) { add(G.finale.t); add(G.finale.say); add(G.finale.w); }
-  (G.actions || []).forEach((x) => { add(x.say); add(x.w); }); if (G.quiet) { add(G.quiet.say); add(G.wake.say); }
-  (G.words || []).forEach((x) => add(x.w)); (G.lines || []).forEach((x) => { add(x.say); add(x.w); });
-  (G.pages || []).forEach((x) => { add(x.t); add(x.say); add(x.w); }); if (G.ending) add(G.ending.say);
-  const H = C.hunt[g]; if (H) { add(H.text); add(H.w); } // the mystery-box sentence of this gate
+  // 低年級: the easy word of every question and gift box (its "low" in js/content.js), and gate 4's picture words
+  [].concat(G.scenes || [], G.qa || [], G.finale ? [G.finale] : [], G.lines || [], G.pages || [], (C.boxes || {})[g] || []).forEach((x) => low(x.low));
+  (G.words || []).forEach((x) => { low(x.w); add(x.w); });
+  /* the lines themselves.  The answer word ("w", the 高年級 blank) is NOT asked for any more (2026-12-08): Ollie never says it
+     on its own — he reads the whole sentence (TC.model), and the sentence has its own clip. */
+  (G.scenes || []).forEach((x) => add(x.say));
+  (G.qa || []).forEach((x) => { add(x.t); add(x.say); }); if (G.finale) { add(G.finale.t); add(G.finale.say); }
+  (G.actions || []).forEach((x) => add(x.say)); if (G.quiet) { add(G.quiet.say); add(G.wake.say); }
+  (G.lines || []).forEach((x) => add(x.say));
+  (G.pages || []).forEach((x) => { add(x.t); add(x.say); }); if (G.ending) add(G.ending.say);
   if (G.key === "monster") { add("What are they?"); (G.words || []).forEach((x) => add(/^(teeth|hands)$/.test(x.w) ? "They're " + x.w + "." : "It's " + (/^(water)$/.test(x.w) ? "" : /^[aeiou]/.test(x.w) ? "an " : "a ") + x.w + ".")); }
-  (C.sentences[g] || []).forEach((x) => add(x.s));
+  (C.sentences[g] || []).forEach((x) => add(x.s));           // 🧩 the gate's puzzle sentence
+  ((C.boxes || {})[g] || []).forEach((x) => add(x.text));    // 🎁 its three gift-box sentences
 }
-Object.values(C.greetings).forEach((g) => { add(g.teacher); add(g.say); add(g.word); }); add(C.clap.say); C.praise.forEach(add); add("Welcome"); add("Go");
+add(C.opener.say); add(C.clap.say); C.praise.forEach(add); add("Welcome"); add("Go");
 add("Find the small letter"); add("Find the big letter"); // 低年級: the two letter tasks (js/core.js)
 if (!ONLY.length) Object.values(ACT).forEach(add); // every easy word of the table
-low(C.greetings.hi.word); low("friend");
+low("friend"); // the Final Gate: "We are friends!"
 // literal strings in the code
 for (const f of ["js/station.js", "js/control.js", "js/core.js", "js/puzzles.js", "js/scratch.js", ...fs.readdirSync(path.join(R, "js/games")).filter((x) => x.endsWith(".js") && (!ONLY.length || ONLY.includes(+(x.match(/^g(\d)/) || [])[1]))).map((x) => "js/games/" + x)]) {
   if (ONLY.length && f === "js/control.js") continue; // the Final Gate is not one of the six
@@ -78,6 +90,6 @@ const miss = [...texts].filter((t) => !have(norm(t))).sort();
 const words = miss.filter((t) => !/\s/.test(t)), sents = miss.filter((t) => /\s/.test(t));
 const chars = (a) => a.reduce((s, t) => s + t.length + 1, 0);
 if (process.argv.includes("--json")) fs.writeFileSync(path.join(__dirname, "el-need.json"), JSON.stringify({ words, sentences: sents }, null, 1));
-console.log(`texts ${texts.size} | already have audio ${texts.size - miss.length} | missing ${miss.length} (words ${words.length} ≈ ${chars(words)} chars, sentences ${sents.length} ≈ ${chars(sents)} chars; total ≈ ${chars(miss)} of the 30,003 monthly)`);
+console.log(`texts ${texts.size} | already have audio ${texts.size - miss.length} | missing ${miss.length} (words ${words.length} ≈ ${chars(words)} chars, sentences ${sents.length} ≈ ${chars(sents)} chars; total ≈ ${chars(miss)} characters per voice — compare with the credits the school's ElevenLabs account has left)`);
 console.log("WORDS:", words.join(" | ")); console.log("SENTENCES:\n" + sents.join("\n"));
 if (!ONLY.length && toyCheck().miss.length) process.exitCode = 1;

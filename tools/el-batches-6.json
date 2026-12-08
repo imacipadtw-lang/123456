@@ -1,0 +1,706 @@
+[
+ {
+  "id": "n6-f-w1",
+  "gen": "MsblhjocWItltZPhDgmA",
+  "created": "2026-12-08T03:26:43Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Come.",
+   "Me.",
+   "Bye!",
+   "Afternoon.",
+   "Attention!",
+   "Spoon.",
+   "Picture.",
+   "Eyes.",
+   "Sleep."
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "el-words.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "1ddPl8TbPIdIsoznV6D8",
+  "pauses": [
+   8,
+   8
+  ],
+  "recognised": [
+   7,
+   7
+  ]
+ },
+ {
+  "id": "n6-f-w2",
+  "gen": "89yF1tasNBxrsTib2PvG",
+  "created": "2026-12-08T03:26:44Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Today.",
+   "Quiet.",
+   "Check.",
+   "Fantastic!",
+   "Up.",
+   "Play.",
+   "Story.",
+   "Day."
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "el-words.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "oQhzaLDl4QacXYCZAzsk",
+  "pauses": [
+   7,
+   8
+  ],
+  "recognised": [
+   7,
+   0
+  ]
+ },
+ {
+  "id": "n6-f-s1",
+  "gen": "ZkJsZGCTetD5PNL4bTtV",
+  "created": "2026-12-08T03:26:47Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "May I help you?",
+   "Is it my turn?",
+   "I don't understand.",
+   "Could you say that again?",
+   "No, not yet.",
+   "How are you guys doing?",
+   "Can you close the door, please?",
+   "Are you finished?",
+   "Yes, I'm done.",
+   "Come in, please.",
+   "No problem.",
+   "Hey, what's up?"
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "ai-sentences.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "qC1d8HcezlrBXdYl6FxP",
+  "pauses": [
+   11,
+   11
+  ],
+  "recognised": [
+   12,
+   12
+  ]
+ },
+ {
+  "id": "n6-f-s2",
+  "gen": "57PBS6p3vKfoegPDM92A",
+  "created": "2026-12-08T03:26:49Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Please listen carefully.",
+   "Please walk.",
+   "Everyone, please have a seat.",
+   "Please come to the front.",
+   "Please go back to your seat.",
+   "Please repeat after me.",
+   "Take out your textbooks.",
+   "Hand in your homework.",
+   "Please turn to the next page.",
+   "Don't forget to write your name.",
+   "Wake up, everyone!"
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "ai-sentences.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "1Px4kYK9ZfQnZFG1qzRm",
+  "pauses": [
+   10,
+   10
+  ],
+  "recognised": [
+   11,
+   11
+  ]
+ },
+ {
+  "id": "n6-f-s3",
+  "gen": "Pk6edTVzvQyu2JKBNHwt",
+  "created": "2026-12-08T03:26:52Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Let's go!",
+   "Let's take a rest!",
+   "Great work!",
+   "That's all for today!",
+   "One minute left!",
+   "Please be quiet!",
+   "Check your answers!",
+   "Please speak English.",
+   "Let's read together.",
+   "I have a question.",
+   "I don't know the answer."
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "ai-sentences.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "FjeKPcRnRP8Gk0YvmbEq",
+  "pauses": [
+   10,
+   10
+  ],
+  "recognised": [
+   11,
+   11
+  ]
+ },
+ {
+  "id": "n6-f-s4",
+  "gen": "YYQs9ySyhiCCIf0kXWaN",
+  "created": "2026-12-08T03:26:54Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Remember to do your homework.",
+   "Are you feeling alright?",
+   "You look a little sick.",
+   "Don't forget your mask.",
+   "Sorry, I am late.",
+   "Good morning, everyone.",
+   "I'm good, thanks!",
+   "Goodbye, everyone.",
+   "Yeah, that sounds fun!",
+   "Yes, please.",
+   "Hi, everyone!"
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "ai-sentences.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "YvgwGAKc59FRCkNc8Mwz",
+  "pauses": [
+   10,
+   10
+  ],
+  "recognised": [
+   11,
+   11
+  ]
+ },
+ {
+  "id": "n6-m-w1",
+  "gen": "60OBdayCroq9OYi1gkN9",
+  "created": "2026-12-08T03:27:46Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Come.",
+   "Me.",
+   "Bye!",
+   "Afternoon.",
+   "Attention!",
+   "Spoon.",
+   "Picture.",
+   "Eyes.",
+   "Sleep."
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-words.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "tYFhK7LYzPKlsDjWRCsZ",
+  "pauses": [
+   8,
+   8
+  ],
+  "recognised": [
+   9,
+   8
+  ]
+ },
+ {
+  "id": "n6-m-w2",
+  "gen": "EUYQOwhYyzocHerf8Bwq",
+  "created": "2026-12-08T03:27:48Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Today.",
+   "Quiet.",
+   "Check.",
+   "Fantastic!",
+   "Up.",
+   "Play.",
+   "Story.",
+   "Day."
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-words.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "LrSPgfZFVVdM2A8jx2ac",
+  "pauses": [
+   7,
+   7
+  ],
+  "recognised": [
+   8,
+   8
+  ]
+ },
+ {
+  "id": "n6-m-s1",
+  "gen": "8JmXTgP993pn4Epl1HUX",
+  "created": "2026-12-08T03:27:50Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "May I help you?",
+   "Is it my turn?",
+   "I don't understand.",
+   "Could you say that again?",
+   "No, not yet.",
+   "How are you guys doing?",
+   "Can you close the door, please?",
+   "Are you finished?",
+   "Yes, I'm done.",
+   "Come in, please.",
+   "No problem.",
+   "Hey, what's up?"
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-sentences.json",
+  "take": 2,
+  "takes": 2,
+  "otherTake": "tGFVDyIa5l13YNGs30bm",
+  "pauses": [
+   12,
+   11
+  ],
+  "recognised": [
+   0,
+   12
+  ]
+ },
+ {
+  "id": "n6-m-s2",
+  "gen": "Rdf8HAwvqJHzBfkZOnK0",
+  "created": "2026-12-08T03:27:53Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Please listen carefully.",
+   "Please walk.",
+   "Everyone, please have a seat.",
+   "Please come to the front.",
+   "Please go back to your seat.",
+   "Please repeat after me.",
+   "Take out your textbooks.",
+   "Hand in your homework.",
+   "Please turn to the next page.",
+   "Don't forget to write your name.",
+   "Wake up, everyone!"
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-sentences.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "5fIVPS3D5QZF4wBW8Dzo",
+  "pauses": [
+   10,
+   10
+  ],
+  "recognised": [
+   11,
+   11
+  ]
+ },
+ {
+  "id": "n6-m-s3",
+  "gen": "3HaYdZZsel9qb1aVXj1K",
+  "created": "2026-12-08T03:27:55Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Let's go!",
+   "Let's take a rest!",
+   "Great work!",
+   "That's all for today!",
+   "One minute left!",
+   "Please be quiet!",
+   "Check your answers!",
+   "Please speak English.",
+   "Let's read together.",
+   "I have a question.",
+   "I don't know the answer."
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-sentences.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "01mf4BPdr77rkBBdlQdu",
+  "pauses": [
+   10,
+   11
+  ],
+  "recognised": [
+   11,
+   0
+  ]
+ },
+ {
+  "id": "n6-m-s4",
+  "gen": "zrZVx31P8r0V9edf15tT",
+  "created": "2026-12-08T03:27:58Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Remember to do your homework.",
+   "Are you feeling alright?",
+   "You look a little sick.",
+   "Don't forget your mask.",
+   "Sorry, I am late.",
+   "Good morning, everyone.",
+   "I'm good, thanks!",
+   "Goodbye, everyone.",
+   "Yeah, that sounds fun!",
+   "Yes, please.",
+   "Hi, everyone!"
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-sentences.json",
+  "take": 2,
+  "takes": 2,
+  "otherTake": "RnzfipjVtHBsBLOkNefg",
+  "pauses": [
+   11,
+   10
+  ],
+  "recognised": [
+   0,
+   11
+  ]
+ },
+ {
+  "id": "n6-f2-x1",
+  "gen": "VWQ2YTqJOXi0hiYb2rQ2",
+  "created": "2026-12-08T03:28:22Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Attention!",
+   "Spoon.",
+   "Picture.",
+   "Eyes.",
+   "Please listen carefully.",
+   "Please walk.",
+   "Hi, everyone!",
+   "Wake up, everyone!"
+  ],
+  "voice": "Jessica - Playful, Bright, Warm",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "manifest": "v-f2.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "2yaLhk0dVN0DriwE61Lg",
+  "pauses": [
+   7,
+   7
+  ],
+  "recognised": [
+   8,
+   8
+  ]
+ },
+ {
+  "id": "n6-f2-x2",
+  "gen": "KUdlXF5odFgk4eKohygP",
+  "created": "2026-12-08T03:28:24Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Everyone, please have a seat.",
+   "Please come to the front.",
+   "Please go back to your seat.",
+   "Please repeat after me.",
+   "Take out your textbooks.",
+   "Hand in your homework.",
+   "Please turn to the next page.",
+   "Don't forget to write your name."
+  ],
+  "voice": "Jessica - Playful, Bright, Warm",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "manifest": "v-f2.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "J28yjkQrgwesebRvhjro",
+  "pauses": [
+   7,
+   7
+  ],
+  "recognised": [
+   8,
+   8
+  ]
+ },
+ {
+  "id": "n6-m2-x1",
+  "gen": "TuyUmgoj3I90MnCJBuNQ",
+  "created": "2026-12-08T03:28:25Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Attention!",
+   "Spoon.",
+   "Picture.",
+   "Eyes.",
+   "Please listen carefully.",
+   "Please walk.",
+   "Hi, everyone!",
+   "Wake up, everyone!"
+  ],
+  "voice": "Chris - Charming, Down-to-Earth",
+  "voiceId": "iP95p4xoKVk53GoZ742B",
+  "manifest": "v-m2.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "oh3ujg43RNmBTkBfKrNY",
+  "pauses": [
+   7,
+   7
+  ],
+  "recognised": [
+   8,
+   8
+  ]
+ },
+ {
+  "id": "n6-m2-x2",
+  "gen": "FtwsjEdv9YOu7LFefyEU",
+  "created": "2026-12-08T03:28:25Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Everyone, please have a seat.",
+   "Please come to the front.",
+   "Please go back to your seat.",
+   "Please repeat after me.",
+   "Take out your textbooks.",
+   "Hand in your homework.",
+   "Please turn to the next page.",
+   "Don't forget to write your name."
+  ],
+  "voice": "Chris - Charming, Down-to-Earth",
+  "voiceId": "iP95p4xoKVk53GoZ742B",
+  "manifest": "v-m2.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "3kGrrpS7aX5erClRqFGr",
+  "pauses": [
+   7,
+   7
+  ],
+  "recognised": [
+   8,
+   8
+  ]
+ },
+ {
+  "id": "n6-f3-y1",
+  "gen": "H9uzYXSxEl6fC1rSsGqE",
+  "created": "2026-12-08T03:28:49Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Run.",
+   "Sleep.",
+   "Today.",
+   "One.",
+   "Quiet.",
+   "Check.",
+   "Yeah!",
+   "Up.",
+   "Late.",
+   "Brush.",
+   "Play.",
+   "Help."
+  ],
+  "voice": "Matilda - Knowledgable, Professional",
+  "voiceId": "XrExE9yKIg1WjnnlVkGX",
+  "manifest": "v-f3.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "osdGl1ug7kkB6GFwCSw3",
+  "pauses": [
+   11,
+   11
+  ],
+  "recognised": [
+   11,
+   11
+  ]
+ },
+ {
+  "id": "n6-f3-y2",
+  "gen": "uzRFezTLWRRWyASKTNoY",
+  "created": "2026-12-08T03:28:50Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Story.",
+   "Day.",
+   "Fantastic!",
+   "Let's go!",
+   "Let's take a rest!",
+   "Great work!",
+   "That's all for today!",
+   "One minute left!",
+   "Please be quiet!",
+   "Check your answers!"
+  ],
+  "voice": "Matilda - Knowledgable, Professional",
+  "voiceId": "XrExE9yKIg1WjnnlVkGX",
+  "manifest": "v-f3.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "lZ3bQxclCFHq25YGdIBB",
+  "pauses": [
+   9,
+   9
+  ],
+  "recognised": [
+   10,
+   10
+  ]
+ },
+ {
+  "id": "n6-f3-y3",
+  "gen": "YBWQel9qBgLZcL5INgoW",
+  "created": "2026-12-08T03:28:50Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Please speak English.",
+   "Let's read together.",
+   "I have a question.",
+   "I don't know the answer.",
+   "What do you say?",
+   "Remember to do your homework.",
+   "Are you feeling alright?",
+   "You look a little sick.",
+   "Don't forget your mask.",
+   "Hi, everyone!"
+  ],
+  "voice": "Matilda - Knowledgable, Professional",
+  "voiceId": "XrExE9yKIg1WjnnlVkGX",
+  "manifest": "v-f3.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "XxeeDQZNpnc91OtInzt8",
+  "pauses": [
+   9,
+   9
+  ],
+  "recognised": [
+   10,
+   10
+  ]
+ },
+ {
+  "id": "n6-m3-y1",
+  "gen": "VJN3jvVw7YgxgRCytSPI",
+  "created": "2026-12-08T03:28:51Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Run.",
+   "Sleep.",
+   "Today.",
+   "One.",
+   "Quiet.",
+   "Check.",
+   "Yeah!",
+   "Up.",
+   "Late.",
+   "Brush.",
+   "Play.",
+   "Help."
+  ],
+  "voice": "Brian - Deep, Resonant and Comforting",
+  "voiceId": "nPczCjzI2devNBz1zQrb",
+  "manifest": "v-m3.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "vCLmCp7gWkUDdbhoRQkZ",
+  "pauses": [
+   11,
+   11
+  ],
+  "recognised": [
+   10,
+   10
+  ]
+ },
+ {
+  "id": "n6-m3-y2",
+  "gen": "QxaRCKQVFaqB0JPTjlD7",
+  "created": "2026-12-08T03:28:52Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Story.",
+   "Day.",
+   "Fantastic!",
+   "Let's go!",
+   "Let's take a rest!",
+   "Great work!",
+   "That's all for today!",
+   "One minute left!",
+   "Please be quiet!",
+   "Check your answers!"
+  ],
+  "voice": "Brian - Deep, Resonant and Comforting",
+  "voiceId": "nPczCjzI2devNBz1zQrb",
+  "manifest": "v-m3.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "miiQlnfYdxdy8bcJILsH",
+  "pauses": [
+   9,
+   9
+  ],
+  "recognised": [
+   10,
+   10
+  ]
+ },
+ {
+  "id": "n6-m3-y3",
+  "gen": "ABlAjMtj1g8cJBTizlBf",
+  "created": "2026-12-08T03:28:53Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Please speak English.",
+   "Let's read together.",
+   "I have a question.",
+   "I don't know the answer.",
+   "What do you say?",
+   "Remember to do your homework.",
+   "Are you feeling alright?",
+   "You look a little sick.",
+   "Don't forget your mask.",
+   "Hi, everyone!"
+  ],
+  "voice": "Brian - Deep, Resonant and Comforting",
+  "voiceId": "nPczCjzI2devNBz1zQrb",
+  "manifest": "v-m3.json",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "71OnwUjyG4SK4kBKPPy9",
+  "pauses": [
+   9,
+   9
+  ],
+  "recognised": [
+   10,
+   9
+  ]
+ }
+]

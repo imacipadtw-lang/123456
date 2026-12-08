@@ -1,6 +1,6 @@
 /* Gate 4 · Sound Monsters 音節怪獸 — phonics (letters & first sounds)
    A hungry, glossy 3D monster with a giant letter on its belly eats ONLY the pictures whose word starts with that letter sound.
-   Tap the cards (a wrong tap is never punished), then "What is it?" with the last picture eaten, then the monster burps a rainbow.
+   Tap the cards (a wrong tap is never punished), then "What is it?" with one of the two pictures eaten (the one marked `ask`), then the monster burps a rainbow.
    Finale: every monster lines up, grows and dances while the letters rain down.  (passport (4)-(7) words) */
 (function () {
   "use strict";
@@ -555,7 +555,7 @@
     const G = api.G, plural = /^(teeth|hands)$/.test(w.w);
     const mass = /^(water)$/.test(w.w); // uncountable: "It's water." (never "It's a water.")
     const sentence = plural ? "They're " + w.w + "." : "It's " + (mass ? "" : /^[aeiou]/.test(w.w) ? "an " : "a ") + w.w + ".";
-    const r = await api.ask({ teacher: plural ? "What are they?" : G.teacher, tzh: plural ? "這些是什麼？" : G.tzh, say: sentence, zh: w.zh, keys: [[w.w]], word: w.w, hideKey: true });
+    const r = await api.ask({ teacher: plural ? "What are they?" : G.teacher, tzh: plural ? "這些是什麼？" : G.tzh, say: sentence, zh: w.zh, keys: [[w.w]], word: w.w, low: w.w, hideKey: true });
     TC.hideTalk(); if (dead(my)) return false;
     if (r && r.ok) { TC.confetti(50, [col, "#ffd23d", "#fff", "#2ee6b6"]); await TC.praise(); }
     else { // no answer: Ollie models it, the child repeats, and the game moves on
@@ -739,8 +739,11 @@
     mon.classList.remove("hint", "no"); mouth(mon, null);
     await wait(250); if (dead(my)) return null;
 
-    /* ---- "What is it?" with the last picture eaten ---- */
-    const last = st.eaten[st.eaten.length - 1], w = last.w;
+    /* ---- "What is it?" with ONE of the two pictures eaten ---- */
+    // the picture marked `ask` in js/content.js (window, table, light, door, book), at every level: the monster's other word
+    // is asked in another gate (water and lunchbox in gate 1, teeth and brush in gate 6; drink is only fed), and nothing is
+    // asked twice in the game (the teacher, 2026-12-08: 題目不能重複)
+    const last = st.eaten[st.eaten.length - 1], pick = st.eaten.map((d) => d.w).find((x) => x.ask), w = pick || last.w;
     deck.forEach((d, i) => { if (!d.gone) anim(d.slot, [{ transform: "none", opacity: 1 }, { transform: "translateY(70vh) rotate(26deg)", opacity: 0 }], { duration: 650, delay: i * 70, easing: "ease-in", fill: "forwards" }); });
     anim(bubble, [{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.2)", opacity: 0, transformOrigin: "0 80%" }], { duration: 380, fill: "forwards" }); anim(slots, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
     TC.sfx("whoosh");

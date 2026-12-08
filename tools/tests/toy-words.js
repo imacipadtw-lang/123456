@@ -27,7 +27,7 @@ const START_PIC = { "rq-bell": "bell", "rq-heart": "heart", "rq-lunchbox": "lunc
   "talk-welcome": "thank you", "talk-bye": "goodbye", "talk-mic": "microphone", "talk-ready": "ready", "talk-tv": "tv", "talk-basketball": "basketball", "talk-mug": "cup",
   "talk-morning": "good morning", "talk-okay": "okay", "talk-good": "good", "talk-chair": "chair", "tpr-soap": "soap", "tpr-brush": "toothbrush", "tpr-mask": "mask", "tpr-juice": "juice", "tpr-cloth": "cloth",
   "p-water": "water", "p-light": "light", "p-book": "book", "p-drink": "drink", "p-brush": "toothbrush", "p-lunchbox": "lunchbox", "p-fan": "fan", "p-window": "window",
-  "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-wash": "wash", "chant-brush": "brush", "chant-run": "run",
+  "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-rest": "rest", "chant-thumb": "great", "chant-run": "run",
   "st-rooster": "rooster", "st-clock": "clock", "st-teddy": "teddy bear", "st-moon": "moon", "st-boy": "boy", "st-girl": "girl", "st-bus": "school bus" };
 const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "三年級教室-第3關", 4: "四年級教室-第4關", 5: "一年級教室-第5關", 6: "二年級教室-第6關" };
 

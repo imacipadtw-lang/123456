@@ -298,7 +298,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     "good morning": ["good morning", "早安"], "okay": ["okay", "好的"], "good": ["good", "很好"], "chair": ["chair", "椅子"],
     "soap": ["soap", "肥皂"], "toothbrush": ["toothbrush", "牙刷"], "mask": ["mask", "口罩"], "juice": ["juice", "果汁"], "cloth": ["cloth", "抹布"],
     "water": ["water", "水"], "book": ["book", "書"], "drink": ["drink", "飲料"], "dj": ["DJ", "DJ"], "record": ["record", "唱片"],
-    "wash": ["wash", "洗"], "brush": ["brush", "刷"], "run": ["run", "跑"], "teddy bear": ["teddy bear", "泰迪熊"], "moon": ["moon", "月亮"],
+    "rest": ["rest", "休息"], "great": ["great", "很棒"], "run": ["run", "跑"], "teddy bear": ["teddy bear", "泰迪熊"], "moon": ["moon", "月亮"],
     "school bus": ["school bus", "校車"]
   }/*END*/;
   const TOY_WORD = { globe: "globe", bball: "basketball", beach: "beach ball", balloon: "balloon", star: "star", gift: "gift", drum: "drum", button: "button" };
@@ -308,7 +308,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
     "talk-morning": "good morning", "talk-okay": "okay", "talk-good": "good", "talk-chair": "chair",
     "tpr-soap": "soap", "tpr-brush": "toothbrush", "tpr-mask": "mask", "tpr-juice": "juice", "tpr-cloth": "cloth",
     "p-water": "water", "p-light": "light", "p-book": "book", "p-drink": "drink", "p-brush": "toothbrush", "p-lunchbox": "lunchbox", "p-fan": "fan", "p-window": "window",
-    "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-wash": "wash", "chant-brush": "brush", "chant-run": "run",
+    "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-rest": "rest", "chant-thumb": "great", "chant-run": "run",
     "st-rooster": "rooster", "st-clock": "clock", "st-teddy": "teddy bear", "st-moon": "moon", "st-boy": "boy", "st-girl": "girl", "st-bus": "school bus",
     "st-apple": "apple", "st-snack": "cookie", mic: "microphone", gift: "gift" };
   // the scene things (the stories of ACT below) → their word
