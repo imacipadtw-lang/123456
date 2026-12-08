@@ -41,3 +41,9 @@ The second command prints what will be sent (new, changed, removed as `null`) an
 `--done` writes the new state into `deploy/published.json` — commit it. The script stops when `english-quest/` has changes that
 are not committed, because the record names a commit. If the record is ever in doubt, list the published files
 (`action: "list", scope: "files"`) and compare their hashes with the commit it names.
+
+2026-12-08, from commit 400a610 (no repeated questions, the six-minute clock, 🦉, the one-page 📋 list, one press of DONE): the
+publish sent 107 files (64 new — 63 of Bella's clips and `js/fx.js` — 32 changed, 11 removed as `null`) and the backup now holds
+258 files with the page; the listing afterwards showed the three packed lists and eighteen other files with the hashes of that
+commit. `tools/pack_voice.py` always rewrites the lists inside the checkout it runs in, so while tests are playing from the main
+checkout, make the packed lists in a second one (`git worktree add --detach <dir> HEAD`, run the tool there): the result is the same.
