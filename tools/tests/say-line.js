@@ -55,6 +55,10 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
       const sh = TC.sayHuman; TC.sayHuman = function () { window.__human++; return sh.apply(this, arguments); };
       const m = TC.model; TC.model = function (t) { window.__model.push(String(t)); return m.apply(this, arguments); };
       const a = TC.ask; TC.ask = function () { window.__askN++; return a.apply(this, arguments); };
+      // the robot's own race: its blind 🔊 between two questions needs 0.3–0.8 s from the look to the touch on a busy machine, and
+      // a question that opens in that time is answered by it (高年級: the blank is filled, 低年級: the letter pressed) — as it would be
+      // for a teacher who presses 🔊 at that instant. Such a question is no place to try 🦉 on: the page notes it here.
+      const hm = TC.hearModel; TC.hearModel = function () { if (document.querySelector("#talk.show")) window.__metAsk = window.__askN; return hm.apply(this, arguments); };
     });
     const n = {}, count = (k) => { n[k] = (n[k] || 0) + 1; }, bad = [], soft = [];
     const tapAt = async (x, y) => p.touchscreen.tap(x, y);
@@ -208,7 +212,10 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
             bad.push("at a question the bar's 🔊 聽示範 could not be pressed by a finger (" + d + ")"); break; }
           await p.waitForTimeout(200); continue; }
         noBar = 0;
-        if (st.askN !== askSeen) { askSeen = st.askN; qN++; await p.waitForTimeout(600);
+        if (st.askN !== askSeen) { askSeen = st.askN;
+          // (2026-12-08: gates 5 and 6 高年級 failed with "🦉 pressed the answer" — the robot's blind 🔊 had answered the question 50 ms after it opened)
+          if (await p.evaluate(() => window.__metAsk === window.__askN)) { count("🔊 met a question that had just come"); await p.waitForTimeout(600); continue; }
+          qN++; await p.waitForTimeout(600);
           if (st.inBox && !boxTried) { boxTried = true; boxDid += await sceneChecks("gift box", ".pz .ans [data-say]"); } // the sentence out of the gift box
           else if (qN === 1) await barChecks();
           if (!listDone) listDone = await listChecks(); // (the question is still open: nothing else speaks meanwhile)
