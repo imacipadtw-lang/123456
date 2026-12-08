@@ -61,8 +61,11 @@
   measured: say "simulated" for the figures in the guide (a robot that waits 5 / 14 / 30 s per question; 中年級, 2026-12-08: the stamp at
   3:04–4:23 / 5:09–5:36 / 5:35–5:46). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
   twice; only NEW booklet sentences could lengthen its visit (some twenty short ones are not used yet: Pretty good!, Of course., Two
-  minutes left. …). The robot's "DONE" time is the robot's own lag, not the game's: the DONE ✓ button can be pressed as soon as the
-  stamp is up (probed on 2026-12-08).
+  minutes left. …). The robot's "DONE" time is the robot's own lag, not the game's. ONE press of DONE ✓ (or Enter)
+  is enough at any moment (2026-12-08): a press before Ollie has said "Great!" (he ends about 2.2–2.6 s after the stamp comes up)
+  is remembered — the button stays down and the screen leaves as soon as he has said it (measured: gone 2.2–2.4 s after the stamp
+  came up; until that day an early press did NOTHING and had to be repeated); START ignores taps for 1.2 s after the stamp screen
+  leaves, so an impatient second tap cannot begin the next visit.
 - Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」; 2026-12-08: 「題目不能重複」). WITH the clock every
   gate asks its own list once: gate 1 nine situations, gate 2 nine questions (one answer each) + the finale, gate 3 twelve commands +
   the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 eight lines,

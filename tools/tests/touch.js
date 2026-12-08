@@ -117,10 +117,17 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
       await p.waitForTimeout(400);
     }
     let home = "";
-    if (done) { // DONE answers only after Ollie has said "Great!" (about 2 s): tap it like a person would, again until it closes
-      const s0 = Date.now(); let open = true;
-      while (open && Date.now() - s0 < 12000) { await p.waitForTimeout(1200); await f.sel(".res-actions .big-btn.go", "done"); await p.waitForTimeout(600); open = await p.evaluate(() => !!document.querySelector(".overlay .stamp")); }
-      home = open ? "DONE did not close the stamp in 12 s" : ""; }
+    if (done) { // ONE touch is enough (2026-12-08): DONE touched early — Ollie is still saying "Great!" — is remembered, and the stamp
+      // screen leaves when he has said it (before that day an early touch did nothing). A second, impatient touch at the same
+      // place must not begin the next visit.
+      await p.waitForTimeout(300);
+      const q = await p.evaluate(() => { const e = document.querySelector(".res-actions .big-btn.go"), r = e && e.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; });
+      if (!q) home = "no DONE button on the stamp screen";
+      else { await f.at(q[0], q[1], "done"); const s0 = Date.now(); let open = true;
+        while (open && Date.now() - s0 < 6000) { await p.waitForTimeout(150); open = await p.evaluate(() => !!document.querySelector(".overlay .stamp")); }
+        if (open) home = "ONE early touch of DONE did not close the stamp in 6 s";
+        else { await p.waitForTimeout(250); await f.at(q[0], q[1], "done again"); await p.waitForTimeout(500);
+          if (await p.evaluate(() => document.body.classList.contains("playing"))) home = "a second touch at the DONE place began the next visit"; } } }
     const v = await f.verdict(), bad = v.bad.concat(done ? [] : ["did not reach the stamp (stopped at: " + (where || "the game") + ")"], home ? [home] : [], kidLevel === L ? [] : ["played level " + kidLevel + ", not " + L]);
     line(!bad.length, `gate ${g} ${["", "低年級", "中年級", "高年級"][L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s, ${v.touches} touches ${JSON.stringify(f.n)}${bad.length ? " | " + bad.join(" | ") : ""}`);
     await ctx.close();

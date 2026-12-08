@@ -63,7 +63,7 @@
     el.append(h("span", { class: "home-tag zh", "aria-hidden": "true" }, "🏠 回首頁 HOME")); el.addEventListener("click", (e) => { e.stopPropagation(); TC.ac(); TC.sfx("pop"); goHome(); }); });
   TC.setAIPill();
 
-  let running = false, resultOpen = null;
+  let running = false, resultOpen = null, startAfter = 0;
   const api = {
     G, gate, stage: $("#stage"), aborted: false,
     get kid() { return TC.kid; },
@@ -123,7 +123,7 @@
     setTimeout(paintLvSwitch, 0); }
 
   async function start() {
-    if (running) return;
+    if (running || Date.now() < startAfter) return;
     TC.ac(); running = true; TC.sfx("whoosh");
     $("#startBtn").classList.add("pressed");
     if (TC.cfg.listen) await TC.Mic.init(); // the microphone is only opened when the teacher switched listening on
@@ -250,6 +250,11 @@
     const today = new Date();
     const date = `${today.getFullYear()}.${today.getMonth() + 1}.${today.getDate()}`;
     const next = h("button", { class: "big-btn go" }, "DONE ✓");
+    // ONE press is enough at any moment (2026-12-08): DONE ✓ (or Enter, or Esc) pressed while the stamp is still coming down and
+    // Ollie says "Great!" used to do nothing — the press is remembered now (the button stays down) and the screen leaves as soon
+    // as he has said it
+    let early = false; const noted = () => { early = true; next.classList.add("pressed"); };
+    next.onclick = noted; resultOpen = noted;
     const ov = h("div", { class: "overlay" },
       h("div", { class: "stamp-wrap" }, h("div", { class: "stamp" }, h("div", { class: "holo" }), h("div", { class: "s1" }, "TUCHENG"), TC.badgeEl(gate, "art st-badge"), h("div", { class: "s2" }, G.city.toUpperCase()), h("div", { class: "s3" }, `GATE ${gate} · ${date}`))),
       h("div", { class: "stars" }, ...[0, 1, 2].map((i) => TC.artImg("star", i < stars ? "" : "off"))),
@@ -266,8 +271,9 @@
     await sleep(500);
     await TC.speak("Great!");
     await sleep(300);
-    await new Promise((r) => { resultOpen = r; next.onclick = r; });
+    if (!early) await new Promise((r) => { resultOpen = r; next.onclick = r; });
     resultOpen = null; ov.remove(); TC.ollie("idle");
+    startAfter = Date.now() + 1200; // a second, impatient tap on DONE must not land on START behind it and begin the next visit
   }
 
   /* buttons + keys */
