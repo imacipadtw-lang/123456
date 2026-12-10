@@ -59,7 +59,10 @@
   `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers: the list
   once, then the ending). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
   measured: say "simulated" for the figures in the guide (a robot that waits 5 / 14 / 30 s per question; 中年級, 2026-12-08: the stamp at
-  3:04–4:23 / 5:09–5:36 / 5:35–5:46). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
+  3:04–4:23 / 5:09–5:36 / 5:35–5:46; 2026-12-10, the same robot (`GATES=… LEVELS=… QD=<ms> TD=<ms> T=360 node tools/tests/timing.js <base>`): 中年級 at 9 s
+  3:51–5:24; 低年級 at about 14 / 24 s a question (the letter after 0.6 × 14 / 30 s, then 6 s of action) 4:48–5:14 / 5:26–5:38, but
+  gate 3 runs itself for 低年級 (Ollie leads the twelve actions, about 10 s each, then the nap): 3:38–4:05 for every group;
+  高年級 (the word after 7 / 15 s, then 14 / 30 s to read) 5:17–5:39 / 5:27–5:49, mostly without the word puzzle). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
   twice; only NEW booklet sentences could lengthen its visit (some twenty short ones are not used yet: Pretty good!, Of course., Two
   minutes left. …). The robot's "DONE" time is the robot's own lag, not the game's. ONE press of DONE ✓ (or Enter)
   is enough at any moment (2026-12-08): a press before Ollie has said "Great!" (he ends about 2.2–2.6 s after the stamp comes up)
