@@ -2,22 +2,45 @@
    Scratch card (刮刮卡): after each gate the child scratches a silver panel
    on the big screen with a finger and finds points to trade for prizes.
 
-   Each card shows 10, 20 or 30 points, picked at random when the card
-   appears (not two of the same in a row on this screen). The teacher then
-   hands the child a sticker with those points (it goes on the child's sticker card). A child plays
-   only the six gates of their own level: six stickers → 60 to 180 points. Prizes: all six gates = a snack
-   and a drink; a total of more than 100 points = one more small snack.
+   Each card shows 10, 20 or 30 points, and they come EVENLY (the teacher, 2026-12-11: 「10 點 20點
+   30點 出現的機率平均一點」): the cards of a gate go in rounds of three — one 10, one 20 and one 30 in
+   a new random order every round, never the same card twice in a row — so at every gate the three
+   values are given out equally often (counted from the first card, no value is ever more than one
+   card ahead of another). Until that day each card was a free pick among the two values the card
+   before did not show: a third each too, but one screen could give 10, 20, 10, 20, 10 … (in nine
+   groups up to five cards apart). The round is kept per gate in the browser (localStorage
+   "tc_points_<gate>"), so a reload of the page does not start it again.
+   The teacher hands the child a sticker with those points (it goes on the child's sticker card).
+   A child plays only the six gates of their own level: six stickers → 60 to 180 points.
+   Prizes (the teacher, 2026-12-11: 「1-6關過關： 零食+飲料  如果80點以上加一份零食」): gates 1–6
+   cleared = a snack (零食) and a drink; a total of 80 points or more = one more snack. Six cards of a
+   third each: 722 of the 729 equally likely sets reach 80 (only 60 and 70 points miss it).
    ===================================================================== */
 (function () {
   "use strict";
   const { h, sleep } = TC;
   const VALUES = [10, 20, 30];
-  let last = 0;
-  /** points on the next scratch card: 10, 20 or 30 (never the same as the card before on this screen) */
-  TC.pointsFor = function () {
-    const pool = VALUES.filter((v) => v !== last);
-    last = pool[(Math.random() * pool.length) | 0];
-    return last;
+  /** the prize line on every card (the teacher's words, 2026-12-11) */
+  TC.PRIZE_RULE = ["1–6 關過關：零食＋飲料", "如果 80 點以上，加一份零食"];
+  TC.PRIZE_BONUS = 80; // a total of this many points or more = one more snack
+  const KEY = (gate) => "tc_points_" + (gate || 0);
+  let mem = {}; // the rounds when the browser keeps nothing
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function load(gate) {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY(gate)) || "null"); } catch (e) {}
+    const ok = s && Array.isArray(s.bag) && s.bag.length < 3 && new Set(s.bag).size === s.bag.length &&
+      s.bag.every((v) => VALUES.includes(v)) && (s.last === 0 || VALUES.includes(s.last)) && !s.bag.includes(s.last);
+    return ok ? s : mem[KEY(gate)] || { bag: [], last: 0 };
+  }
+  /** points on the next scratch card of this gate: 10, 20 or 30 — one of each in every round of three, never the same twice in a row */
+  TC.pointsFor = function (id, gate) {
+    const s = load(gate);
+    if (!s.bag.length) { let b; do { b = shuffle(VALUES.slice()); } while (b[0] === s.last); s.bag = b; }
+    s.last = s.bag.shift();
+    mem[KEY(gate)] = s;
+    try { localStorage.setItem(KEY(gate), JSON.stringify(s)); } catch (e) {}
+    return s.last;
   };
   TC.POINT_VALUES = VALUES;
 
@@ -79,7 +102,7 @@
         h("div", { class: "sc-sub zh" }, `${opt.name ? opt.name + "，" : ""}用手指把銀色的地方刮開！ Scratch it!`),
         win,
         h("div", { class: "sc-foot" }, h("span", {}, `GATE ${opt.gate}${opt.city ? " · " + opt.city.toUpperCase() : ""}`), h("span", { class: "tot zh", style: "visibility:hidden" }, "")),
-        h("div", { class: "sc-rule zh" }, "🍪＋🥤 第 1–6 關完成：點心 1 份＋飲料 1 瓶　·　＋🍪 總分超過 100 點：再多 1 份小點心"),
+        h("div", { class: "sc-rule zh" }, `🍪＋🥤 ${TC.PRIZE_RULE[0]}　·　＋🍪 ${TC.PRIZE_RULE[1]}`),
         next);
       const ov = h("div", { class: "sc-ov overlay-like" }, h("div", { class: "sc-rays" }), card);
       document.body.append(ov);

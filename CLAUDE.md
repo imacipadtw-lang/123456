@@ -199,8 +199,17 @@
   files still talk through `TC` / `window.*`. `python3 tools/build_classroom.py <dir> --no-obfuscate` skips it for debugging. The
   ONLINE versions (GitHub Pages, claude.ai backup) are NOT obfuscated.
 - Prizes (the teacher, 2026-11-21): a child (a parent may come along) plays only the gates of their OWN level; the six gates give six
-  point stickers (10 / 20 / 30 points, one per gate). All six gates = a snack (點心) and a drink; a total of more than 100 points =
-  one more small snack (小點心). Say 點心／小點心 in the pages, not 餅乾.
+  point stickers (10 / 20 / 30 points, one per gate). The rule since 2026-12-11 (the teacher: 「每一關的刮刮卡改成寫 1-6關過關：
+  零食+飲料 如果80點以上加一份零食」): gates 1–6 cleared = a snack (零食) and a drink; a total of 80 points or MORE (80 counts) = one
+  more snack — until then 點心 + drink, and more than 100 = one more 小點心. Say 零食 in the pages (not 點心／小點心, not 餅乾). The two
+  lines live in ONE place, `TC.PRIZE_RULE` / `TC.PRIZE_BONUS` in `js/scratch.js` (the card and the Final Gate's certificate use them;
+  `control.html`'s start screen, the host cards, the guide, the README and `tools/build_classroom.py` repeat the words). The cards
+  come EVENLY (the teacher, 2026-12-11: 「10 點 20點 30點 出現的機率平均一點」): `TC.pointsFor` deals each gate's cards in rounds of
+  three — one 10, one 20, one 30, a new random order each round, never the same card twice in a row — kept per gate in
+  localStorage `tc_points_<gate>` so a reload goes on with the round (until then: a free pick among the two values the card
+  before did not show — a third each as well, but one screen could give 10, 20, 10, 20 …). Six cards of a third each reach 80 in
+  722 of the 729 equally likely sets (99.0 %; only 60 and 70 miss), so the guide asks for 56 snacks for 28 children.
+  `node tools/tests/points.js <base> [classroom dir]` checks the rounds, a reload, the card's words and the Final Gate's 70 / 80.
   The FRIEND secret letters were REMOVED on 2026-12-04 (the teacher: 「friend這個機制拿掉」 — on the big screen everybody sees the
   answer, so it has no use): no letter on the stamp of a gate, no decoding at the Final Gate, no letter slide in the opening
   show (its sixth slide is the points sticker) — do not bring them back. The Final Gate is START → the six gate badges light up →
