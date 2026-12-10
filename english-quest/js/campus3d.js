@@ -11,7 +11,7 @@
    picture on it is the school's own emblem.
 
      const c = TC.Campus.mount(hostElement, { spin: true, speed: 9, drag: true, flags: true, gate: 0, zoom: 1, tilt: 34, dim: 0, yaw: 30, label: "…" });
-       spin / speed   turns by itself, degrees per second (never with prefers-reduced-motion)
+       spin / speed   turns by itself, degrees per second (never in calm mode, "?calm=1")
        drag           a finger or the mouse turns it        flags   the six gate flags are shown
        gate           1–6: this gate's flag is big and bounces, the others are small
        zoom, tilt     size, and the height angle of the camera in degrees        dim   0–1 darkens it (behind text)
@@ -285,7 +285,7 @@
     const R = K.Renderer(canvas); if (!R) { canvas.remove(); return none; }
     const M = model || (model = make(K));
     const tilt = clamp(opt.tilt === undefined ? 34 : +opt.tilt, 8, 80), zoom = opt.zoom || 1, speed = opt.speed === undefined ? 9 : +opt.speed, showFlags = opt.flags !== false;
-    const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches), spin = opt.spin !== false && !reduce;
+    const reduce = document.documentElement.classList.contains("calm"), spin = opt.spin !== false && !reduce;
     if (opt.dim) canvas.style.filter = "brightness(" + (1 - 0.45 * clamp(+opt.dim)) + ") saturate(" + (1 - 0.3 * clamp(+opt.dim)) + ")";
 
     /* ---------- the scene ---------- */

@@ -460,7 +460,7 @@
   box-shadow:0 0 calc(var(--hs)*.14) #ffb300,inset 0 0 calc(var(--hs)*.1) #fff7c2;opacity:0;animation:tapRing 1.5s ease-out infinite;animation-delay:var(--hd,0s)}
 @keyframes tapHand{0%,100%{transform:translateY(27%)}36%{transform:translateY(0)}45%{transform:translateY(4%) scale(.92)}57%{transform:translateY(0)}}
 @keyframes tapRing{0%,34%{transform:scale(.25);opacity:0}38%{opacity:1}80%,100%{transform:scale(1.55);opacity:0}}
-@media (prefers-reduced-motion:reduce){.tap-hint .hd,.tap-hint .rp{animation:none}.tap-hint .rp{opacity:.8}}`;
+html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hint .rp{opacity:.8}`;
     document.head.append(st);
   }
   TC.tapHint = function (cls = "") {

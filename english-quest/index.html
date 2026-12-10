@@ -87,7 +87,7 @@
   /* the six badges take turns to spin a full 360° in 3D */
   @keyframes bdgTurn{0%{transform:perspective(50rem) rotateY(0)}11%,100%{transform:perspective(50rem) rotateY(360deg)}}
   a.gate .bdg svg{animation:bdgTurn 9s cubic-bezier(.4,0,.2,1) infinite;animation-delay:calc(var(--i,0) * 1.5s + 1s)}
-  @media (prefers-reduced-motion:reduce){a.gate{transition:none}a.gate .bdg svg{animation:none}}
+  html.calm a.gate{transition:none}html.calm a.gate .bdg svg{animation:none}
 </style>
 </head>
 <body>

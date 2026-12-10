@@ -102,6 +102,33 @@ const INIT = () => {
     if (!hit) return; for (const s of gameSel) { let m = false; try { m = e.matches(s); } catch (x) {} if (m) { const k = `"${s}" catches ${name(e)}`; if (!window.__out[k]) window.__out[k] = s; } } };
   window.__ruleScan = () => { loadSel(); if (gameSel && gameSel.length) document.querySelectorAll("body *").forEach(scanOne); };
 
+  /* an animation that cannot show. Every animation that runs anywhere on the page is looked at once (also the ones a script
+     starts with element.animate): it is DEAD when every property it moves is !important on its element — an animation never
+     moves a property that is !important — or when it only transforms an inline box (a transform does nothing there). */
+  window.__deadAnim = {}; window.__partAnim = {}; const seenAnim = new WeakSet(); let impRules = null, impSheets = -1;
+  const kebab = (k) => k === "cssFloat" ? "float" : k === "cssOffset" ? "offset" : k.startsWith("--") ? k : k.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+  const loadImp = () => { if (impRules && document.styleSheets.length === impSheets) return; impSheets = document.styleSheets.length; impRules = [];
+    const walk = (list) => { for (const r of list) { if (/keyframes/i.test(r.constructor.name)) continue;
+      if (r.media && r.cssRules) { let on = true; try { on = matchMedia(r.media.mediaText).matches; } catch (e) {} if (on) walk(r.cssRules); continue; }
+      if (r.selectorText && r.style) { const props = []; for (let i = 0; i < r.style.length; i++) if (r.style.getPropertyPriority(r.style[i]) === "important") props.push(r.style[i]); if (props.length) impRules.push({ sel: r.selectorText, props: new Set(props) }); }
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules); } };
+    [...document.styleSheets].forEach((sh) => { try { walk(sh.cssRules); } catch (e) {} }); };
+  const animLook = () => { let list = []; try { list = document.getAnimations(); } catch (e) { return; } if (!list.length) return; loadImp();
+    for (const a of list) { if (seenAnim.has(a)) continue; seenAnim.add(a); window.__animN = (window.__animN || 0) + 1; if (a.constructor && a.constructor.name === "CSSTransition") continue; // (a transition stands above !important)
+      const ef = a.effect, el = ef && ef.target; if (!el || el.nodeType !== 1 || !el.isConnected) continue; let frames = []; try { frames = ef.getKeyframes(); } catch (e) { continue; }
+      const props = [...new Set(frames.flatMap((f) => Object.keys(f)))].filter((k) => !/^(offset|easing|composite|computedOffset)$/.test(k)).map(kebab); if (!props.length) continue;
+      const pseudo = String(ef.pseudoElement || "").replace(/^:+/, "").toLowerCase(), imp = new Set();
+      for (const k of props) if (!pseudo && el.style && el.style.getPropertyPriority(k) === "important") imp.add(k);
+      for (const r of impRules) { if (!props.some((k) => r.props.has(k) && !imp.has(k))) continue;
+        for (let part of r.sel.split(/,(?![^(]*\))/)) { part = part.trim(); const m = /::?(before|after|first-line|first-letter|marker|placeholder|backdrop|selection)$/i.exec(part), ps = m ? m[1].toLowerCase() : "";
+          if (ps !== pseudo) continue; let hit = false; try { hit = el.matches((m ? part.slice(0, m.index) : part) || "*"); } catch (e) {} if (hit) { props.forEach((k) => { if (r.props.has(k)) imp.add(k); }); break; } } }
+      const cs = getComputedStyle(el, pseudo ? "::" + pseudo : null), svg = el.namespaceURI === "http://www.w3.org/2000/svg";
+      const onlyTf = props.every((k) => /^(transform|translate|rotate|scale|transform-origin)$/.test(k)), inline = !svg && cs.display === "inline" && (!!pseudo || !/^(IMG|CANVAS|VIDEO|INPUT|BUTTON|SELECT|TEXTAREA|IFRAME|OBJECT)$/.test(el.tagName));
+      const what = `"${a.animationName || a.id || "an animation of a script"}" on ${name(el)}${pseudo ? "::" + pseudo : ""}`;
+      if (imp.size === props.length) window.__deadAnim[what] = "every property it moves is !important there (" + [...imp].join(", ") + ")";
+      else if (onlyTf && inline) window.__deadAnim[what] = "it only transforms an inline box (" + props.join(", ") + " on display:inline does nothing)";
+      else if (imp.size) window.__partAnim[what] = "cannot move " + [...imp].join(", ") + " (!important there); it moves " + props.filter((k) => !imp.has(k)).join(", "); } };
+
   window.__gap = []; window.__barGap = []; let bad0 = 0, badN = 0, told = false, first = "", tick = 0; const barRun = {};
   window.__screen = () => (["#talk.show", ".pz", ".ab", ".sc-ov", ".clap-banner", ".overlay"].filter((s) => q(s)).join("+") || "scene");
   const why = () => ["#dockHear", "#hearBtn"].map((s) => { const e = q(s); if (!e) return s + " missing"; const r = e.getBoundingClientRect(), c = getComputedStyle(e);
@@ -119,6 +146,7 @@ const INIT = () => {
       if (q("#talk.show.in") && !q(".overlay, .settings, .ab")) { const seen = new Set(); window.__bar().forEach((b) => { const w = wrong(b, null); if (w) { seen.add(b.id); barRun[b.id] = (barRun[b.id] || 0) + 1; if (barRun[b.id] === 10 && !window.__barGap.includes(w)) window.__barGap.push(w); } });
         Object.keys(barRun).forEach((k) => { if (!seen.has(k)) delete barRun[k]; }); } else Object.keys(barRun).forEach((k) => delete barRun[k]);
       if (tick % 5 === 0) toyLook();
+      if (tick % 3 === 1) animLook();
     }, 100); };
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 };
@@ -161,6 +189,11 @@ const INIT = () => {
     else { count(first ? "hint (real time)" : "hint"); await p.waitForTimeout(1300);
       const w = await p.evaluate((bs) => { window.__ruleScan(); return window.__barWrong(bs); }, b0 && b0.bar);
       if (w.length) o.note("after the hint: " + w.join("; "), tag);
+      // … and the hint itself: something a teacher can SEE has to move on both buttons (eight looks in 1.1 s — the pulse takes one second)
+      const still = await p.evaluate(async () => { const ids = { okBtn: "✓ 說得好", hearBtn: "🔊 聽示範" }, seen = {}; Object.keys(ids).forEach((id) => (seen[id] = new Set()));
+        for (let i = 0; i < 8; i++) { Object.keys(ids).forEach((id) => { const e = document.getElementById(id); if (!e) return; const c = getComputedStyle(e); seen[id].add([c.filter, c.boxShadow, c.transform, c.opacity, c.backgroundColor, c.outlineColor, c.outlineWidth, c.borderColor].join("|")); }); await new Promise((r) => setTimeout(r, 140)); }
+        return Object.keys(ids).filter((id) => { const e = document.getElementById(id); return e && e.classList.contains("glow") && seen[id].size < 2; }).map((id) => ids[id]); });
+      if (still.length) o.note("after the hint: nothing moves on " + still.join(" and ") + " — the hint cannot be seen", tag);
       if (SHOTS && (first || w.length)) await p.screenshot({ path: path.join(SHOTS, `${tag.replace(/[^\w-]+/g, "_")}-hint${w.length ? "-WRONG" : ""}.png`) }); }
     // the finger: 🦉 says Ollie's line again, 🔊 does the step, ✓ goes on
     if (first) { await quiet(); const s0 = await p.evaluate(() => window.__sayN); if (await o.can("#sayBtn")) { await tap("#sayBtn", "🦉"); if (!(await until((s) => window.__sayN > s, 2500, s0))) o.note("🦉 念題目 said nothing after the hint", tag); await p.waitForTimeout(300); await quiet(); } else if (came) o.note("🦉 念題目 cannot be reached after the hint", tag); }
@@ -176,10 +209,12 @@ const INIT = () => {
     await p.waitForTimeout(500);
   }
 
-  const verdict = async (o) => { o.tell(); const s = await o.p.evaluate(() => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], barGap: window.__barGap, toy: Object.entries(window.__toyOver).map(([k, v]) => k + " — on: " + v), out: window.__out, rules: window.__gameRules || 0 })).catch(() => ({ ptr: {}, tts: [], gap: [], barGap: [], toy: [], out: {}, rules: 0 }));
+  const verdict = async (o) => { o.tell(); const s = await o.p.evaluate(() => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], barGap: window.__barGap, dead: window.__deadAnim || {}, part: window.__partAnim || {}, animN: window.__animN || 0, toy: Object.entries(window.__toyOver).map(([k, v]) => k + " — on: " + v), out: window.__out, rules: window.__gameRules || 0 })).catch(() => ({ ptr: {}, tts: [], gap: [], barGap: [], dead: {}, part: {}, animN: 0, toy: [], out: {}, rules: 0 }));
     if (s.gap.length && o.gate) o.bad.push("no 🔊 聽示範 for a finger on: " + s.gap.join(", ")); // (the Final Gate asks one line only: no 🔊 while the badges light up)
     if (s.barGap.length) o.bad.push("for a second while the bar was up: " + s.barGap.join("; "));
     s.toy.forEach((t) => o.bad.push(t));
+    Object.entries(s.dead).forEach(([k, why]) => o.bad.push(`the animation ${k} cannot show: ${why}`));
+    o.n.animations = s.animN; o.part = Object.entries(s.part).map(([k, why]) => `${k} ${why}`);
     Object.entries(s.out).forEach(([k, sel]) => { const ok = (REACH_OUT[o.gate] || []).some((a) => sel.startsWith(a)); if (!ok) o.bad.push("the game's style rule " + k); });
     if (s.ptr.mouse) o.bad.push("the page saw a mouse pointer"); if (s.tts.length) o.bad.push("computer voice: " + s.tts.slice(0, 2).join(" / ")); if (o.errs.length) o.bad.push(o.errs[0]);
     return s; };
@@ -271,6 +306,7 @@ const INIT = () => {
     if (g === 4 && !n["monster hint"] && !bad.some((x) => /monster's hint/.test(x))) bad.push("gate 4: the picture cards were never waited at");
     if (!s.rules) bad.push("the game's own style sheet was not found (the test has to learn where the game puts it)");
     line(!bad.length, `gate ${g} ${LV[L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(n)}${bad.length ? " | " + [...new Set(bad)].join(" | ") : ""}`);
+    if (o.part && o.part.length) console.log("     (not a failure) an animation that moves only a part of what it names: " + o.part.join(" ; "));
     await o.ctx.close();
   }
 

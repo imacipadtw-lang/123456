@@ -84,20 +84,28 @@ function puts(src, strs, sharedCss) { const s = new Set(), add = (t) => (String(
 const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(r.status + " " + url); return r.text(); };
 const DATA = /^(js\/content\.js|js\/links\.js|assets\/audio\/.*|sw\.js)$/; // question data and sound lists: no elements, no styles
 
+/* A script that is loaded for its tables only: its screens are never built on that page, so the animations of those screens
+   (their @keyframes stand in css/core.css, which the page does not load) are not looked up there (page → script → why). */
+const NO_SCREEN = {
+  "practice.html": { "js/puzzles.js": "the practice book takes the action table and the helpers of js/puzzles.js; it never opens the word puzzle or the gift boxes (.pz), whose pop and shake are in css/core.css" },
+};
+
 (async () => {
   const b = await chromium.launch(); let fail = 0; const said = new Set();
   const line = (ok, what, more) => { if (!ok) fail++; console.log(`${ok ? "PASS" : "FAIL"} ${what}${more ? ": " + more : ""}`); };
   const pages = [1, 2, 3, 4, 5, 6].map((g) => ({ name: "gate " + g, url: `station.html?gate=${g}&lv=2&t=0`, game: g }))
     .concat([{ name: "Final Gate", url: "control.html" }, { name: "practice book", url: "practice.html" }, { name: "opening show", url: "opening.html" }, { name: "home", url: "index.html" }]);
-  const cache = {};
+  const cache = {}; let kfCount = 0; // (animation names of the page in hand)
   for (const pg of pages) {
     const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(`${base}/${pg.url}`); await p.waitForTimeout(2500);
     const got = await p.evaluate(() => {
       const sheets = [...document.styleSheets].map((s, i) => { const node = s.ownerNode, rules = [];
-        const walk = (list) => { for (const r of list) { if (r.cssRules && !r.selectorText) { if (!/keyframes/i.test(r.constructor.name)) walk(r.cssRules); continue; } if (r.selectorText) rules.push([r.selectorText, r.style.cssText.slice(0, 90)]); } };
+        const kf = [], runs = [];
+        const walk = (list) => { for (const r of list) { if (r.cssRules && !r.selectorText) { if (/keyframes/i.test(r.constructor.name)) kf.push([r.name, r.cssText.replace(/\s+/g, " ").replace(/^@keyframes\s+\S+\s*/, "")]); else walk(r.cssRules); continue; }
+          if (r.selectorText) { rules.push([r.selectorText, r.style.cssText.slice(0, 90)]); const an = r.style.animationName; if (an && an !== "none") runs.push([r.selectorText, an]); } } };
         try { walk(s.cssRules); } catch (e) {}
-        return { i, href: s.href ? s.href.split("/").slice(-2).join("/") : "", id: node.id || "", raw: s.href ? "" : node.textContent, inHtml: !s.href && !!node.closest("head, body") && node.hasAttribute("data-from-html"), rules }; });
+        return { i, href: s.href ? s.href.split("/").slice(-2).join("/") : "", id: node.id || "", raw: s.href ? "" : node.textContent, inHtml: !s.href && !!node.closest("head, body") && node.hasAttribute("data-from-html"), rules, kf, runs }; });
       return { sheets, scripts: [...document.scripts].map((s) => s.getAttribute("src") || ""), inline: [...document.scripts].filter((s) => !s.src).map((s) => s.textContent) };
     });
     // the modules of this page: the page itself (its markup, its own <style> and inline scripts) and every script it loads
@@ -121,6 +129,12 @@ const DATA = /^(js\/content\.js|js\/links\.js|assets\/audio\/.*|sw\.js)$/; // qu
     // the scripts whose things are styled by the shared sheet (they add no sheet of their own) share its names
     const owners = new Set(got.sheets.filter((sh) => sh.rules.length).map(ownerOf)), bad = [], seen = [];
     const meant = (key, other) => !!(SHARED[key] || SHARED[key + " ~ " + other]);
+    // animation names (2026-12-08: css/core.css had "glowHear" twice with different steps — only the last one counts, everywhere):
+    // a name is defined ONCE on a page, and every rule that runs an animation finds its @keyframes on that page
+    { const defs = {}; got.sheets.forEach((sh) => sh.kf.forEach(([name, body]) => (defs[name] = defs[name] || []).push([ownerOf(sh) || sh.id || "style #" + sh.i, body])));
+      Object.entries(defs).forEach(([name, list]) => { if (new Set(list.map((x) => x[1])).size > 1) bad.push(`the animation name "${name}" has ${list.length} different @keyframes (${[...new Set(list.map((x) => x[0]))].join(", ")}): only the last one counts, for every element`); });
+      got.sheets.forEach((sh) => sh.runs.forEach(([sel, an]) => an.split(",").map((x) => x.trim()).forEach((name) => { if (name && name !== "none" && !/^var\(/.test(name) && !defs[name] && !(NO_SCREEN[pageName] || {})[ownerOf(sh)]) bad.push(`${ownerOf(sh) || sh.id || "a style sheet"} "${sel}" runs the animation "${name}", which has no @keyframes on this page`); })));
+      kfCount = Object.keys(defs).length; }
     for (const sh of got.sheets) {
       if (!sh.rules.length) continue;
       const owner = ownerOf(sh);
@@ -149,7 +163,7 @@ const DATA = /^(js\/content\.js|js\/links\.js|assets\/audio\/.*|sw\.js)$/; // qu
     }
     if (errs.length) bad.push("page error: " + errs[0]);
     if (ALL) seen.forEach((s) => { if (!said.has(s)) { said.add(s); console.log("  " + pg.name + "\t" + s); } });
-    line(!bad.length, `${pg.name} (${got.sheets.filter((s) => s.rules.length).length} style sheets, ${seen.length} global rules, ${Object.keys(mods).length} modules)`, [...new Set(bad)].join(" | "));
+    line(!bad.length, `${pg.name} (${got.sheets.filter((s) => s.rules.length).length} style sheets, ${seen.length} global rules, ${Object.keys(mods).length} modules, ${kfCount} animation names)`, [...new Set(bad)].join(" | "));
     await p.close();
   }
   await b.close();

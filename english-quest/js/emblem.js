@@ -301,10 +301,10 @@
   .coin3d .b{transform:rotateY(180deg) translateZ(calc(var(--t) / 2 + 1px))}
   .coin3d::after{content:"";position:absolute;left:12%;right:12%;bottom:-9%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)}
   @keyframes coinSpin{0%{transform:rotateY(-20deg)}20%{transform:rotateY(20deg)}40%{transform:rotateY(-20deg)}100%{transform:rotateY(340deg)}}
-  @media (prefers-reduced-motion:reduce){.coin3d .ci{animation:none;transform:rotateY(-16deg)}}
+  html.calm .coin3d .ci{animation:none;transform:rotateY(-16deg)}
   .tc-badge{display:inline-block;line-height:0}.tc-badge svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 .6rem 1rem rgba(0,0,0,.4))}
   .tc-badge.bob svg{animation:tcBob 3.2s ease-in-out infinite;transform-origin:50% 80%}
   @keyframes tcBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3%) rotate(2deg)}}
-  @media (prefers-reduced-motion:reduce){.tc-badge.bob svg{animation:none}}`;
+  html.calm .tc-badge.bob svg{animation:none}`;
   const st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).append(st);
 })();

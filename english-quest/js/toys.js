@@ -160,7 +160,7 @@ body.playing .toy[data-when=start],body:not(.playing) .toy[data-when=play]{displ
   border:.2vh solid #ffd23d;color:#fff;font:800 min(2.6vh,1.9vw)/1.2 "Baloo 2","Fredoka",system-ui,sans-serif;white-space:nowrap;opacity:0;transition:opacity .35s}
 .toy-score.on{opacity:1}.toy-score i{display:inline-block;width:1.1em;height:1.1em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb35c,#f26a1b 70%,#b94a0b)}
 .toy-score small{font-size:.62em;opacity:.8;font-weight:600}
-@media (prefers-reduced-motion:reduce){.toy .ty-b,.toy .ty-sh,.toy .ty-pad{animation:none}}
+html.calm .toy .ty-b,html.calm .toy .ty-sh,html.calm .toy .ty-pad{animation:none}
 `;
   function addCSS() { if (document.getElementById("toyCSS")) return; const s = el("style"); s.id = "toyCSS"; s.textContent = css; document.head.append(s); }
 

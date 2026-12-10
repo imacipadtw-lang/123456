@@ -1,12 +1,14 @@
 /* End-to-end check: a guest plays a gate from the scan screen to the stamp (teacher presses ✓ for every answer).
-   usage: node tools/tests/e2e.js [baseUrl] [gates e.g. 1,2,3] [levels e.g. 1,2]   (needs a static server on english-quest/) */
+   usage: node tools/tests/e2e.js [baseUrl] [gates e.g. 1,2,3] [levels e.g. 1,2]   (needs a static server on english-quest/)
+          CALM=1 in front: the same plays with "?calm=1" (still pictures on request); REDUCE=1: on a computer whose system
+          setting says "reduce motion" (the game must not care) — see tools/tests/motion.js */
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767", gates = (process.argv[3] || "1,2,3,4,5,6").split(",").map(Number), levels = (process.argv[4] || "1,2").split(",").map(Number);
 (async () => {
   const b = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
   let fail = 0;
   for (const g of gates) for (const L of levels) {
-    const p = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = [], asked = [];
+    const p = await b.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: process.env.REDUCE ? "reduce" : "no-preference" }); const errs = [], asked = [];
     p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && !/favicon|ERR_|Failed to load resource/.test(m.text()) && errs.push("console: " + m.text().slice(0, 120)));
     // FAKE_TTS=1: pretend this screen has a US-English computer voice, and record every line it is asked to read
     if (process.env.FAKE_TTS) await p.addInitScript(() => {
@@ -14,7 +16,7 @@ const base = process.argv[2] || "http://localhost:8767", gates = (process.argv[3
       const v = [{ name: "Fake US English", lang: "en-US" }];
       Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices: () => v, cancel() {}, speak(u) { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 500); } } });
     });
-    await p.goto(`${base}/station.html?gate=${g}&lv=${L}&t=${process.env.T || 0}`); await p.waitForTimeout(900);
+    await p.goto(`${base}/station.html?gate=${g}&lv=${L}&t=${process.env.T || 0}${process.env.CALM ? "&calm=1" : ""}`); await p.waitForTimeout(900);
     await p.click("#startBtn", { force: true }); await p.waitForTimeout(700);
     const t0 = Date.now(), slow = +process.env.SLOW || 0; let done = false, scratch = false, last = "", picked = 0, auto = 0;
     while (Date.now() - t0 < (slow ? 420000 : 170000)) {

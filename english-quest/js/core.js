@@ -8,6 +8,16 @@
 (function () {
   "use strict";
   const TC = (window.TC = window.TC || {});
+  /* Calm pictures — on request only: "?calm=1" in the address (remembered for this tab; "?calm=0" ends it). The computer's own
+     setting "reduce motion" (Windows: 動畫效果 off; a browser then reports prefers-reduced-motion) changes NOTHING: every
+     classroom shows the same lively game (the teacher, 2026-12-07: 「動畫非常可愛吸引人」). Until 2026-12-08 that setting cut
+     every animation to 0.01 s — and an ENDLESS animation of 0.01 s is a flicker from frame to frame (measured with that setting
+     emulated: gate 1 had 111 of them at once, the hint of the two buttons among them; the tap effects and the 3D turning were
+     off). Whether a classroom computer has the setting off is not known — so it must not matter.
+     tools/tests/motion.js plays every show page with the setting emulated and fails when anything differs. */
+  TC.calm = (function () { let on = false;
+    try { const m = /[?&]calm=([01])(?:&|$)/.exec(location.search); if (m) sessionStorage.setItem("tcCalm", m[1]); on = sessionStorage.getItem("tcCalm") === "1"; } catch (e) { on = /[?&]calm=1(?:&|$)/.test(location.search); }
+    if (on) document.documentElement.classList.add("calm"); return on; })();
   const $ = (s, r = document) => r.querySelector(s);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   TC.$ = $; TC.sleep = sleep;

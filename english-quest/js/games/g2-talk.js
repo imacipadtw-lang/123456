@@ -459,7 +459,7 @@ body.tk-on:has(.clap-banner) #cap{opacity:0}
 body.tk-on .clap-banner{width:max-content;max-width:94vw}
 body.tk-on #cap img{display:none}
 body.tk-on:has(#cap.show) .tk .hbub{opacity:0}
-@media (prefers-reduced-motion:reduce){.tk .bm,.tk .p,.tk .prop,.tk .pw{animation:none!important}}
+html.calm .tk .bm,html.calm .tk .p,html.calm .tk .prop,html.calm .tk .pw{animation:none!important}
 `;
 
   /* ---------------------------------------------------------------------

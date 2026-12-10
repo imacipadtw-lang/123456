@@ -412,7 +412,7 @@ void main(){
     const proj = m4(), view = m4(), vp = m4(), light = (() => { const v = [0.42, 0.78, 0.62], l = Math.hypot(v[0], v[1], v[2]); return new Float32Array(v.map((x) => x / l)); })();
     let act = A[opt.action] ? opt.action : "idle", t0 = performance.now() / 1000, last = t0, raf = 0, dead = false, talking = false, W = 0, H = 0;
     let yawBase = 0, turnAt = -1, turnDur = 1.5, nextTurn = 0, user = 0, vel = 0, dragging = false, lastX = 0, paused = false, slow = 0, dprCap = Math.min(2, window.devicePixelRatio || 1);
-    const zoom = opt.zoom || 1, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const zoom = opt.zoom || 1, reduce = document.documentElement.classList.contains("calm"); // (calm mode, "?calm=1")
     const fxT = { bub: [], sp: [] };
     for (let i = 0; i < 9; i++) fxT.bub.push({ ph: Math.random(), x: (Math.random() - 0.5) * 1.5, s: 0.09 + Math.random() * 0.1, z: 0.9 + Math.random() * 0.5 });
     for (let i = 0; i < 8; i++) fxT.sp.push({ a: (i / 8) * TAU + Math.random() * 0.5, v: 0.8 + Math.random() * 0.6 });

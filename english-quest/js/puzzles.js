@@ -40,7 +40,7 @@
   @keyframes mbOpen{40%{transform:scale(1.25)}100%{transform:scale(1.6) translateY(-2rem);opacity:0}}
   @keyframes mbAway{to{transform:scale(.6);opacity:.2}}
   .pz .mb-pop{font-size:7rem;animation:pop .5s}
-  @media (prefers-reduced-motion:reduce){.pz .mb-box{animation:none}}`;
+  html.calm .pz .mb-box{animation:none}`;
   document.head.append(h("style", {}, css));
 
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -207,7 +207,7 @@
   .ab .done{position:absolute;right:1.4rem;bottom:8.4rem;width:25rem;font-size:min(4.4vh,3.6vw);padding:1rem .6rem;border-radius:2rem;border:0;cursor:pointer;touch-action:manipulation;color:#063a2c;font-weight:700;
      background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);box-shadow:0 .6rem 0 #0b7a5c}
   .ab .done:active{transform:translateY(.4rem);box-shadow:0 .2rem 0 #0b7a5c}
-  @media (prefers-reduced-motion:reduce){.ab .spin,.ab .act,.ab .props i,.ab .floor,.ab .hold span{animation:none}}`;
+  html.calm .ab .spin,html.calm .ab .act,html.calm .ab .props i,html.calm .ab .floor,html.calm .ab .hold span{animation:none}`;
   document.head.append(h("style", {}, css));
 
   // which action Ollie does for a word (the child copies it), and a few floating props

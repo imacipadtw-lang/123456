@@ -313,7 +313,7 @@
   .g5.wide .combo{opacity:0}
   /* (ALL TOGETHER: the strip is at the bottom, where the teacher's 🔊 聽示範 / ⏭ 跳過 sit on its right end — the words keep clear of them) */
   .g5.wide .strip{top:82%;box-sizing:border-box;padding-right:max(0px,calc(27.6rem - 6%))}
-  @media (prefers-reduced-motion:reduce){.g5 .beam,.g5 .ball{animation:none}}
+  html.calm .g5 .beam,html.calm .g5 .ball{animation:none}
   `;
 
   /* ====================================================================================================================
@@ -424,7 +424,10 @@
     TC.sfx("pop");
   }
   function setRow(moves) {
-    rowEls.forEach((e, i) => { const m = moves[i % moves.length]; e.innerHTML = ""; e.classList.remove("hot"); e.append(h("div", { class: "bump", html: uniq(avatar(m, i + 1, true)).replace("<svg ", `<svg class="mv-${m}" `) })); });
+    rowEls.forEach((e, i) => { const m = moves[i % moves.length]; e.innerHTML = ""; e.classList.remove("hot"); e.append(h("div", { class: "bump", html: uniq(avatar(m, i + 1, true)).replace("<svg ", `<svg class="mv-${m}" `) }));
+      // the quiet kid's "Shh" floats up at his right shoulder — in the last place of the row that is where the star toy stands:
+      // the TOY steps aside (data-toys-clear, js/toys.js); the picture stays exactly as it is (2026-12-08 / 2026-12-10)
+      e.toggleAttribute("data-toys-clear", m === "quiet" && i === rowEls.length - 1); });
   }
   function setLyric(x, label, cls) {
     const words = String(x.say).split(/\s+/).filter(Boolean), lastN = String(x.w || "").toLowerCase();

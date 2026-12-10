@@ -79,7 +79,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
 /* the six badges take turns to spin a full 360° in 3D */
 @keyframes bdgTurn { 0% { transform: perspective(50rem) rotateY(0) } 11%, 100% { transform: perspective(50rem) rotateY(360deg) } }
 .gate .bdg svg { animation: bdgTurn 9s cubic-bezier(.4, 0, .2, 1) infinite; animation-delay: calc(var(--i, 0) * 1.5s + 1s) }
-@media (prefers-reduced-motion: reduce) { .gate { transition: none } .gate:hover { transform: none } .gate .bdg svg { animation: none } }
+/* calm pictures on request only ("?calm=1", as js/core.js does it) — never by the computer's own "reduce motion" setting */
+html.calm .gate { transition: none } html.calm .gate:hover { transform: none } html.calm .gate .bdg svg { animation: none }
 </style>
 
 <div class="wrap">
@@ -99,6 +100,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
   <div class="gates" id="gates" aria-label="六關"><div class="campus" id="campus"><div class="c3host" id="campus3d"></div><span class="cap">土城國小校園 · 點旗子 1–6 進入那一關 · 點校園有驚喜 · 手指左右滑轉 360 度</span></div></div>
 </div>
 
+<script>/* calm pictures: "?calm=1" only — the same switch as in js/core.js, which this page does not load */
+try { var cm = /[?&]calm=([01])(?:&|$)/.exec(location.search); if (cm) sessionStorage.setItem("tcCalm", cm[1]); if (sessionStorage.getItem("tcCalm") === "1") document.documentElement.classList.add("calm"); } catch (e) {}</script>
 <script src="js/content.js"></script>
 <script src="js/art.js"></script>
 <script src="js/emblem.js"></script>

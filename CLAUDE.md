@@ -99,7 +99,18 @@
 - Lively screens and sounds (the teacher, 2026-12-07: 「動畫非常可愛吸引人」「3D-5D可愛極了的活潑畫面」「音效要討小孩喜歡的方式」):
   `js/fx.js` (own code; `station.html` and `control.html` only, not the home page) — a ring and a burst of stars/hearts under every
   finger, a big star that flies to the counter on a right answer, jelly buttons, floating lights with parallax, words that hop
-  in; all of it off with `prefers-reduced-motion`, and nothing in it may catch a tap (`pointer-events:none`). The sound effects
+  in; nothing in it may catch a tap (`pointer-events:none`). The show pages (home, gates, Final Gate, opening show) do NOT follow
+  the computer's "reduce motion" setting (2026-12-08; Windows: 動畫效果 off → a browser reports `prefers-reduced-motion`): until that
+  day `css/core.css` then cut every animation to 0.01 s, and an ENDLESS animation of 0.01 s is a flicker from frame to frame
+  (measured with the setting emulated: 111 at gate 1's first question, the hint of ✓ / 🔊 among them; `js/fx.js` and the turning of
+  the 3D campus were off). Whether a classroom computer has the setting off is NOT known — so it must not matter: every classroom
+  shows the same lively game. Still pictures on request only: `?calm=1` in the address (`TC.calm` in `js/core.js` puts `calm` on
+  `<html>`, remembered for the tab, `?calm=0` ends it; every rule for it is written `html.calm …`; the backup launcher has the same
+  switch inline). Never write `@media (prefers-reduced-motion…)` or `matchMedia("(prefers-reduced-motion…)")` in a show page or
+  its scripts (the practice book keeps its own), and never shorten an endless animation — stop it (`animation:none` or
+  `animation-iteration-count:1`). `node tools/tests/motion.js <base>` (about four minutes: every show page as an ordinary
+  computer, with the setting emulated and with `?calm=1`) must end with "OK  the system's \"reduce motion\" changes nothing, and
+  ?calm=1 is calm". The sound effects
   (`TC.sfx` in `js/core.js`) are synthesised toy sounds — glockenspiel, xylophone, bubble pops, slide whistle, a soft "uh-oh" for
   a wrong tap (never a buzzer); while a voice clip plays the effects step back to 60 % (`duck` in `TC.quiet`) so the English stays
   clear. Nobody can listen to them in the build environment: say so, and let the teacher judge by ear.
@@ -121,19 +132,33 @@
   monster gets its own class `hint`; a left-over `.hint{opacity:.85;…}` of `css/core.css` (its line was removed in November) made
   the monster see-through; (3) gate 4 — the globe and the balloon stood on the monster's speech bubble and its "0 / 2" plate;
   (4) gate 6 — a bare `.spk{width:6em;height:6em}` (story sparkles) caught the word label of a tapped toy (`toy-fx word spk`):
-  a 389 px white square in that gate (since 2026-12-04). The rules: a script's style sheet never has a bare class rule for a name
+  a 389 px white square in that gate (since 2026-12-04); (5) every gate — the hint of ✓ 說得好 showed NOTHING: its animation moved
+  only `box-shadow`, and the button's own 3D shadow is `!important` — an animation never moves a property that is `!important`
+  (🔊 聽示範 did pulse; `glowHear` stood twice in `css/core.css` with different steps, only the last one counts). Both buttons
+  now run `glowHint` (`filter`: brighter + a white halo); (6) gate 5 — in the finale the four dancers show the first four lines'
+  pictures; when "Please be quiet!" was the fourth (one play in eight), its floating "Shh" letters rose in under the star toy:
+  `setRow` in `js/games/g5-chant.js` now marks that place `data-toys-clear`, and the star steps aside — the picture is unchanged
+  (a first fix that moved the letters to the left was taken back before it was published: see "Pictures" below).
+  The rules: a script's style sheet never has a bare class rule for a name
   another script may put on ITS things — write it under the script's own root (`.g6 .spk`, `.scene .glow`; gates 1–5 are scoped
   throughout, gate 6 still has global one-class rules for its story pictures: its look is approved, do not rescope it wholesale —
   the test guards the names); `css/core.css` keeps no rule for a name a game uses as a passing state, and no dead rules; toys
   never lie over words — the element goes into the `clear` list of its set (`SETS` in `js/toys.js`), or, when it pops up
   (invisible first, then growing), into the set's `room` list: its place is kept free from the moment it is in the page, so
   the toys have stepped aside before it shows (gate 4: `room: ".g4 .bubble,.g4 .slots"` — the game takes both out of the page
-  when they have faded, and the globe and the balloon come back for the question).
+  when they have faded, and the globe and the balloon come back for the question). When words that are part of a picture
+  (gate 5's "Shh") meet a toy, the TOY steps aside (`data-toys-clear` on the picture's box); the picture is never changed for it.
+  An animation that has to be SEEN (a hint, a pulse) moves `filter`, `transform` or `opacity` — never a property the element
+  sets with `!important`, never a `transform` on an inline box; an animation name is defined once, and its `@keyframes` are on
+  every page that runs it.
   `node tools/tests/css-scope.js <base>` (half a minute: reads every style sheet of every page as the browser has it; a pair that
-  is MEANT goes into its `SHARED` table with the reason) and `node tools/tests/slow-child.js <base> [classroom dir]` (about 35 minutes
+  is MEANT goes into its `SHARED` table with the reason; it also fails on an animation name with two different `@keyframes` and on
+  a rule that runs an animation the page has no `@keyframes` for — `NO_SCREEN` names a script that is loaded for its tables only) and `node tools/tests/slow-child.js <base> [classroom dir]` (about 35 minutes
   with two plays at a time, 19 plays: on every kind of screen it waits until the screen shows nothing more by itself — the bar's hint after
   9 s, gate 4's two hints after 14 / 28 s, the scratch card that scratches itself after 14 s — and then presses only the
-  teacher's buttons; `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A new timer, hint or passing state needs its
+  teacher's buttons; after the bar's hint both buttons must visibly move, and EVERY animation that runs anywhere during the play
+  is looked at once: it fails when all it moves is `!important` on its element or it only transforms an inline box;
+  `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A new timer, hint or passing state needs its
   place in `slow-child.js`.
 - Gates 7–8 (Holiday Party, Hello, America!) were REMOVED on 2026-11-24 (the teacher: 「先刪除第七關節日大派對跟第八關美國文化」);
   the game has SIX gates, all from the booklet. Their code is only in git history (added in commit 85eca9a).
@@ -175,6 +200,12 @@
   the child says "We are friends!" → certificate; its point buttons go 60…180.
 - More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
   session's flow decisions unless the teacher says otherwise.
+- Pictures (the teacher, 2026-12-10: 「圖案你都要自己畫過，然後確認沒有做著作權侵權的問題 而你畫的時候要修改的話要先經過我的同意」
+  「盡量保持原來這麼棒的成品的樣子」): every picture of the game is drawn by us, in code, and NO picture may be changed — redrawn,
+  recoloured, moved within its drawing, replaced or removed — without the teacher's consent FIRST: describe the change (with a
+  before / after picture where it helps) and wait for a yes. Fixes that do not touch a drawing (a toy that steps aside, a button,
+  a timer, a test) go on as before. Do not argue "fair use" for anything: the game is on the public internet, so everything in it
+  must be our own or licensed.
 - Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. The pictures look 3D (the teacher,
   2026-12-04: 「角色圖案都比較3D一點」): round shading and a light/shadow relief pass in `TC.art` (scene backgrounds stay flat). First-aid things carry a PURPLE cross
   (the teacher, 2026-12-04: first green, then 「十字改成紫色」) — never a red cross on white, which is a protected emblem.
@@ -243,4 +274,5 @@
   `node tools/tests/opening.js <base>` does the same for the opening show; `node tools/tests/no-repeat.js <base>` must end with
   "OK  nothing is asked twice (data + played)"; `node tools/tests/css-scope.js <base>` must end with "OK  every global style rule
   belongs to the module that owns the name"; after a change to a gate's flow, timers, hints or styles also
-  `node tools/tests/slow-child.js <base>` ("OK  the teacher's buttons stay in reach however long a group waits").
+  `node tools/tests/slow-child.js <base>` ("OK  the teacher's buttons stay in reach however long a group waits") and
+  `node tools/tests/motion.js <base>` ("OK  the system's "reduce motion" changes nothing, and ?calm=1 is calm").

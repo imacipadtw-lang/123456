@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   const TC = (window.TC = window.TC || {});
-  const still = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = () => document.documentElement.classList.contains("calm"); // calm pictures on request only ("?calm=1", js/core.js) — never the computer's own "reduce motion" setting
   const css = `
   #fxLayer{position:fixed;inset:0;z-index:96;pointer-events:none;overflow:hidden;contain:strict}
   #fxLayer i{position:absolute;display:block;pointer-events:none;will-change:transform,opacity}
@@ -36,7 +36,7 @@
     background:radial-gradient(circle at 35% 35%,#fff,var(--c) 45%,transparent 70%);opacity:.5;animation:fxFloat var(--t) ease-in-out infinite;animation-delay:var(--dl)}
   #fxSky i.s{border-radius:0;background:var(--c);clip-path:polygon(50% 0,62% 34%,98% 36%,69% 58%,80% 93%,50% 72%,20% 93%,31% 58%,2% 36%,38% 34%)}
   @keyframes fxFloat{0%,100%{transform:translateY(0) scale(.8);opacity:.18}50%{transform:translateY(-1.6rem) scale(1.15);opacity:.62}}
-  @media (prefers-reduced-motion:reduce){#fxSky,#fxLayer{display:none!important}.k-line .w,.pip-star.got,.pip-n.got{animation:none}}`;
+  html.calm #fxSky,html.calm #fxLayer{display:none!important}html.calm .k-line .w,html.calm .pip-star.got,html.calm .pip-n.got{animation:none}`;
   const st = document.createElement("style"); st.id = "fxcss"; st.textContent = css; document.head.append(st);
 
   const STAR = "M12 1.6l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.7 5.6 21.2 7 14.1 1.7 9.1l7.2-.9z";
