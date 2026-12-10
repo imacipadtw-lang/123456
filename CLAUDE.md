@@ -158,7 +158,11 @@
   9 s, gate 4's two hints after 14 / 28 s, the scratch card that scratches itself after 14 s — and then presses only the
   teacher's buttons; after the bar's hint both buttons must visibly move, and EVERY animation that runs anywhere during the play
   is looked at once: it fails when all it moves is `!important` on its element or it only transforms an inline box;
-  `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A new timer, hint or passing state needs its
+  `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A look at the hint in which the page's animation clock
+  (`document.timeline`) moved less than half a second is looked at again, up to three times, and listed as "(not a failure)":
+  the browser drew no frame (2026-12-10: two such failures in one run with two plays in one browser, none in the same plays one
+  at a time; a probe saw the first page's clock stand still for moments whenever a second page started in the same browser, never
+  with one page alone). A button that stays still while the clock moves is still a failure; `LOOKS=1` prints every look. A new timer, hint or passing state needs its
   place in `slow-child.js`.
 - Gates 7–8 (Holiday Party, Hello, America!) were REMOVED on 2026-11-24 (the teacher: 「先刪除第七關節日大派對跟第八關美國文化」);
   the game has SIX gates, all from the booklet. Their code is only in git history (added in commit 85eca9a).
