@@ -153,7 +153,7 @@
         // prizes: all six gates = a snack and a drink; a total of more than 100 points = one more small snack
         h("div", { class: "cert-prize" },
           h("div", { class: "cert-pts" }, "🎟 ", h("span", { class: "zh" }, "點數貼紙合計 "), ptsLine, h("span", { class: "zh" }, " 點")),
-          h("div", { class: "pz-box on" }, h("b", {}, "🍪＋🧃"), h("span", { class: "zh" }, "第 1–6 關完成：點心 1 份＋飲料 1 瓶")),
+          h("div", { class: "pz-box on" }, h("b", {}, "🍪＋🥤"), h("span", { class: "zh" }, "第 1–6 關完成：點心 1 份＋飲料 1 瓶")),
           bonusBox),
         h("div", { class: "ft" }, h("span", {}, date), h("span", { class: "zh" }, "南投縣草屯鎮土城國民小學 · 運動會英語日"), h("span", { class: "by" }, h("i", {}), h("span", { class: "zh" }, "頒發人 Presented by")))),
       pick,

@@ -473,3 +473,260 @@ html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hi
   TC.artImg = function (name, cls = "", alt = "") { const i = new Image(); i.src = TC.art(name); i.className = cls; i.alt = alt || name; i.draggable = false; return i; };
   TC.artNames = () => Object.keys(A);
 })();
+
+/* =====================================================================
+   Things of the school day, drawn once for every screen (moved here unchanged from the gates on 2026-12-10)
+   · the fourteen passport things of gate 4 (p-*: its cards and the start screen),
+   · gate 3's cleaning cloth and hand soap (tpr-cloth, tpr-soap), gate 1's bandage (rq-bandage).
+   The 低年級 action words of EVERY gate show some of them (TC.lowAction in js/puzzles.js: "@p-hands" …) in place of emoji
+   that older computers cannot draw — the bubbles, the toothbrush and the window are missing on every Windows 10, the bandage
+   before Windows 10 1903 (the teacher, 2026-12-10: 「有疑慮的自動都換」) — and a classroom file carries only its own gate's
+   script (tools/build_classroom.py),
+   so the pictures cannot stay in the gates.  The code below is the gates' code, word for word.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const TC = window.TC; if (!TC || !TC.ART || !TC.ArtCtx) return;
+  const A = TC.ART, SEAL = TC.SEAL, mark = TC.seal;
+
+  /* gate 4 — the fourteen passport things: twelve-and-two original pictures, drawn in code.
+     The school's mark is part of each object (TC.seal inside the art, so the layer order is ours): printed on the glass and
+     the cup, a brass plate on the door, the window sill and the desk, a sticker on the lunchbox lid, the fan's hub cap, ... */
+  const star4 = (x, y, r, col) => { const k = +(r * 0.22).toFixed(1); return `<path d="M${x} ${y - r} Q${x + k} ${y - k} ${x + r} ${y} Q${x + k} ${y + k} ${x} ${y + r} Q${x - k} ${y + k} ${x - r} ${y} Q${x - k} ${y - k} ${x} ${y - r}Z" fill="${col || "#fff6a8"}" stroke="#ffb020" stroke-width="1.4" stroke-linejoin="round"/>`; };
+
+  // water — a drinking glass with a happy drop falling in; the mark is printed on the glass
+  A["p-water"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 192, 58, 8);
+    s += c.path("M100 4 C113 22 123 32 123 45 C123 57 113 64 100 64 C87 64 77 57 77 45 C77 32 87 22 100 4Z", "#46bfff");
+    s += c.hl(90, 40, 7, 13, 15, 0.9) + c.eyes(102, 47, 9, 4.2) + c.smile(102, 54, 5);
+    s += `<path d="M46 80 L154 80 L140 178 Q138 190 126 190 L74 190 Q62 190 60 178Z" fill="${c.v("#f6fcff", "#cdeaf8")}" stroke="#9fd0ea" stroke-width="4" stroke-linejoin="round"/>`;
+    s += `<path d="M51 114 Q75 104 100 114 T149 114 L140 178 Q138 190 126 190 L74 190 Q62 190 60 178Z" fill="${c.v("#86dcff", "#2a86e0")}"/>`;
+    s += `<path d="M51 114 Q75 104 100 114 T149 114" stroke="#e2f7ff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    s += `<ellipse cx="100" cy="80" rx="54" ry="9" fill="#eefaff" stroke="#9fd0ea" stroke-width="4"/>`;
+    s += `<g fill="#fff" opacity=".6"><circle cx="70" cy="138" r="5"/><circle cx="131" cy="130" r="4"/><circle cx="78" cy="179" r="3.5"/><circle cx="128" cy="175" r="5"/></g>`;
+    s += mark(100, 152, 15, 0, "print") + `<path d="M87 141 Q100 135 113 141" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/>`;
+    s += `<path d="M58 92 L66 172" stroke="#fff" stroke-width="7" opacity=".7" stroke-linecap="round"/>`;
+    s += `<path d="M30 52 q6 9 6 13 a6 6 0 0 1 -12 0 q0 -4 6 -13z M172 48 q5 8 5 12 a5 5 0 0 1 -10 0 q0 -4 5 -12z" fill="#6fd0ff" stroke="#2a86e0" stroke-width="1.5"/>`;
+    return c.out(s);
+  };
+  SEAL["p-water"] = "none";
+
+  // window — wooden frame, sun, cloud, green hills; the school's brass plate sits in the middle of the thick sill
+  A["p-window"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 196, 76, 5);
+    s += `<rect x="22" y="2" width="156" height="162" rx="14" fill="${c.g("#d79a58")}"/>`;
+    const pane = (x, y) => `<rect x="${x}" y="${y}" width="64" height="64" rx="6" fill="${c.v("#c9efff", "#62b8ee")}"/>`;
+    s += pane(32, 12) + pane(104, 12) + pane(32, 84) + pane(104, 84);
+    let rays = ""; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; rays += `M${(58 + Math.cos(a) * 19).toFixed(1)} ${(38 + Math.sin(a) * 19).toFixed(1)} L${(58 + Math.cos(a) * 25).toFixed(1)} ${(38 + Math.sin(a) * 25).toFixed(1)} `; }
+    s += `<path d="${rays}" stroke="#ffb020" stroke-width="4" stroke-linecap="round"/>` + c.sphere(58, 38, 14, "#ffd21f");
+    s += c.sphere(126, 50, 10, "#fff", 0.3) + c.sphere(141, 43, 13, "#fff", 0.3) + c.sphere(155, 51, 9, "#fff", 0.3) + `<rect x="120" y="50" width="42" height="10" rx="5" fill="#f4f8ff"/>`;
+    s += `<path d="M32 148 L32 126 Q60 102 96 124 L96 148Z" fill="${c.v("#7fe07a", "#3fae4a")}"/><path d="M104 148 L104 122 Q140 98 168 126 L168 148Z" fill="${c.v("#7fe07a", "#3fae4a")}"/>`;
+    s += `<path d="M38 18 L58 18 L38 54Z M110 18 L130 18 L110 54Z M38 90 L58 90 L38 126Z M110 90 L130 90 L110 126Z" fill="#fff" opacity=".35"/>`;
+    s += c.hl(80, 8, 44, 5, 0, 0.7);
+    s += `<rect x="8" y="158" width="184" height="37" rx="10" fill="${c.g("#ecb97d")}"/><rect x="12" y="160" width="176" height="5" rx="2.5" fill="#fff" opacity=".4"/><rect x="8" y="186" width="184" height="9" rx="4.5" fill="#b9803f" opacity=".35"/>`;
+    s += mark(100, 177, 10, 0, "plate");
+    return c.out(s);
+  };
+  SEAL["p-window"] = "none";
+
+  // table — a wooden classroom table seen from the front-top; the school's property plate is screwed to its apron
+  A["p-table"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 194, 86, 8);
+    const leg = (x, y, w, hh) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="5" fill="${c.v("#a86a36", "#6a3f1c")}"/>`;
+    s += leg(48, 90, 12, 80) + leg(140, 90, 12, 80) + leg(20, 138, 17, 52) + leg(163, 138, 17, 52);
+    s += `<path d="M14 118 L186 118 L186 148 Q186 155 179 155 L21 155 Q14 155 14 148Z" fill="${c.g("#c98a4f")}"/>`;
+    s += `<path d="M50 62 L150 62 Q158 62 162 70 L186 118 L14 118 L38 70 Q42 62 50 62Z" fill="${c.g("#f6cf92")}"/>`;
+    s += `<g fill="none" stroke="#d9a55c" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M44 84 Q100 76 156 84"/><path d="M30 102 Q100 92 170 102"/><path d="M70 72 Q100 68 130 72"/></g>`;
+    s += c.hl(86, 76, 46, 8, -6, 0.75) + `<rect x="14" y="116" width="172" height="5" fill="#fff" opacity=".35"/>`;
+    s += mark(100, 137.5, 10.5, 0, "plate");
+    return c.out(s);
+  };
+  SEAL["p-table"] = "none";
+
+  // teeth — a big clean smile, every tooth shining (no school mark: a mouth has no natural place for one)
+  A["p-teeth"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 186, 72, 7);
+    s += `<path d="M8 104 Q36 50 100 54 Q164 50 192 104 Q168 162 100 162 Q32 162 8 104Z" fill="${c.g("#ff5470")}"/>`;
+    s += `<path d="M30 100 Q100 76 170 100 Q154 148 100 150 Q46 148 30 100Z" fill="${c.v("#7a1530", "#450a1a")}"/>`;
+    const tooth = (x, y, w, hh) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${hh}" rx="7" fill="${c.v("#ffffff", "#dde8f6")}" stroke="#bccce2" stroke-width="1.6"/><rect x="${(x + 3).toFixed(1)}" y="${(y + 3).toFixed(1)}" width="3.4" height="${hh - 9}" rx="1.7" fill="#fff" opacity=".85"/>`;
+    for (let i = 0; i < 6; i++) { const t = (i - 2.5) / 2.5; s += tooth(42 + i * 19.5, 88 + 10 * t * t, 18, 26); }
+    for (let i = 0; i < 5; i++) { const t = (i - 2) / 2; s += tooth(51.5 + i * 19.5, 120 + 5 * t * t, 17, 24); }
+    s += c.hl(66, 68, 40, 9, -12, 0.85) + star4(28, 66, 9) + star4(181, 86, 6.5);
+    return c.out(s);
+  };
+  SEAL["p-teeth"] = "none";
+
+  // lunchbox — a bento box with two clasps and a cheerful face; a school sticker on the lid
+  A["p-lunchbox"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 192, 74, 8);
+    s += `<path d="M62 62 L62 40 Q62 26 76 26 L124 26 Q138 26 138 40 L138 62" stroke="#7a8397" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 60 L68 42 Q68 32 78 32 L122 32" stroke="#c9d3e8" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    s += `<rect x="20" y="56" width="160" height="126" rx="24" fill="${c.g("#ff6fa5")}"/>`;
+    s += `<path d="M20 82 Q20 56 46 56 L154 56 Q180 56 180 82 L180 102 L20 102Z" fill="${c.g("#ffa3c8")}"/><rect x="20" y="100" width="160" height="6" fill="#b8265f" opacity=".45"/>`;
+    s += `<rect x="46" y="90" width="28" height="28" rx="8" fill="${c.g("#ffd21f")}"/><rect x="126" y="90" width="28" height="28" rx="8" fill="${c.g("#ffd21f")}"/><circle cx="60" cy="104" r="4" fill="#b8740a"/><circle cx="140" cy="104" r="4" fill="#b8740a"/>`;
+    s += c.eyes(100, 134, 21, 8.5) + c.smile(100, 151, 9) + c.blush(100, 148, 36);
+    s += c.hl(54, 68, 22, 6, 0, 0.8) + c.hl(40, 150, 6, 20, 0, 0.5) + mark(100, 79, 13, -8, "sticker");
+    return c.out(s);
+  };
+  SEAL["p-lunchbox"] = "none";
+
+  // light — a glowing bulb with a face; the mark is stamped on the metal band of its base
+  A["p-light"] = () => {
+    const c = TC.ArtCtx(); let s = "";
+    s += `<defs><radialGradient id="bulbglow"><stop offset="0" stop-color="#fff59a" stop-opacity=".95"/><stop offset=".55" stop-color="#ffe45c" stop-opacity=".38"/><stop offset="1" stop-color="#ffe45c" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="78" r="98" fill="url(#bulbglow)"/>`;
+    let rays = ""; for (let i = 0; i < 11; i++) { const a = (-200 + i * 22) * Math.PI / 180; rays += `M${(100 + Math.cos(a) * 66).toFixed(1)} ${(76 + Math.sin(a) * 66).toFixed(1)} L${(100 + Math.cos(a) * 84).toFixed(1)} ${(76 + Math.sin(a) * 84).toFixed(1)} `; }
+    s += `<path d="${rays}" stroke="#ffb41f" stroke-width="6" stroke-linecap="round"/>`;
+    s += c.path("M70 126 Q46 102 46 74 A54 54 0 0 1 154 74 Q154 102 130 126 L130 136 L70 136Z", "#ffe96b");
+    s += `<path d="M88 134 L90 114 Q94 102 100 114 Q106 102 110 114 L112 134" stroke="#c97a10" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += c.eyes(100, 68, 20, 7.5) + c.smile(100, 84, 8) + c.blush(100, 82, 34, "#ff9a4a") + c.hl(74, 48, 16, 26, 25, 0.9);
+    const ridge = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="${c.v("#f1f5fc", "#8892b4")}"/>`;
+    s += ridge(68, 160, 64) + ridge(72, 170, 56) + `<path d="M88 181 L112 181 L106 194 L94 194Z" fill="#3a3f5c"/>`;
+    s += `<rect x="65" y="131" width="70" height="31" rx="7" fill="${c.v("#f8faff", "#9aa4c6")}"/><rect x="68" y="133" width="64" height="4" rx="2" fill="#fff" opacity=".8"/>` + mark(100, 147, 11, 0, "print");
+    return c.out(s);
+  };
+  SEAL["p-light"] = "none";
+
+  // door — a wooden classroom door with a window and a golden knob; the school's brass plate on the lower panel
+  A["p-door"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 195, 64, 6);
+    s += `<rect x="32" y="6" width="136" height="188" rx="10" fill="${c.g("#8a5a32")}"/><rect x="42" y="14" width="116" height="180" rx="6" fill="${c.g("#e8a860")}"/>`;
+    s += `<rect x="54" y="26" width="92" height="74" rx="8" fill="${c.v("#c9efff", "#62b8ee")}" stroke="#b9803f" stroke-width="5"/><path d="M100 26 V100 M54 63 H146" stroke="#b9803f" stroke-width="5"/>`;
+    s += `<path d="M60 32 L80 32 L60 66Z" fill="#fff" opacity=".4"/>` + c.sphere(122, 44, 8, "#ffd21f");
+    s += `<rect x="54" y="114" width="92" height="68" rx="8" fill="${c.g("#f2bd78")}" stroke="#b9803f" stroke-width="5"/>`;
+    s += `<rect x="36" y="34" width="9" height="22" rx="3" fill="#8a94b8"/><rect x="36" y="150" width="9" height="22" rx="3" fill="#8a94b8"/>`;
+    s += `<rect x="144" y="98" width="12" height="28" rx="6" fill="${c.g("#ffd21f")}"/>` + c.sphere(137, 108, 9, "#ffc01f");
+    s += c.hl(66, 20, 30, 4, 0, 0.6) + mark(100, 148, 13, 0, "plate");
+    return c.out(s);
+  };
+  SEAL["p-door"] = "none";
+
+  // drink — a cup of orange juice with a lid and a striped straw; the mark is the logo printed on the cup's label
+  A["p-drink"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 194, 54, 7);
+    const straw = "M104 66 L118 20 Q121 10 131 10 L164 10";
+    s += `<path d="${straw}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${straw}" stroke="#ff4b55" stroke-width="12" fill="none" stroke-dasharray="9 9" stroke-linejoin="round"/>`;
+    s += `<path d="M50 86 L150 86 L136 182 Q135 192 124 192 L76 192 Q65 192 64 182Z" fill="${c.v("#ffb347", "#ff7a1a")}"/>`;
+    s += c.eyes(100, 108, 19, 7) + c.smile(100, 120, 8) + c.blush(100, 119, 32);
+    s += `<defs><clipPath id="cuplabel"><path d="M57.4 136 L142.6 136 L136.6 178 L63.4 178Z"/></clipPath></defs><g clip-path="url(#cuplabel)"><rect x="50" y="130" width="100" height="54" fill="#fff" opacity=".95"/>`;
+    s += `<path d="M61 136 h9 l4 42 h-9z M77 136 h5 l3 42 h-5z M130 136 h9 l-4 42 h-9z M118 136 h5 l-3 42 h-5z" fill="#ff4b55"/></g>`;
+    s += mark(100, 157, 13, 0, "print");
+    s += `<path d="M58 90 L66 180" stroke="#fff" stroke-width="6" opacity=".55" stroke-linecap="round"/>`;
+    s += `<path d="M54 80 Q54 54 100 52 Q146 54 146 80Z" fill="#e8f6ff" opacity=".9" stroke="#bfe0f2" stroke-width="3"/><rect x="44" y="76" width="112" height="14" rx="7" fill="${c.g("#ffffff")}"/>`;
+    return c.out(s);
+  };
+  SEAL["p-drink"] = "none";
+
+  // book — a thick blue storybook with a red ribbon; the school's mark is the emblem on its cover label
+  A["p-book"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 194, 76, 8);
+    s += `<rect x="40" y="22" width="138" height="160" rx="10" fill="#fdf3d8" stroke="#e6d4a0" stroke-width="3"/><g stroke="#e6d4a0" stroke-width="2"><path d="M166 40 V170 M171 40 V170"/></g>`;
+    s += `<rect x="22" y="10" width="140" height="164" rx="12" fill="${c.g("#3d8bff")}"/><rect x="22" y="10" width="26" height="164" rx="12" fill="${c.g("#2a63d0")}"/>`;
+    s += `<g stroke="#9fc4ff" stroke-width="2.4" stroke-dasharray="6 6"><path d="M52 18 V166"/></g>`;
+    s += `<rect x="60" y="30" width="88" height="58" rx="12" fill="#fff6d0" stroke="#e8b84a" stroke-width="3"/>` + mark(104, 59, 15, 0, "print") + star4(73, 59, 6.5, "#ffc83d") + star4(135, 59, 6.5, "#ffc83d");
+    s += c.eyes(106, 114, 18, 7.5) + c.smile(106, 128, 8) + c.blush(106, 126, 34);
+    s += `<path d="M122 170 L122 196 L131 187 L140 196 L140 170Z" fill="#ff4b55"/>` + c.hl(84, 22, 44, 5, 0, 0.7);
+    return c.out(s);
+  };
+  SEAL["p-book"] = "none";
+
+  // brush — a toothbrush with colourful bristles, toothpaste and bubbles; the mark is printed on the thumb grip of the handle
+  A["p-brush"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 194, 66, 6);
+    let g = `<path d="M10 101 Q10 88 23 88 L38 88 Q64 81 90 88 L123 88 Q136 88 136 101 Q136 114 123 114 L90 114 Q64 121 38 114 L23 114 Q10 114 10 101Z" fill="${c.g("#ff5fa2")}"/>`;
+    g += `<path d="M100 95 V107 M108 95 V107 M116 95 V107" stroke="#c93a7a" stroke-width="3.2" stroke-linecap="round" opacity=".55"/><circle cx="23" cy="101" r="4" fill="#c93a7a" opacity=".5"/>` + mark(64, 101, 10.5, 0, "print");
+    g += `<path d="M130 94 L150 98 L150 104 L130 108Z" fill="#e0508f"/><rect x="146" y="82" width="46" height="34" rx="12" fill="${c.g("#8fdcff")}"/>`;
+    for (let i = 0; i < 5; i++) g += `<rect x="${152 + i * 8.5}" y="56" width="6.6" height="28" rx="3.3" fill="${i % 2 ? "#4cc9ff" : "#ffffff"}" stroke="#9fc4e8" stroke-width="1"/>`;
+    g += `<path d="M148 62 Q152 42 164 52 Q170 38 182 50 Q194 46 192 62 Q182 72 170 62 Q160 74 148 62Z" fill="#ffffff" stroke="#bfe0ff" stroke-width="2"/><path d="M156 58 Q168 48 184 56" stroke="#ff5a5a" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    s += `<g transform="rotate(-32 100 100)">${g}</g>`;
+    s += c.sphere(52, 40, 11, "#bfe9ff", 0.9) + c.sphere(30, 70, 7, "#bfe9ff", 0.9) + c.sphere(78, 22, 7, "#bfe9ff", 0.9) + c.sphere(22, 112, 5, "#bfe9ff", 0.9);
+    return c.out(s);
+  };
+  SEAL["p-brush"] = "none";
+
+  // fan — a pedestal fan with a cage and three coloured blades; the school's mark is its hub cap
+  A["p-fan"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 194, 56, 7);
+    s += `<ellipse cx="100" cy="182" rx="52" ry="12" fill="${c.g("#5a6aa8")}"/><rect x="92" y="140" width="16" height="46" rx="6" fill="${c.g("#8a94c8")}"/>`;
+    s += `<circle cx="100" cy="84" r="66" fill="#eaf6ff" opacity=".4"/>`;
+    ["#ff6fa5", "#4cc9ff", "#ffd21f"].forEach((col, i) => { s += `<g transform="rotate(${i * 120} 100 84)"><path d="M100 84 C82 62 80 30 100 20 C120 30 118 62 100 84Z" fill="${c.g(col)}"/></g>`; });
+    let sp = ""; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; sp += `M${(100 + Math.cos(a) * 24).toFixed(1)} ${(84 + Math.sin(a) * 24).toFixed(1)} L${(100 + Math.cos(a) * 66).toFixed(1)} ${(84 + Math.sin(a) * 66).toFixed(1)} `; }
+    s += `<g fill="none" stroke="#7a86b8" stroke-width="3" stroke-linecap="round"><path d="${sp}" stroke-width="2.4" opacity=".8"/><circle cx="100" cy="84" r="66" stroke-width="5"/><circle cx="100" cy="84" r="46"/></g>`;
+    s += c.sphere(100, 84, 24, "#7a86b8", 0.4) + mark(100, 84, 15, 0, "pin") + c.hl(70, 40, 20, 8, -30, 0.5);
+    return c.out(s);
+  };
+  SEAL["p-fan"] = "none";
+
+  // hands — two soapy hands being washed; knitted cuffs, the left one carries the school's patch
+  A["p-hands"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 196, 70, 6), sk = "#ffd3a8";
+    s += `<path d="M34 138 L96 138 L100 200 L28 200Z" fill="${c.g("#4cc9ff")}"/><path d="M104 138 L166 138 L172 200 L100 200Z" fill="${c.g("#4cc9ff")}"/>`;
+    const hand = (x, y, rot, flip) => {
+      let g = `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip ? -1 : 1} 1)">`;
+      [[-22, -38, 9, 24, -8], [-8, -48, 9, 28, -3], [7, -48, 9, 28, 3], [21, -38, 8.5, 24, 8]].forEach((f) => { g += c.ell(f[0], f[1], f[2], f[3], sk, f[4], 0.5); });
+      g += c.ell(-33, -2, 9, 20, sk, -48, 0.5) + c.ell(0, 0, 28, 30, sk, 0, 0.6);
+      return g + `</g>`;
+    };
+    s += hand(64, 112, -10, false) + hand(136, 112, 10, true);
+    const cuff = (a, b) => { const m = (a + b) / 2; return `<path d="M${a} 136 Q${m} 131 ${b} 136 L${b + 1.5} 166 Q${m} 171 ${a - 1.5} 166Z" fill="${c.v("#ffffff", "#d6e2f5")}"/><path d="M${a - 0.2} 141 Q${m} 136 ${b + 0.2} 141 M${a - 1.2} 161.5 Q${m} 166.5 ${b + 1.2} 161.5" stroke="#2ec9a4" stroke-width="2.4" fill="none"/>`; };
+    s += cuff(31, 98) + cuff(102, 169) + mark(64.5, 151.2, 9.3, 0, "patch");
+    [[64, 98, 16], [44, 82, 11], [86, 84, 10], [136, 98, 16], [156, 80, 11], [116, 86, 9], [100, 66, 12], [100, 118, 8]].forEach(([x, y, r]) => { s += c.sphere(x, y, r, "#ffffff", 0.85); });
+    s += c.sphere(28, 40, 7, "#bfe9ff", 0.9) + c.sphere(174, 44, 8, "#bfe9ff", 0.9) + c.sphere(100, 26, 10, "#bfe9ff", 0.9);
+    return c.out(s);
+  };
+  SEAL["p-hands"] = "none";
+
+  // mask — a blue face mask with pleats and ear loops; the maker's mark is printed in its lower corner
+  A["p-mask"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 186, 72, 7);
+    s += `<path d="M38 80 C6 72 6 148 38 140" stroke="#e9f2fa" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M162 80 C194 72 194 148 162 140" stroke="#e9f2fa" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    const body = "M34 70 Q100 48 166 70 Q178 118 162 150 Q100 176 38 150 Q22 118 34 70Z";
+    s += `<defs><clipPath id="maskclip"><path d="${body}"/></clipPath></defs><path d="${body}" fill="${c.g("#8ad0f2")}"/>`;
+    s += `<g clip-path="url(#maskclip)" fill="none">`;
+    [94, 116, 138].forEach((y) => { s += `<path d="M20 ${y} Q100 ${y - 18} 180 ${y}" stroke="#4f9fd0" stroke-width="3.4"/><path d="M20 ${y + 4} Q100 ${y - 14} 180 ${y + 4}" stroke="#e2f6ff" stroke-width="3.4" opacity=".9"/>`; });
+    s += `</g><path d="M50 66 Q100 53 150 66" stroke="#fff" stroke-width="6" opacity=".85" fill="none" stroke-linecap="round"/>`;
+    s += c.hl(72, 86, 38, 9, -10, 0.75) + mark(140, 135, 11.5, 6, "print") + star4(176, 50, 10) + star4(26, 40, 7);
+    return c.out(s);
+  };
+  SEAL["p-mask"] = "none";
+
+  // nurse — a smiling nurse in mint scrubs with a stethoscope; the school's mark is her cap badge, a purple first-aid cross is on her pocket (never a red cross)
+  A["p-nurse"] = () => {
+    const c = TC.ArtCtx(); let s = c.shadow(100, 198, 62, 7);
+    s += `<rect x="88" y="124" width="24" height="26" rx="8" fill="#f0a878"/>`;
+    s += c.path("M26 202 Q28 146 100 140 Q172 146 174 202Z", "#5ed6c0");
+    s += `<path d="M78 142 L100 172 L122 142Z" fill="#ffffff"/><path d="M74 146 Q66 188 100 188 Q134 188 126 146" stroke="#3a3f5c" stroke-width="5" fill="none" stroke-linecap="round"/>` + c.sphere(100, 190, 8, "#c9d6ff");
+    s += `<rect x="134" y="163" width="21" height="21" rx="5" fill="#fff"/><g fill="#7c4ddb"><rect x="142" y="167" width="5" height="13" rx="1.2"/><rect x="138" y="171" width="13" height="5" rx="1.2"/></g>`;
+    s += c.sphere(100, 86, 54, "#7a4a22", 0.3) + c.sphere(100, 96, 44, "#ffd3a8", 0.6);
+    s += c.path("M58 84 Q60 54 100 52 Q140 54 142 84 Q124 68 100 72 Q76 68 58 84Z", "#7a4a22");
+    s += c.path("M48 66 Q50 22 100 20 Q150 22 152 66 Q100 50 48 66Z", "#ffffff") + mark(100, 39.5, 10.5, 0, "pin");
+    s += c.eyes(100, 100, 17, 7) + c.blush(100, 112, 31) + c.smile(100, 112, 8);
+    return c.out(s);
+  };
+  SEAL["p-nurse"] = "none";
+
+  /* gate 3 — the cleaning cloth and the hand soap */
+  // cleaning cloth: an embroidered patch in the corner
+  A["tpr-cloth"] = () => { const c = TC.ArtCtx(); let s = c.shadow(75, 88, 58, 5);
+    s += c.path("M14 26 Q40 12 76 20 Q112 12 138 28 Q146 52 136 76 Q116 86 98 76 Q80 88 56 78 Q32 86 14 74 Q6 50 14 26Z", "#2ee6b6");
+    s += `<path d="M26 40 Q76 28 128 42" stroke="#12b48c" stroke-width="5" fill="none"/><path d="M24 58 Q76 46 130 60" stroke="#12b48c" stroke-width="5" fill="none"/>`;
+    s += c.hl(52, 34, 30, 9, -10, 0.7);
+    return c.out(s, "0 0 150 100"); };
+  SEAL["tpr-cloth"] = [116, 57, 10.5, 8, "patch"];
+  // hand soap: a pump bottle whose label is the school's mark
+  A["tpr-soap"] = () => { const c = TC.ArtCtx(); let s = c.shadow(80, 190, 54, 7);
+    s += c.path("M58 14 Q40 14 34 30 L34 38 L45 38 Q47 27 58 27Z", "#f4f8ff");
+    s += `<rect x="74" y="28" width="12" height="30" fill="${c.v("#e6ecf7", "#a9b6cf")}"/><rect x="56" y="11" width="50" height="19" rx="8" fill="${c.g("#f4f8ff")}"/><rect x="56" y="54" width="48" height="22" rx="8" fill="${c.g("#f4f8ff")}"/>`;
+    s += c.path("M40 98 Q40 74 62 72 L98 72 Q120 74 120 98 L120 172 Q120 188 104 188 L56 188 Q40 188 40 172Z", "#ff8fc0");
+    s += `<rect x="50" y="104" width="60" height="62" rx="13" fill="#fff"/>` + c.hl(50, 90, 7, 13, 0, 0.7) + c.hl(114, 150, 4, 30, 0, 0.35);
+    [[134, 44, 13], [148, 80, 8], [20, 66, 10]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#bfeaff" fill-opacity=".45" stroke="#fff" stroke-width="3"/><ellipse cx="${x - r * 0.35}" cy="${y - r * 0.4}" rx="${r * 0.28}" ry="${r * 0.14}" fill="#fff" transform="rotate(-35 ${x - r * 0.35} ${y - r * 0.4})"/>`; });
+    return c.out(s, "0 0 160 200"); };
+  SEAL["tpr-soap"] = [80, 135, 14, 0, "print"];
+
+  /* gate 1 — the bandage */
+  A["rq-bandage"] = () => {
+    const c = TC.ArtCtx();
+    let s = `<rect x="8" y="16" width="184" height="68" rx="34" fill="${c.g("#ffd39a")}"/><rect x="70" y="16" width="60" height="68" fill="#fff4dc"/><rect x="70" y="16" width="60" height="68" fill="none" stroke="#e8c690" stroke-width="2"/>`;
+    for (let i = 0; i < 5; i++) s += `<circle cx="${30 + i * 5}" cy="${34 + (i % 2) * 14}" r="2.2" fill="#c98a4a"/><circle cx="${170 - i * 5}" cy="${34 + (i % 2) * 14}" r="2.2" fill="#c98a4a"/>`;
+    return c.out(s + c.hl(40, 30, 30, 8, -6, 0.8), "0 0 200 100");
+  };
+  SEAL["rq-bandage"] = [100, 50, 14, 0, "print"];
+})();

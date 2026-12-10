@@ -40,6 +40,7 @@
   @keyframes mbOpen{40%{transform:scale(1.25)}100%{transform:scale(1.6) translateY(-2rem);opacity:0}}
   @keyframes mbAway{to{transform:scale(.6);opacity:.2}}
   .pz .mb-pop{font-size:7rem;animation:pop .5s}
+  .pz .ans img{display:inline-block;width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.22em}
   html.calm .pz .mb-box{animation:none}`;
   document.head.append(h("style", {}, css));
 
@@ -83,7 +84,7 @@
     row.remove();
     // 低年級: the box holds one easy word (with its picture), not a booklet sentence
     const low = TC.kid && TC.kid.level === 1 && TC.lowAction ? TC.lowAction(e.low || e.w) : null;
-    ans.append(h("div", { class: "mb-pop" }, "🎁✨"), h("div", Object.assign({ style: "font-size:4.4rem" }, low ? {} : { "data-say": e.text, "data-who": "model" }), low ? (low.props ? low.props[0] + " " : "") + low.w : e.text)); // a tap on the sentence: Ollie reads it
+    ans.append(h("div", { class: "mb-pop" }, "🎁✨"), h("div", Object.assign({ style: "font-size:4.4rem" }, low ? {} : { "data-say": e.text, "data-who": "model" }), ...(low ? (low.props ? [TC.propNode(low.props[0]), " " + low.w] : [low.w]) : [e.text]))); // a tap on the sentence: Ollie reads it
     const r = await TC.ask({ teacher: "What's in the box?", tzh: "盒子裡是哪一句？說說看！", say: e.text, zh: e.zh, keys: e.keys, word: e.w, low: e.low, hideKey: true, guideKid: "把盒子裡的句子念出來", guideTeacher: "說對 → ✓（Enter）· 不會 → 🔊 聽示範" });
     if (api && api.aborted) { box.remove(); return; }
     TC.hideTalk();
@@ -199,6 +200,7 @@
   @keyframes abHold{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) translateY(-8%)}}
   .ab .props{position:absolute;inset:-10%;pointer-events:none}
   .ab .props i{position:absolute;font-style:normal;font-size:min(9vh,8vw);animation:abFloat 2.4s ease-in-out infinite;filter:drop-shadow(0 .6rem .6rem rgba(0,0,0,.35))}
+  .ab .props i img,.ab .hold span img{display:block;width:1.15em;height:1.15em;object-fit:contain}
   @keyframes abFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-14%) rotate(8deg)}}
   .ab .txt{position:absolute;left:0;right:0;bottom:7vh;text-align:center}
   .ab .w{font-size:min(11vh,9vw);font-weight:700;color:#fff;text-shadow:0 .5rem 0 #0a1633,0 0 3rem rgba(76,201,255,.8)}
@@ -210,17 +212,23 @@
   html.calm .ab .spin,html.calm .ab .act,html.calm .ab .props i,html.calm .ab .floor,html.calm .ab .hold span{animation:none}`;
   document.head.append(h("style", {}, css));
 
-  // which action Ollie does for a word (the child copies it), and a few floating props
+  // which action Ollie does for a word (the child copies it), and a few floating props.
+  // A prop is an emoji, or "@name" = one of OUR OWN drawings (TC.ART, js/art.js). The teacher, 2026-12-10 (「有疑慮的自動都換」):
+  // an emoji is drawn by each computer's own emoji font, and one newer than that font is an empty box — the bubbles, the
+  // toothbrush and the window (Emoji 13–14) on EVERY Windows 10; the bandage, the standing person and the chair (12.0) before
+  // Windows 10 1903 and on Android 9; the soap, the sponge and the tooth (11.0) on Android 8. So the pictures of these words
+  // are our own drawings, and every emoji left here is from Emoji 5.0 (2017) or older (tools/audit_assets.py checks it; the
+  // emoji themselves are not even written in this comment, so that the check can stay simple).
   // 115.11.21 (管理者要求): 低年級 actions must show the word itself, and the word must be easy.
   // answer word → [easy word shown to the child, Ollie's move, props, what to do (中文)]
   const ACT = {
-    wash: ["wash", "abScrub", ["🫧", "🧼", "🫧"], "搓搓手，洗洗手！"],
-    hands: ["hands", "abScrub", ["🫧", "🙌", "🫧"], "伸出雙手，搓一搓！"],
-    soap: ["wash", "abScrub", ["🫧", "🧼", "🫧"], "搓搓手，洗洗手！"],
-    clean: ["clean", "abWipe", ["🧽", "✨", "🧽"], "拿抹布，擦擦桌子！"],
-    table: ["table", "abWipe", ["🧽", "🍽️", "✨"], "手放平，擦擦桌子！"],
-    brush: ["brush", "abBrush", ["🪥", "🦷", "✨"], "拿牙刷，刷刷牙！"],
-    teeth: ["teeth", "abBrush", ["🦷", "🪥", "✨"], "張開嘴，刷刷牙齒！"],
+    wash: ["wash", "abScrub", ["@p-hands", "@tpr-soap", "@p-hands"], "搓搓手，洗洗手！"],
+    hands: ["hands", "abScrub", ["@p-hands", "🙌", "@p-hands"], "伸出雙手，搓一搓！"],
+    soap: ["wash", "abScrub", ["@p-hands", "@tpr-soap", "@p-hands"], "搓搓手，洗洗手！"],
+    clean: ["clean", "abWipe", ["@tpr-cloth", "✨", "@tpr-cloth"], "拿抹布，擦擦桌子！"],
+    table: ["table", "abWipe", ["@tpr-cloth", "🍽️", "✨"], "手放平，擦擦桌子！"],
+    brush: ["brush", "abBrush", ["@p-brush", "@p-teeth", "✨"], "拿牙刷，刷刷牙！"],
+    teeth: ["teeth", "abBrush", ["@p-teeth", "@p-brush", "✨"], "張開嘴，刷刷牙齒！"],
     mask: ["mask", "abNod", ["😷", "✨", "😷"], "雙手遮住嘴巴，戴口罩！"],
     door: ["door", "abKnock", ["🚪", "✊", "🚪"], "叩叩叩，敲敲門！"],
     // (no "close" in this table: no question uses it, and a lone "Close." can be read as the adjective, "near", with an s —
@@ -238,16 +246,16 @@
     lunchbox: ["lunch", "abEat", ["🍱", "🥢", "🍱"], "打開便當，大口吃飯！"],
     lunch: ["lunch", "abEat", ["🍱", "🥢", "🍱"], "打開便當，大口吃飯！"],
     eat: ["eat", "abEat", ["🍱", "🥢", "🍙"], "大口吃，嚼嚼嚼！"],
-    hurt: ["hurt", "abOuch", ["🩹", "💥", "🩹"], "摸摸膝蓋：好痛喔！"],
-    nurse: ["nurse", "abOuch", ["🩹", "👩‍⚕️", "🩹"], "貼 OK 繃，護理師幫你！"],
+    hurt: ["hurt", "abOuch", ["@rq-bandage", "💥", "@rq-bandage"], "摸摸膝蓋：好痛喔！"],
+    nurse: ["nurse", "abOuch", ["@rq-bandage", "@p-nurse", "@rq-bandage"], "貼 OK 繃，護理師幫你！"],
     rest: ["rest", "abSleep", ["💤", "🌙", "💤"], "趴下來，閉上眼睛休息！"],
     break: ["break", "abSleep", ["💤", "☕", "💤"], "伸伸懶腰，休息一下！"],
     sleep: ["sleep", "abSleep", ["💤", "🌙", "💤"], "雙手合起放臉旁，睡覺！"],
     quiet: ["quiet", "abNod", ["🤫", "✨", "🤫"], "手指放嘴巴前：噓——安靜！"],
     wake: ["wake", "abStretch", ["☀️", "⏰", "☀️"], "張開眼睛，伸個大懶腰！"],
     everyone: ["everyone", "abHug", ["🤗", "👫", "🤗"], "張開雙手，抱抱大家！"],
-    window: ["window", "abOpen", ["🪟", "🌤️", "🪟"], "雙手往旁邊推，打開窗戶！"],
-    open: ["open", "abOpen", ["🪟", "✨", "🚪"], "雙手往旁邊推開！"],
+    window: ["window", "abOpen", ["@p-window", "🌤️", "@p-window"], "雙手往旁邊推，打開窗戶！"],
+    open: ["open", "abOpen", ["@p-window", "✨", "🚪"], "雙手往旁邊推開！"],
     light: ["light", "abFlick", ["💡", "✨", "💡"], "伸手按開關，開燈！"],
     fan: ["fan", "abTwirl", ["🌀", "💨", "🌀"], "手臂轉圈圈，像電風扇！"],
     book: ["book", "abRead", ["📖", "✨", "📚"], "雙手打開書本，看書！"],
@@ -281,9 +289,9 @@
     morning: ["morning", "abWave", ["☀️", "👋", "☀️"], "揮揮手說早安！"],
     yes: ["yes", "abNod", ["👍", "😊", "👍"], "用力點點頭：Yes！"],
     fun: ["fun", "abHop", ["🏀", "🎉", "🏀"], "開心地跳一跳！"],
-    stand: ["stand", "abStretch", ["🧍", "⬆️", "🧍"], "起立，站得直直的！"],
-    attention: ["attention", "abStretch", ["🧍", "✨", "🧍"], "立正，雙手貼好，站直！"],
-    sit: ["sit", "abNod", ["🪑", "⬇️", "🪑"], "坐下，坐得好好的！"],
+    stand: ["stand", "abStretch", ["@pose-stand", "⬆️", "@pose-stand"], "起立，站得直直的！"],
+    attention: ["attention", "abStretch", ["@pose-stand", "✨", "@pose-stand"], "立正，雙手貼好，站直！"],
+    sit: ["sit", "abNod", ["@pose-sit", "⬇️", "@pose-sit"], "坐下，坐得好好的！"],
     bow: ["bow", "abBow", ["🙇", "✨", "🙇"], "敬禮，彎彎腰！"],
     clap: ["clap", "abClap", ["👏", "✨", "👏"], "拍拍手！"],
     raise: ["raise", "abStretch", ["✋", "⬆️", "✋"], "把手舉高高！"],
@@ -316,6 +324,12 @@
     return a ? { w: a[0], anim: a[1], props: a[2], zh: a[3] } : { w: k, anim: DEF[1], props: DEF[2], zh: DEF[3] };
   };
   TC.lowActionKnown = (word) => !!ACT[String(word || "").toLowerCase().trim()];
+  TC.lowActionWords = () => Object.keys(ACT); // for the tests
+  /** a prop as a node: one of our own drawings ("@name") as a picture of the size of an emoji (1.15em, the style of its
+      place), or the emoji as text. TC.propHTML: the same as HTML (the question bar writes its line as HTML). */
+  const ownPic = (p) => typeof p === "string" && p.charAt(0) === "@";
+  TC.propNode = (p) => { if (!ownPic(p)) return document.createTextNode(String(p)); const i = new Image(); i.src = TC.art(p.slice(1)); i.className = "own-pic"; i.alt = ""; i.draggable = false; return i; };
+  TC.propHTML = (p) => ownPic(p) ? `<img class="own-pic" src="${TC.art(p.slice(1))}" alt="" draggable="false">` : String(p).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   TC.actionBuddy = function (word, opt = {}) {
     return new Promise((resolve) => {
@@ -332,9 +346,9 @@
         act.append(im);
       }
       // the thing Ollie holds for this word (cup, toothbrush, waving hand…), in front of him so it turns with him
-      if (!use3d) act.append(h("i", { class: "hold", "aria-hidden": "true", style: "transform:translateZ(4.6vh)" }, h("span", {}, props[0])));
+      if (!use3d) act.append(h("i", { class: "hold", "aria-hidden": "true", style: "transform:translateZ(4.6vh)" }, h("span", {}, TC.propNode(props[0]))));
       const spin = use3d ? h("div", { class: "o3box" }) : h("div", { class: "spin" }, act);
-      const P = h("div", { class: "props" }, ...props.map((p, i) => h("i", { style: `left:${[2, 44, 86][i]}%;top:${[12, -6, 18][i]}%;animation-delay:${-i * 0.6}s` }, p)));
+      const P = h("div", { class: "props" }, ...props.map((p, i) => h("i", { style: `left:${[2, 44, 86][i]}%;top:${[12, -6, 18][i]}%;animation-delay:${-i * 0.6}s` }, TC.propNode(p))));
       const W = String(word || "");
       const done = h("button", { class: "done zh", type: "button" }, "做好了 ✓");
       const ov = h("div", { class: "ab", role: "dialog", "aria-label": "跟著歐力做動作" },

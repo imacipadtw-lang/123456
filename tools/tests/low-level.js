@@ -1,5 +1,6 @@
 /* 低年級 (1–2 年級): the question bar must show a big/small-letter task (never a booklet sentence), a wrong letter must
-   not move on, the right letter must open "do the action with Ollie", and the gate must reach its stamp.
+   not move on, the right letter must open "do the action with Ollie", and the gate must reach its stamp. The pictures of
+   the action words that are our own drawings ("@name" in js/puzzles.js) must exist and show (2026-12-10).
    usage: node tools/tests/low-level.js [baseUrl] [gates e.g. 1,6] */
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767", gates = (process.argv[3] || "1,2,4,5,6").split(",").map(Number);
@@ -12,18 +13,23 @@ const base = process.argv[2] || "http://localhost:8767", gates = (process.argv[3
     p.on("pageerror", (e) => errs.push(e.message));
     await p.goto(`${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`);
     await p.waitForTimeout(900);
+    // the pictures of the action words: our own drawings ("@name") must exist, and no emoji newer than Emoji 5.0 (2017) is left
+    // (tools/audit_assets.py checks the emoji; 2026-12-10: 🫧 🪥 🪟 are empty boxes on every Windows 10)
+    const missing = await p.evaluate(() => [...new Set(TC.lowActionWords().flatMap((w) => TC.lowAction(w).props).filter((x) => String(x).charAt(0) === "@").filter((x) => typeof TC.ART[x.slice(1)] !== "function" || !TC.art(x.slice(1))))]);
     await p.click("#startBtn", { force: true });
-    const t0 = Date.now(), seen = [], problems = [];
+    const t0 = Date.now(), seen = [], problems = missing.map((x) => `the picture ${x} is not drawn`);
     let done = false, actions = 0, lastKey = "";
     while (Date.now() - t0 < 170000) {
       const st = await p.evaluate(() => {
         const talk = document.querySelector("#talk.show"), big = talk && talk.querySelector(".abc-big"), ab = document.querySelector(".ab");
         return {
+          unloaded: [...document.querySelectorAll("img.own-pic")].filter((i) => !i.complete || !i.naturalWidth || !i.getBoundingClientRect().width).length,
           stamp: !!document.querySelector(".overlay .stamp"), ab: !!ab, abWord: ab ? (ab.querySelector(".txt .w") || {}).innerText || "" : "",
           letter: big ? big.textContent.trim() : "", opts: talk ? Array.from(talk.querySelectorAll(".abc-btn")).map((x) => [x.textContent.trim(), x.dataset.c, x.classList.contains("ok")]) : [],
           teacher: talk ? (talk.querySelector("#tLine") || {}).innerText || "" : "", k: talk ? (talk.querySelector("#kLine") || {}).innerText || "" : "",
         };
       });
+      if (st.unloaded) problems.push(`${st.unloaded} drawing(s) in place of an emoji did not show`);
       if (st.stamp) { done = true; break; }
       if (st.ab) { actions++; await p.waitForTimeout(500); await p.click(".ab .done").catch(() => {}); await p.waitForTimeout(400); continue; }
       if (st.letter && st.opts.length === 3 && !st.opts.some((o) => o[2])) {

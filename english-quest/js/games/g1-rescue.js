@@ -249,12 +249,8 @@
   reg("rq-bag-f", [100, 127, 13.5, 0, "patch"], () => { const c = Ctx(); return c.out(`<path d="M10 60 Q100 86 190 60 L186 160 Q100 176 14 160Z" fill="${c.g("#ff9a2e")}"/><rect x="46" y="103" width="108" height="48" rx="12" fill="#e07b1a" opacity=".55"/><path d="M10 60 Q100 86 190 60" stroke="#ffd08a" stroke-width="5" fill="none"/>` + c.hl(50, 100, 36, 14, -10, 0.45), "0 0 200 170"); });
   TC.ART["rq-bag-b"] = () => { const c = Ctx(); return c.out(`<path d="M16 34 Q100 10 184 34 L190 152 Q100 172 10 152Z" fill="${c.g("#c0661a")}"/><ellipse cx="100" cy="44" rx="86" ry="18" fill="#3a2410"/><ellipse cx="100" cy="48" rx="76" ry="12" fill="#1a0f06"/>`, "0 0 200 170"); };
   TC.SEAL["rq-bag-b"] = "none"; // the back of the bag: the mark is the patch on its front piece
-  reg("rq-bandage", [100, 50, 14, 0, "print"], () => {
-    const c = Ctx();
-    let s = `<rect x="8" y="16" width="184" height="68" rx="34" fill="${c.g("#ffd39a")}"/><rect x="70" y="16" width="60" height="68" fill="#fff4dc"/><rect x="70" y="16" width="60" height="68" fill="none" stroke="#e8c690" stroke-width="2"/>`;
-    for (let i = 0; i < 5; i++) s += `<circle cx="${30 + i * 5}" cy="${34 + (i % 2) * 14}" r="2.2" fill="#c98a4a"/><circle cx="${170 - i * 5}" cy="${34 + (i % 2) * 14}" r="2.2" fill="#c98a4a"/>`;
-    return c.out(s + c.hl(40, 30, 30, 8, -6, 0.8), "0 0 200 100");
-  });
+  // the bandage (rq-bandage) is drawn in js/art.js (moved there unchanged on 2026-12-10: the 低年級 action words of every
+  // gate show it, and a classroom file carries only its own gate's script)
   reg("rq-heart", "none", () => {
     const c = Ctx();
     return c.out(c.shadow(100, 176, 56, 6) + `<path d="M100 168 C20 112 4 70 26 42 C50 14 88 24 100 52 C112 24 150 14 174 42 C196 70 180 112 100 168Z" fill="${c.g("#ff4f7b")}"/>` + c.hl(62, 50, 26, 12, -35, 0.9) + `<path d="${star5(158, 38, 10, 4.5)}" fill="#fff" opacity=".9"/>`, "0 0 200 184");

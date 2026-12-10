@@ -681,7 +681,7 @@
         $("#tLine").innerHTML = esc(lowLine) + `<span class="t-zh">${bigShown ? "找出小寫字母" : "找出大寫字母"}</span>`;
         // the question (picture, the letter, what to find) on one line, the three answers on the next (the teacher,
         // 2026-12-04: 「不要在同一行 題目答案分兩行」)
-        $("#kLine").innerHTML = `<span class="abc-q">${low.props ? `<span class="abc-pic" aria-hidden="true">${low.props[0]}</span>` : ""}<span class="abc-big">${esc(show)}</span>`
+        $("#kLine").innerHTML = `<span class="abc-q">${low.props ? `<span class="abc-pic" aria-hidden="true">${TC.propHTML ? TC.propHTML(low.props[0]) : low.props[0]}</span>` : ""}<span class="abc-big">${esc(show)}</span>`
           + `<span class="abc-do zh">的${bigShown ? "小寫" : "大寫"}是哪一個？</span></span>`
           + `<span class="abc-opts"><span class="pick-tip zh" aria-hidden="true">👆</span>${opts.map((c) => `<button type="button" class="abc-btn" data-c="${c}"${c === L ? ' data-ok="1"' : ""} aria-label="${bigShown ? "小寫" : "大寫"} ${c}">${bigShown ? c.toLowerCase() : c}</button>`).join("")}</span>`;
         $("#kLine").dataset.want = want;

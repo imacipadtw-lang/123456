@@ -206,6 +206,21 @@
   before / after picture where it helps) and wait for a yes. Fixes that do not touch a drawing (a toy that steps aside, a button,
   a timer, a test) go on as before. Do not argue "fair use" for anything: the game is on the public internet, so everything in it
   must be our own or licensed.
+- Emoji (the teacher, 2026-12-10: 「如果你覺得有疑慮的自動都換成沒有版權的CC 不用再問我了」 — her consent for the doubtful
+  pictures; our own drawings were chosen over CC pictures: no author line, no licence terms). An emoji is text that each
+  computer draws with its OWN emoji font (Windows: Segoe UI Emoji) — nothing of anyone else's is shipped — but one newer than
+  that font is an EMPTY BOX: the bubbles, the toothbrush and the window (Emoji 13–14) are missing on every Windows 10, Emoji
+  12.0 before Windows 10 1903, Emoji 11.0 on Android 8. So no emoji newer than Emoji 11.0 (2018) is written in any page,
+  script or style sheet (not even in a comment: write the name), and the pictures of the 低年級 action words (ACT in
+  `js/puzzles.js`: beside the letter, round Ollie, in the gift box) are our own drawings — `"@name"`, drawn by `TC.propNode` /
+  `TC.propHTML` — or emoji of Emoji 5.0 (2017) and older. On 2026-12-10 bubbles → `p-hands`, toothbrush → `p-brush`, window
+  → `p-window`, bandage → `rq-bandage`, soap → `tpr-soap`, sponge → `tpr-cloth`, tooth → `p-teeth`, the health worker →
+  `p-nurse`, standing person / chair → `pose-stand` / `pose-sit` (all existing drawings, unchanged); the juice box of the prize
+  lines → 🥤. `python3 tools/audit_assets.py` checks both rules. The drawings the action words use are in `js/art.js` (the
+  fourteen `p-*` of gate 4, `tpr-cloth` / `tpr-soap` of gate 3 and `rq-bandage` of gate 1 were MOVED there word for word —
+  a classroom file carries only its own gate's script; the moved pictures were compared before / after: identical but for
+  the numbering of their internal ids); `node tools/tests/low-level.js` and `room-fit.js` fail when one is not drawn. The
+  label 🧩 (句子拼拼看, Emoji 11.0) stays: it shows on every Windows 10 since 1809 and every Windows 11.
 - Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. The pictures look 3D (the teacher,
   2026-12-04: 「角色圖案都比較3D一點」): round shading and a light/shadow relief pass in `TC.art` (scene backgrounds stay flat). First-aid things carry a PURPLE cross
   (the teacher, 2026-12-04: first green, then 「十字改成紫色」) — never a red cross on white, which is a protected emblem.

@@ -61,22 +61,8 @@
       s += c.hl(38, 140, 6, 26, 0, 0.45);
       return c.out(s, "0 0 120 190"); };
     S["tpr-juice"] = [59, 92, 12, 0, "print"];
-    // cleaning cloth: an embroidered patch in the corner
-    A["tpr-cloth"] = () => { const c = TC.ArtCtx(); let s = c.shadow(75, 88, 58, 5);
-      s += c.path("M14 26 Q40 12 76 20 Q112 12 138 28 Q146 52 136 76 Q116 86 98 76 Q80 88 56 78 Q32 86 14 74 Q6 50 14 26Z", "#2ee6b6");
-      s += `<path d="M26 40 Q76 28 128 42" stroke="#12b48c" stroke-width="5" fill="none"/><path d="M24 58 Q76 46 130 60" stroke="#12b48c" stroke-width="5" fill="none"/>`;
-      s += c.hl(52, 34, 30, 9, -10, 0.7);
-      return c.out(s, "0 0 150 100"); };
-    S["tpr-cloth"] = [116, 57, 10.5, 8, "patch"];
-    // hand soap: a pump bottle whose label is the school's mark
-    A["tpr-soap"] = () => { const c = TC.ArtCtx(); let s = c.shadow(80, 190, 54, 7);
-      s += c.path("M58 14 Q40 14 34 30 L34 38 L45 38 Q47 27 58 27Z", "#f4f8ff");
-      s += `<rect x="74" y="28" width="12" height="30" fill="${c.v("#e6ecf7", "#a9b6cf")}"/><rect x="56" y="11" width="50" height="19" rx="8" fill="${c.g("#f4f8ff")}"/><rect x="56" y="54" width="48" height="22" rx="8" fill="${c.g("#f4f8ff")}"/>`;
-      s += c.path("M40 98 Q40 74 62 72 L98 72 Q120 74 120 98 L120 172 Q120 188 104 188 L56 188 Q40 188 40 172Z", "#ff8fc0");
-      s += `<rect x="50" y="104" width="60" height="62" rx="13" fill="#fff"/>` + c.hl(50, 90, 7, 13, 0, 0.7) + c.hl(114, 150, 4, 30, 0, 0.35);
-      [[134, 44, 13], [148, 80, 8], [20, 66, 10]].forEach(([x, y, r]) => { s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#bfeaff" fill-opacity=".45" stroke="#fff" stroke-width="3"/><ellipse cx="${x - r * 0.35}" cy="${y - r * 0.4}" rx="${r * 0.28}" ry="${r * 0.14}" fill="#fff" transform="rotate(-35 ${x - r * 0.35} ${y - r * 0.4})"/>`; });
-      return c.out(s, "0 0 160 200"); };
-    S["tpr-soap"] = [80, 135, 14, 0, "print"];
+    // the cleaning cloth (tpr-cloth) and the hand soap (tpr-soap) are drawn in js/art.js (moved there unchanged on 2026-12-10:
+    // the 低年級 action words of every gate show them, and a classroom file carries only its own gate's script)
   }
   regArt();
 

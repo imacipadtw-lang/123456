@@ -5,7 +5,8 @@
      - the page asked for no other file (one self-contained file),
      - the page cannot scroll, and every visible button lies inside the screen,
      - no line was read by a computer voice, no page error.
-   The Final Gate and opening-show files are opened and checked for size and errors.
+   The Final Gate and opening-show files are opened and checked for size and errors. Every file that has the 低年級 action
+   words must draw all of their pictures that are our own drawings ("@name" in js/puzzles.js: they live in js/art.js).
    usage: node tools/tests/room-fit.js <dir with the built files> [sizes e.g. 1920x1080,1366x768] [levels e.g. 2,3,1] */
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
 const dir = path.resolve(process.argv[2] || "classroom");
@@ -41,6 +42,11 @@ const fit = () => {
       await p.goto("file://" + path.join(dir, f) + `?t=${process.env.T || 0}`); await p.waitForTimeout(1200); // t=0: no clock, the fixed number of questions (T=360 node … plays with the clock)
       const add = async (where) => { for (const x of await p.evaluate(fit)) bad.add(where + ": " + x); };
       await add("first screen");
+      // the pictures of the 低年級 action words that are our own drawings ("@name", js/puzzles.js) must be drawn in THIS file:
+      // a classroom file carries only its own gate's script, so they live in js/art.js (2026-12-10)
+      const miss = await p.evaluate((gate) => !window.TC || !TC.lowActionWords ? (gate ? ["TC.lowActionWords is missing"] : [])
+        : [...new Set(TC.lowActionWords().flatMap((w) => TC.lowAction(w).props).filter((x) => String(x).charAt(0) === "@").filter((x) => typeof TC.ART[x.slice(1)] !== "function" || !TC.art(x.slice(1))))], gate);
+      if (miss.length) bad.add("action-word pictures not drawn in this file: " + miss.join(" "));
       let done = !gate, lv = "-";
       if (gate) {
         const btns = await p.$$(".lvl-room .lr-b"); if (btns.length !== 3) bad.add("START screen: the three level buttons are missing");

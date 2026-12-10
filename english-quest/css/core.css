@@ -486,6 +486,7 @@ body:not(.playing) .big-emb:not(.big-emb-plain){display:none}
 .lvl-pick button b{font-size:3rem}
 
 .k-line .abc-pic{display:inline-block;font-size:1.3em;margin-right:.3em;vertical-align:middle;animation:abcPic 1.6s ease-in-out infinite}
+.k-line .abc-pic img{display:block;width:1.15em;height:1.15em;object-fit:contain} /* our own drawing in place of an emoji (js/puzzles.js, TC.propHTML) */
 @keyframes abcPic{50%{transform:translateY(-.12em) rotate(6deg)}}
 html.calm .k-line .abc-pic{animation:none}
 
