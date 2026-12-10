@@ -173,7 +173,8 @@ const INIT = () => {
     const can = (sel) => p.evaluate((s) => window.__reach(document.querySelector(s)), sel).catch(() => false);
     const notes = new Map(), note = (text, tag) => { const k = notes.get(text); if (k) k.n++; else notes.set(text, { tag, n: 1 }); };
     const tell = () => notes.forEach((v, text) => bad.push(`${text} (first at ${v.tag}${v.n > 1 ? ", " + v.n + " times" : ""})`));
-    return { ctx, p, errs, n, count, bad, tap, until, quiet, can, note, tell };
+    const stalls = [], stall = (text) => stalls.push(text); // looks repeated because the page drew no frame (not a failure; see question())
+    return { ctx, p, errs, n, count, bad, tap, until, quiet, can, note, tell, stall, stalls };
   }
 
   /** the question bar is up: wait like a child that does not answer, look at the four buttons, then press them */
@@ -190,10 +191,23 @@ const INIT = () => {
       const w = await p.evaluate((bs) => { window.__ruleScan(); return window.__barWrong(bs); }, b0 && b0.bar);
       if (w.length) o.note("after the hint: " + w.join("; "), tag);
       // … and the hint itself: something a teacher can SEE has to move on both buttons (eight looks in 1.1 s — the pulse takes one second)
-      const still = await p.evaluate(async () => { const ids = { okBtn: "✓ 說得好", hearBtn: "🔊 聽示範" }, seen = {}; Object.keys(ids).forEach((id) => (seen[id] = new Set()));
-        for (let i = 0; i < 8; i++) { Object.keys(ids).forEach((id) => { const e = document.getElementById(id); if (!e) return; const c = getComputedStyle(e); seen[id].add([c.filter, c.boxShadow, c.transform, c.opacity, c.backgroundColor, c.outlineColor, c.outlineWidth, c.borderColor].join("|")); }); await new Promise((r) => setTimeout(r, 140)); }
-        return Object.keys(ids).filter((id) => { const e = document.getElementById(id); return e && e.classList.contains("glow") && seen[id].size < 2; }).map((id) => ids[id]); });
-      if (still.length) o.note("after the hint: nothing moves on " + still.join(" and ") + " — the hint cannot be seen", tag);
+      // The page's animation clock (document.timeline) moves only when the browser draws a frame. On a busy test machine (three
+      // browsers, software WebGL) a page can draw no frame for a second; then NOTHING on it animates, and that says nothing about the
+      // hint (2026-12-10: twice in one run with two plays in one browser, at gate 1 高年級 q8 and gate 4 中年級 q1, while every other
+      // hint of those plays moved; the same four plays one at a time: in all 36 looks the clock moved 1.0–1.3 s and both buttons
+      // moved). So a look in which the clock moved less than half a second is looked at again (up to three looks); a button that
+      // stays still while the clock DOES move is the failure. LOOKS=1 in front prints every look.
+      const look = await p.evaluate(async () => { const ids = { okBtn: "✓ 說得好", hearBtn: "🔊 聽示範" };
+        const once = async () => { const seen = {}, t0 = document.timeline.currentTime; Object.keys(ids).forEach((id) => (seen[id] = new Set()));
+          for (let i = 0; i < 8; i++) { Object.keys(ids).forEach((id) => { const e = document.getElementById(id); if (!e) return; const c = getComputedStyle(e); seen[id].add([c.filter, c.boxShadow, c.transform, c.opacity, c.backgroundColor, c.outlineColor, c.outlineWidth, c.borderColor].join("|")); }); await new Promise((r) => setTimeout(r, 140)); }
+          return { still: Object.keys(ids).filter((id) => { const e = document.getElementById(id); return e && e.classList.contains("glow") && seen[id].size < 2; }).map((id) => ids[id]), ran: Math.round(document.timeline.currentTime - t0) }; };
+        let r = await once(); const stalls = [];
+        while (r.still.length && r.ran < 500 && stalls.length < 2) { stalls.push(r.ran); r = await once(); }
+        return Object.assign(r, { stalls }); });
+      if (process.env.LOOKS) console.log(`     look ${tag}: the clock moved ${look.ran} ms${look.stalls.length ? " (after " + look.stalls.join(" / ") + " ms)" : ""}${look.still.length ? ", still: " + look.still.join(" and ") : ""}`); // LOOKS=1 in front: every look
+      if (look.stalls.length) o.stall(`${tag}: the page's clock moved ${look.stalls.join(" / ")} ms in 1.1 s, looked again (then ${look.ran} ms${look.still.length ? ", still nothing moved" : ", the hint moved"})`);
+      if (look.still.length && look.ran < 500) o.note(`after the hint: the page drew no frame in three looks (its clock moved ${look.ran} ms in 1.1 s) — the machine was too busy to judge the hint on ` + look.still.join(" and "), tag);
+      else if (look.still.length) o.note("after the hint: nothing moves on " + look.still.join(" and ") + " — the hint cannot be seen", tag);
       if (SHOTS && (first || w.length)) await p.screenshot({ path: path.join(SHOTS, `${tag.replace(/[^\w-]+/g, "_")}-hint${w.length ? "-WRONG" : ""}.png`) }); }
     // the finger: 🦉 says Ollie's line again, 🔊 does the step, ✓ goes on
     if (first) { await quiet(); const s0 = await p.evaluate(() => window.__sayN); if (await o.can("#sayBtn")) { await tap("#sayBtn", "🦉"); if (!(await until((s) => window.__sayN > s, 2500, s0))) o.note("🦉 念題目 said nothing after the hint", tag); await p.waitForTimeout(300); await quiet(); } else if (came) o.note("🦉 念題目 cannot be reached after the hint", tag); }
@@ -307,6 +321,7 @@ const INIT = () => {
     if (!s.rules) bad.push("the game's own style sheet was not found (the test has to learn where the game puts it)");
     line(!bad.length, `gate ${g} ${LV[L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(n)}${bad.length ? " | " + [...new Set(bad)].join(" | ") : ""}`);
     if (o.part && o.part.length) console.log("     (not a failure) an animation that moves only a part of what it names: " + o.part.join(" ; "));
+    if (o.stalls.length) console.log("     (not a failure) the page drew no frame for a moment, so the hint was looked at again: " + o.stalls.join(" ; "));
     await o.ctx.close();
   }
 
