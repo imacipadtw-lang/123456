@@ -1,0 +1,122 @@
+[
+ {
+  "id": "n7-f2-light",
+  "gen": "VBwRnZbTiLx9Vz8xaq3o",
+  "created": "2026-12-08T04:08:47Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "Light."
+  ],
+  "voice": "Jessica - Playful, Bright, Warm",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "manifest": "v-f2.json",
+  "prompt": "Light. <break time=\"1s\" /> Light. <break time=\"1s\" /> Light.",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "hnK9FcUL7DgmJYKgWTf6",
+  "rendition": 1,
+  "renditions": 3,
+  "credits": 84.0,
+  "checks": {
+   "pocketsphinx_lookalikes": "light",
+   "pocketsphinx_all_lines": "light",
+   "whisper_small_en": "Light"
+  }
+ },
+ {
+  "id": "n7-f-you",
+  "gen": "kaIeoBcceulz4ujIANny",
+  "created": "2026-12-08T04:08:49Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "You."
+  ],
+  "voice": "Bella - Professional, Bright, Warm",
+  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
+  "manifest": "el-words.json",
+  "prompt": "You. <break time=\"1s\" /> You. <break time=\"1s\" /> You.",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "kL12vv2o7UJUljg4wg3F",
+  "rendition": 1,
+  "renditions": 3,
+  "credits": 72.0,
+  "checks": {
+   "pocketsphinx_lookalikes": "yule",
+   "pocketsphinx_all_lines": "you're",
+   "whisper_small_en": "You."
+  }
+ },
+ {
+  "id": "n7-m-you",
+  "gen": "x259jsGaa94vdeIdckce",
+  "created": "2026-12-08T04:08:49Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "You."
+  ],
+  "voice": "Liam - Energetic, Social Media Creator",
+  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
+  "manifest": "m-words.json",
+  "prompt": "You. <break time=\"1s\" /> You. <break time=\"1s\" /> You.",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "bqWdDeB9xpZAgNKpCLGo",
+  "rendition": 1,
+  "renditions": 3,
+  "credits": 72.0,
+  "checks": {
+   "pocketsphinx_lookalikes": "yule",
+   "pocketsphinx_all_lines": "you",
+   "whisper_small_en": "You."
+  }
+ },
+ {
+  "id": "n7-f3-you",
+  "gen": "b8Z8EjTLbCppWoTfVPbP",
+  "created": "2026-12-08T04:08:51Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "You."
+  ],
+  "voice": "Matilda - Knowledgable, Professional",
+  "voiceId": "XrExE9yKIg1WjnnlVkGX",
+  "manifest": "v-f3.json",
+  "prompt": "You. <break time=\"1s\" /> You. <break time=\"1s\" /> You.",
+  "take": 2,
+  "takes": 2,
+  "otherTake": "sCRskp9YVtH2OV5VaEPU",
+  "rendition": 1,
+  "renditions": 3,
+  "credits": 72.0,
+  "checks": {
+   "pocketsphinx_lookalikes": "yule",
+   "pocketsphinx_all_lines": "you're",
+   "whisper_small_en": "You."
+  }
+ },
+ {
+  "id": "n7-m3-you",
+  "gen": "HfNZ9qpdqQ0rXaDfvPyV",
+  "created": "2026-12-08T04:08:52Z",
+  "url": "https://elevenlabs.io/app/flows/sMFTrXBl0eM4riPOEFSX",
+  "s": [
+   "You."
+  ],
+  "voice": "Brian - Deep, Resonant and Comforting",
+  "voiceId": "nPczCjzI2devNBz1zQrb",
+  "manifest": "v-m3.json",
+  "prompt": "You. <break time=\"1s\" /> You. <break time=\"1s\" /> You.",
+  "take": 1,
+  "takes": 2,
+  "otherTake": "II6cuNTebdoCf0YKU0OP",
+  "rendition": 1,
+  "renditions": 3,
+  "credits": 72.0,
+  "checks": {
+   "pocketsphinx_lookalikes": "hue",
+   "pocketsphinx_all_lines": "you",
+   "whisper_small_en": "You."
+  }
+ }
+]

@@ -1,0 +1,309 @@
+# Project rules (土城國小 English Day)
+
+- The app lives in `english-quest/` (static HTML/JS, no build step).
+- **Every screen has two addresses** — main on GitHub Pages and a backup on claude.ai — kept in `english-quest/js/links.js`
+  and shown on `links.html`, the guide and the gate host cards. After every change: commit, push this branch
+  (GitHub Pages updates automatically via `.github/workflows/pages.yml`), **and** republish the claude.ai backup
+  (see `deploy/publish-claude.md`; one version of the backup holds at most 512 files) to the same URL.
+- English pronunciation: every line the games speak is a clip made with the school's ElevenLabs account, model
+  `eleven_multilingual_v2`. SIX voices (the teacher, 2026-12-04: 「要不同人的聲音，不要都同一個人」), three women and three men, one pair
+  for every two gates — gates 1–2 "Bella - Professional, Bright, Warm" + "Liam - Energetic, Social Media Creator" (the two FULL sets:
+  `el-words.json`, `ai-sentences.json`; `m-words.json`, `m-sentences.json`, files under `assets/audio/m/`, page list `voice-m.js`),
+  gates 3–4 "Jessica - Playful, Bright, Warm" + "Chris - Charming, Down-to-Earth", gates 5–6 "Matilda - Knowledgable, Professional" +
+  "Brian - Deep, Resonant and Comforting" (`v-f2.json`, `v-m2.json`, `v-f3.json`, `v-m3.json`, files under `assets/audio/v/<voice>/`;
+  each holds every clip its two gates can speak; the pages load ONE list, `voice-x.js`, with the loudness gains — both lists are made
+  by `python3 tools/pack_voice.py`). `TC.voiceOf(role, gate)` in `js/core.js` decides: in the odd gate of a pair Ollie's lines are the
+  woman's voice and the 🔊 model answer the man's; in the even gate the other way round; praise takes either voice of the pair; a line
+  a voice has no clip for is spoken by Bella or Liam. A line must NEVER fall back to the browser's robotic computer voice.
+  These are AI voices: `credits.html`, the guide and the README must say so and never call them human recordings; the game and show
+  screens carry no voice label (the teacher does not want one on the big screen). The Wikimedia human recordings were REMOVED on
+  2026-12-04 (the teacher: everything comes from the school's own ElevenLabs account) — do not bring them back.
+  A new spoken line needs a clip in every voice that can speak it: `node tools/need_audio.js` must report 0 missing and
+  `node tools/need_audio.js --voices` must show every voice complete (`node tools/prune_audio.js` lists clips no screen uses);
+  `tools/verify_sentences.py` (with `MANIFEST=<manifest>.json`) must be run on new clips; report honestly which clips the recogniser
+  could not confirm. The second recogniser is `tools/verify_whisper.py` (faster-whisper, small.en; package and model live outside
+  the repo). A recogniser writes the same text for both readings of a TWO-READING word, so a line with one (bow, minute, read —
+  and later live, lead, wind, tear, record, present, use …) needs its row in `READINGS` of `tools/verify_readings.py`; the z / s of
+  "close" (the verb / "near") is measured by `tools/verify_voicing.py`. The day's raw results are kept in
+  `tools/el-checks-<date>.json` (2026-12-08: 702 clips, none unconfirmed by both recognisers). The lone word "Close." could not be
+  confirmed as the verb; no gate said it (only the practice book's 低年級 listening check of gate 3 could — it now says the whole
+  command): its two clips were removed on 2026-12-08 and `close` left the ACT table of
+  `js/puzzles.js` — do not make it a 低年級 word again without a clip that is confirmed. A line is ONE clip of the WHOLE line (2026-12-08): a comma line such as "Yes, I'm done." or "Can you close the
+  door, please?" has its own clip — never two pieces with a gap (`TC.voicePieces` in `js/core.js` looks for the whole line first) —
+  and the answer word needs no clip of its own (Ollie never says it alone). The account (2026-12-08, read with the ElevenLabs
+  connector's `account_get_usage`): Creator plan, 121,002 credits a month, 15,367 used (3,408 before the 225 clips of that day), next refill 2027-01-07; the clips up to
+  2026-12-04 were made on the Starter plan. `tools/add_el_batch.py` writes the plan into each clip's licence line (`EL_PLAN`, default
+  "Creator"); `tools/el-batches-*.json` keep what was generated and how each clip was chosen. `node tools/prune_audio.js --apply`
+  removes the clips no screen says any more from all eight lists (run `python3 tools/pack_voice.py` after it).
+- The venue has no microphone and children do not carry the passport booklet: the microphone stays off by default, nothing may
+  depend on listening or loudness, and no step may need the booklet. The level (低／中／高年級) is chosen on the home page.
+- Content (the teacher's decision, November 2026): in every gate every sentence comes from the school booklet 《校園生活英語》 units (1)–(9)
+  (the teacher's photographs); only the shortest, easiest lines, each with its "(unit)-line" in `js/content.js`. The children must
+  never get stuck in front of guests, but the CHILD always says the line first (the teacher, 2026-11-21): Ollie asks the question
+  and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
+  When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
+  `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
+- One visit = 6 minutes (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; the day before it was 6 min 30 s: 「每一關要6.5分鐘 6關要40分鐘
+  請重新拿捏出題 不少不多剛剛好」): one press of START is
+  one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`TC.cfg.gateTime`, default 360 s;
+  ⚙ 每關時間 5:00–10:00 or 不計時; `?t=<seconds>` for one page; quick mode has no clock). Before every question a gate asks
+  `TC.pace.more(done, { tail, min, keep, unit })`: it measures how long the last three questions took and goes on only while the ending
+  still fits (always at least four questions; `unit` = the seconds one question of that gate takes an ordinary group, which scales
+  the cost of the ending — the `PACE` table in `js/core.js`). A gate asks its whole list ONCE, in a new order, and never starts a
+  second round (see "Nothing is asked twice"): a slow group is asked fewer questions, a fast group finishes early (gate 6 reads the
+  story in its order and leaves middle pages out when late). The ending in `js/station.js`
+  follows the clock too: the word puzzle only when it fits (never for a slow group), one to three gift boxes, the scratch card and
+  the stamp always; the stamp is meant to be up about 30 s before the time ends (stickers). `#clock` counts down (mint → amber
+  at 1:30 → red at 0:30 → "+m:ss"); a tap on it: ⏩ 現在收尾 (`TC.pace.wrapUp()`), ＋1 分鐘, －1 分鐘. The header shows ONE star and a
+  number (`api.progress`), never a row of dots — a row pushed the school name and the clock out of the header.
+  `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers: the list
+  once, then the ending). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
+  measured: say "simulated" for the figures in the guide (a robot that waits 5 / 14 / 30 s per question; 中年級, 2026-12-08: the stamp at
+  3:04–4:23 / 5:09–5:36 / 5:35–5:46; 2026-12-10, the same robot (`GATES=… LEVELS=… QD=<ms> TD=<ms> T=360 node tools/tests/timing.js <base>`): 中年級 at 9 s
+  3:51–5:24; 低年級 at about 14 / 24 s a question (the letter after 0.6 × 14 / 30 s, then 6 s of action) 4:48–5:14 / 5:26–5:38, but
+  gate 3 runs itself for 低年級 (Ollie leads the twelve actions, about 10 s each, then the nap): 3:38–4:05 for every group;
+  高年級 (the word after 7 / 15 s, then 14 / 30 s to read) 5:17–5:39 / 5:27–5:49, mostly without the word puzzle). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
+  twice; only NEW booklet sentences could lengthen its visit (some twenty short ones are not used yet: Pretty good!, Of course., Two
+  minutes left. …). The robot's "DONE" time is the robot's own lag, not the game's. ONE press of DONE ✓ (or Enter)
+  is enough at any moment (2026-12-08): a press before Ollie has said "Great!" (he ends about 2.2–2.6 s after the stamp comes up)
+  is remembered — the button stays down and the screen leaves as soon as he has said it (measured: gone 2.2–2.4 s after the stamp
+  came up; until that day an early press did NOTHING and had to be repeated); START ignores taps for 1.2 s after the stamp screen
+  leaves, so an impatient second tap cannot begin the next visit.
+- Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」; 2026-12-08: 「題目不能重複」). WITH the clock every
+  gate asks its own list once: gate 1 nine situations, gate 2 nine questions (one answer each) + the finale, gate 3 twelve commands +
+  the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 eight lines,
+  gate 6 nine pages. WITHOUT the clock (⚙ 不計時) the fixed numbers: eight, eight + the finale, eight + the nap, three monsters + three
+  bonus pictures (no bonus in quick mode), seven, all nine pages. A further new line needs its clips first (credits: the teacher
+  adds them at elevenlabs.io → Subscription) — never a computer voice.
+- Nothing is asked twice (the teacher, 2026-12-08: 「請確認題目不能重複 有老師反映題目有重複」) — the rules stand at the top of
+  `js/content.js`: A) a sentence the child says belongs to ONE place in the whole game — one gate's questions, OR one gate's 🧩 word
+  puzzle (`TC_CONTENT.sentences[g]`: one sentence), OR one gate's 🎁 gift boxes (`TC_CONTENT.boxes[g]`: three); the puzzle and the
+  boxes never take a line the gate has just asked. B) Ollie's host lines (gate 2's questions, gate 6's page lines, gate 3's "It's
+  quiet time.") are nobody's answer, and no host line serves two questions; only his helper lines come back (What do you say? · What
+  do we do? · Tell Ollie! · Your turn! · What is it? · What are they? · What's in the box? · Say it! · Open a box! · the praise ·
+  Give him a big hand! · Welcome! · Hi, everyone!). "Hi, everyone!" is his opening line at every gate (`TC_CONTENT.opener`) and NOT
+  a question any more. C) 高年級: no blank word twice in the whole game — the blank is a row's `w`, or its `blank` when another word
+  is hidden (gate 1's "Thank you for listening." hides "Thank", because gate 3 hides "listen"). D) 低年級: inside a gate no letter
+  twice, in the whole game no easy word twice (a row's `low` = a key of the ACT table in `js/puzzles.js`; gate 3 asks no letters —
+  the children copy Ollie). E) Every list is asked ONCE: no second round for a fast group. F) Two forms of one word count as one
+  word in C and D (listen / listening, answer / answers, bye / goodbye — so gate 6's last page is "you" for 低年級, gate 2 has
+  "bye"). Gate 4: each monster asks ONE of its two cards (`ask: true` in `words`), the other is only fed; gate 5's last chorus chants
+  its lines once more (not questions). `node tools/tests/no-repeat.js <base>` must pass: it checks the data, then PLAYS every gate
+  × level with the clock and writes down everything that is asked (about ten minutes; without `<base>` only the data).
+  A new sentence, blank word or easy word must be new to the WHOLE game.
+- 🦉 念題目 (the teacher, 2026-12-07: 「老師可按英語句子代替自己發音 要多一個按鈕讓老師按以自動念句子」): the question bar has
+  ✓ / 🦉 / 🔊 / ⏭. 🦉 (key R, `TC.sayAgain`) = Ollie says HIS line again, never the answer. A tap on an English sentence says it
+  (`data-say` on the scene sentences of gates 2, 3, 5, 6, the gift box and the 📋 rows; the Teacher line = the question again; the
+  child's sentence = the same as 🔊, and nothing while a 高年級 blank is open). Only lines with a clip — never a computer voice.
+  The 📋 list of a gate (`#helpBtn` in `js/station.js`, `.tlist` in `css/core.css`) is ONE page: a wide card, tight rows, the
+  ✕ 關閉 Close button in its HEAD (2026-12-08: with the rows of the endings the list had grown to 14–19 rows and the close button
+  was out of sight below the screen). `node tools/tests/say-line.js <base> [classroom dir]` must pass (🦉, R, the tapped lines,
+  two 📋 rows, every gate × level; it fails when the list scrolls, a row is off the screen or the close button is out of reach).
+- Lively screens and sounds (the teacher, 2026-12-07: 「動畫非常可愛吸引人」「3D-5D可愛極了的活潑畫面」「音效要討小孩喜歡的方式」):
+  `js/fx.js` (own code; `station.html` and `control.html` only, not the home page) — a ring and a burst of stars/hearts under every
+  finger, a big star that flies to the counter on a right answer, jelly buttons, floating lights with parallax, words that hop
+  in; nothing in it may catch a tap (`pointer-events:none`). The show pages (home, gates, Final Gate, opening show) do NOT follow
+  the computer's "reduce motion" setting (2026-12-08; Windows: 動畫效果 off → a browser reports `prefers-reduced-motion`): until that
+  day `css/core.css` then cut every animation to 0.01 s, and an ENDLESS animation of 0.01 s is a flicker from frame to frame
+  (measured with the setting emulated: 111 at gate 1's first question, the hint of ✓ / 🔊 among them; `js/fx.js` and the turning of
+  the 3D campus were off). Whether a classroom computer has the setting off is NOT known — so it must not matter: every classroom
+  shows the same lively game. Still pictures on request only: `?calm=1` in the address (`TC.calm` in `js/core.js` puts `calm` on
+  `<html>`, remembered for the tab, `?calm=0` ends it; every rule for it is written `html.calm …`; the backup launcher has the same
+  switch inline). Never write `@media (prefers-reduced-motion…)` or `matchMedia("(prefers-reduced-motion…)")` in a show page or
+  its scripts (the practice book keeps its own), and never shorten an endless animation — stop it (`animation:none` or
+  `animation-iteration-count:1`). `node tools/tests/motion.js <base>` (about four minutes: every show page as an ordinary
+  computer, with the setting emulated and with `?calm=1`) must end with "OK  the system's \"reduce motion\" changes nothing, and
+  ?calm=1 is calm". The sound effects
+  (`TC.sfx` in `js/core.js`) are synthesised toy sounds — glockenspiel, xylophone, bubble pops, slide whistle, a soft "uh-oh" for
+  a wrong tap (never a buzzer); while a voice clip plays the effects step back to 60 % (`duck` in `TC.quiet`) so the English stays
+  clear. Nobody can listen to them in the build environment: say so, and let the teacher judge by ear.
+- 🔊 聽示範 on EVERY screen (the teacher, 2026-12-07: 「不要只有跳過按鈕 每一個畫面都要有示範按鈕 避免學生答不出來的時候可以按下示範鈕過關」):
+  the question bar has ✓ / 🦉 / 🔊 / ⏭; on every other screen of a gate `#tdock` (🔊 聽示範 + ⏭ 跳過, `station.html`) sits in the SAME
+  bottom-right corner — it leaves only when the bar's own 🔊 is really on the screen (`#talk.in`, set in `js/station.js`), and on
+  the boarding pass, the stamp and the settings (nothing is asked there). 🔊 does the step for a stuck child: `TC.hearModel` in
+  `js/core.js` — a question: Ollie reads the whole sentence (高年級: the right word lights up and fills the blank first; 低年級: the
+  right letter is pressed); a step without the bar registers its own demonstration with `TC.setDemo(fn)` (word tiles walk into
+  place, a gift box opens, gate 4's monster is fed the two right cards, the scratch card scratches itself, the action screen says
+  the word again); between two questions the last line is said once more. Nothing a child taps may lie under the two buttons
+  (gate 4's card row and gate 5's pads end before them). A new kind of screen needs its `TC.setDemo`, and
+  `node tools/tests/demo-button.js <base> [classroom dir]` (only the teacher's buttons are pressed, every gate × level) must pass.
+- Waiting, and style names (2026-12-08; found by playing as a group that does NOT answer — every other robot answers at once,
+  so nothing that only happens after WAITING had ever been looked at): (1) gate 6 — nine seconds without an answer the question
+  bar puts its hint class `glow` on ✓ 說得好 and 🔊 聽示範; gate 6's own sheet had a bare `.glow{opacity:0;transform:scale(.2)}`
+  for a light in one story picture, so the two buttons shrank to a fifth and went invisible exactly when a child was stuck (there
+  since 2026-11-20; Enter / H on a keyboard still worked); (2) gate 4 — fourteen seconds without a tap (or two wrong cards) the
+  monster gets its own class `hint`; a left-over `.hint{opacity:.85;…}` of `css/core.css` (its line was removed in November) made
+  the monster see-through; (3) gate 4 — the globe and the balloon stood on the monster's speech bubble and its "0 / 2" plate;
+  (4) gate 6 — a bare `.spk{width:6em;height:6em}` (story sparkles) caught the word label of a tapped toy (`toy-fx word spk`):
+  a 389 px white square in that gate (since 2026-12-04); (5) every gate — the hint of ✓ 說得好 showed NOTHING: its animation moved
+  only `box-shadow`, and the button's own 3D shadow is `!important` — an animation never moves a property that is `!important`
+  (🔊 聽示範 did pulse; `glowHear` stood twice in `css/core.css` with different steps, only the last one counts). Both buttons
+  now run `glowHint` (`filter`: brighter + a white halo); (6) gate 5 — in the finale the four dancers show the first four lines'
+  pictures; when "Please be quiet!" was the fourth (one play in eight), its floating "Shh" letters rose in under the star toy:
+  `setRow` in `js/games/g5-chant.js` now marks that place `data-toys-clear`, and the star steps aside — the picture is unchanged
+  (a first fix that moved the letters to the left was taken back before it was published: see "Pictures" below).
+  The rules: a script's style sheet never has a bare class rule for a name
+  another script may put on ITS things — write it under the script's own root (`.g6 .spk`, `.scene .glow`; gates 1–5 are scoped
+  throughout, gate 6 still has global one-class rules for its story pictures: its look is approved, do not rescope it wholesale —
+  the test guards the names); `css/core.css` keeps no rule for a name a game uses as a passing state, and no dead rules; toys
+  never lie over words — the element goes into the `clear` list of its set (`SETS` in `js/toys.js`), or, when it pops up
+  (invisible first, then growing), into the set's `room` list: its place is kept free from the moment it is in the page, so
+  the toys have stepped aside before it shows (gate 4: `room: ".g4 .bubble,.g4 .slots"` — the game takes both out of the page
+  when they have faded, and the globe and the balloon come back for the question). When words that are part of a picture
+  (gate 5's "Shh") meet a toy, the TOY steps aside (`data-toys-clear` on the picture's box); the picture is never changed for it.
+  An animation that has to be SEEN (a hint, a pulse) moves `filter`, `transform` or `opacity` — never a property the element
+  sets with `!important`, never a `transform` on an inline box; an animation name is defined once, and its `@keyframes` are on
+  every page that runs it.
+  `node tools/tests/css-scope.js <base>` (half a minute: reads every style sheet of every page as the browser has it; a pair that
+  is MEANT goes into its `SHARED` table with the reason; it also fails on an animation name with two different `@keyframes` and on
+  a rule that runs an animation the page has no `@keyframes` for — `NO_SCREEN` names a script that is loaded for its tables only) and `node tools/tests/slow-child.js <base> [classroom dir]` (about 35 minutes
+  with two plays at a time, 19 plays: on every kind of screen it waits until the screen shows nothing more by itself — the bar's hint after
+  9 s, gate 4's two hints after 14 / 28 s, the scratch card that scratches itself after 14 s — and then presses only the
+  teacher's buttons; after the bar's hint both buttons must visibly move, and EVERY animation that runs anywhere during the play
+  is looked at once: it fails when all it moves is `!important` on its element or it only transforms an inline box;
+  `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A look at the hint in which the page's animation clock
+  (`document.timeline`) moved less than half a second is looked at again, up to three times, and listed as "(not a failure)":
+  the browser drew no frame (2026-12-10: two such failures in one run with two plays in one browser, none in the same plays one
+  at a time; a probe saw the first page's clock stand still for moments whenever a second page started in the same browser, never
+  with one page alone). A button that stays still while the clock moves is still a failure; `LOOKS=1` prints every look. A new timer, hint or passing state needs its
+  place in `slow-child.js`.
+- Gates 7–8 (Holiday Party, Hello, America!) were REMOVED on 2026-11-24 (the teacher: 「先刪除第七關節日大派對跟第八關美國文化」);
+  the game has SIX gates, all from the booklet. Their code is only in git history (added in commit 85eca9a).
+- Levels: 低年級 = big/small letters and "Ollie says a word, do the action" only (no booklet sentence in the question bar);
+  (Every gate screen has the 低／中／高年級 switch at the top, usable at any time; the home campus flags 1–6 link to the gates.)
+  中年級 = booklet sentences shown in full, never a blank — the child reads the sentence out;
+  高年級 = booklet answer sentences with the answer word blank and two word buttons — tap the right word, then read it out.
+  The question and its answer buttons are NEVER on the same line (the teacher, 2026-12-04: 「不要在同一行會很混亂」「題目答案分兩行」):
+  高年級 sentence (+ Chinese) on one line, 👆 and the two word buttons on the next; 低年級 picture + letter + 的小寫／大寫是哪一個？ on
+  one line, 👆 and the three letter buttons on the next. A long 高年級 sentence shrinks by up to 20 % so its WORDS stay on one line;
+  where the Chinese does not fit beside them it drops to a line of its own (so since 2026-12-04; measured 2026-12-08 at 1920×1080:
+  the bar is 395 px, up to 505 px with that extra line; 中年級 309 px, 375 px when a line wraps) — the toys under a tall bar are
+  put away until it leaves.
+- The home page (and the backup launcher) is ONE screen with exactly the SIX gates (3 tiles left, 3 right, the 3D campus between them) plus the level buttons; nothing else can be
+  tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). No copyright
+  or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows
+  the school emblem BIG (a 3D medal that turns 360°, `TC.coin3d`) and the 3D Ollie; the teacher wants emblems large, never tiny. The other
+  pages (`control.html`, `opening.html`, `quest-card.html`, `guide.html`, `teacher-cards.html`, `links.html`, `credits.html`)
+  are opened by address. The printable card (`quest-card.html`) has SIX sticker places (the teacher, 2026-11-22: 闖關只有六關)
+  and NO letter boxes: per gate only its number and country (1 美國 … 6 法國), nothing inside the circles; Ollie on the card; one bottom line
+  「六個章都蓋滿，就可以到終點站領取小獎品！」.
+- Classroom edition (the teacher, 2026-11-21: the day must not depend on the network, and the files must not spread): after a
+  change, also rebuild the single-file classroom edition — `python3 tools/build_classroom.py <dir outside the repo>` (one
+  self-contained HTML per gate, all six, with only that gate's questions, plus Final Gate and opening show) — check it with
+  `node tools/tests/room-fit.js <dir>` and send the ZIP to the teacher. Every game screen must fit ONE page of the big screen:
+  no scrolling, no button off the screen. Every badge that goes home carries the tag 「回首頁 HOME」.
+  The classroom build obfuscates + minifies the game's own code (the teacher, 2026-11-21: harder to peek at or copy once the files
+  are out) via `tools/obfuscate.js` (javascript-obfuscator; `npm i -g javascript-obfuscator`); only CODE files go through it — the
+  question data, the audio manifests and the base64 sound blob are left alone. Each file gets its own `identifiersPrefix` so the
+  per-file string-array helpers don't collide across the many `<script>` blocks on one page, and `renameGlobals` stays off so the
+  files still talk through `TC` / `window.*`. `python3 tools/build_classroom.py <dir> --no-obfuscate` skips it for debugging. The
+  ONLINE versions (GitHub Pages, claude.ai backup) are NOT obfuscated.
+- Prizes (the teacher, 2026-11-21): a child (a parent may come along) plays only the gates of their OWN level; the six gates give six
+  point stickers (10 / 20 / 30 points, one per gate). The rule since 2026-12-11 (the teacher: 「每一關的刮刮卡改成寫 1-6關過關：
+  零食+飲料 如果80點以上加一份零食」): gates 1–6 cleared = a snack (零食) and a drink; a total of 80 points or MORE (80 counts) = one
+  more snack — until then 點心 + drink, and more than 100 = one more 小點心. Say 零食 in the pages (not 點心／小點心, not 餅乾). The two
+  lines live in ONE place, `TC.PRIZE_RULE` / `TC.PRIZE_BONUS` in `js/scratch.js` (the card and the Final Gate's certificate use them;
+  `control.html`'s start screen, the host cards, the guide, the README and `tools/build_classroom.py` repeat the words). The cards
+  come EVENLY (the teacher, 2026-12-11: 「10 點 20點 30點 出現的機率平均一點」): `TC.pointsFor` deals each gate's cards in rounds of
+  three — one 10, one 20, one 30, a new random order each round, never the same card twice in a row — kept per gate in
+  localStorage `tc_points_<gate>` so a reload goes on with the round (until then: a free pick among the two values the card
+  before did not show — a third each as well, but one screen could give 10, 20, 10, 20 …). Six cards of a third each reach 80 in
+  722 of the 729 equally likely sets (99.0 %; only 60 and 70 miss), so the guide asks for 56 snacks for 28 children.
+  `node tools/tests/points.js <base> [classroom dir]` checks the rounds, a reload, the card's words and the Final Gate's 70 / 80.
+  The FRIEND secret letters were REMOVED on 2026-12-04 (the teacher: 「friend這個機制拿掉」 — on the big screen everybody sees the
+  answer, so it has no use): no letter on the stamp of a gate, no decoding at the Final Gate, no letter slide in the opening
+  show (its sixth slide is the points sticker) — do not bring them back. The Final Gate is START → the six gate badges light up →
+  the child says "We are friends!" → certificate; its point buttons go 60…180.
+- More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
+  session's flow decisions unless the teacher says otherwise.
+- Pictures (the teacher, 2026-12-10: 「圖案你都要自己畫過，然後確認沒有做著作權侵權的問題 而你畫的時候要修改的話要先經過我的同意」
+  「盡量保持原來這麼棒的成品的樣子」): every picture of the game is drawn by us, in code, and NO picture may be changed — redrawn,
+  recoloured, moved within its drawing, replaced or removed — without the teacher's consent FIRST: describe the change (with a
+  before / after picture where it helps) and wait for a yes. Fixes that do not touch a drawing (a toy that steps aside, a button,
+  a timer, a test) go on as before. Do not argue "fair use" for anything: the game is on the public internet, so everything in it
+  must be our own or licensed.
+- Emoji (the teacher, 2026-12-10: 「如果你覺得有疑慮的自動都換成沒有版權的CC 不用再問我了」 — her consent for the doubtful
+  pictures; our own drawings were chosen over CC pictures: no author line, no licence terms). An emoji is text that each
+  computer draws with its OWN emoji font (Windows: Segoe UI Emoji) — nothing of anyone else's is shipped — but one newer than
+  that font is an EMPTY BOX: the bubbles, the toothbrush and the window (Emoji 13–14) are missing on every Windows 10, Emoji
+  12.0 before Windows 10 1903, Emoji 11.0 on Android 8. So no emoji newer than Emoji 11.0 (2018) is written in any page,
+  script or style sheet (not even in a comment: write the name), and the pictures of the 低年級 action words (ACT in
+  `js/puzzles.js`: beside the letter, round Ollie, in the gift box) are our own drawings — `"@name"`, drawn by `TC.propNode` /
+  `TC.propHTML` — or emoji of Emoji 5.0 (2017) and older. On 2026-12-10 bubbles → `p-hands`, toothbrush → `p-brush`, window
+  → `p-window`, bandage → `rq-bandage`, soap → `tpr-soap`, sponge → `tpr-cloth`, tooth → `p-teeth`, the health worker →
+  `p-nurse`, standing person / chair → `pose-stand` / `pose-sit` (all existing drawings, unchanged); the juice box of the prize
+  lines → 🥤. `python3 tools/audit_assets.py` checks both rules. The drawings the action words use are in `js/art.js` (the
+  fourteen `p-*` of gate 4, `tpr-cloth` / `tpr-soap` of gate 3 and `rq-bandage` of gate 1 were MOVED there word for word —
+  a classroom file carries only its own gate's script; the moved pictures were compared before / after: identical but for
+  the numbering of their internal ids); `node tools/tests/low-level.js` and `room-fit.js` fail when one is not drawn. The
+  label 🧩 (句子拼拼看, Emoji 11.0) stays: it shows on every Windows 10 since 1809 and every Windows 11.
+- Artwork is original (drawn in code in `english-quest/js/art.js`); no third-party images. The pictures look 3D (the teacher,
+  2026-12-04: 「角色圖案都比較3D一點」): round shading and a light/shadow relief pass in `TC.art` (scene backgrounds stay flat). First-aid things carry a PURPLE cross
+  (the teacher, 2026-12-04: first green, then 「十字改成紫色」) — never a red cross on white, which is a protected emblem.
+  `js/toys.js` (own code and art) puts tappable toys in the background of every gate scene and the START screen (a ball into
+  the hoop in gate 3's gym; globes, balloons, stars, a gift box, a drum, a big red push-button that spin 360°): for fun only —
+  their counter has NO prize meaning. Their effects are synthesised, but every tap (toy, scene thing, START picture, the
+  picture out of the gift box, gate 3's hoop and pennant) shows the thing's English word big + Chinese small and SAYS it (the teacher,
+  2026-12-04: 「點下去要出現英語發音還有英語單字」): the `WORDS` table in `js/toys.js` (between /*WORDS*/ … /*END*/), each word an
+  ElevenLabs clip — 62 new ones in ONE voice each (Bella or Liam; `assets/audio/toy/`, `toy-words.json` → `toy-voice.js` by
+  `pack_voice.py`; packed with `--packed-toy` for the backup) or a word the game already has in both voices. Never a computer voice;
+  the word waits while Ollie talks and `TC.quiet` stops it when he starts. A new word needs its clip (`node tools/need_audio.js`
+  checks it) and `node tools/tests/toy-words.js <base> [classroom dir]` must pass (a thing counts as reachable only where a
+  finger-sized place round the point is free; the word label must keep its shape — two lines high, no word outside its box; gate 3's hoop must show and say "hoop" with its ball put away too — 高年級: the ball
+  is under the tall bar at every question; gate 6's three listeners leave when the story starts, so their words are checked behind
+  the START screen). The teacher, 2026-12-04: everything
+  that answers a tap carries a STRONG hint — a tapping hand (`TC.tapHint`, js/art.js) beside every toy (never on a button, the
+  teacher bar or a character's face: `SETS[…].clear` / `.hands`), one hand hopping between the scene things, one (not tappable)
+  on the home campus; things children WANT to tap, drawn 3D (the gym hoop is a 3D board/rim/net in `g3-tpr.js`); and every scene
+  thing its OWN little story in the `ACT` table (tap the mug → the guest lifts it and drinks; clock → cuckoo; door → knock and a
+  child peeks; apple → a bite …), never one shared pop. Ollie in real 3D (360°, a finger can
+  spin him) is `english-quest/js/ollie3d.js`: our own small WebGL renderer, model and animations — no 3D library, no downloaded
+  model. It carries a copy of the school emblem made by `python3 tools/embed_emblem.py` (run it again if the emblem SVG changes)
+  and falls back to the flat picture where WebGL is missing. New actions go into its `A` table (and `WORD` for 低年級 words).
+- The school itself is in the game (the teacher, 2026-11-21): `english-quest/js/campus3d.js` is our own 3D model of the campus
+  (track, classroom block, footbridge, big trees, solar roof, banana grove, paddies, greenhouses, mountains) built with the kit of
+  `ollie3d.js`; it turns 360° and carries the six numbered gate flags (links to the gates). It sits in the middle of the home page (and of
+  the backup launcher) with the six gates round it, and on the first slide of the opening show. It was modelled after the real layout seen in a public
+  aerial video; no frame of that video may be used. A tap on the home campus (not a drag, not a flag) plays a surprise
+  (the teacher, 2026-11-24; on 2026-11-26 the fireworks and the gold medal were replaced by the school's own features, English × AI):
+  ENGLISH (seven ABC blocks spell TUCHENG, turn round to ENGLISH, booklet greetings pop up in bubbles), AI (a drone flies round the
+  campus and labels ten real places in English + Chinese, ending with Tucheng Elementary School; the teacher, 2026-12-01:
+  no 「土城特色」/「英語」 wording on screen, simple captions like the others — 🔤 字母積木變變變！ ABC! and 🤖 空拍機出動！ AI, find our school!), rain + rainbow, a relay race with confetti, a hot-air balloon, the school
+  bell (Westminster chime, synthesised) with dancing flags, Ollie flying past — a different one each tap (`surprise: true`); sound
+  effects only, nothing spoken. Pictures should be lively: props and badges turn a full 360° (`.turn360`).
+- Practice before the day (the teacher, 2026-11-26): `practice.html` + `js/practice.js` is a quick listening / speaking practice book
+  (not a game) with every line of the six gates, in a deliberately DIFFERENT picture style (ink doodles on notebook paper) so the
+  day keeps its surprise; 高年級 there has the four steps listen → pick the word → say it covered → check. Its 低年級 cards follow
+  the gates (gate 3 and the gate-6 ending: no letter, copy Ollie — those cards and their listening check say the WHOLE line, never
+  the lone word: "close" has no lone-word clip). `node tools/tests/practice.js <base>` checks it.
+  The Word question bank for 低年級／中年級 (for 怡伶老師's lessons) is made by `node tools/practice_docx.js <base> <out.docx>` and kept
+  as `english-quest/downloads/question-bank-low-mid.docx`; it describes each gate as the game code runs it (rounds, who speaks
+  first, gate 4 asks only letters with two words), so rebuild and re-check it whenever a gate's content or flow changes.
+  The review list for Blooket / Gimkit (the teacher, 2026-12-01: `downloads/review-sentences-en-zh.txt`, English TAB Chinese) and its
+  MP3 pack (`downloads/review-sentences-mp3.zip`, Bella + Liam) are made by `python3 tools/review_pack.py` from `js/content.js`
+  (every line the six gates use, in the gates' order; each needs a whole-line clip in both voices and a Chinese line in the tool's
+  table); `python3 tools/review_pack.py --check` must say OK before pushing — a changed sentence makes both files stale.
+- Touch screens (the teacher, 2026-12-02: the classrooms' big screens are touch screens, the six teachers test them): everything a
+  child or host does must work with a finger alone. `node tools/tests/touch.js <base> [dir with the classroom files]` plays the home
+  page, every gate and the Final Gate with touch events only (no mouse, no keyboard) and fails if the page saw a mouse pointer.
+  For the teachers: `english-quest/downloads/online-shortcut.html` (one file for the desktop, buttons to the ONLINE pages) and the
+  classroom edition, one file per classroom, made by `python3 tools/pack_classroom.py <built dir> <out dir outside the repo>`
+  (never committed). Which gate is in which classroom (the teacher, 2026-12-02): gate 1 五年級教室, gate 2 六年級教室,
+  gate 3 三年級教室, gate 4 四年級教室, gate 5 一年級教室, gate 6 二年級教室 — the files are named 五年級教室-第1關-教室大救援.html …
+- Sources (the teacher, 2026-12-04: 「確定不會有著作權問題嗎」): everything in the game is our own or licensed — art, code, music and
+  effects made for it (no third-party library, image or tune; the bell is the 1793 Westminster chime, synthesised), the school's own
+  booklet sentences and emblem, ElevenLabs AI voices from the school's paid plan and Fredoka (OFL), all listed on
+  `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
+  source and no page loads code from another site. Anything new (picture, sound, font, library) needs its source and licence in
+  `credits.html` first; never add characters, logos, songs or pictures from elsewhere.
+- Before pushing: `python3 tools/check_html.py` must say OK (the tags of every page are balanced: on 2026-12-08 the guide's gates
+  table had lost its `</table>` — no error, but the browser showed the sections in the wrong order); load every page in headless
+  Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,
+  6 sticker places); play at least one gate
+  end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
+  presses 🔊 so every model line plays, and lists the lines a computer voice had to read — there must be none);
+  `node tools/tests/opening.js <base>` does the same for the opening show; `node tools/tests/no-repeat.js <base>` must end with
+  "OK  nothing is asked twice (data + played)"; `node tools/tests/css-scope.js <base>` must end with "OK  every global style rule
+  belongs to the module that owns the name"; after a change to a gate's flow, timers, hints or styles also
+  `node tools/tests/slow-child.js <base>` ("OK  the teacher's buttons stay in reach however long a group waits") and
+  `node tools/tests/motion.js <base>` ("OK  the system's "reduce motion" changes nothing, and ?calm=1 is calm").
