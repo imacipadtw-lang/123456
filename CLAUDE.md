@@ -58,11 +58,15 @@
   number (`api.progress`), never a row of dots — a row pushed the school name and the clock out of the header.
   `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers: the list
   once, then the ending). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
-  measured: say "simulated" for the figures in the guide (a robot that waits 5 / 14 / 30 s per question; 中年級, 2026-12-08: the stamp at
-  3:04–4:23 / 5:09–5:36 / 5:35–5:46; 2026-12-10, the same robot (`GATES=… LEVELS=… QD=<ms> TD=<ms> T=360 node tools/tests/timing.js <base>`): 中年級 at 9 s
-  3:51–5:24; 低年級 at about 14 / 24 s a question (the letter after 0.6 × 14 / 30 s, then 6 s of action) 4:48–5:14 / 5:26–5:38, but
-  gate 3 runs itself for 低年級 (Ollie leads the twelve actions, about 10 s each, then the nap): 3:38–4:05 for every group;
-  高年級 (the word after 7 / 15 s, then 14 / 30 s to read) 5:17–5:39 / 5:27–5:49, mostly without the word puzzle). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
+  measured: say "simulated" for the figures in the guide (a robot that waits 5 / 9 / 14 / 30 s per question; 2026-12-12, after the
+  lines that meant the same were removed, alone on the machine — `GATES=1,2,3,4,5,6 LEVELS=<L> QD=<ms> TD=3000 T=360 JOBS=3 node
+  tools/tests/timing.js <base>`, eight runs of 7–12 min: 中年級 the stamp at 2:18–4:06 / 3:04–5:13 / 4:00–5:28 / 5:34–5:43 — at 14 s
+  gates 1, 3, 4, 5 at 5:00–5:28 but gate 2 at 4:00 and gate 6 at 4:09: their lists and boxes are used up; 低年級 at about 14 / 24 s a
+  question (the letter after 0.6 × 14 / 30 s, then 6 s of action) gates 1, 4 at 5:15 / 5:16–5:30, gates 2, 5 at 4:13–4:26 / 5:30–5:41,
+  gate 6 (no box for 低年級) 3:22 / 4:32, and gate 3 runs itself for 低年級 (Ollie leads the twelve actions, about 10 s each, then the
+  nap and two boxes): 3:10 / 3:31; 高年級 (the word after 7 / 15 s, then 14 / 30 s to read) gates 1–5 at 5:16–5:28, gate 6 at 4:37 /
+  5:31–5:52, mostly without the word puzzle: an ordinary 高年級 group counts as slow for it (P.f ≈ 1.36 at gate 6) — task: let a slow
+  group have the puzzle when its list ran out and the whole puzzle fits, with the next classroom rebuild). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
   twice; only NEW booklet sentences could lengthen its visit, and none of the booklet lines ON RECORD is left (117 lines gathered from
   the game's history; the booklet photos are not in the repo): each one the game does not use is a form of a game line or repeats
   one in meaning or key word (Could you please turn off the fan? → Okay. / Can you close the door, please? → Sure., Could you give
@@ -218,7 +222,9 @@
 - Classroom edition (the teacher, 2026-11-21: the day must not depend on the network, and the files must not spread): after a
   change, also rebuild the single-file classroom edition — `python3 tools/build_classroom.py <dir outside the repo>` (one
   self-contained HTML per gate, all six, with only that gate's questions, plus Final Gate and opening show) — check it with
-  `node tools/tests/room-fit.js <dir>` and send the ZIP to the teacher. Every game screen must fit ONE page of the big screen:
+  `node tools/tests/room-fit.js <dir>` and send the ZIP to the teacher. The suites that take a classroom dir (`demo-button`, `touch`,
+  `say-line`, `slow-child`, `toy-words`) check the classroom files INSTEAD of the online pages when it is given: run each once
+  without it and once with it (2026-12-12). Every game screen must fit ONE page of the big screen:
   no scrolling, no button off the screen. Every badge that goes home carries the tag 「回首頁 HOME」.
   The classroom build obfuscates + minifies the game's own code (the teacher, 2026-11-21: harder to peek at or copy once the files
   are out) via `tools/obfuscate.js` (javascript-obfuscator; `npm i -g javascript-obfuscator`); only CODE files go through it — the
