@@ -214,7 +214,11 @@ const SCENE_SEL = "body > :not(#talk):not(.settings):not(.pz) [data-say], body >
         noBar = 0;
         if (st.askN !== askSeen) { askSeen = st.askN;
           // (2026-12-08: gates 5 and 6 高年級 failed with "🦉 pressed the answer" — the robot's blind 🔊 had answered the question 50 ms after it opened)
-          if (await p.evaluate(() => window.__metAsk === window.__askN)) { count("🔊 met a question that had just come"); await p.waitForTimeout(600); continue; }
+          if (await p.evaluate(() => window.__metAsk === window.__askN)) { count("🔊 met a question that had just come"); await p.waitForTimeout(600);
+            // the sentence out of the gift box has this one question only: a blind 🔊 that met it must not skip its try (2026-12-12:
+            // gate 3 高年級 of the classroom file failed so once on a busy machine — four such meetings in one play; alone it passed twice)
+            if (st.inBox && !boxTried) { boxTried = true; boxDid += await sceneChecks("gift box", ".pz .ans [data-say]"); }
+            continue; }
           qN++; await p.waitForTimeout(600);
           if (st.inBox && !boxTried) { boxTried = true; boxDid += await sceneChecks("gift box", ".pz .ans [data-say]"); } // the sentence out of the gift box
           else if (qN === 1) await barChecks();
