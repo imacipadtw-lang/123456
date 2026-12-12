@@ -5,12 +5,16 @@
        shape: two lines high, as wide as its words (2026-12-08: in gate 6 the story's own ".spk" rule blew the label up to
        a 389 px square — the label is "toy-fx word spk" when its word is heard; tests/css-scope.js guards the names);
      - the expected word was said, and the sound that played is that word's ElevenLabs clip (toy-voice.js, or el-words /
-       voice-m) — and the page never started a computer voice (speechSynthesis).
+       voice-m) — and the page never started a computer voice (speechSynthesis). A word waits while Ollie talks (up to
+       2.5 s, then it stays silent): when he began a line just as the finger landed, the test waits for him and then wants
+       the word (2026-12-12: gate 5's "Your turn!" came at the turntable in every play; the word followed 1.8–2.8 s after
+       the tap) — the result line lists these words.
    Then one toy and one scene thing per gate are tapped twice, 0.75 s apart: the second tap (often while the thing is still
    busy with its trick or story) must show and say the word again.
    The expected word of each scene thing is written here again on purpose (not read from js/toys.js), so a wrong
    mapping in toys.js shows up.
    usage: node tools/tests/toy-words.js <baseUrl of english-quest> [dir with the classroom files]
+          (with the dir it checks the classroom files INSTEAD of the online pages: run it once without, once with)
           GATES=1,6 in front to choose; SHOTS=<dir> to save a screenshot after one tap per gate. */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
 const base = process.argv[2] || "http://localhost:8767", dir = process.argv[3] ? path.resolve(process.argv[3]) : "";
@@ -48,7 +52,7 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       HTMLMediaElement.prototype.play = function () { window.__played.push(String(this.currentSrc || this.src)); return play.apply(this, arguments); };
     });
     await p.goto(url); await p.waitForTimeout(2500);
-    const bad = [], seen = [], byCode = [], skipped = []; let nBusy = 0, nTwice = 0;
+    const bad = [], seen = [], byCode = [], skipped = [], waited = []; let nBusy = 0, nTwice = 0;
     const quietWait = async () => { for (let i = 0; i < 40; i++) { if (!(await p.evaluate(() => TC.isQuiet && TC.isQuiet()))) return; await p.waitForTimeout(250); } };
     /** tap a point, then check that `key` was shown and said with its own clip */
     async function check(x, y, key, what, story, again) {
@@ -57,7 +61,7 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
       if (story) await p.evaluate(([sel, i, name]) => TC.Toys.act(name, document.querySelectorAll(sel)[i]), story);
       else { if (Array.isArray(x)) { const q = await pointNow(...x); if (!q) { total--; return null; } [x, y] = q; } await p.touchscreen.tap(x, y); }
       await p.waitForTimeout(450);
-      const r = await p.evaluate(([before, key]) => {
+      const look = () => p.evaluate(([before, key]) => {
         const lab = [...document.querySelectorAll(".toy-fx.word")].pop(), rr = lab && lab.getBoundingClientRect();
         const said = TC.Toys.said.slice(before.said).map((s) => s.key), played = window.__played.slice(before.played);
         const TV = window.TC_TOY_VOICE || {}, E = window.TC_EL_AUDIO || {}, M = window.TC_VOICE_M || {};
@@ -67,6 +71,15 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
           inside: !!rr && rr.left >= 0 && rr.top >= 0 && rr.right <= innerWidth && rr.bottom <= innerHeight, said, ownClip, played: played.map((s) => s.slice(0, 60)),
           tall: lab ? lab.offsetHeight / parseFloat(getComputedStyle(lab).fontSize) : 0, spill: lab ? lab.scrollWidth - lab.clientWidth : 0 }; // (its layout box: the pop-in only scales it)
       }, [before, key]);
+      let r = await look();
+      // the word waits while Ollie talks (playWord in js/toys.js: up to 2.5 s, then it stays silent — never two voices at once).
+      // When Ollie began a line just as the finger landed (2026-12-12, gate 5: his "Your turn!" came at the turntable in every
+      // play), wait for him: the word must come right after him, with its own clip — a word that never comes still fails
+      if (r.text === r.want && r.want && !r.said.includes(key) && (await p.evaluate(() => TC.isQuiet && TC.isQuiet()))) {
+        const t0 = Date.now(); await quietWait(); await p.waitForTimeout(500);
+        const r2 = await look(); r = Object.assign({}, r, { said: r2.said, ownClip: r2.ownClip, played: r2.played });
+        waited.push(`${key} ${((Date.now() - t0) / 1000).toFixed(1)} s${r.said.includes(key) ? "" : " (NOT said)"}`);
+      }
       const shaped = r.tall > 1.2 && r.tall <= 2.6 && r.spill <= 2;   // English + Chinese = about 2.1 letter heights; nothing sticks out of the box
       const ok = r.text === r.want && !!r.want && r.zh && r.inside && r.spk && r.said.includes(key) && r.ownClip && shaped;
       // a bobbing toy drifted in front of the thing just as the finger landed (the toy in front rightly takes the tap): once more
@@ -205,7 +218,7 @@ const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "�
     const tts = await p.evaluate(() => window.__tts);
     if (tts.length) bad.push("computer voice: " + tts.slice(0, 3).join(" / "));
     if (errs.length) bad.push("page errors: " + errs.slice(0, 3).join(" / "));
-    console.log(`${bad.length ? "FAIL" : "PASS"} gate ${g}${dir ? " (classroom file)" : ""}: ${seen.length} taps shown + said with their own clip (${nPic} START pictures); tapped twice ${nTwice} (the second tap while busy: ${nBusy})${skipped.length ? " — not tried: " + skipped.join(", ") : ""}${byCode.length ? `; started by code, not reachable by a finger at that moment: ${byCode.join(", ")}` : ""}${bad.length ? "\n   - " + bad.join("\n   - ") : ""}`);
+    console.log(`${bad.length ? "FAIL" : "PASS"} gate ${g}${dir ? " (classroom file)" : ""}: ${seen.length} taps shown + said with their own clip (${nPic} START pictures); tapped twice ${nTwice} (the second tap while busy: ${nBusy})${skipped.length ? " — not tried: " + skipped.join(", ") : ""}${byCode.length ? `; started by code, not reachable by a finger at that moment: ${byCode.join(", ")}` : ""}${waited.length ? `; the word waited for Ollie to finish: ${waited.join(", ")}` : ""}${bad.length ? "\n   - " + bad.join("\n   - ") : ""}`);
     fail += bad.length ? 1 : 0; await ctx.close();
   }
   console.log(`${fail ? "FAIL" : "PASS"} ${total} taps, ${words.size} different words: ${[...words].sort().join(", ")}`);
