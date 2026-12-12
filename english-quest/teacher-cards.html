@@ -51,6 +51,9 @@
   const out = document.getElementById("pages");
   for (let g = 1; g <= 6; g++) {
     const G = C.gates[g], O = C.opener, r = TC_SCRIPT(g).filter((x) => x.kind !== "hello"), MARK = { q: "", extra: "", last: "★ " };
+    // the ending of THIS gate (2026-12-12): 🧩 only in gates 1, 4, 5, 6; one to three 🎁 sentences, 低年級 only the boxes with an easy word
+    const pz = (C.sentences[g] || []).length, nb = ((C.boxes || {})[g] || []).length, nbl = ((C.boxes || {})[g] || []).filter((b) => b.low).length;
+    const boxTxt = "🎁 神秘禮物盒（" + (nb === 1 ? "1 個" : "時間夠開 1–" + nb + " 個，每個是不同的句子") + (nbl === nb ? "" : nbl ? "；低年級最多 " + nbl + " 個" : "；低年級沒有") + "）：打開、念出來";
     const pg = document.createElement("div"); pg.className = "page"; pg.style.setProperty("--c", G.color);
     pg.innerHTML = `<div class="hd"><div class="n">${g}</div><div><h1>${esc(G.title)} · ${esc(G.zh)}</h1><div class="s">Gate ${g} · ${esc(G.city)} · ${esc(G.genre)}</div><div class="s sch"><img src="assets/img/tucheng-emblem.svg" alt="">南投縣草屯鎮土城國民小學 · 運動會英語日</div></div><div class="bdg">${TC.badgeSVG(g)}</div></div>
       <div class="grid2" style="margin-top:4mm">
@@ -61,7 +64,7 @@
       <h2>每一組的流程（⏱ 6 分鐘倒數；題數由電視看時間拿捏，題目不會重複）</h2>
       <ol><li>一組進來，按 START（Enter），⏱ 開始倒數 → 👋 歐力說 <b>${esc(O.say)}</b>（開場白，不是題目；孩子揮揮手就好，不用按鍵）</li>
       <li>🎮 遊戲回合：${esc(TOUCH[G.key])} <b>歐力只問，孩子自己先念</b>（低年級：點大小寫字母＋跟立體歐力做動作；中年級：整句、不填空；高年級：先點字填空再念）；按 🔊 歐力才示範。</li><li>👏 孩子輪流，一人一題；答對歐力會誇獎。<b>每一題只出一次</b>；時間快到就自己收尾</li>
-      <li>🧩 句子拼拼看（時間夠才有）：排好單字卡再念 → 🎁 神秘禮物盒（1–3 個，每個是不同的句子）：打開、念出來</li>
+      <li>${pz ? "🧩 句子拼拼看（中、高年級，時間夠才有）：排好單字卡再念 → " : ""}${boxTxt}</li>
       <li>🎟 刮刮卡：用手指刮開，露出 10／20／30 點 → 老師發同點數的貼紙（全組每人一張），貼在闖關小卡第 <b>${g}</b> 格（1–6 關過關換零食＋飲料；六張貼紙合計 80 點以上，再加一份零食）</li>
       <li>全息印章＋點數（約 5:30）→ 按 DONE ✓（Enter）回到 START，換下一組</li></ol>
       <h2>台詞（歐力問 → 孩子自己念；空格字＝高年級；低年級＝字母題的單字；★ 最後　🧩 拼句　🎁 禮物盒）</h2>

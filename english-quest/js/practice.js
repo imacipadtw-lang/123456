@@ -106,7 +106,7 @@
     late: "上課鐘響完了，你才跑到教室門口。", in: "你從外面回來，教室的門關著，你想進去。", restroom: "上課上到一半，你突然想上廁所。",
     water: "跑完步好渴，想去喝水。", lunchbox: "中午要吃飯了，你發現便當沒帶來。", hurt: "下課玩的時候跌倒了，膝蓋好痛。",
     morning: "早上一進教室，歐力跟大家打招呼。", good: "歐力關心你今天過得好不好。", yes: "要開始了，歐力問大家準備好了沒。",
-    okay: "你看起來不太舒服，歐力關心你。", great: "歐力問大家今天過得好不好。", sure: "風好大，歐力請你把教室的門關上。", done: "你把學習單寫完了，歐力問你做完了沒。",
+    okay: "你看起來不太舒服，歐力關心你。", sure: "風好大，歐力請你把教室的門關上。", done: "你把學習單寫完了，歐力問你做完了沒。",
     idea: "大家想不出辦法，你突然想到一個好主意！", help: "同學的書掉了一地，你想幫他撿。", listening: "你上台說完故事，要謝謝大家。",
     "3:look": "老師拿出一張圖，請大家看。", "3:attention": "站起來以後，要站直、立正。", "3:listen": "老師要說重要的事，請大家仔細聽。", "3:walk": "走廊上不能跑，要慢慢走。",
     welcome: "你幫歐力搬東西，歐力跟你說謝謝。", goodbye: "放學了，歐力跟大家說再見。",
@@ -117,20 +117,21 @@
     lunchbox4: "裝午餐的盒子。", light: "教室暗暗的，打開它就亮了。", door: "進教室前要先敲敲它。", drink: "可以喝的飲料。",
     book: "上課要打開的。", brush: "刷牙要用它。", fan: "好熱喔，打開它就涼快了。", hands: "吃飯前要洗乾淨的。",
     mask: "感冒時戴在嘴巴上。", nurse: "受傷時，健康中心裡幫你擦藥的人。",
-    "5:go": "跟著節奏，原地快快跑：出發！", "5:rest": "跟著節奏，伸個懶腰休息一下。", "5:work": "跟著節奏，比兩個讚。",
+    "5:go": "跟著節奏，原地快快跑：出發！", "5:work": "跟著節奏，比兩個讚。",
     "5:today": "跟著節奏，鞠個躬：今天就到這裡。", "5:left": "跟著節奏，比出一根手指：只剩一分鐘！", "5:quiet": "跟著節奏，手指放在嘴巴前：噓——",
     "5:answers": "跟著節奏，在空中打個勾：檢查答案。", "5:fantastic": "跟著節奏，雙手舉高跳起來！",
-    "6:wake": "故事第一頁：早上，鬧鐘響了。", "6:hurry": "故事第二頁：上學快遲到了！", "6:wash": "故事第三頁：要吃午餐了，手髒髒的。",
-    "6:clean": "故事第四頁：吃完飯，桌上有飯粒。", "6:teeth": "故事第五頁：吃飽了，該刷牙了。", "6:eyes": "故事第六頁：午休時間到了。",
-    "6:break": "故事第七頁：下課了，休息一下。", "6:matter": "故事第八頁：體育課同學跌倒了，你要關心他。", "6:time": "故事最後一頁：下課鐘響了，歐力說下課了，你跟大家說下次見。",
+    // (2026-12-12: the story lost its pages "Time to wake up!" and "Close your eyes and rest." — it starts on the way to school)
+    "6:hurry": "故事第一頁：上學快遲到了！", "6:wash": "故事第二頁：要吃午餐了，手髒髒的。",
+    "6:clean": "故事第三頁：吃完飯，桌上有飯粒。", "6:teeth": "故事第四頁：吃飽了，該刷牙了。",
+    "6:break": "故事第五頁：下課了，休息一下。", "6:matter": "故事第六頁：體育課同學跌倒了，你要關心他。", "6:time": "故事最後一頁：下課鐘響了，歐力說下課了，你跟大家說下次見。",
     hi: "每一關一開始，歐力都會先跟大家打招呼。這一句不是題目：聽到了，揮揮手就好。"
   };
   const PIC = { late: "late", in: "knock", restroom: "restroom", water: "water", lunchbox: "lunchbox", hurt: "hurt", morning: "sun", good: "smile", yes: "yay", okay: "worry",
     welcome: "help", goodbye: "bye", fun: "ball", stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", open: "open", close: "close", wash: "wash",
     rest: "rest", wake: "alarm", window: "window", table: "table", teeth: "teeth", light: "light", door: "door", drink: "drink", book: "book", brush: "brush", fan: "fan",
     hands: "hands", mask: "mask", nurse: "nurse", break: "tea", hurry: "hurry", clean: "clean", idea: "idea", listening: "ear", hi: "wave",
-    help: "help", great: "star", sure: "door", done: "paper", look: "look", attention: "attention", listen: "ear", walk: "walk", matter: "worry", time: "bye", eyes: "rest" };
-  const MOVE = { "5:go": "hurry", "5:rest": "rest", "5:work": "thumb", "5:today": "bow", "5:left": "alarm", "5:quiet": "shh", "5:answers": "paper", "5:fantastic": "yay" };
+    help: "help", sure: "door", done: "paper", look: "look", attention: "attention", listen: "ear", walk: "walk", matter: "worry", time: "bye" };
+  const MOVE = { "5:go": "hurry", "5:work": "thumb", "5:today": "bow", "5:left": "alarm", "5:quiet": "shh", "5:answers": "paper", "5:fantastic": "yay" };
   const itIs = (w) => /^(teeth|hands)$/.test(w) ? "They're " + w + "." : "It's " + (/^(water)$/.test(w) ? "" : /^[aeiou]/.test(w) ? "an " : "a ") + w + ".";
 
   const GAPS = []; // cards without a situation text or a picture (tools/tests/practice.js wants none)
@@ -139,10 +140,12 @@
     // Ollie's opening line of every gate: he says it, nobody has to answer (it was a question until 2026-12-08)
     out.push({ id: "hi", g: 1, tab: "開場", title: "歐力的開場白", desc: "每一關一開始，歐力都會先跟大家打招呼。這一句不是題目，聽到揮揮手就好。", items: [
       { id: "hi", kind: "listen", no: O.no, q: O.say, qzh: "", a: "", azh: O.zh, note: "聽到了就揮揮手，不用回答。", w: "hi", sit: SIT.hi, pic: "wave" }] });
-    // the ending of a visit: 🧩 the gate's own puzzle sentence (中／高年級) and 🎁 its three gift-box sentences (one box is opened, up to three)
+    // the ending of a visit: 🧩 the gate's own puzzle sentence (中／高年級; gates 1, 4, 5, 6) and 🎁 its gift-box sentences (one to
+    // three: one box is opened, up to as many as the gate has)
     const extras = (g, items) => {
+      const nb = ((C.boxes || {})[g] || []).length, boxSit = "過關前會打開禮物盒，裡面是" + (nb === 1 ? "這一句。" : "這" + (nb === 2 ? "兩" : "三") + "句裡的一句。");
       (C.sentences[g] || []).forEach((s, i) => items.push({ id: "order" + i, kind: "order", no: s.no, extra: "🧩 句子拼拼看", lv: [2, 3], q: "Say it!", qzh: "把句子排好，再唸出來！", a: s.s, azh: s.zh, w: s.w, sit: "把字卡排成一句話。", pic: "cards" }));
-      ((C.boxes || {})[g] || []).forEach((b, i) => items.push({ id: "box" + i, kind: "say", no: b.no, extra: "🎁 神秘禮物盒 " + (i + 1), q: "What's in the box?", qzh: "盒子裡是哪一句？說說看！", a: b.text, azh: b.zh, w: b.w, low: b.low, sit: "過關前會打開禮物盒，裡面是這三句裡的一句。", pic: "gift" }));
+      ((C.boxes || {})[g] || []).forEach((b, i) => items.push({ id: "box" + i, kind: "say", no: b.no, extra: "🎁 神秘禮物盒 " + (i + 1), lv: b.low ? null : [2, 3], q: "What's in the box?", qzh: "盒子裡是哪一句？說說看！", a: b.text, azh: b.zh, w: b.w, low: b.low, sit: boxSit, pic: "gift" }));
       return items;
     };
     const g1 = G[1]; out.push({ id: "g1", g: 1, tab: "第 1 關", title: "第 1 關 " + g1.zh, desc: "看看教室裡發生什麼事，說出這時候該說的話。",
@@ -231,7 +234,9 @@
   }
   function wrongWord(it) {
     const inS = new Set(it.a.split(" ").map(tok)); // never a word that is already in the sentence ("Good ___!" must not offer "good")
-    const pool = shuffle(visible(it.ch).filter((x) => x.kind === "say" && x.w && !inS.has(tok(x.w))).map((x) => x.w));
+    // nor a word that would ALSO make a right sentence ("fits" in js/content.js, 2026-12-12: "Yes, okay." for "Yes, please.")
+    const fits = TC.fitsFor ? TC.fitsFor(it.a, it.ch && it.ch.g) : [];
+    const pool = shuffle(visible(it.ch).filter((x) => x.kind === "say" && x.w && !inS.has(tok(x.w)) && fits.indexOf(String(x.w).toLowerCase()) < 0).map((x) => x.w));
     const fall = ["book", "water", "door", "hands", "table"].filter((x) => !inS.has(x));
     return pool[0] || fall[0];
   }
@@ -354,7 +359,9 @@
     low: (it) => lw(it), // 低年級: a card's easy word and action, as the card shows them (tools/practice_docx.js prints the same)
     lines() {
       const s = new Set(["Find the small letter!", "Find the big letter!", "Friend!"]);
-      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc && !it.follow) s.add(cap1(lw(it).w)); })); // a card where everybody copies Ollie says only its whole line
+      // a card where everybody copies Ollie says only its whole line; a card 低年級 never sees (a gift box without an easy word,
+      // `lv: [2, 3]`, 2026-12-12) says no easy word
+      CH.forEach((ch) => ch.items.forEach((it) => { if (it.q) s.add(it.q); if (it.a) s.add(it.a); if (it.w && it.kind === "say" && !it.noAbc && !it.follow && (!it.lv || it.lv.indexOf(1) >= 0)) s.add(cap1(lw(it).w)); }));
       return [...s];
     },
     missing() { return this.lines().filter((t) => !TC.canSayHuman(t)); }

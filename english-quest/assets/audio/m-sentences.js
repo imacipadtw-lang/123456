@@ -234,24 +234,6 @@ window.TC_M_AI = {
   "sha1": "b576caf767ec1cbaff1c4cfdedb18ebfc1fb5f22",
   "durationSec": 1.07
  },
- "close your eyes and rest": {
-  "file": "m/ai/close-your-eyes-and-rest.mp3",
-  "text": "Close your eyes and rest.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "qQcjKUNZOjPjUg0hLoHS",
-  "generated": "2026-11-21T09:14:10Z",
-  "downloaded": "2026-11-21T09:16:54Z",
-  "licence": "ElevenLabs Starter (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "ddcab596f5de331bc0f62f83ac2f2425e2e65ea9",
-  "durationSec": 1.31
- },
  "give him a big hand": {
   "file": "m/ai/give-him-a-big-hand.mp3",
   "text": "Give him a big hand!",
@@ -521,24 +503,6 @@ window.TC_M_AI = {
   "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
   "sha1": "0415f9abeb432edd7013af954bf9f2c73fc20207",
   "durationSec": 1.49
- },
- "time to wake up": {
-  "file": "m/ai/time-to-wake-up.mp3",
-  "text": "Time to wake up!",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "5agbTmOQDFZJsP10V9Il",
-  "generated": "2026-11-21T09:14:35Z",
-  "downloaded": "2026-11-21T09:16:54Z",
-  "licence": "ElevenLabs Starter (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "f0cc4a31ac573cbbac1dbe93c126216e6b61cc7f",
-  "durationSec": 0.97
  },
  "wash your hands before lunch": {
   "file": "m/ai/wash-your-hands-before-lunch.mp3",
@@ -1440,24 +1404,6 @@ window.TC_M_AI = {
   "sha1": "a759e389b96bee374253ed73d2b32be268ccc103",
   "durationSec": 1.18
  },
- "how are you guys doing": {
-  "file": "m/ai/how-are-you-guys-doing.mp3",
-  "text": "How are you guys doing?",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "8JmXTgP993pn4Epl1HUX",
-  "generated": "2026-12-08T03:27:50Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "cc9ae13f27c3084a047e73800dd243ef8abee489",
-  "durationSec": 1.12
- },
  "can you close the door please": {
   "file": "m/ai/can-you-close-the-door-please.mp3",
   "text": "Can you close the door, please?",
@@ -1512,24 +1458,6 @@ window.TC_M_AI = {
   "sha1": "d61b9fd5455457662f0c3e191b7a2c1a52619bfc",
   "durationSec": 0.97
  },
- "come in please": {
-  "file": "m/ai/come-in-please.mp3",
-  "text": "Come in, please.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "8JmXTgP993pn4Epl1HUX",
-  "generated": "2026-12-08T03:27:50Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "3059fb76b96eed0fe53a4c0a52ef9a4dc57df1bd",
-  "durationSec": 0.97
- },
  "no problem": {
   "file": "m/ai/no-problem.mp3",
   "text": "No problem.",
@@ -1547,24 +1475,6 @@ window.TC_M_AI = {
   "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
   "sha1": "426d0b0313592b5c3d16152734a3c6a9d5cb3563",
   "durationSec": 0.71
- },
- "hey what's up": {
-  "file": "m/ai/hey-whats-up.mp3",
-  "text": "Hey, what's up?",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "8JmXTgP993pn4Epl1HUX",
-  "generated": "2026-12-08T03:27:50Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "94f9374e9fd6fc0bb158e1fb393f7b838407f767",
-  "durationSec": 1.04
  },
  "please listen carefully": {
   "file": "m/ai/please-listen-carefully.mp3",
@@ -1601,24 +1511,6 @@ window.TC_M_AI = {
   "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
   "sha1": "f59647a9f90281faab8538ac252b0d408536ffbe",
   "durationSec": 0.81
- },
- "everyone please have a seat": {
-  "file": "m/ai/everyone-please-have-a-seat.mp3",
-  "text": "Everyone, please have a seat.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "Rdf8HAwvqJHzBfkZOnK0",
-  "generated": "2026-12-08T03:27:53Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "3502f43f6167036e811cc64d326155b854f17134",
-  "durationSec": 1.78
  },
  "please come to the front": {
   "file": "m/ai/please-come-to-the-front.mp3",
@@ -1692,24 +1584,6 @@ window.TC_M_AI = {
   "sha1": "d64d2a29aa506e25a37e52b975db42aecbdf7d10",
   "durationSec": 1.33
  },
- "hand in your homework": {
-  "file": "m/ai/hand-in-your-homework.mp3",
-  "text": "Hand in your homework.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "Rdf8HAwvqJHzBfkZOnK0",
-  "generated": "2026-12-08T03:27:53Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "d50c3e07a6a50f6cd8da56cf9f92e35e075004fd",
-  "durationSec": 1.25
- },
  "please turn to the next page": {
   "file": "m/ai/please-turn-to-the-next-page.mp3",
   "text": "Please turn to the next page.",
@@ -1781,24 +1655,6 @@ window.TC_M_AI = {
   "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
   "sha1": "99a0aea33e204261fc304d50c72e7e87c44f5839",
   "durationSec": 0.71
- },
- "let's take a rest": {
-  "file": "m/ai/lets-take-a-rest.mp3",
-  "text": "Let's take a rest!",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "3HaYdZZsel9qb1aVXj1K",
-  "generated": "2026-12-08T03:27:55Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "8af50677df021fa24d92c01e2561f92a02192323",
-  "durationSec": 0.99
  },
  "great work": {
   "file": "m/ai/great-work.mp3",
@@ -1944,24 +1800,6 @@ window.TC_M_AI = {
   "sha1": "841bd34b99ef980f0be1231374157404aabc21b6",
   "durationSec": 0.97
  },
- "i don't know the answer": {
-  "file": "m/ai/i-dont-know-the-answer.mp3",
-  "text": "I don't know the answer.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "3HaYdZZsel9qb1aVXj1K",
-  "generated": "2026-12-08T03:27:55Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "0dd0c014de7274e1824399c53d6f1ce5dc88b330",
-  "durationSec": 1.28
- },
  "remember to do your homework": {
   "file": "m/ai/remember-to-do-your-homework.mp3",
   "text": "Remember to do your homework.",
@@ -1980,24 +1818,6 @@ window.TC_M_AI = {
   "sha1": "7340e91636f9d9fff3aee35ad03772805abfccbf",
   "durationSec": 1.36
  },
- "are you feeling alright": {
-  "file": "m/ai/are-you-feeling-alright.mp3",
-  "text": "Are you feeling alright?",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "zrZVx31P8r0V9edf15tT",
-  "generated": "2026-12-08T03:27:58Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "e7766a44df0da01b67558665aefe6bea543e61df",
-  "durationSec": 0.99
- },
  "you look a little sick": {
   "file": "m/ai/you-look-a-little-sick.mp3",
   "text": "You look a little sick.",
@@ -2015,24 +1835,6 @@ window.TC_M_AI = {
   "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
   "sha1": "2661f109d99f794a187c1f04f17866a0461c4dc8",
   "durationSec": 1.07
- },
- "don't forget your mask": {
-  "file": "m/ai/dont-forget-your-mask.mp3",
-  "text": "Don't forget your mask.",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "zrZVx31P8r0V9edf15tT",
-  "generated": "2026-12-08T03:27:58Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "b357a71d01686bf3ae7b4abcd422dea05c4cdf28",
-  "durationSec": 1.18
  },
  "sorry i am late": {
   "file": "m/ai/sorry-i-am-late.mp3",

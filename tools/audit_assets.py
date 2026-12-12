@@ -6,7 +6,9 @@
   - a picture file is not one of the four we made ourselves (the school emblem, our own Ollie);
   - a page loads a script or a style sheet from another site (only Google Fonts style sheets are allowed);
   - a font file has no licence text beside it;
-  - an emoji is newer than Emoji 11.0 anywhere, or a picture of a 低年級 action word is an emoji newer than Emoji 5.0.
+  - an emoji is newer than Emoji 11.0 anywhere, or a picture of a 低年級 action word is an emoji newer than Emoji 5.0;
+  - a page, script, style sheet or document has a SIMPLIFIED Chinese character (the teacher, 2026-12-12: 「你要用繁體字，
+    以後不要用簡體字」; the list is tools/simplified-chars.txt, made from OpenCC's tables).
 It cannot judge whether a drawing or a tune resembles somebody else's work: look at new art before it goes in.
 A new picture, sound, font or library needs its source and licence in english-quest/credits.html.
 usage: python3 tools/audit_assets.py"""
@@ -66,9 +68,21 @@ for word, props in acts:
         if prop.startswith("@"): own += 1; continue  # one of our own drawings (tests/low-level.js and room-fit.js check that it is drawn)
         if "\u200d" in prop or any(ord(c) in E11 | E12UP for c in prop):
             bad.append(f"js/puzzles.js ACT {word}: {prop} — the picture of a 低年級 word must be our own drawing (\"@name\") or an emoji of Emoji 5.0 or older")
+# Traditional Chinese only (2026-12-12): the pages, scripts and style sheets above, the classroom launcher, the documents and the
+# downloads that are text, the voice lists, and the tools (their notes are read by the next person who works on the game)
+SIMP = set("".join(l.strip() for l in (APP.parent / "tools/simplified-chars.txt").read_text(encoding="utf-8").split("\n") if l.strip() and not l.startswith("#")))
+ALLOW = set()  # a character the list flags by mistake (it is also Taiwan's own form) — add it here with the reason
+texts = shipped + sorted(APP.glob("*.md")) + sorted(APP.glob("downloads/*.txt")) + sorted(AUD.glob("*.json")) + [APP.parent / "CLAUDE.md"] + \
+    sorted(p for p in (APP.parent / "tools").rglob("*") if p.suffix in (".py", ".js", ".md") and p.is_file()) + sorted((APP.parent / "deploy").glob("*.*"))
+for f in texts:
+    if f.suffix not in (".html", ".js", ".css", ".md", ".txt", ".json", ".py"): continue
+    for i, line in enumerate(f.read_text(encoding="utf-8", errors="replace").split("\n"), 1):
+        for ch in sorted(set(c for c in line if c in SIMP and c not in ALLOW)):
+            bad.append(f"{f.relative_to(APP.parent)}:{i}: the Simplified character {ch} — write the Traditional one (Taiwan)")
 print(f"sound files: {len(man)}, all ElevenLabs AI voices —  " + "  ".join(f"{k}: {v}" for k, v in sorted(kinds.items())))
 print(f"picture files: {len(pics)} (the school emblem and our own Ollie)   font files: {len(fonts)} (Fredoka, SIL Open Font License)   pages checked: {len(pages)}")
 print(f"emoji: none newer than Emoji 11.0 in {len(shipped)} pages, scripts and style sheets; the {len(acts)} action words: {own} pictures are our own drawings, the rest emoji of Emoji 5.0 or older")
 for b in bad: print("PROBLEM  " + b)
-print("OK: every sound, picture and font file has a recorded source; no page loads code from another site; every emoji is one the classroom computers can draw" if not bad else f"{len(bad)} problem(s)")
+print(f"Chinese: no Simplified character in {len(texts)} pages, scripts, documents and tools (tools/simplified-chars.txt: {len(SIMP)} characters)")
+print("OK: every sound, picture and font file has a recorded source; no page loads code from another site; every emoji is one the classroom computers can draw; all Chinese is Traditional" if not bad else f"{len(bad)} problem(s)")
 sys.exit(1 if bad else 0)

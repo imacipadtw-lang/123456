@@ -23,6 +23,9 @@
    stays): gate 1's "Thank you for listening." hides "Thank", because gate 3 hides "listen" in "Please listen carefully."
    "low" = 低年級: the easy word of this question (a key of the ACT table in js/puzzles.js: word → action); the letter
    that is asked is its first letter.
+   "fits" = 高年級: other words of the gate that would ALSO make a right sentence in the blank — they are never offered as the
+   wrong word (2026-12-12, 「不能出錯」: the wrong word is picked from the gate's words, and "Okay." is as right as "Sure."
+   for "Can you close the door, please?", "Yeah, that sounds good!" as right as "…fun!"; TC.wrongWords in js/core.js).
    Ollie's praise lines are booklet (5)-1..3: Good job! Well done! Awesome! Excellent! That's right! You got it!
 
    NO QUESTION TWICE (the teacher, 2026-12-08: 「請確認題目不能重複 有老師反映題目有重複」) — the rules of this file,
@@ -38,7 +41,19 @@
      · 低年級: inside one gate (its questions and its gift boxes) no letter is asked twice, and in the whole game no easy
        word is asked twice — two forms of one word count as one, so gate 2 has "bye" and gate 6's last page "you",
        not "goodbye" (gate 3 asks no letters there: the children copy Ollie);
-     · the gates ask their list ONCE — there is no second round for a fast group (js/games/*.js).
+     · the gates ask their list ONCE — there is no second round for a fast group (js/games/*.js);
+     · NOT EVEN THE SAME MEANING (the teacher, 2026-12-12: 「確認一下每一關的題目不能一樣…如果有重複直接改掉，而且題目要非常
+       簡單，因為現場都有家長在看，不能出錯」): two lines that ask or say the same thing are one question asked twice, whether
+       they are lines of ONE booklet item ("May I come in?" / "Come in, please." (4)-14, "Wake up, everyone!" / "Time to wake
+       up!" (6)-7, "Take a break." / "Let's take a rest!" (5)-14) or of two ("Sit down!" (2)-1 / "Everyone, please have a
+       seat." (2)-2, "How are you today?" (1)-1 / "How are you guys doing?" (1)-6 / "Hey, what's up?" (1)-2, "Are you okay?"
+       (4)-3 / "Are you feeling alright?" (7)-3) — so one of them was removed. tools/tests/no-repeat.js fails when two lines
+       of one booklet item are in two gates, unless the pair is in its SAME_ITEM_OK with the reason; two lines of different
+       items that mean the same thing need a person's eye (no test can judge a meaning);
+     · ONLY THE BOOKLET (the teacher, 2026-12-12: 「孩子只會小冊子中手冊裡面的英文，不能範圍絕對不能超過這本冊子」): every sentence
+       has its "(unit)-line", and every 低年級 easy word is a word of a booklet line (tools/tests/no-repeat.js lists them);
+     · 低年級: no two easy words show the same picture row or the same action text, and the gift-box words also have an action
+       of their own in their gate (js/puzzles.js ACT, js/ollie3d.js WORD).
    ===================================================================== */
 window.TC_SCHOOL = { zh: "南投縣草屯鎮土城國民小學", en: "Tucheng Elementary School", emblem: "assets/img/tucheng-emblem.svg" };
 window.TC_CONTENT = {
@@ -78,18 +93,19 @@ window.TC_CONTENT = {
       teacher: "", tzh: "",
       // the greetings the children say every day.  t = what the host (Ollie) says, say = the guest's answer.
       // Every host line is asked once: no two rows may have the same t, and no t is a child's sentence of another gate.
+      // (2026-12-12: "How are you guys doing? → Great!" was removed — the same question as "How are you today?", and a 高年級
+      //  "Okay!" in its blank would have been right too)
       qa: [
         { t: "Good morning, everyone.", tzh: "大家早安", say: "Good morning!", zh: "早安", w: "morning", low: "morning", keys: [["morning"]], no: "(1)-5", img: "talk-morning" },
         { t: "How are you today?", tzh: "你今天好嗎？", say: "I'm good, thanks!", zh: "我很好，謝謝", w: "good", low: "good", keys: [["good", "great", "okay"]], no: "(1)-1", img: "talk-good" },
-        { t: "Are we ready?", tzh: "大家準備好了嗎？", say: "Yes!", zh: "準備好了", w: "yes", low: "yes", keys: [["yes", "ready"]], no: "(2)-8", img: "talk-ready" },
-        { t: "Are you okay?", tzh: "你還好嗎？", say: "I'm okay.", zh: "我還好", w: "okay", low: "okay", keys: [["okay", "ok"]], no: "(4)-3", img: "talk-okay" },
-        { t: "Thank you for your help.", tzh: "謝謝你的幫忙", say: "You're welcome.", zh: "不客氣", w: "welcome", low: "welcome", keys: [["welcome"]], no: "(5)-9", img: "talk-welcome" },
+        { t: "Are we ready?", tzh: "大家準備好了嗎？", say: "Yes!", zh: "準備好了", w: "yes", low: "yes", keys: [["yes", "ready"]], fits: ["sure", "okay"], no: "(2)-8", img: "talk-ready" },
+        { t: "Are you okay?", tzh: "你還好嗎？", say: "I'm okay.", zh: "我還好", w: "okay", low: "okay", keys: [["okay", "ok"]], fits: ["good"], no: "(4)-3", img: "talk-okay" },
+        { t: "Thank you for your help.", tzh: "謝謝你的幫忙", say: "You're welcome.", zh: "不客氣", w: "welcome", low: "welcome", keys: [["welcome"]], fits: ["good"], no: "(5)-9", img: "talk-welcome" },
         { t: "Goodbye, everyone.", tzh: "大家再見", say: "Goodbye!", zh: "再見", w: "goodbye", low: "bye", keys: [["goodbye", "bye"]], no: "(5)-21", img: "talk-bye" },
-        { t: "How are you guys doing?", tzh: "大家今天過得好嗎？", say: "Great!", zh: "很棒", w: "great", low: "happy", keys: [["great", "good"]], no: "(1)-6", img: "talk-great" },
-        { t: "Can you close the door, please?", tzh: "可以請你把門關上嗎？", say: "Sure.", zh: "當然可以", w: "sure", low: "sure", keys: [["sure", "yes"]], no: "(5)-19", img: "talk-sure" },
+        { t: "Can you close the door, please?", tzh: "可以請你把門關上嗎？", say: "Sure.", zh: "當然可以", w: "sure", low: "sure", keys: [["sure", "yes"]], fits: ["okay"], no: "(5)-19", img: "talk-sure" },
         { t: "Are you finished?", tzh: "你做完了嗎？", say: "Yes, I'm done.", zh: "是的，我做完了", w: "done", low: "done", keys: [["done", "yes"]], no: "(4)-5", img: "talk-done" }
       ],
-      finale: { t: "Wanna play basketball?", tzh: "要打籃球嗎？", say: "Yeah, that sounds fun!", zh: "好啊，聽起來很有趣！", w: "fun", low: "fun", keys: [["fun", "yeah"]], no: "(1)-3", img: "talk-basketball" }
+      finale: { t: "Wanna play basketball?", tzh: "要打籃球嗎？", say: "Yeah, that sounds fun!", zh: "好啊，聽起來很有趣！", w: "fun", low: "fun", keys: [["fun", "yeah"]], fits: ["good", "okay"], no: "(1)-3", img: "talk-basketball" }
     },
 
     /* ---------------- Gate 3 · Ollie Says — TPR ACTIONS ---------------- */
@@ -114,9 +130,10 @@ window.TC_CONTENT = {
         { id: "walk", w: "walk", say: "Please walk.", zh: "請用走的，不要跑", no: "(5)-10" }
       ],
       // the surprise at the end: everybody freezes, then wakes up with a bang
-      // ("Close your eyes and rest." — the second half of (6)-6 — is the child's line on gate 6's nap page, so Ollie says only the first half here)
+      // (Ollie says only the first half of (6)-6; the second half, "Close your eyes and rest.", is in no gate)
       quiet: { say: "It's quiet time.", zh: "午休時間：閉上眼睛，不要動", no: "(6)-6", w: "quiet" },
-      // 高年級 blank: "everyone" — "wake" is the blank of gate 6's first page ("Time to wake up!"), and no blank word comes twice
+      // 高年級 blank: "everyone" (since 2026-12-08; gate 6's page "Time to wake up!" — the same booklet line (6)-7 — was removed
+      // on 2026-12-12, and so was its "Close your eyes and rest.": the nap here is the only one of the game)
       wake: { say: "Wake up, everyone!", zh: "大家起床囉！", no: "(6)-7", w: "everyone" }
     },
 
@@ -147,15 +164,15 @@ window.TC_CONTENT = {
       genre: "唱跳 Chant & Dance", passport: "護照 (1) 打招呼、(3) 上課中、(5) 給回饋與下課",
       teacher: "", tzh: "",
       // a chant of short classroom lines — none of them is a question of another gate (the wash / clean / brush / wake-up lines
-      // of the first versions belong to gate 6's story).  w = the last word of the line (lit up in the lyric); move = the dance
+      // of the first versions belong to gate 6's story; "Let's take a rest!" was removed on 2026-12-12 — the same booklet line
+      // (5)-14 as gate 6's "Take a break.").  w = the last word of the line (lit up in the lyric); move = the dance
       lines: [
         { say: "Let's go!", w: "go", low: "run", zh: "出發囉", no: "(1)-3", move: "run" },
-        { say: "Let's take a rest!", w: "rest", low: "sleep", zh: "休息一下", no: "(5)-14", move: "rest" },
-        { say: "Great work!", w: "work", low: "great", zh: "做得真好", no: "(5)-1", move: "thumb" },
+        { say: "Great work!", w: "work", low: "great", zh: "做得真好", no: "(5)-1", move: "thumb", fits: ["question", "answers", "English", "read"] },
         { say: "That's all for today!", w: "today", low: "today", zh: "今天就到這裡", no: "(5)-20", move: "bow" },
         { say: "One minute left!", w: "left", low: "one", zh: "剩下一分鐘", no: "(5)-16", move: "clock" },
         { say: "Please be quiet!", w: "quiet", low: "quiet", zh: "請安靜", no: "(3)-5", move: "quiet" },
-        { say: "Check your answers!", w: "answers", low: "check", zh: "檢查答案", no: "(5)-8", move: "check" },
+        { say: "Check your answers!", w: "answers", low: "check", zh: "檢查答案", no: "(5)-8", move: "check", fits: ["work", "English"] },
         { say: "Fantastic!", w: "fantastic", low: "yeah", zh: "太精彩了", no: "(5)-2", move: "cheer" }
       ]
     },
@@ -166,18 +183,18 @@ window.TC_CONTENT = {
       genre: "故事 Story", passport: "護照 (5)–(7)：一天的校園生活",
       teacher: "What do we do?", tzh: "接下來做什麼？",
       // a pop-up book of one school day; every page the child says the line of the page (t overrides the question)
+      // (2026-12-12: "Time to wake up!" and "Close your eyes and rest." were removed — gate 3 already wakes up and naps with
+      //  the same booklet lines (6)-7 and (6)-6; the story starts on the way to school)
       pages: [
-        { w: "wake", low: "up", img: "st-wake", say: "Time to wake up!", zh: "該起床囉", no: "(6)-7" },
         { w: "hurry", low: "late", img: "st-hurry", say: "Hurry up!", zh: "上學快遲到了，快一點", no: "(5)-12" },
-        { w: "wash", low: "wash", img: "st-wash", say: "Wash your hands before lunch.", zh: "吃飯前先洗手", no: "(6)-1" },
-        { w: "clean", low: "clean", img: "st-clean", say: "Clean up your table.", zh: "清理餐桌", no: "(6)-3" },
+        { w: "wash", low: "wash", img: "st-wash", say: "Wash your hands before lunch.", zh: "吃飯前先洗手", no: "(6)-1", fits: ["clean"] },
+        { w: "clean", low: "clean", img: "st-clean", say: "Clean up your table.", zh: "清理餐桌", no: "(6)-3", fits: ["wash"] },
         { w: "teeth", low: "brush", img: "st-brush", say: "Brush your teeth.", zh: "吃飽了去刷牙", no: "(6)-4" },
-        { w: "eyes", low: "rest", img: "st-rest", say: "Close your eyes and rest.", zh: "閉上眼睛休息", no: "(6)-6" },
         { w: "break", low: "play", img: "st-break", say: "Take a break.", zh: "下課休息一下", no: "(5)-14" },
         // 2026-12-08: "I'm hurt." is gate 1's line and "Goodbye!" gate 2's — here the child asks the friend, and says see you
         { w: "matter", low: "help", img: "st-hurt", t: "What do you say?", tzh: "同學受傷了，要怎麼關心他？", say: "What's the matter?", zh: "怎麼了？", no: "(7)-3", keys: [["matter"]] },
         // 低年級: "you" (See YOU next time) — "bye" is gate 2's easy word, and "goodbye" would be the same word again
-        { w: "time", low: "you", img: "st-bye", t: "Class is over.", tzh: "下課了", say: "See you next time.", zh: "下次見", no: "(5)-21", keys: [["time", "see"]] }
+        { w: "time", low: "you", img: "st-bye", t: "Class is over.", tzh: "下課了", say: "See you next time.", zh: "下次見", no: "(5)-21", keys: [["time", "see"]], fits: ["break"] }
       ],
       ending: { say: "Have a nice day!", zh: "祝你有美好的一天", no: "(5)-22" }
     }
@@ -185,38 +202,44 @@ window.TC_CONTENT = {
 };
 
 /* The ending of a visit has its OWN sentences (2026-12-08): none of them is a question of any gate, and none is in two gates.
-   🧩 Sentence Builder (中／高年級): the one sentence of the gate — tap the word cards into order, then read it. */
+   🧩 Sentence Builder (中／高年級): the one sentence of the gate — tap the word cards into order, then read it.  Gates 2 and 3
+   have none since 2026-12-12: "Come in, please." was gate 1's "May I come in?" again (both (4)-14), and "Everyone, please
+   have a seat." was gate 3's "Sit down!" again — the booklet has no other short line that is new to the whole game. */
 window.TC_CONTENT.sentences = {
   1: [{ no: "(4)-12", s: "Is it my turn?", zh: "輪到我了嗎？", w: "turn", keys: [["turn"]] }],
-  2: [{ no: "(4)-14", s: "Come in, please.", zh: "請進。", w: "come", keys: [["come"]] }],
-  3: [{ no: "(2)-2", s: "Everyone, please have a seat.", zh: "大家請坐。", w: "seat", keys: [["seat"]] }],
+  2: [],
+  3: [],
   4: [{ no: "(2)-9", s: "Take out your textbooks.", zh: "把課本拿出來。", w: "textbooks", keys: [["textbooks", "textbook"]] }],
   5: [{ no: "(3)-4", s: "Please speak English.", zh: "請說英語。", w: "English", keys: [["english"]] }],
   6: [{ no: "(5)-6", s: "Remember to do your homework.", zh: "記得寫回家作業。", w: "remember", keys: [["remember"]] }]
 };
 
-/* 🎁 Mystery Box (children do not bring passports): three sentences per gate, one in each gift box that is opened — a visit
-   opens one box, up to three when the clock leaves time.  低年級: the box holds the easy word `low` instead (its picture,
-   the letter question, the action).  "no" is the source in the school booklet; it is never shown to children. */
+/* 🎁 Mystery Box (children do not bring passports): one to three sentences per gate, one in each gift box that is opened — a
+   visit opens one box, up to three when the clock leaves time, never the same sentence twice.  低年級: the box holds the easy
+   word `low` instead (its picture, the letter question, the action); a box WITHOUT `low` is not opened for 低年級 (2026-12-12:
+   the booklet has no further easy word that is new to the whole game, new to that gate and has an action of its own there).
+   "no" is the source in the school booklet; it is never shown to children.
+   2026-12-12 (the teacher: 「確認一下每一關的題目不能一樣…如果有重複直接改掉，而且題目要非常簡單」「孩子只會小冊子…裡面的英文，
+   不能範圍絕對不能超過這本冊子」): removed "Hand in your homework." (gate 6's puzzle is about homework too), "I don't know the
+   answer." (gate 5 says "Check your answers!"), "Are you feeling alright?" (= gate 2's "Are you okay?"), "Don't forget your
+   mask." (gate 4's "Don't forget to write your name." and its mask picture); the 低年級 words that are not in the booklet
+   (eat, two, afternoon, spoon, story) and the ones that repeated a word or an action (please / thank you, hi / bye, wake and
+   everyone after gate 3's nap, hurry / run, eyes / picture, teeth) were replaced; later that day "Hey, what's up?" went too
+   (= gate 2's own question "How are you today?"), so gate 2 has two boxes. */
 window.TC_CONTENT.boxes = {
   1: [ { no: "(4)-13", text: "I don't understand.", zh: "我聽不懂。", w: "understand", low: "no", keys: [["understand"]] },
-       { no: "(4)-13", text: "Could you say that again?", zh: "可以請你再說一次嗎？", w: "again", low: "please", keys: [["again"]] },
+       { no: "(4)-13", text: "Could you say that again?", zh: "可以請你再說一次嗎？", w: "again", low: "day", keys: [["again"]] },
        { no: "(4)-5", text: "No, not yet.", zh: "還沒有。", w: "yet", low: "ready", keys: [["yet", "not"]] } ],
-  2: [ { no: "(9)-2", text: "Yes, please.", zh: "好的，麻煩你。", w: "please", low: "eat", keys: [["please", "yes"]] },
-       { no: "(5)-5", text: "No problem.", zh: "沒問題。", w: "problem", low: "two", keys: [["problem"]] },
-       { no: "(1)-2", text: "Hey, what's up?", zh: "嘿，最近怎麼樣？", w: "up", low: "afternoon", keys: [["up"]] } ],
+  2: [ { no: "(9)-2", text: "Yes, please.", zh: "好的，麻煩你。", w: "please", low: "please", keys: [["please", "yes"]], fits: ["sure", "okay"] },
+       { no: "(5)-5", text: "No problem.", zh: "沒問題。", w: "problem", low: "rest", keys: [["problem"]] } ],
   3: [ { no: "(3)-12", text: "Please come to the front.", zh: "請到前面來。", w: "front", low: "hi", keys: [["front"]] },
-       { no: "(3)-13", text: "Please go back to your seat.", zh: "請回到座位。", w: "back", low: "wake", keys: [["back", "seat"]] },
-       { no: "(3)-9", text: "Please repeat after me.", zh: "請跟我念一遍。", w: "repeat", low: "everyone", keys: [["repeat"]] } ],
-  4: [ { no: "(5)-13", text: "Hand in your homework.", zh: "交作業。", w: "homework", low: "spoon", keys: [["homework"]] },
-       { no: "(2)-12", text: "Please turn to the next page.", zh: "請翻到下一頁。", w: "page", low: "picture", keys: [["page"]] },
+       { no: "(3)-13", text: "Please go back to your seat.", zh: "請回到座位。", w: "back", low: "excellent", keys: [["back", "seat"]] },
+       { no: "(3)-9", text: "Please repeat after me.", zh: "請跟我念一遍。", w: "repeat", keys: [["repeat"]] } ],
+  4: [ { no: "(2)-12", text: "Please turn to the next page.", zh: "請翻到下一頁。", w: "page", low: "awesome", keys: [["page"]] },
        { no: "(5)-7", text: "Don't forget to write your name.", zh: "別忘了寫名字。", w: "name", low: "eyes", keys: [["name"]] } ],
-  5: [ { no: "(3)-7", text: "Let's read together.", zh: "我們一起念。", w: "read", low: "hurry", keys: [["read"]] },
-       { no: "(4)-4", text: "I have a question.", zh: "我有問題。", w: "question", low: "break", keys: [["question"]] },
-       { no: "(4)-2", text: "I don't know the answer.", zh: "我不知道答案。", w: "know", low: "awesome", keys: [["know", "answer"]] } ],
-  6: [ { no: "(7)-3", text: "Are you feeling alright?", zh: "你身體還舒服嗎？", w: "alright", low: "teeth", keys: [["alright"]] },
-       { no: "(7)-3", text: "You look a little sick.", zh: "你看起來有點不舒服。", w: "sick", low: "story", keys: [["sick"]] },
-       { no: "(6)-2", text: "Don't forget your mask.", zh: "別忘了戴口罩。", w: "forget", low: "day", keys: [["forget"]] } ]
+  5: [ { no: "(3)-7", text: "Let's read together.", zh: "我們一起念。", w: "read", keys: [["read"]] },
+       { no: "(4)-4", text: "I have a question.", zh: "我有問題。", w: "question", low: "break", keys: [["question"]] } ],
+  6: [ { no: "(7)-3", text: "You look a little sick.", zh: "你看起來有點不舒服。", w: "sick", keys: [["sick"]] } ]
 };
 
 /* One list of "host asks → child says" lines per gate, used by the 📋 popup, the guide and the gate host cards,

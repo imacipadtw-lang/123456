@@ -90,7 +90,11 @@
     puzzle(level) { return level >= 2 && P.f <= PACE.SLOW; },
     /** the seconds the rest of the visit needs once the gate's own game is over */
     rest() { return PACE.SCRATCH + PACE.RESULT + PACE.STAMP; }, // from the scratch card to the end of the visit
-    ending(level) { return (P.puzzle(level) ? P.cost("PUZZLE") : 0) + P.cost("BOX") + P.rest(); },
+    ending(level) { return (P.puzzle(level) && P.hasPuzzle() ? P.cost("PUZZLE") : 0) + (P.hasBox(level) ? P.cost("BOX") : 0) + P.rest(); },
+    /** does this gate have a word puzzle / a gift box for this level?  (2026-12-12: gates 2 and 3 have no puzzle sentence, and
+        低年級 opens only the boxes with an easy word — the ending must not keep time for what never comes) */
+    hasPuzzle() { const C = window.TC_CONTENT || {}; return TC.gate == null || ((C.sentences || {})[TC.gate] || []).length > 0; },
+    hasBox(level) { return TC.gate == null || !TC.boxPool || TC.boxPool(TC.gate, level).length > 0; },
     /** may the gate ask one more question?  done = questions asked so far · o.tail = seconds of the gate's own finale ·
         o.min = at least so many · o.keep = questions that must still come after this one (gate 6 always reads the last page,
         gates 2 and 3 end with one more question) · o.unit = seconds of one question for an ordinary group in this gate.
@@ -699,7 +703,7 @@
       if (blanks.length && TC.kid && TC.kid.level === 3 && spec.pick !== false) {
         const bare = (t) => String(t).replace(/[^A-Za-z' ]/g, "").trim();
         const right = blanks.map((b) => bare(b.dataset.t)).join(" "), cap = /^[A-Z]/.test(right);
-        const pool = TC.gateWords().filter((w) => w && w.toLowerCase() !== right.toLowerCase() && !keyWords.has(w.toLowerCase()));
+        const pool = TC.wrongWords(right, keyWords, spec.say);
         let wrong = pool.length ? pool[(Math.random() * pool.length) | 0] : (right.toLowerCase() === "book" ? "door" : "book");
         if (cap) wrong = wrong.charAt(0).toUpperCase() + wrong.slice(1);
         const opts = Math.random() < 0.5 ? [right, wrong] : [wrong, right];
@@ -779,6 +783,24 @@
       });
       hintT = setTimeout(() => { if (!finished) { $("#okBtn").classList.add("glow"); const hb = $("#hearBtn"); if (hb) hb.classList.add("glow"); } }, (TC.cfg.hintAfter || 9) * 1000 * (spec.hideKey ? 1.4 : 1));
     });
+  };
+  /** 高年級: the words that may be offered as the WRONG word of a blank — the gate's key words, but never the right word, a word
+      of the row's keys, or a word that would ALSO make a right sentence there ("fits" in js/content.js, 2026-12-12: "Okay." is
+      as right as "Sure." for "Can you close the door, please?") */
+  TC.wrongWords = function (right, keyWords, say) {
+    const fits = TC.fitsFor(say), r = String(right || "").toLowerCase(), keys = keyWords || new Set();
+    return TC.gateWords().filter((w) => w && w.toLowerCase() !== r && !keys.has(w.toLowerCase()) && fits.indexOf(w.toLowerCase()) < 0);
+  };
+  /** the "fits" of the row whose sentence this is: the gate on screen first, then every gate (the practice book shows no gate) */
+  TC.fitsFor = function (say, gate) {
+    const C = window.TC_CONTENT || {}, n = (t) => String(t || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").trim(), want = n(say);
+    if (!want) return [];
+    const rows = (g) => { const G = (C.gates || {})[g] || {}; return [].concat(G.scenes || [], G.qa || [], G.finale ? [G.finale] : [], G.actions || [], G.wake ? [G.wake] : [], G.lines || [], G.pages || [], (C.boxes || {})[g] || []); };
+    for (const g of [gate != null ? gate : TC.gate].concat(Object.keys(C.gates || {}))) {
+      const row = rows(g).find((x) => n(x.say || x.text) === want);
+      if (row) return (row.fits || []).map((w) => String(w).toLowerCase());
+    }
+    return [];
   };
   /** the key words of the gate on screen (the wrong choice for a 高年級 blank comes from here) */
   TC.gateWords = function () {

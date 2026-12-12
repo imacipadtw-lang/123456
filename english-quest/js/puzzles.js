@@ -53,7 +53,8 @@
       question of any gate or a puzzle sentence, so a box never holds a line the child has just said. */
   TC.mysteryBox = async function (gate, api, opt) {
     opt = opt || {};
-    const pool = (TC_CONTENT.boxes || {})[gate] || []; if (!pool.length) return;
+    // 低年級 opens only the boxes that have an easy word (`low` in js/content.js, 2026-12-12: not every box sentence has one)
+    const pool = TC.boxPool(gate); if (!pool.length) return;
     // opt.used (station.js, when the clock leaves time for another box): a sentence opened in this visit is never put in again —
     // with fewer than three left, the three boxes share the ones that are left (and with none left there is no box at all)
     const used = opt.used || [], fresh = shuffle(pool.filter((x) => used.indexOf(x.text) < 0)); if (!fresh.length) return;
@@ -97,6 +98,11 @@
     TC.log({ type: "code", say: e.w, heard: r.heard || "", by: r.by || "" });
   };
   TC.bookletHunt = TC.mysteryBox; // old name kept for any caller
+  /** the gift-box sentences this child can get in a gate: 低年級 only those with an easy word (`low`) */
+  TC.boxPool = function (gate, level) {
+    const lv = level || (TC.kid && TC.kid.level) || 2, all = (TC_CONTENT.boxes || {})[gate] || [];
+    return lv === 1 ? all.filter((x) => x.low) : all;
+  };
 
   /** Sentence Builder: tap tiles in order, then read the sentence aloud. */
   TC.sentencePuzzle = async function (sentence, zh, keys, api, word) {
@@ -222,15 +228,15 @@
   // 115.11.21 (管理者要求): 低年級 actions must show the word itself, and the word must be easy.
   // answer word → [easy word shown to the child, Ollie's move, props, what to do (中文)]
   const ACT = {
-    wash: ["wash", "abScrub", ["@p-hands", "@tpr-soap", "@p-hands"], "搓搓手，洗洗手！"],
+    wash: ["wash", "abScrub", ["@tpr-soap", "@p-hands", "@tpr-soap"], "搓搓手，洗洗手！"], // (2026-12-12: the hands first are gate 4's "hands")
     hands: ["hands", "abScrub", ["@p-hands", "🙌", "@p-hands"], "伸出雙手，搓一搓！"],
     soap: ["wash", "abScrub", ["@p-hands", "@tpr-soap", "@p-hands"], "搓搓手，洗洗手！"],
     clean: ["clean", "abWipe", ["@tpr-cloth", "✨", "@tpr-cloth"], "拿抹布，擦擦桌子！"],
-    table: ["table", "abWipe", ["@tpr-cloth", "🍽️", "✨"], "手放平，擦擦桌子！"],
+    table: ["table", "abWipe", ["@p-table", "@tpr-cloth", "✨"], "手放平，擦擦桌子！"], // (2026-12-12: the cloth first is gate 6's "clean"; gate 4's own card)
     brush: ["brush", "abBrush", ["@p-brush", "@p-teeth", "✨"], "拿牙刷，刷刷牙！"],
     teeth: ["teeth", "abBrush", ["@p-teeth", "@p-brush", "✨"], "張開嘴，刷刷牙齒！"],
     mask: ["mask", "abNod", ["😷", "✨", "😷"], "雙手遮住嘴巴，戴口罩！"],
-    door: ["door", "abKnock", ["🚪", "✊", "🚪"], "叩叩叩，敲敲門！"],
+    door: ["door", "abKnock", ["@p-door", "✊", "@p-door"], "叩叩叩，敲敲門！"], // (2026-12-12: 🚪 is gate 1's "come"; gate 4's own card)
     // (no "close" in this table: no question uses it, and a lone "Close." can be read as the adjective, "near", with an s —
     //  the measurement of 2026-12-08 could not show the two clips had the verb's z, so they were removed; see credits.html)
     in: ["in", "abWalkIn", ["🚪", "👣", "🏫"], "敲敲門，走進來！"],
@@ -247,37 +253,37 @@
     lunch: ["lunch", "abEat", ["🍱", "🥢", "🍱"], "打開便當，大口吃飯！"],
     eat: ["eat", "abEat", ["🍱", "🥢", "🍙"], "大口吃，嚼嚼嚼！"],
     hurt: ["hurt", "abOuch", ["@rq-bandage", "💥", "@rq-bandage"], "摸摸膝蓋：好痛喔！"],
-    nurse: ["nurse", "abOuch", ["@rq-bandage", "@p-nurse", "@rq-bandage"], "貼 OK 繃，護理師幫你！"],
+    nurse: ["nurse", "abOuch", ["@p-nurse", "@rq-bandage", "@p-nurse"], "貼 OK 繃，護理師幫你！"], // (2026-12-12: the bandage first is gate 1's "hurt")
     rest: ["rest", "abSleep", ["💤", "🌙", "💤"], "趴下來，閉上眼睛休息！"],
-    break: ["break", "abSleep", ["💤", "☕", "💤"], "伸伸懶腰，休息一下！"],
+    break: ["break", "abStretch", ["☕", "✨", "☕"], "伸伸懶腰，休息一下！"], // (2026-12-12: no longer the sleep of "rest")
     sleep: ["sleep", "abSleep", ["💤", "🌙", "💤"], "雙手合起放臉旁，睡覺！"],
     quiet: ["quiet", "abNod", ["🤫", "✨", "🤫"], "手指放嘴巴前：噓——安靜！"],
     wake: ["wake", "abStretch", ["☀️", "⏰", "☀️"], "張開眼睛，伸個大懶腰！"],
     everyone: ["everyone", "abHug", ["🤗", "👫", "🤗"], "張開雙手，抱抱大家！"],
     window: ["window", "abOpen", ["@p-window", "🌤️", "@p-window"], "雙手往旁邊推，打開窗戶！"],
     open: ["open", "abOpen", ["@p-window", "✨", "🚪"], "雙手往旁邊推開！"],
-    light: ["light", "abFlick", ["💡", "✨", "💡"], "伸手按開關，開燈！"],
+    light: ["light", "abFlick", ["@p-light", "✨", "@p-light"], "伸手按開關，開燈！"], // (2026-12-12: 💡 is gate 1's "idea"; gate 4's own card)
     fan: ["fan", "abTwirl", ["🌀", "💨", "🌀"], "手臂轉圈圈，像電風扇！"],
     book: ["book", "abRead", ["📖", "✨", "📚"], "雙手打開書本，看書！"],
     idea: ["idea", "abIdea", ["💡", "✨", "💡"], "手指頭頂，叮！想到了！"],
     look: ["look", "abListen", ["👀", "🖼️", "👀"], "手指著圖片，仔細看！"],
     picture: ["picture", "abListen", ["🖼️", "👀", "🖼️"], "手指著圖片，仔細看！"],
-    great: ["great", "abThumb", ["👍", "🌟", "👍"], "比兩個讚：太棒了！"],
+    great: ["great", "abThumb", ["🏆", "👍", "🏆"], "比個讚：做得太棒了！"], // (2026-12-12: not the same picture row as "good")
     listen: ["listen", "abListen", ["👂", "🎵", "👂"], "手放耳朵旁，仔細聽！"],
     listening: ["listen", "abListen", ["👂", "🎵", "👂"], "手放耳朵旁，仔細聽！"],
-    done: ["done", "abThumb", ["👍", "✅", "👍"], "比一個讚：我做好了！"],
+    done: ["done", "abThumb", ["🎉", "👍", "🎉"], "比一個讚：我做好了！"],
     okay: ["okay", "abThumb", ["👌", "✨", "👌"], "比 OK 的手勢！"],
-    sure: ["sure", "abNod", ["👍", "😊", "👍"], "用力點點頭：好呀！"],
+    sure: ["sure", "abNod", ["🙆", "😊", "🙆"], "點點頭，雙手在頭上比個圈：好呀！"], // (2026-12-12: not the same as "yes")
     good: ["good", "abThumb", ["👍", "🌟", "👍"], "比兩個讚：好棒！"],
-    please: ["please", "abBow", ["🙏", "💖", "🙏"], "雙手合十：拜託～"],
+    please: ["please", "abBow", ["😊", "🙏", "😊"], "雙手合十：拜託～"], // (2026-12-12: not the same picture row as "thank you")
     welcome: ["welcome", "abHug", ["🤗", "💖", "🤗"], "張開雙手，歡迎你！"],
     goodbye: ["goodbye", "abWave", ["👋", "💖", "👋"], "揮揮手，說再見！"],
     bye: ["bye", "abWave", ["👋", "😊", "👋"], "揮揮手：Bye！"],
     hello: ["hello", "abWave", ["👋", "😊", "👋"], "揮揮手，打招呼！"],
-    hi: ["hi", "abWave", ["👋", "😊", "👋"], "揮揮手，打招呼！"],
+    hi: ["hi", "abWave", ["😃", "👋", "😃"], "揮揮手，打招呼！"], // (2026-12-12: not the same picture row as "bye")
     sorry: ["sorry", "abBow", ["🙇", "💖", "🙇"], "鞠個躬：對不起！"],
     thank: ["thank you", "abBow", ["🙏", "💖", "🙏"], "鞠個躬：謝謝！"],
-    help: ["help", "abHug", ["🤝", "💖", "🤝"], "伸出手，幫幫忙！"],
+    help: ["help", "abHug", ["🤕", "🤝", "🤕"], "伸出手，幫幫忙！"], // (2026-12-12: 🤝💖🤝 is the Final Gate's "friend"; gate 6: a friend is hurt)
     course: ["sure", "abNod", ["👍", "😊", "👍"], "用力點點頭：好呀！"],
     class: ["goodbye", "abWave", ["👋", "🔔", "👋"], "下課了！揮揮手說再見！"],
     see: ["goodbye", "abWave", ["👋", "💖", "👋"], "揮揮手，下次見！"],
@@ -286,8 +292,8 @@
     job: ["good", "abThumb", ["👍", "🌟", "👍"], "比兩個讚：好棒！"],
     thanks: ["thank you", "abBow", ["🙏", "💖", "🙏"], "鞠個躬：謝謝！"],
     // booklet units (1)–(3): greetings and the commands of every lesson
-    morning: ["morning", "abWave", ["☀️", "👋", "☀️"], "揮揮手說早安！"],
-    yes: ["yes", "abNod", ["👍", "😊", "👍"], "用力點點頭：Yes！"],
+    morning: ["morning", "abWave", ["🌅", "👋", "🌅"], "揮揮手說早安！"], // (2026-12-12: the sun of "day" was beside two letters)
+    yes: ["yes", "abNod", ["⭕", "😊", "⭕"], "用力點點頭：Yes！"], // (2026-12-12: gate 2 showed 👍 beside three letters)
     fun: ["fun", "abHop", ["🏀", "🎉", "🏀"], "開心地跳一跳！"],
     stand: ["stand", "abStretch", ["@pose-stand", "⬆️", "@pose-stand"], "起立，站得直直的！"],
     attention: ["attention", "abStretch", ["@pose-stand", "✨", "@pose-stand"], "立正，雙手貼好，站直！"],
@@ -304,12 +310,14 @@
     two: ["two", "abStretch", ["✌️", "2️⃣", "✌️"], "舉起手，比出兩根手指：2！"],
     afternoon: ["afternoon", "abWave", ["🌤️", "👋", "🌤️"], "揮揮手說午安！"],
     spoon: ["spoon", "abEat", ["🥄", "🍚", "🥄"], "拿湯匙，舀一口吃！"],
-    eyes: ["eyes", "abListen", ["👀", "✨", "👀"], "指指眼睛，眨一眨！"],
+    eyes: ["eyes", "abListen", ["😉", "👀", "😉"], "指指眼睛，眨一眨！"],
     today: ["today", "abBow", ["📅", "☀️", "📅"], "指指地上：就是今天！"],
     one: ["one", "abIdea", ["☝️", "1️⃣", "☝️"], "比出一根手指：1！"],
     check: ["check", "abIdea", ["✅", "📝", "✅"], "用手指在空中打個勾！"],
     yeah: ["yeah", "abHop", ["🙌", "🎉", "🙌"], "雙手舉高：Yeah！"],
     awesome: ["awesome", "abHop", ["🌟", "🎉", "🌟"], "跳起來：太厲害了！"],
+    // 2026-12-12 (題目不能一樣、只能用小冊子的字): "excellent" — booklet (5)-1..3, a gift-box word of gate 3
+    excellent: ["excellent", "abThumb", ["💯", "✨", "💯"], "比個讚：太優秀了！"],
     up: ["up", "abHop", ["⬆️", "🙌", "⬆️"], "雙手往上舉高高！"],
     play: ["play", "abHop", ["⚽", "🎉", "⚽"], "開心跳一跳，去玩囉！"],
     story: ["story", "abRead", ["📖", "✨", "📖"], "雙手打開，像翻開故事書！"],

@@ -16,7 +16,15 @@
      F  two FORMS of one word count as the same word in C and D (listen / listening, answer / answers, bye / goodbye);
      E  played: inside one visit nothing is asked twice, and over the six gates of one level nothing is asked twice —
         sentences (中／高年級), blank words (高年級), easy words and, inside a gate, letters (低年級)
-        (the helper lines of the header — What do you say? Say it! What's in the box? … — are not questions). */
+        (the helper lines of the header — What do you say? Say it! What's in the box? … — are not questions);
+   and since 2026-12-12 (the teacher: 「確認一下每一關的題目不能一樣…如果有重複直接改掉，而且題目要非常簡單，因為現場都有家長在
+   看，不能出錯」「孩子只會小冊子中手冊裡面的英文，不能範圍絕對不能超過這本冊子」):
+     G  not even the same MEANING: two lines of one booklet item ("(unit)-line") in two gates are one question asked twice,
+        unless the pair is in SAME_ITEM_OK below with the reason why they are two different questions;
+     H  only the booklet: every sentence a child says has its booklet number, and every 低年級 easy word is a word of a booklet
+        line (a line of the game, or one of BOOKLET_WORDS with its number);
+     I  低年級: every easy word that is asked has its own picture beside the letter, its own row of three pictures and its own
+        action text, and a gift-box word also has a 3D action of its own in its gate (js/puzzles.js ACT, js/ollie3d.js WORD). */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..", "..", "english-quest");
 const norm = (s) => String(s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -54,20 +62,20 @@ const HELPERS = ["what do you say", "what do we do", "tell ollie", "your turn", 
 const rows = []; // { g, place, say, w, low, t }
 for (const g of Object.keys(C.gates)) {
   const G = C.gates[g];
-  const q = (x, t) => rows.push({ g: +g, place: "questions", say: x.say, w: x.blank || x.w, low: x.low, t: t || "" }); // "blank": the 高年級 word when it is not "w"
+  const q = (x, t) => rows.push({ g: +g, place: "questions", say: x.say, w: x.blank || x.w, low: x.low, t: t || "", no: x.no, fits: x.fits, keys: x.keys }); // "blank": the 高年級 word when it is not "w"
   (G.scenes || []).forEach((x) => q(x));
   (G.qa || []).forEach((x) => q(x, x.t));
   if (G.finale) q(G.finale, G.finale.t);
-  (G.actions || []).forEach((x) => rows.push({ g: +g, place: "questions", say: x.say, w: x.w, low: "", t: "" }));
+  (G.actions || []).forEach((x) => rows.push({ g: +g, place: "questions", say: x.say, w: x.w, low: "", t: "", no: x.no }));
   // gate 3's nap: Ollie says "It's quiet time." (his line); 中／高年級 then wake him: "Wake up, everyone!" is a child's sentence
-  if (G.wake) rows.push({ g: +g, place: "questions", say: G.wake.say, w: G.wake.w, low: "", t: "" });
+  if (G.wake) rows.push({ g: +g, place: "questions", say: G.wake.say, w: G.wake.w, low: "", t: "", no: G.wake.no });
   // gate 4: of a monster's two pictures only the one marked `ask` gets a question; a letter with one word is a bonus picture
-  (G.words || []).forEach((x) => { if (x.ask || G.words.filter((y) => y.L === x.L).length === 1) rows.push({ g: +g, place: "questions", say: "picture: " + x.w, w: x.w, low: x.w, t: "" }); });
+  (G.words || []).forEach((x) => { if (x.ask || G.words.filter((y) => y.L === x.L).length === 1) rows.push({ g: +g, place: "questions", say: "picture: " + x.w, w: x.w, low: x.w, t: "", no: x.no }); });
   (G.lines || []).forEach((x) => q(x));
   (G.pages || []).forEach((x) => q(x, x.t));
-  if (G.ending && G.ending.say) rows.push({ g: +g, place: "ending (all together, not a question)", say: G.ending.say, w: "", low: "", t: "" });
-  ((C.sentences || {})[g] || []).forEach((x) => rows.push({ g: +g, place: "puzzle", say: x.s, w: x.w, low: "", t: "" }));
-  ((C.boxes || {})[g] || []).forEach((x) => rows.push({ g: +g, place: "boxes", say: x.text, w: x.w, low: x.low, t: "" }));
+  if (G.ending && G.ending.say) rows.push({ g: +g, place: "ending (all together, not a question)", say: G.ending.say, w: "", low: "", t: "", no: G.ending.no });
+  ((C.sentences || {})[g] || []).forEach((x) => rows.push({ g: +g, place: "puzzle", say: x.s, w: x.w, low: "", t: "", no: x.no }));
+  ((C.boxes || {})[g] || []).forEach((x) => rows.push({ g: +g, place: "boxes", say: x.text, w: x.w, low: x.low, t: "", no: x.no, fits: x.fits, keys: x.keys }));
 }
 const where = (r) => `gate ${r.g} ${r.place}`;
 const dup = (list, key, what) => {
@@ -112,6 +120,92 @@ for (const g of Object.keys(C.gates)) dup(lowRows.filter((r) => r.g === +g), (r)
 const fin = norm(C.finalLine.say); if (said.has(fin)) errs.push(`A the Final Gate's line "${C.finalLine.say}" is also in a gate`);
 if (lowRows.some((r) => norm(r.shown) === "friend")) errs.push('D "friend" is the Final Gate\'s 低年級 word and must not be in a gate');
 
+/* G — not even the same meaning (2026-12-12). Two lines of one booklet item in two gates are one question asked twice
+   ("Wake up, everyone!" / "Time to wake up!", "Let's take a rest!" / "Take a break." — removed that day), unless the item is
+   listed here with EVERY line of it that the game uses and the reason why they are two different questions. An entry
+   whose item is no longer in two gates must go. */
+const SAME_ITEM_OK = {
+  "(1)-3": { lines: ["Yeah, that sounds fun!", "Let's go!"], why: "gate 2: the answer to \"Wanna play basketball?\" · gate 5: a chant line — two different sentences" },
+  "(3)-8": { lines: ["Clap your hands!", "Raise your hand!", "Put your hands down!", "picture: hands"], why: "gate 3's three commands · gate 4's picture of hands (the word only)" },
+  "(4)-5": { lines: ["Yes, I'm done.", "No, not yet."], why: "the two OPPOSITE answers to \"Are you finished?\": gate 2 · gate 1's gift box" },
+  "(5)-21": { lines: ["Goodbye!", "See you next time."], why: "gate 2 answers Ollie's \"Goodbye, everyone.\" · gate 6's story ends the school day (\"Class is over.\") — two different sentences" },
+  "(6)-3": { lines: ["picture: table", "Clean up your table."], why: "gate 4's picture of a table (the word only) · gate 6's command" },
+  "(9)-2": { lines: ["May I help you?", "Yes, please."], why: "the offer (gate 1) and the answer to it (gate 2's gift box)" }
+};
+{
+  const byItem = new Map();
+  for (const r of rows) if (r.no) { if (!byItem.has(r.no)) byItem.set(r.no, []); byItem.get(r.no).push(r); }
+  for (const [no, list] of byItem) {
+    const gs = [...new Set(list.map((r) => r.g))]; if (gs.length < 2) continue;
+    const ok = SAME_ITEM_OK[no], lines = ok ? ok.lines.map(norm) : [], other = list.filter((r) => lines.indexOf(norm(r.say)) < 0);
+    if (!ok || other.length) errs.push(`G booklet ${no} is in gates ${gs.join(" and ")} — ${(ok ? other : list).map((r) => `"${r.say}" (${where(r)})`).join(", ")}: one question asked twice? Remove one, or list the pair in SAME_ITEM_OK with the reason`);
+    else note.push(`booklet ${no} in gates ${gs.join(" and ")}: ${ok.why}`);
+  }
+  for (const no of Object.keys(SAME_ITEM_OK)) if (!byItem.has(no) || new Set(byItem.get(no).map((r) => r.g)).size < 2) errs.push(`G SAME_ITEM_OK lists ${no}, which is no longer in two gates — take it out`);
+}
+
+/* H — only the booklet (2026-12-12). Every sentence a child says carries its booklet number "(unit)-line", and every 低年級
+   easy word is a word of a booklet line: of a line the game uses (a child's sentence, a host line of gate 2 / 6, Ollie's
+   opening line, the nap, the praise, the clap, gate 6's ending, gate 4's words), or of BOOKLET_WORDS — a booklet line the
+   game does not say, with its number. The Final Gate's "We are friends!" has no booklet number (the closing line of the day,
+   2026-11): its "friend" is only noted. */
+const BOOKLET_WORDS = {
+  run: "(5)-10 \"No running!\" (gate 3 says the other half of the line, \"Please walk.\")",
+  eyes: "(6)-6 \"Close your eyes and rest.\" (gate 3's nap says the first half, \"It's quiet time.\")",
+  rest: "(6)-6 \"Close your eyes and rest.\" · (5)-14 \"Let's take a rest!\""
+};
+{
+  const NO = /^\(\d\)-\d+$/;
+  for (const r of rows) if (!NO.test(String(r.no || ""))) errs.push(`H "${r.say}" (${where(r)}) has no booklet number "(unit)-line"`);
+  const book = new Set(), add = (s) => norm(s).split(" ").forEach((w) => w && book.add(w));
+  rows.forEach((r) => { add(r.say.replace(/^picture: /, "")); if (r.t && HELPERS.indexOf(norm(r.t)) < 0) add(r.t); });
+  C.praise.forEach(add); add(C.clap.say); add(C.opener.say); add(C.gates[3] && C.gates[3].quiet ? C.gates[3].quiet.say : "");
+  const inBook = (w) => [...forms(w)].some((x) => book.has(x));
+  for (const r of lowRows) for (const w of new Set(norm(r.shown).split(" ").concat(norm(r.low)))) {
+    if (inBook(w)) continue;
+    if (BOOKLET_WORDS[w]) { note.push(`低年級 "${w}" (${where(r)}): booklet ${BOOKLET_WORDS[w]}`); continue; }
+    errs.push(`H 低年級 word "${w}" (${where(r)}) is in no booklet line of the game — the children only know the booklet's English`);
+  }
+  if (!norm(C.finalLine.no)) note.push(`the Final Gate's "${C.finalLine.say}" has no booklet number (the closing line of the day; 低年級 "friend")`);
+}
+
+/* I — 低年級 pictures and actions (2026-12-12): every easy word that is asked (the questions, the gift boxes, the Final Gate's
+   "friend") has its own picture beside the letter (the first of its three), its own row of three pictures and its own action
+   text; a gift-box word has a 3D action that no other easy word of its gate has (the questions of a gate may share one —
+   "good" and "done" both give a thumbs-up — their words and pictures differ). */
+{
+  const tab = (file, re, what) => { const m = fs.readFileSync(path.join(ROOT, "js", file), "utf8").match(re); if (!m) throw new Error(what + " not found in js/" + file); return vm.runInNewContext("({" + m[1] + "\n})"); };
+  const ACTS = tab("puzzles.js", /const ACT = \{([\s\S]*?)\n  \};/, "the ACT table"), WORD = tab("ollie3d.js", /const WORD = \{([\s\S]*?)\};/, "the WORD table");
+  const look = (k) => ACTS[k] || ACTS[String(k).replace(/s$/, "")]; // TC.lowAction
+  const used = lowRows.map((r) => ({ r, k: r.low, at: where(r) })).concat([{ r: null, k: "friend", at: "the Final Gate" }]);
+  for (const u of used) {
+    const a = look(u.k);
+    if (!a) { errs.push(`I 低年級 "${u.k}" (${u.at}) has no row in the ACT table`); continue; }
+    u.w = a[0]; u.first = String(a[2][0]); u.row = a[2].map(String).sort().join(" "); u.zh = a[3]; u.act = WORD[a[0]];
+    if (!u.act) errs.push(`I 低年級 "${a[0]}" (${u.at}) has no 3D action in the WORD table of js/ollie3d.js (Ollie would only clap)`);
+  }
+  const ok = used.filter((u) => u.w);
+  const same = (key, what) => { const seen = new Map(); for (const u of ok) { const k = key(u); if (seen.has(k) && seen.get(k).w !== u.w) errs.push(`I 低年級 "${seen.get(k).w}" (${seen.get(k).at}) and "${u.w}" (${u.at}) have the same ${what}: ${k}`); else if (!seen.has(k)) seen.set(k, u); } };
+  same((u) => u.first, "picture beside the letter");
+  same((u) => u.row, "three pictures");
+  same((u) => u.zh, "action text");
+  for (const g of Object.keys(C.gates)) {
+    const mine = ok.filter((u) => u.r && u.r.g === +g), boxes = mine.filter((u) => u.r.place === "boxes");
+    const others = (b) => mine.filter((u) => u !== b).map((u) => [u.w, u.act]).concat((C.gates[g].actions || []).map((x) => [x.say, x.id]));
+    for (const b of boxes) for (const [w, act] of others(b)) if (act === b.act) errs.push(`I gate ${g}: the gift-box word "${b.w}" does the same 3D action (${act}) as "${w}" of the same gate`);
+  }
+}
+
+/* J — 高年級 (2026-12-12): the wrong word of a blank is picked from the gate's words; "fits" names the words of the gate that
+   would ALSO make a right sentence there ("Okay." for "Can you close the door, please?"), so they are never offered. A word in
+   "fits" must be one of the gate's blank words (else it is a typo and protects nothing), never the right word itself. */
+for (const r of rows) if (r.fits) {
+  const gw = new Set(rows.filter((x) => x.g === r.g && x.w).map((x) => norm(x.w)));
+  for (const f of r.fits) {
+    if (!gw.has(norm(f))) errs.push(`J "${r.say}" (${where(r)}): "${f}" in fits is not a blank word of gate ${r.g}`);
+    if (norm(f) === norm(r.w)) errs.push(`J "${r.say}" (${where(r)}): fits names the right word "${f}"`);
+  }
+}
 console.log(`data: ${rows.length} places · ${said.size} different sentences · ${new Set(blanks.map((r) => norm(r.w))).size} blank words · ${lowRows.length} 低年級 words`);
 for (const g of Object.keys(C.gates)) {
   const L = lowRows.filter((r) => r.g === +g).map((r) => r.shown);
@@ -127,6 +221,18 @@ const base = process.argv[2];
     const T = process.env.T || 360;
     const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
     const jobs = []; for (const lv of levels) for (const g of gates) jobs.push({ lv, g });
+    // J in the real page: TC.wrongWords (js/core.js) finds every row's "fits" and never offers one of them as the wrong word
+    for (const g of gates) {
+      const p = await browser.newPage(); await p.goto(`${base}/station.html?gate=${g}&lv=3&t=0`, { waitUntil: "load" });
+      await p.waitForFunction(() => window.TC && TC.wrongWords && TC.gate, null, { timeout: 30000 });
+      const bad = await p.evaluate((list) => list.map((r) => {
+        const keys = new Set((r.keys || []).flat().flatMap((k) => TC.norm(k))), pool = TC.wrongWords(r.w, keys, r.say), fits = (r.fits || []).map((f) => f.toLowerCase());
+        const hit = pool.filter((w) => fits.indexOf(w.toLowerCase()) >= 0);
+        return hit.length ? `"${r.say}": ${hit.join(", ")} offered` : !pool.length ? `"${r.say}": no wrong word left` : fits.length && TC.fitsFor(r.say).length !== fits.length ? `"${r.say}": its fits were not found` : "";
+      }).filter(Boolean), rows.filter((r) => r.g === g && r.w && !/^picture/.test(r.say)).map((r) => ({ say: r.say, w: r.w, keys: r.keys, fits: r.fits })));
+      await p.close();
+      for (const b of bad) errs.push(`J gate ${g} 高年級 ${b}`);
+    }
     const play = async ({ lv, g }) => {
       const p = await browser.newPage({ viewport: { width: 1366, height: 768 } }); const perr = [];
       p.on("pageerror", (e) => perr.push(String(e.message || e)));

@@ -63,18 +63,27 @@
   3:51–5:24; 低年級 at about 14 / 24 s a question (the letter after 0.6 × 14 / 30 s, then 6 s of action) 4:48–5:14 / 5:26–5:38, but
   gate 3 runs itself for 低年級 (Ollie leads the twelve actions, about 10 s each, then the nap): 3:38–4:05 for every group;
   高年級 (the word after 7 / 15 s, then 14 / 30 s to read) 5:17–5:39 / 5:27–5:49, mostly without the word puzzle). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
-  twice; only NEW booklet sentences could lengthen its visit (some twenty short ones are not used yet: Pretty good!, Of course., Two
-  minutes left. …). The robot's "DONE" time is the robot's own lag, not the game's. ONE press of DONE ✓ (or Enter)
+  twice; only NEW booklet sentences could lengthen its visit, and none of the booklet lines ON RECORD is left (117 lines gathered from
+  the game's history; the booklet photos are not in the repo): each one the game does not use is a form of a game line or repeats
+  one in meaning or key word (Could you please turn off the fan? → Okay. / Can you close the door, please? → Sure., Could you give
+  me a hand? → Of course., Wear your mask! / gate 4's mask, Drink lots of water. / gate 1's water, No running! Please walk. /
+  gate 3's Please walk. — see "Nothing is asked twice" G); "Pretty good!", "Two minutes left." and "No, thanks!" (named in the
+  guide on 2026-12-08) have no booklet number on record. New lines need photos of the booklet pages from the teacher. The robot's "DONE" time is the robot's own lag, not the game's. ONE press of DONE ✓ (or Enter)
   is enough at any moment (2026-12-08): a press before Ollie has said "Great!" (he ends about 2.2–2.6 s after the stamp comes up)
   is remembered — the button stays down and the screen leaves as soon as he has said it (measured: gone 2.2–2.4 s after the stamp
   came up; until that day an early press did NOTHING and had to be repeated); START ignores taps for 1.2 s after the stamp screen
   leaves, so an impatient second tap cannot begin the next visit.
 - Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」; 2026-12-08: 「題目不能重複」). WITH the clock every
-  gate asks its own list once: gate 1 nine situations, gate 2 nine questions (one answer each) + the finale, gate 3 twelve commands +
-  the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 eight lines,
-  gate 6 nine pages. WITHOUT the clock (⚙ 不計時) the fixed numbers: eight, eight + the finale, eight + the nap, three monsters + three
-  bonus pictures (no bonus in quick mode), seven, all nine pages. A further new line needs its clips first (credits: the teacher
-  adds them at elevenlabs.io → Subscription) — never a computer voice.
+  gate asks its own list once: gate 1 nine situations, gate 2 eight questions (one answer each) + the finale, gate 3 twelve commands +
+  the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 seven lines,
+  gate 6 seven pages. WITHOUT the clock (⚙ 不計時) the fixed numbers: eight, all eight + the finale, eight + the nap, three monsters +
+  three bonus pictures (no bonus in quick mode), all seven, all seven pages. (2026-12-12: gate 2 lost "How are you guys doing? →
+  Great!", gate 5 "Let's take a rest!", gate 6 "Time to wake up!" and "Close your eyes and rest." — each said again what another
+  line says, see "Nothing is asked twice" G.) The ending: 🧩 a word puzzle in gates 1, 4, 5, 6 only (中／高年級); 🎁 gift boxes —
+  three in gates 1 and 3, two in gates 2, 4 and 5, one in gate 6 (中／高年級); 低年級 opens only the boxes with an easy word (`low`):
+  three in gate 1, two in gates 2–4, one in gate 5, none in gate 6 (`TC.boxPool` in `js/puzzles.js`; `TC.pace.ending` keeps no
+  time for a puzzle or a box the gate does not have). A further new line needs its clips first (credits: the teacher adds them at
+  elevenlabs.io → Subscription) — never a computer voice.
 - Nothing is asked twice (the teacher, 2026-12-08: 「請確認題目不能重複 有老師反映題目有重複」) — the rules stand at the top of
   `js/content.js`: A) a sentence the child says belongs to ONE place in the whole game — one gate's questions, OR one gate's 🧩 word
   puzzle (`TC_CONTENT.sentences[g]`: one sentence), OR one gate's 🎁 gift boxes (`TC_CONTENT.boxes[g]`: three); the puzzle and the
@@ -90,7 +99,26 @@
   "bye"). Gate 4: each monster asks ONE of its two cards (`ask: true` in `words`), the other is only fed; gate 5's last chorus chants
   its lines once more (not questions). `node tools/tests/no-repeat.js <base>` must pass: it checks the data, then PLAYS every gate
   × level with the clock and writes down everything that is asked (about ten minutes; without `<base>` only the data).
-  A new sentence, blank word or easy word must be new to the WHOLE game.
+  A new sentence, blank word or easy word must be new to the WHOLE game. Since 2026-12-12 (the teacher: 「確認一下每一關的題目不能
+  一樣，因為聽說一到六關有的題目是有重複的，如果有重複直接改掉，而且題目要非常簡單，因為現場都有家長在看，不能出錯」「你要非常注意，孩子只會
+  小冊子中手冊裡面的英文，不能範圍絕對不能超過這本冊子，而且題目要非常簡單」) also: G) NOT EVEN THE SAME MEANING — two lines that ask
+  or say the same thing in other words are one question asked twice: that day "How are you guys doing? → Great!" and the box
+  "Hey, what's up?" (= gate 2's "How are you today?"), "Let's take a rest!" (= gate 6's "Take a break."), "Time to wake up!" and
+  "Close your eyes and rest." (= gate 3's nap), the puzzles "Come in, please." (= gate 1's "May I come in?") and "Everyone, please
+  have a seat." (= "Sit down!") and the boxes "Hand in your homework.", "I don't know the answer.", "Are you feeling alright?",
+  "Don't forget your mask." went; the test fails when two lines of ONE booklet item ("(unit)-line") are in two gates, unless the
+  pair is in its SAME_ITEM_OK with the reason (opposite answers, a question and its answer, a picture word and a command …) — two
+  lines of different items that mean the same thing need a person's eye. H) ONLY THE BOOKLET — every sentence has its
+  "(unit)-line"; every 低年級 easy word is a word of a booklet line (of the game's lines, or of BOOKLET_WORDS in the test: run
+  (5)-10, eyes and rest (6)-6); the Final Gate's "We are friends!" is the one line without a booklet number. I) 低年級 — every
+  easy word that is asked has its own picture beside the letter (the first of its three in ACT), its own row of three and its own
+  action text (2026-12-12: gate 2 showed 👍 beside three letters — now good 👍, yes ⭕, done 🎉; morning 🌅 (the sun is "day");
+  gate 4's light, door, table and nurse show their own card drawing first; wash the soap; help 🤕 (🤝 is the Final Gate's
+  "friend")), and a gift-box word has a 3D action that no other easy word of its gate has (`js/ollie3d.js` WORD). J) 高年級 —
+  the wrong word of a blank is picked from the gate's words (`TC.wrongWords` in `js/core.js`, the practice book likewise); a
+  row's `fits` lists the words of its gate that would ALSO make a right sentence ("Okay." for "Can you close the door, please?",
+  "…sounds good!" for "…sounds fun!", "Check your work!", "Clean your hands…") and they are never offered — a new line needs
+  its `fits` checked against every word of its gate.
 - 🦉 念題目 (the teacher, 2026-12-07: 「老師可按英語句子代替自己發音 要多一個按鈕讓老師按以自動念句子」): the question bar has
   ✓ / 🦉 / 🔊 / ⏭. 🦉 (key R, `TC.sayAgain`) = Ollie says HIS line again, never the answer. A tap on an English sentence says it
   (`data-say` on the scene sentences of gates 2, 3, 5, 6, the gift box and the 📋 rows; the Teacher line = the question again; the
@@ -296,6 +324,10 @@
   `credits.html`. `python3 tools/audit_assets.py` must pass: every sound, picture and font file has a recorded
   source and no page loads code from another site. Anything new (picture, sound, font, library) needs its source and licence in
   `credits.html` first; never add characters, logos, songs or pictures from elsewhere.
+- Traditional Chinese only (the teacher, 2026-12-12: 「你要用繁體字，以後不要用簡體字」): every Chinese word in the pages, scripts,
+  documents, downloads, commit messages and replies to the teacher is Traditional Chinese in Taiwan usage (點選、螢幕、程式 — not
+  點擊、屏幕、程序). `python3 tools/audit_assets.py` fails on a Simplified character (`tools/simplified-chars.txt`, made from
+  OpenCC's tables; a character it flags by mistake goes into `ALLOW` with the reason); wording it cannot judge.
 - Before pushing: `python3 tools/check_html.py` must say OK (the tags of every page are balanced: on 2026-12-08 the guide's gates
   table had lost its `</table>` — no error, but the browser showed the sections in the wrong order); load every page in headless
   Chromium with no errors (`node tools/tests/pages.js`: 16 pages with gates 1–6, 6 host cards,

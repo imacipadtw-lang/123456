@@ -131,7 +131,9 @@ const LV = ["", "低年級", "中年級", "高年級"];
     if (done) { const s0 = Date.now(); let open = true;
       while (open && Date.now() - s0 < 12000) { await p.waitForTimeout(1200); await tap(".res-actions .big-btn.go", "DONE"); await p.waitForTimeout(600); open = await p.evaluate(() => !!document.querySelector(".overlay .stamp")); }
       home = open ? "DONE did not close the stamp in 12 s" : ""; }
-    const s = await p.evaluate(() => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], cover: window.__cover, did: window.__did })).catch(() => ({ ptr: {}, tts: [], gap: [], cover: [], did: { scratch: [] } }));
+    // has: what this gate has at this level (2026-12-12: no 🧩 puzzle in gates 2 and 3, no 低年級 gift box in gate 6)
+    const s = await p.evaluate((L) => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], cover: window.__cover, did: window.__did,
+      has: { box: TC.boxPool ? TC.boxPool(TC.gate, L).length : 1, puzzle: (((window.TC_CONTENT || {}).sentences || {})[TC.gate] || []).length } }), L).catch(() => ({ ptr: {}, tts: [], gap: [], cover: [], did: { scratch: [] }, has: { box: 1, puzzle: 1 } }));
     if (s.did.tiles) n["tiles by 🔊"] = s.did.tiles; if (s.did.box) n["box by 🔊"] = s.did.box; if (s.did.cards) n["cards by 🔊"] = s.did.cards;
     // the letters are counted in the page (2026-12-08): a 🔊 press meant for the scene can meet a letter question that is just
     // sliding in and answer it — the loop above then never sees the chosen letter, the action screen is already up
@@ -142,7 +144,9 @@ const LV = ["", "低年級", "中年級", "高年級"];
     if (s.cover.length) bad.push(s.cover.join("; "));
     if (s.ptr.mouse) bad.push("the page saw a mouse pointer"); if (s.tts.length) bad.push("computer voice: " + s.tts.slice(0, 2).join(" / ")); if (errs.length) bad.push(errs[0]);
     // what 🔊 must have done at this level
-    const need = ["box by 🔊", "scratch by 🔊"].concat(L === 1 ? ["letter by 🔊", "🔊 action"] : ["tiles by 🔊"], L === 3 ? ["word by 🔊"] : [], g === 4 ? ["cards by 🔊"] : []);
+    const need = (s.has.box ? ["box by 🔊"] : []).concat(["scratch by 🔊"], L === 1 ? ["letter by 🔊", "🔊 action"] : s.has.puzzle ? ["tiles by 🔊"] : [], L === 3 ? ["word by 🔊"] : [], g === 4 ? ["cards by 🔊"] : []);
+    if (!s.has.box && n["box by 🔊"]) bad.push("a gift box opened, but this gate has none at this level");
+    if (L >= 2 && !s.has.puzzle && n["tiles by 🔊"]) bad.push("word tiles came, but this gate has no puzzle");
     need.forEach((k) => { if (!n[k]) bad.push("never happened: " + k); });
     line(!bad.length, `gate ${g} ${LV[L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(n)}${bad.length ? " | " + [...new Set(bad)].join(" | ") : ""}`);
     await ctx.close();

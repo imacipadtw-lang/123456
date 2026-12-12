@@ -1,17 +1,20 @@
 /* The clock of a gate — 每一關 6 分鐘 (TC.pace in english-quest/js/core.js, the ending in js/station.js).
    The teacher's keys only (Enter = ✓ / go on), a little "thinking time" before every answer:
      A  a short clock (?t=120): the stamp is on the screen before the time is up, and the gate still asked at least four questions
-     B  no clock (?t=0): the fixed number of questions of every gate (8 · 8 · 8 · 3+3 · 7 · 9; TC.pace.asked), one word puzzle (中／高年級), one gift box
+     B  no clock (?t=0): the fixed number of questions of every gate (8 · 8 · 8 · 3+3 · 7 · 7; TC.pace.asked), one word puzzle (中／高年級,
+        gates 1, 4, 5, 6 — gates 2 and 3 have none since 2026-12-12), one gift box (none for 低年級 in gate 6: its box has no easy word)
      C  the clock menu: the countdown runs down, ＋1 分鐘 adds a minute, 現在收尾 goes straight to the scratch card (no puzzle, no box)
      D  a long clock and answers at once (gate 2 only — it takes a few minutes): the gate ends by itself after ONE round of its
-        list (no sentence twice) and three gift boxes; it does not wait for the clock
+        list (no sentence twice) and its two gift boxes (2026-12-12; no puzzle); it does not wait for the clock
    usage: node tools/tests/pace.js [base] [gates, default 1-6] [levels, default 1,2,3] [parts, default ABCD]
    (needs a static server on english-quest/; three pages run side by side) */
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767";
 const gates = (process.argv[3] || "1,2,3,4,5,6").split(",").map(Number), levels = (process.argv[4] || "1,2,3").split(",").map(Number), parts = process.argv[5] || "ABCD";
-const FIXED = { 1: 8, 2: 8, 3: 8, 4: 6, 5: 7, 6: 9 }; // gate questions without the clock, as the gate counts them (TC.pace.asked); the finales of gates 2 and 3 come on top
-const LIST2 = 9; // gate 2 with the clock: the questions of its list (the nine host lines in content.js `qa`), each once
+const FIXED = { 1: 8, 2: 8, 3: 8, 4: 6, 5: 7, 6: 7 }; // gate questions without the clock, as the gate counts them (TC.pace.asked); the finales of gates 2 and 3 come on top
+const LIST2 = 8; // gate 2 with the clock: the questions of its list (the eight host lines in content.js `qa`, 2026-12-12), each once
+const PUZZLE = { 1: 1, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1 }; // gates with a 🧩 sentence (content.js `sentences`, 2026-12-12)
+const LOWBOX = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 0 }; // 低年級: a gate with a gift box that has an easy word (`low`)
 (async () => {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   let fail = 0; const out = [];
@@ -65,9 +68,9 @@ const LIST2 = 9; // gate 2 with the clock: the questions of its list (the nine h
   /* B — no clock: the fixed numbers */
   if (parts.includes("B")) await pool(gates.flatMap((g) => levels.map((L) => async () => {
     const r = await play(g, L, 0, { limit: 240, think: 300 });
-    const want = FIXED[g], pz = L >= 2 ? 1 : 0;
-    const ok = r.stamp > 0 && r.asks === want && r.puzzles === pz && r.boxes === 1 && r.scratch === 1 && !r.errs.length;
-    say(ok, `B gate ${g} lv${L} · no clock: ${r.asks} questions (want ${want}), ${r.puzzles} puzzle (want ${pz}), ${r.boxes} box, stamp at ${r.stamp.toFixed(0)} s${r.errs.length ? " · ERR " + r.errs[0] : ""}`);
+    const want = FIXED[g], pz = L >= 2 ? PUZZLE[g] : 0, bx = L === 1 ? LOWBOX[g] : 1;
+    const ok = r.stamp > 0 && r.asks === want && r.puzzles === pz && r.boxes === bx && r.scratch === 1 && !r.errs.length;
+    say(ok, `B gate ${g} lv${L} · no clock: ${r.asks} questions (want ${want}), ${r.puzzles} puzzle (want ${pz}), ${r.boxes} box (want ${bx}), stamp at ${r.stamp.toFixed(0)} s${r.errs.length ? " · ERR " + r.errs[0] : ""}`);
   })), 3);
 
   /* C — the clock menu */
@@ -95,12 +98,12 @@ const LIST2 = 9; // gate 2 with the clock: the questions of its list (the nine h
     say(ok, `C gate ${g} · clock menu: countdown ${seen.texts.slice(0, 2).join(" → ")}${down ? "" : " (NOT running)"} · ＋1/－1 分鐘 ${seen.plus ? seen.plus.join(" → ") : "?"}${plus ? "" : " (WRONG)"} · 現在收尾 after ${seen.askedAtWrap} questions: ${r.asks} asked in all, ${r.puzzles} puzzle, ${r.boxes} box, stamp at ${r.stamp.toFixed(0)} s · ${r.notes.resTime || "no time on the stamp"}${r.errs.length ? " · ERR " + r.errs[0] : ""}`);
   }), 3);
 
-  /* D — a long clock, answers at once: the whole list ONCE (never a second round: 題目不能重複), three boxes, then the end
+  /* D — a long clock, answers at once: the whole list ONCE (never a second round: 題目不能重複), its two boxes, then the end
      (gate 2: the quickest) */
   if (parts.includes("D") && gates.includes(2)) {
     const r = await play(2, 2, 900, { limit: 420, think: 0 });
-    const ok = r.stamp > 0 && r.stamp < 400 && r.asks === LIST2 && r.bar === LIST2 + 1 && r.distinct === r.bar && r.puzzles === 1 && r.boxes === 3 && !r.errs.length;
-    say(ok, `D gate 2 lv2 · clock 900 s, answers at once: ${r.asks} questions (want ${LIST2}: the list once) + the finale, ${r.distinct} different sentences of ${r.bar}${r.distinct === r.bar ? "" : " — A SENTENCE CAME TWICE"}, ${r.puzzles} puzzle, ${r.boxes} boxes (want 3), stamp at ${r.stamp.toFixed(0)} s — the gate does not wait for the clock${r.errs.length ? " · ERR " + r.errs[0] : ""}`);
+    const ok = r.stamp > 0 && r.stamp < 400 && r.asks === LIST2 && r.bar === LIST2 + 1 && r.distinct === r.bar && r.puzzles === 0 && r.boxes === 2 && !r.errs.length;
+    say(ok, `D gate 2 lv2 · clock 900 s, answers at once: ${r.asks} questions (want ${LIST2}: the list once) + the finale, ${r.distinct} different sentences of ${r.bar}${r.distinct === r.bar ? "" : " — A SENTENCE CAME TWICE"}, ${r.puzzles} puzzle (want 0), ${r.boxes} boxes (want 2), stamp at ${r.stamp.toFixed(0)} s — the gate does not wait for the clock${r.errs.length ? " · ERR " + r.errs[0] : ""}`);
   }
 
   await b.close();

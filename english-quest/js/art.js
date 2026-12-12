@@ -556,15 +556,37 @@ html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hi
   };
   SEAL["p-teeth"] = "none";
 
-  // lunchbox — a bento box with two clasps and a cheerful face; a school sticker on the lid
+  // lunchbox — an OPEN bento box (2026-12-12, the teacher: 「這個 lunchbox 不像 要改」 — the closed box with a handle looked like a
+  // toolbox): the lid leans behind it with the school sticker, rice with sesame, a drumstick, rolled egg and broccoli in their
+  // compartments, a cheerful face on the front wall
   A["p-lunchbox"] = () => {
-    const c = TC.ArtCtx(); let s = c.shadow(100, 192, 74, 8);
-    s += `<path d="M62 62 L62 40 Q62 26 76 26 L124 26 Q138 26 138 40 L138 62" stroke="#7a8397" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 60 L68 42 Q68 32 78 32 L122 32" stroke="#c9d3e8" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    s += `<rect x="20" y="56" width="160" height="126" rx="24" fill="${c.g("#ff6fa5")}"/>`;
-    s += `<path d="M20 82 Q20 56 46 56 L154 56 Q180 56 180 82 L180 102 L20 102Z" fill="${c.g("#ffa3c8")}"/><rect x="20" y="100" width="160" height="6" fill="#b8265f" opacity=".45"/>`;
-    s += `<rect x="46" y="90" width="28" height="28" rx="8" fill="${c.g("#ffd21f")}"/><rect x="126" y="90" width="28" height="28" rx="8" fill="${c.g("#ffd21f")}"/><circle cx="60" cy="104" r="4" fill="#b8740a"/><circle cx="140" cy="104" r="4" fill="#b8740a"/>`;
-    s += c.eyes(100, 134, 21, 8.5) + c.smile(100, 151, 9) + c.blush(100, 148, 36);
-    s += c.hl(54, 68, 22, 6, 0, 0.8) + c.hl(40, 150, 6, 20, 0, 0.5) + mark(100, 79, 13, -8, "sticker");
+    const c = TC.ArtCtx(); let s = c.shadow(100, 190, 84, 8);
+    // the lid leans behind the box, its school sticker on top
+    s += `<g transform="rotate(-4 100 42)"><rect x="28" y="9" width="144" height="63" rx="18" fill="${c.g("#ff7fb0")}"/><rect x="36" y="15" width="128" height="50" rx="13" fill="${c.g("#ffb3d1")}"/>` + c.hl(68, 20, 26, 5, 0, 0.8) + mark(100, 29.5, 11.5, 0, "sticker") + `</g>`;
+    // perspective of the opening: back edge y 54 (x 37..163), front edge y 111 (x 18..182)
+    const yb = 54, yf = 111, xlb = 37, xrb = 163, xlf = 18, xrf = 182;
+    const P = (f, d) => { const xl = xlb + (xlf - xlb) * d, xr = xrb + (xrf - xrb) * d; return (xl + (xr - xl) * f).toFixed(1) + " " + (yb + (yf - yb) * d).toFixed(1); };
+    // the rim (the top of the four walls) and the inside of the box
+    s += `<path d="M31 47 H169 L192 116 H8Z" fill="${c.g("#ffc2da")}" stroke="#ffc2da" stroke-width="6" stroke-linejoin="round"/>`;
+    s += `<path d="M${P(0, 0)} L${P(1, 0)} L${P(1, 1)} L${P(0, 1)}Z" fill="#cf3f7c"/>`;
+    // rice (left), heaped a little, with black sesame
+    s += `<path d="M${P(0.03, 0.12)} Q${P(0.12, -0.06)} ${P(0.24, 0.06)} Q${P(0.36, -0.07)} ${P(0.47, 0.07)} L${P(0.53, 0.1)} L${P(0.53, 0.97)} L${P(0.02, 0.97)}Z" fill="${c.v("#ffffff", "#e8edf5")}"/>`;
+    s += `<g fill="#e3e8f0">` + [[0.12, 0.3], [0.3, 0.22], [0.42, 0.4], [0.18, 0.62], [0.36, 0.7], [0.08, 0.85], [0.47, 0.88], [0.27, 0.48]].map(([f, d]) => { const [x, y] = P(f, d).split(" "); return `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" transform="rotate(${(f * 97) % 50 - 25} ${x} ${y})"/>`; }).join("") + `</g>`;
+    s += `<g fill="#26232e">` + [[0.2, 0.35], [0.33, 0.55], [0.12, 0.72], [0.44, 0.62], [0.25, 0.86], [0.4, 0.25], [0.06, 0.5]].map(([f, d]) => { const [x, y] = P(f, d).split(" "); return `<ellipse cx="${x}" cy="${y}" rx="1.9" ry="1.1" transform="rotate(${(f * 131) % 70 - 35} ${x} ${y})"/>`; }).join("") + `</g>`;
+    // a fried drumstick (back right)
+    s += `<path d="M117 72 Q115 59 131 57 Q146 56 151 63 L159 62 L160 69 L151 70 Q145 80 131 80 Q118 80 117 72Z" fill="${c.g("#d47a2c")}"/>` + c.hl(128, 63, 9, 3.5, -8, 0.7);
+    s += `<rect x="151" y="62.6" width="11" height="6.2" rx="3" fill="#fff3d6"/><circle cx="163" cy="61.6" r="3.7" fill="${c.g("#fffaf0")}"/><circle cx="164" cy="68.6" r="3.7" fill="${c.g("#fffaf0")}"/>`;
+    // rolled egg (front right): two slices with their swirl
+    for (const x of [116, 131]) s += `<rect x="${x}" y="89" width="13" height="17" rx="4" fill="${c.g("#ffd23f")}"/><path d="M${x + 6.5} 97.5 m-1.6 0 a1.6 1.6 0 1 1 3.2 0 a3.4 3.4 0 1 1 -6.8 0 a5 5 0 1 1 10 0" stroke="#fff0a0" stroke-width="1.6" fill="none"/>`;
+    // broccoli
+    s += `<path d="M160 108 L162 98 L166 98 L167 108Z" fill="#b4de6e"/>` + [[156, 95, 5.4], [163, 91, 6], [170, 95, 5.4], [163, 98, 4.6]].map(([x, y, r]) => c.sphere(x, y, r, "#3fae4a", 0.5)).join("");
+    // the dividers: one from back to front, one across the right side (top face light, front face darker)
+    s += `<path d="M${P(0.545, 0)} L${P(0.575, 0)} L${P(0.575, 1)} L${P(0.545, 1)}Z" fill="#ffc2da"/><path d="M${P(0.575, 0)} L${P(0.575, 1)}" stroke="#e65a95" stroke-width="1.4"/>`;
+    s += `<path d="M${P(0.575, 0.44)} L${P(1, 0.44)} L${P(1, 0.49)} L${P(0.575, 0.49)}Z" fill="#ffc2da"/><path d="M${P(0.575, 0.49)} L${P(1, 0.49)} L${P(1, 0.54)} L${P(0.575, 0.54)}Z" fill="#e65a95"/>`;
+    // the front wall with the face
+    s += `<path d="M8 116 H192 V162 Q192 184 170 184 H30 Q8 184 8 162Z" fill="${c.g("#ff6fa5")}"/><rect x="8" y="116" width="184" height="4" fill="#b8265f" opacity=".35"/>`;
+    s += c.eyes(100, 144, 22, 8.5) + c.smile(100, 160, 9) + c.blush(100, 156, 40);
+    s += c.hl(46, 126, 26, 4.5, 0, 0.75) + c.hl(20, 150, 5, 17, 0, 0.45) + c.hl(60, 112.5, 40, 2, 0, 0.8);
     return c.out(s);
   };
   SEAL["p-lunchbox"] = "none";
@@ -602,8 +624,6 @@ html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hi
   // drink — a cup of orange juice with a lid and a striped straw; the mark is the logo printed on the cup's label
   A["p-drink"] = () => {
     const c = TC.ArtCtx(); let s = c.shadow(100, 194, 54, 7);
-    const straw = "M104 66 L118 20 Q121 10 131 10 L164 10";
-    s += `<path d="${straw}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${straw}" stroke="#ff4b55" stroke-width="12" fill="none" stroke-dasharray="9 9" stroke-linejoin="round"/>`;
     s += `<path d="M50 86 L150 86 L136 182 Q135 192 124 192 L76 192 Q65 192 64 182Z" fill="${c.v("#ffb347", "#ff7a1a")}"/>`;
     s += c.eyes(100, 108, 19, 7) + c.smile(100, 120, 8) + c.blush(100, 119, 32);
     s += `<defs><clipPath id="cuplabel"><path d="M57.4 136 L142.6 136 L136.6 178 L63.4 178Z"/></clipPath></defs><g clip-path="url(#cuplabel)"><rect x="50" y="130" width="100" height="54" fill="#fff" opacity=".95"/>`;
@@ -611,6 +631,12 @@ html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hi
     s += mark(100, 157, 13, 0, "print");
     s += `<path d="M58 90 L66 180" stroke="#fff" stroke-width="6" opacity=".55" stroke-linecap="round"/>`;
     s += `<path d="M54 80 Q54 54 100 52 Q146 54 146 80Z" fill="#e8f6ff" opacity=".9" stroke="#bfe0f2" stroke-width="3"/><rect x="44" y="76" width="112" height="14" rx="7" fill="${c.g("#ffffff")}"/>`;
+    // the straw goes in through a hole in the top of the lid (2026-12-12, the teacher: until then its lower end was drawn under
+    // the see-through lid and looked as if it went through it); it starts where its line meets the lid
+    const straw = "M108.1 52.6 L118 20 Q121 10 131 10 L164 10";
+    s += `<ellipse cx="108.1" cy="53" rx="9" ry="3.2" fill="#bfe0f2"/>`;
+    s += `<path d="${straw}" stroke="#fff" stroke-width="12" fill="none" stroke-linejoin="round"/><path d="${straw}" stroke="#ff4b55" stroke-width="12" fill="none" stroke-dasharray="9 9" stroke-linejoin="round"/>`;
+    s += `<path d="M164 10 L164 10" stroke="#fff" stroke-width="12" stroke-linecap="round"/><path d="M100.6 53.6 Q108.1 57.2 115.6 53.6" stroke="#bfe0f2" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     return c.out(s);
   };
   SEAL["p-drink"] = "none";

@@ -231,8 +231,11 @@
       if (api.aborted) return;
     }
     // 🎁 Mystery Box: tap a gift box, it opens to a sentence, say it (children do not bring passports)
-    if (P.fits(c("BOX") * 0.5 + P.rest())) { await TC.mysteryBox(gate, api, { used }); boxes++; if (api.aborted) return; }
-    while (P.on && boxes && boxes < 3 && P.fits(c("BOX") * 0.75 + P.rest())) { await TC.mysteryBox(gate, api, { used, again: true }); boxes++; if (api.aborted) return; }
+    // (2026-12-12: a gate has one to three box sentences — 低年級 none in gate 6 — and a box is opened only while one of them
+    //  is still new in this visit)
+    const boxLeft = () => TC.boxPool(gate, kid.level).some((x) => used.indexOf(x.text) < 0);
+    if (boxLeft() && P.fits(c("BOX") * 0.5 + P.rest())) { await TC.mysteryBox(gate, api, { used }); boxes++; if (api.aborted) return; }
+    while (P.on && boxes && boxes < 3 && boxLeft() && P.fits(c("BOX") * 0.75 + P.rest())) { await TC.mysteryBox(gate, api, { used, again: true }); boxes++; if (api.aborted) return; }
     // 🎟 scratch card: points to trade for prizes
     // the sticker card has six places (the teacher, 2026-11-22): each of the six gates gives one points sticker
     const pts = TC.pointsFor(kid.id, gate), late = P.on && P.left() < E.STAMP + 6; // late: the card scratches itself sooner
