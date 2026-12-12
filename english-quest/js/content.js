@@ -34,9 +34,10 @@
        one gate's gift boxes — never two (so "Thank you for listening." is in gate 1 and nowhere else);
      · a line Ollie says to ask a question (gate 2's host lines, gate 6's "Class is over.") is not a child's sentence
        anywhere else; only Ollie's helper lines come back: What do you say? · What do we do? · Tell Ollie! · Your turn! ·
-       What is it? · What's in the box? · Say it! · Open a box! · the praise · Give him a big hand! · Welcome! · Hi, everyone!
+       What is it? · What are they? · What's in the box? · Say it! · Open a box! · the praise · Give him a big hand! ·
+       Welcome! · Hi, everyone!
      · 高年級: no blank word (the word the child taps) twice in the whole game — so gate 4 asks only ONE picture of each
-       monster (the one marked `ask`), and "Close your eyes and rest." hides "eyes" because gate 5 hides "rest";
+       monster (the one marked `ask`), and gate 1's "Thank you for listening." hides "Thank" because gate 3 hides "listen";
        two forms of one word count as the same word (listen / listening, answer / answers, bye / goodbye);
      · 低年級: inside one gate (its questions and its gift boxes) no letter is asked twice, and in the whole game no easy
        word is asked twice — two forms of one word count as one, so gate 2 has "bye" and gate 6's last page "you",
