@@ -12,7 +12,7 @@
    Shared by sw.js (importScripts) and the home page: plain code, no page objects. */
 (function (S) {
   "use strict";
-  const VERSION = "09319d626472", BYTES = 10924460, COUNT = 767; // OFFLINE-VERSION — written by tools/offline_version.py
+  const VERSION = "7ca4ab3d0ce8", BYTES = 10925989, COUNT = 767; // OFFLINE-VERSION — written by tools/offline_version.py
   const PAGES = ["./", "index.html", "station.html", "control.html", "opening.html", "guide.html", "links.html", "credits.html", "teacher-cards.html", "quest-card.html", "practice.html"];
   const FILES = ["css/core.css", "js/content.js", "js/core.js", "js/art.js", "js/emblem.js", "js/art-body.js", "js/toys.js", "js/fx.js", "js/ollie3d.js", "js/campus3d.js", "js/puzzles.js", "js/scratch.js", "js/station.js", "js/control.js", "js/links.js", "js/practice.js", "js/offline.js", "js/games/g1-rescue.js", "js/games/g2-talk.js", "js/games/g3-tpr.js", "js/games/g4-monster.js", "js/games/g5-chant.js", "js/games/g6-story.js", "assets/audio/el-words.js", "assets/audio/ai-sentences.js", "assets/audio/voice-m.js", "assets/audio/voice-x.js", "assets/audio/toy-voice.js", "assets/audio/m-words.js", "assets/audio/m-sentences.js", "assets/audio/v-f2.js", "assets/audio/v-m2.js", "assets/audio/v-f3.js", "assets/audio/v-m3.js", "assets/audio/toy-words.js", "assets/img/tucheng-emblem.svg", "assets/img/tucheng-emblem-192.png", "assets/img/ollie-wave.png", "assets/img/ollie-cheer.png", "fonts/fredoka-latin-400-normal.woff2", "fonts/fredoka-latin-600-normal.woff2", "fonts/fredoka-latin-700-normal.woff2", "fonts/Fredoka-OFL.txt"];
   const VOICES = ["el-words", "ai-sentences", "m-words", "m-sentences", "v-f2", "v-m2", "v-f3", "v-m3", "toy-words"];
