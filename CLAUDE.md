@@ -79,7 +79,7 @@
   5:24–5:41 (a review game or a box is never cut off); review games: the fast 中年級 group 13–25 (gate 2's list and boxes were done
   at 2:00), the ordinary groups 0–12, the slow ones 0–6; 低年級 gate 3 (Ollie leads the twelve actions and the nap; it stamped at
   3:10 before) 12 / 6; the ordinary 高年級 group had the puzzle in gates 4 and 6 — gate 6 after its box, the puzzle after all).
-  With the scratch card scratched at once (the teacher's Enter) the stamp comes about 30 s before the end (pace.js A: 88–92 s of a
+  With the scratch card scratched at once (the teacher's Enter) the stamp comes about 30 s before the end (pace.js A: 87–92 s of a
   120 s clock); the robot's card took 7–24 s (its finger and OK ▶, or the card scratched itself after 14 s). The robot's DONE time
   is its own lag, not the game's: its touch events (CDP) wait for a frame, and gate 5 draws about 7–9 frames a second in the
   headless test browser (no GPU; gates 1–4 and 6 20–29 during the card, measured one page alone) — with three gate-5 pages at
