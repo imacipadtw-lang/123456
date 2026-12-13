@@ -228,7 +228,8 @@
   The backup launcher has no such button and `js/offline.js` is not published there. `node tools/tests/home-fit.js` checks that
   the button and its panel fit beside everything at 14 sizes, `touch.js` opens and closes it with a finger, and
   `node tools/tests/offline.js` (its own server, about ten minutes) must end with "OK  the offline copy saves, plays without a
-  network, and is replaced only whole" after any change to `sw.js`, `js/offline.js` or the home page's button. No copyright
+  network, and is replaced only whole" after any change to the code of `sw.js` or `js/offline.js` (not the version line alone,
+  which `offline_version.py` rewrites after every change of a file) or to the home page's button. No copyright
   or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows
   the school emblem BIG (a 3D medal that turns 360°, `TC.coin3d`) and the 3D Ollie; the teacher wants emblems large, never tiny. The other
   pages (`control.html`, `opening.html`, `quest-card.html`, `guide.html`, `teacher-cards.html`, `links.html`, `credits.html`)
