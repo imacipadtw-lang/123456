@@ -13,3 +13,11 @@
 
 - **主網址（GitHub）**：https://imacipadtw-lang.github.io/123456/english-quest/
 - **備用網址（Claude，需登入）**：https://claude.ai/artifact/EGDBXGnMnVbkMtdUMgWxjn
+
+## 備份
+
+整個儲存庫（所有檔案＋完整修改紀錄）的備份放在 **[Releases](https://github.com/imacipadtw-lang/123456/releases)**，標題是「備份」加日期：
+
+- [備份 2026-12-13（運動會英語日 英語闖關）](https://github.com/imacipadtw-lang/123456/releases/tag/backup-2026-12-13)：下載裡面的 ZIP（約 41 MB），解壓縮後先看「請先讀我.txt」。
+
+教室版（無須連線版）不放在這裡：這個儲存庫是公開的，教室版只放教室電腦和隨身碟。新的備份用 `python3 tools/make_backup.py <儲存庫以外的資料夾> --release` 製作（說明在那個檔案的開頭）。
