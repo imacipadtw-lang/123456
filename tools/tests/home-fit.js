@@ -1,5 +1,7 @@
-/* The home page must show the six gates — and nothing else to tap but the three level buttons — on ONE screen with
-   nothing cut off or shortened, at every screen shape.   usage: node tools/tests/home-fit.js [url of index.html] [screenshot prefix] */
+/* The home page must show the six gates — and nothing else to tap but the three level buttons and the 📥 離線版 button
+   (the teacher, 2026-12-13) — on ONE screen with nothing cut off or shortened, at every screen shape. The 離線版 button lies
+   on nothing else, and its panel fits the screen without scrolling, its ✕ 關閉 in sight.
+   usage: node tools/tests/home-fit.js [url of index.html] [screenshot prefix] */
 const { chromium } = require("playwright");
 (async () => {
   const url = process.argv[2] || "http://localhost:8767/index.html";
@@ -32,9 +34,29 @@ const { chromium } = require("playwright");
       // the caption under the campus must not lie on the model (the teacher, 2026-12-04: 「字體擋住了」)
       const cv = document.querySelector("#campus canvas"), cap = document.querySelector("#campus .cap");
       const capOver = !!(cv && cap) && cap.getBoundingClientRect().top < cv.getBoundingClientRect().bottom - 0.5;
-      return { tiles: tiles.length, links: document.querySelectorAll("a[href]:not(.flag-link)").length, flags: document.querySelectorAll("a.flag-link").length, cut, clipped, minFont: Math.round(minFont), scroll: document.documentElement.scrollHeight > vh + 1 || document.documentElement.scrollWidth > vw + 1, lvCut: lv, heroCut: hero.right > vw + 0.5, textCut, capOver };
+      // the 離線版 button: on the screen, its words whole, lying on nothing else that shows or can be tapped
+      const ob = document.getElementById("offlBtn"), oq = ob ? ob.getBoundingClientRect() : null;
+      const meet = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+      let offl = !ob ? "missing" : oq.width < 20 || oq.height < 16 || oq.left < -0.5 || oq.top < -0.5 || oq.right > vw + 0.5 || oq.bottom > vh + 0.5 ? "off the screen" : "";
+      if (ob && !offl) for (const el of ob.querySelectorAll("b,i")) if (el.offsetWidth && el.scrollWidth > el.clientWidth + 1) offl = "its words are cut";
+      if (ob && !offl) for (const el of document.querySelectorAll(".hero .sch, .hero h1, #lvHome button, a.gate, .coin3d, #o canvas, #campus canvas")) if (el.offsetWidth && meet(oq, el.getBoundingClientRect())) offl = "it lies on " + (el.id || el.className || el.tagName);
+      return { tiles: tiles.length, links: document.querySelectorAll("a[href]:not(.flag-link)").length, flags: document.querySelectorAll("a.flag-link").length, cut, clipped, minFont: Math.round(minFont), scroll: document.documentElement.scrollHeight > vh + 1 || document.documentElement.scrollWidth > vw + 1, lvCut: lv, heroCut: hero.right > vw + 0.5, textCut, capOver, offl };
     });
-    const ok = r.tiles === 6 && r.links === 6 && !r.cut && !r.clipped && !r.scroll && !r.lvCut && !r.heroCut && !r.textCut && !r.capOver && !errs.length;
+    // the panel of the 離線版 button: it opens, fits the screen without scrolling, and closes with its ✕ 關閉
+    await p.click("#offlBtn").catch(() => {}); await p.waitForTimeout(300);
+    r.panel = await p.evaluate(() => {
+      const ov = document.getElementById("offlOv"), c = document.querySelector(".offl-card"), x = document.getElementById("offlX");
+      if (!ov || ov.hidden || !c) return "did not open";
+      const q = c.getBoundingClientRect(), xq = x.getBoundingClientRect();
+      if (q.top < -0.5 || q.left < -0.5 || q.bottom > innerHeight + 0.5 || q.right > innerWidth + 0.5) return "off the screen";
+      if (c.scrollHeight > c.clientHeight + 1) return "it scrolls";
+      if (xq.top < q.top || xq.bottom > q.bottom || xq.right > q.right + 0.5) return "✕ out of sight";
+      return "";
+    });
+    if (process.argv[3] && (w === 1920 || w === 390 || w === 1366)) await p.screenshot({ path: process.argv[3] + "-panel-" + w + ".png" });
+    await p.click("#offlX").catch(() => {}); await p.waitForTimeout(200);
+    if (!r.panel && !(await p.evaluate(() => document.getElementById("offlOv").hidden))) r.panel = "✕ 關閉 did not close it";
+    const ok = r.tiles === 6 && r.links === 6 && !r.cut && !r.clipped && !r.scroll && !r.lvCut && !r.heroCut && !r.textCut && !r.capOver && !r.offl && !r.panel && !errs.length;
     if (!ok) bad++;
     console.log((ok ? "ok   " : "FAIL ") + w + "x" + h + " " + JSON.stringify(r) + (errs.length ? " " + errs[0] : ""));
     if (process.argv[3] && (w === 1920 || w === 390 || w === 1366)) await p.screenshot({ path: process.argv[3] + "-" + w + ".png" });

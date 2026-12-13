@@ -52,6 +52,12 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
     const { p, f, ctx } = await open(base + "/index.html"); await p.waitForTimeout(1500); const note = [];
     await f.sel('#lvHome [data-l="3"]', "level"); const lv = await p.evaluate(() => TC.cfg.level);
     if (lv !== 3) note.push("the level button did not take (level " + lv + ")");
+    // 📥 離線版 (2026-12-13): a finger opens its panel and closes it with ✕ 關閉 (nothing is saved here)
+    await f.sel("#offlBtn", "離線版"); await p.waitForTimeout(400);
+    const ovOpen = await p.evaluate(() => !document.getElementById("offlOv").hidden);
+    await f.sel("#offlX", "✕"); await p.waitForTimeout(300);
+    const ovShut = await p.evaluate(() => document.getElementById("offlOv").hidden);
+    if (!ovOpen) note.push("a finger did not open the 離線版 panel"); else if (!ovShut) note.push("a finger did not close the 離線版 panel");
     const c = await (await p.$("#campus canvas")).boundingBox();
     // a place on the campus where no flag stands
     const free = async () => { for (const [u, v] of [[0.5, 0.86], [0.35, 0.84], [0.65, 0.84], [0.5, 0.78], [0.25, 0.7]]) { const x = c.x + c.width * u, y = c.y + c.height * v; if (await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return !!e && e.tagName === "CANVAS"; }, [x, y])) return [x, y]; } return null; };

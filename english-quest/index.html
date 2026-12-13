@@ -88,6 +88,37 @@
   @keyframes bdgTurn{0%{transform:perspective(50rem) rotateY(0)}11%,100%{transform:perspective(50rem) rotateY(360deg)}}
   a.gate .bdg svg{animation:bdgTurn 9s cubic-bezier(.4,0,.2,1) infinite;animation-delay:calc(var(--i,0) * 1.5s + 1s)}
   html.calm a.gate{transition:none}html.calm a.gate .bdg svg{animation:none}
+  /* 📥 離線版 (the teacher, 2026-12-13: 「這畫面上面做一個離線版的按鈕」): the one button here besides the levels and the gates.
+     It opens the panel below, which saves the whole game into this browser (js/offline.js, sw.js); green = this browser
+     holds the copy of the current version, yellow = it holds an older one. */
+  .hero .offl{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u) * .25);
+    padding:calc(var(--u) * .8) calc(var(--u) * 1.8);border:0;border-radius:calc(var(--u) * 2);cursor:pointer;touch-action:manipulation;line-height:1.15;
+    background:linear-gradient(180deg,#3a4f93,#24346b);color:#dfe7ff;box-shadow:inset 0 0 0 calc(var(--u) * .3) #ffc83d,0 calc(var(--u) * .5) 0 #121c42}
+  .hero .offl b{font-size:calc(var(--u) * 2.7);white-space:nowrap;color:#ffe58a}
+  .hero .offl[data-s] b{color:inherit}
+  .hero .offl i{font-style:normal;font-size:calc(var(--u) * 1.7);opacity:.9;white-space:nowrap}
+  .hero .offl[data-s=ok]{background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);color:#063a2c;box-shadow:0 calc(var(--u) * .5) 0 #0b7a5c}
+  .hero .offl[data-s=old]{background:linear-gradient(180deg,#ffe58a,#ffc83d);color:#3a2a00;box-shadow:0 calc(var(--u) * .5) 0 #a87a00}
+  .hero .offl:active{transform:translateY(calc(var(--u) * .3))}
+  @media (orientation:portrait){.hero .offl{padding:calc(var(--u) * .7) calc(var(--u) * 1.2)}.hero .offl i{display:none}}
+  .offl-ov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:calc(var(--u) * 2);box-sizing:border-box;background:rgba(5,10,30,.74)}
+  .offl-ov[hidden]{display:none}
+  .offl-card{width:min(100%,max(calc(var(--u) * 84),min(560px,100%)));max-height:100%;overflow:auto;box-sizing:border-box;padding:calc(var(--u) * 2.2) calc(var(--u) * 3);
+    border-radius:calc(var(--u) * 2.6);background:linear-gradient(180deg,#1e3577,#13245a);border:calc(var(--u) * .3) solid #5f78c8;color:#eef3ff;
+    font-size:max(13px,calc(var(--u) * 2.3));line-height:1.45;box-shadow:0 calc(var(--u) * 2) calc(var(--u) * 5) rgba(0,0,0,.5)}
+  .offl-head{display:flex;align-items:center;justify-content:space-between;gap:1em}
+  .offl-head b{font-size:1.25em;color:#ffe58a}
+  .offl-x{flex:none;font:inherit;font-weight:700;padding:.35em .9em;border:0;border-radius:99px;background:#3a4f93;color:#fff;cursor:pointer;touch-action:manipulation}
+  .offl-card p{margin:.6em 0}
+  .offl-go{display:block;width:100%;font:inherit;font-size:1.12em;font-weight:700;padding:.55em 1em;border:0;border-radius:.8em;cursor:pointer;touch-action:manipulation;
+    background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);color:#063a2c;box-shadow:0 .25em 0 #0b7a5c}
+  .offl-go:disabled{opacity:.6;cursor:default}
+  .offl-bar{height:.5em;margin:.7em 0 .3em;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
+  .offl-bar i{display:block;height:100%;width:0;background:#7dffd8;transition:width .3s}
+  .offl-msg{min-height:1.45em;font-weight:700}
+  .offl-msg[data-k=ok]{color:#7dffd8}.offl-msg[data-k=bad]{color:#ffb3b3}
+  .offl-card ul{margin:.5em 0 0;padding-left:1.2em;font-size:.92em;color:#cfdaff}
+  html.calm .offl-bar i{transition:none}
 </style>
 </head>
 <body>
@@ -98,6 +129,7 @@
     <div class="sch">南投縣草屯鎮土城國民小學</div>
     <h1>Tucheng English Day<span class="zh">運動會英語日 · 英語闖關</span></h1>
   </div>
+  <button class="offl" id="offlBtn" type="button" aria-haspopup="dialog" aria-controls="offlOv"><b class="zh">📥 離線版</b><i class="zh" id="offlSub">沒網路也能玩</i></button>
 </div>
 <div class="lv-home" id="lvHome" role="radiogroup" aria-label="題目難度">
   <span class="zh lv-t">選年級：</span>
@@ -150,5 +182,91 @@
   })();
 </script>
 <script>if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+<div class="offl-ov" id="offlOv" role="dialog" aria-modal="true" aria-labelledby="offlT" hidden>
+  <div class="offl-card zh">
+    <div class="offl-head"><b id="offlT">📥 離線版：沒有網路也能玩</b><button class="offl-x" id="offlX" type="button">✕ 關閉</button></div>
+    <p>在這台電腦按一次「存到這台電腦」，等到 100%。之後沒有網路時，用<b>同一個瀏覽器</b>打開<b>這個網址</b>，六關、終點站、開場秀和所有的聲音都能用。</p>
+    <button class="offl-go" id="offlGo" type="button">存到這台電腦</button>
+    <div class="offl-bar" aria-hidden="true"><i id="offlFill"></i></div>
+    <div class="offl-msg" id="offlMsg" role="status" aria-live="polite"></div>
+    <ul>
+      <li>每一台電腦、每一個瀏覽器（Edge、Chrome）要各存一次；不要用無痕視窗。</li>
+      <li>把這個網址加入書籤（我的最愛），當天從書籤打開。</li>
+      <li>網站之後有更新時，這台電腦只要連著網路打開這個網站，就會自動換成新版。</li>
+      <li>各班教室也可以用「無須連線版」檔案（點兩下就能玩），請向承辦老師索取。</li>
+    </ul>
+  </div>
+</div>
+<script src="js/offline.js"></script>
+<script>
+  /* 📥 離線版 (the teacher, 2026-12-13): save the whole game into this browser (the list: js/offline.js; sw.js answers from it
+     when there is no network). The button's colour says what this browser holds: green the current version, yellow an older one. */
+  (function () {
+    const O = window.TC_OFFLINE, $ = (id) => document.getElementById(id);
+    const btn = $("offlBtn"), sub = $("offlSub"), ov = $("offlOv"), go = $("offlGo"), fill = $("offlFill"), msg = $("offlMsg");
+    const can = !!O && window.isSecureContext && location.protocol !== "file:" && "caches" in window && "serviceWorker" in navigator;
+    const mb = O ? Math.max(1, Math.round(O.bytes / 1048576)) : 0;
+    let busy = false, pct = 0, state = { saved: false };
+    const say = (t, kind) => { msg.textContent = t; msg.dataset.k = kind || ""; };
+    const when = (t) => { try { return new Date(t).toLocaleString("zh-TW", { hour12: false }); } catch (e) { return ""; } };
+    /** what this browser holds: the copy of this version, of an older one, or none */
+    async function look() {
+      if (!can) return { saved: false };
+      try {
+        const keys = (await caches.keys()).filter((k) => k.startsWith(O.prefix)), order = keys.includes(O.cache) ? [O.cache].concat(keys.filter((k) => k !== O.cache)) : keys;
+        for (const k of order) {
+          const r = await (await caches.open(k)).match(O.mark);
+          if (r) return { saved: true, current: k === O.cache, info: await r.json().catch(() => ({})) };
+        }
+      } catch (e) {}
+      return { saved: false };
+    }
+    function paint() {
+      const s = busy ? "" : state.saved ? (state.current ? "ok" : "old") : "";
+      if (s) btn.dataset.s = s; else delete btn.dataset.s;
+      sub.textContent = busy ? `正在存 ${pct}%` : state.saved ? (state.current ? "✓ 這台已存好" : "有新版，要再存") : "沒網路也能玩";
+      go.textContent = busy ? "正在存…" : `${state.saved && state.current ? "重新存一次" : "存到這台電腦"}（約 ${mb} MB）`;
+      go.disabled = busy || !can;
+      if (busy) return;
+      if (!can && location.protocol === "file:") say("這一頁是從這台電腦裡的檔案打開的：不用網路就能玩，不必再存。", "ok");
+      else if (!can) say("這個瀏覽器不能存離線版。請用 Edge 或 Chrome 打開主網址，再按一次。", "bad");
+      else if (state.saved && state.current) say(`✓ 這個瀏覽器已存好離線版（${when(state.info.at)}，${state.info.files || O.count} 個檔案），沒有網路也能玩。`, "ok");
+      else if (state.saved) say("網站有新版本：連著網路時會自動更新，也可以現在按「存到這台電腦」。");
+      else say("這個瀏覽器還沒有存離線版。");
+    }
+    async function save() {
+      if (busy || !can) return;
+      busy = true; pct = 0; fill.style.width = "0%"; say("正在準備…"); paint();
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+      let done = false, note = null; // (what went wrong: shown after the status)
+      try {
+        const getJSON = (u) => fetch(O.net(u), { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
+        const list = await O.files(getJSON), c = await caches.open(O.cache);
+        const failed = await O.save(c, list, (d, n) => { pct = Math.floor((100 * d) / n); fill.style.width = ((100 * d) / n).toFixed(1) + "%"; say(`正在存… ${d} / ${n} 個檔案（${pct}%）`); sub.textContent = `正在存 ${pct}%`; });
+        if (failed.length) note = `有 ${failed.length} 個檔案沒有存到（網路不穩）。請再按一次「存到這台電腦」。`;
+        else if ((await O.fingerprint(c, list)) !== O.version) note = "網站剛更新，有些檔案還是舊的。請過 10 分鐘，重新整理這一頁（F5）再按一次。";
+        else {
+          await c.put(O.mark, new Response(JSON.stringify({ at: Date.now(), version: O.version, files: list.length, by: "button" }), { headers: { "Content-Type": "application/json" } }));
+          // the service worker is what answers from the copy when there is no network: it must be running
+          await navigator.serviceWorker.register("sw.js").catch(() => {});
+          done = await Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 20000))]);
+          if (!done) note = "檔案都存好了，但離線功能還沒有啟動：請重新整理這一頁（F5），再打開「離線版」看看。";
+        }
+      } catch (e) { note = "連不上網站。請確定這台電腦連著網路，再按一次。"; }
+      busy = false; state = await look(); if (!done && state.current) state = { saved: false }; // green only when it really works
+      paint(); if (note) say(note, "bad");
+    }
+    const open = async () => { ov.hidden = false; if (!busy) { state = await look(); paint(); } go.focus(); };
+    const close = () => { ov.hidden = true; btn.focus(); };
+    btn.addEventListener("click", open);
+    $("offlX").addEventListener("click", close);
+    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) close(); });
+    go.addEventListener("click", save);
+    // an update that finished in the background (sw.js) turns the button green again
+    if (can) navigator.serviceWorker.addEventListener("controllerchange", () => { if (!busy) look().then((s) => { state = s; paint(); }); });
+    look().then((s) => { state = s; paint(); });
+  })();
+</script>
 </body>
 </html>

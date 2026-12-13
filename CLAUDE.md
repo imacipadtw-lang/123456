@@ -212,7 +212,23 @@
   the bar is 395 px, up to 505 px with that extra line; 中年級 309 px, 375 px when a line wraps) — the toys under a tall bar are
   put away until it leaves.
 - The home page (and the backup launcher) is ONE screen with exactly the SIX gates (3 tiles left, 3 right, the 3D campus between them) plus the level buttons; nothing else can be
-  tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). No copyright
+  tapped there — no tools, no opening / Final Gate tiles — and nothing scrolls (`node tools/tests/home-fit.js` expects 6). The one exception, on the
+  main site's home page only (the teacher, 2026-12-13: 「這畫面上面做一個離線版的按鈕」 — she could not find the offline version): the
+  📥 離線版 button at the right end of the header, which opens a panel that saves the WHOLE game into the browser (Cache Storage;
+  `sw.js` answers from it without a network). The list is `english-quest/js/offline.js` (pages, scripts, pictures, fonts, the
+  audio manifests and every clip of all six voices and the toys); its VERSION is a fingerprint of every file's bytes, written by
+  `python3 tools/offline_version.py` into `js/offline.js` and the `importScripts` line of `sw.js` — run it after ANY change
+  to a file of the copy (it also fails when a page refers to a local file that is not in the list); `--check` must say OK before
+  pushing. A computer that saved the copy takes an update only WHOLE: the new service worker downloads every file, checks the
+  fingerprint, and fails its install otherwise (the old copy stays); a saved copy is never mixed with network answers. A
+  computer that never pressed the button gets what it got before (the core files, Bella's clips and the toy words' clips — NOT the
+  other five voices: an <audio> asks with `Range: bytes=0-`, GitHub Pages answers 206, and a cache keeps only whole 200
+  answers; measured on the live site 2026-12-13 — the old sw.js was the same). The
+  button is green for this version, yellow for an older one; from a file:// page it only says that the page needs no network.
+  The backup launcher has no such button and `js/offline.js` is not published there. `node tools/tests/home-fit.js` checks that
+  the button and its panel fit beside everything at 14 sizes, `touch.js` opens and closes it with a finger, and
+  `node tools/tests/offline.js` (its own server, about ten minutes) must end with "OK  the offline copy saves, plays without a
+  network, and is replaced only whole" after any change to `sw.js`, `js/offline.js` or the home page's button. No copyright
   or telephone line there: one was added on 2026-12-03 and the teacher had it removed the next day (it is only a game for the day). Its header shows
   the school emblem BIG (a 3D medal that turns 360°, `TC.coin3d`) and the 3D Ollie; the teacher wants emblems large, never tiny. The other
   pages (`control.html`, `opening.html`, `quest-card.html`, `guide.html`, `teacher-cards.html`, `links.html`, `credits.html`)
@@ -344,4 +360,5 @@
   "OK  nothing is asked twice (data + played)"; `node tools/tests/css-scope.js <base>` must end with "OK  every global style rule
   belongs to the module that owns the name"; after a change to a gate's flow, timers, hints or styles also
   `node tools/tests/slow-child.js <base>` ("OK  the teacher's buttons stay in reach however long a group waits") and
-  `node tools/tests/motion.js <base>` ("OK  the system's "reduce motion" changes nothing, and ?calm=1 is calm").
+  `node tools/tests/motion.js <base>` ("OK  the system's "reduce motion" changes nothing, and ?calm=1 is calm"); `python3 tools/offline_version.py --check` must say OK (the
+  📥 離線版 copy lists every file a page uses, and its version is the fingerprint of the files as they are).

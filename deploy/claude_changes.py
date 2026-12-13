@@ -37,7 +37,7 @@ if "--done" in sys.argv:
 
 # the names the backup holds now = the publishing rules of claude_files.py applied to the tree of the last published commit
 SKIP = {"index.html", "README.md", "sw.js", "assets/audio/m-words.json", "assets/audio/m-sentences.json", "assets/audio/v-f2.json", "assets/audio/v-m2.json",
-        "assets/audio/v-f3.json", "assets/audio/v-m3.json", "assets/audio/toy-words.json"}
+        "assets/audio/v-f3.json", "assets/audio/v-m3.json", "assets/audio/toy-words.json", "js/offline.js"}
 OFF = ("apps-script/", "assets/audio/m/", "assets/audio/v/", "assets/audio/toy/", "downloads/")
 old = set()
 for n in git("ls-tree", "-r", "--name-only", state["commit"], "english-quest").split("\n"):
