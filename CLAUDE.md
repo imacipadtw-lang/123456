@@ -268,15 +268,16 @@
 - More than one session may work on this branch: `git fetch` and merge before pushing, never force-push, and keep the other
   session's flow decisions unless the teacher says otherwise.
 - Backups (the teacher, 2026-12-13: 「你要不要做一個備份？我真的很怕這一份資料不見」, then 「你再做一份，然後一樣是放在
-  GitHub 好了。然後寫個備份兩個字」): `python3 tools/make_backup.py <dir outside the repo>` makes 土城英語日-完整備份-<date>.zip
-  (every file of HEAD + `修改紀錄-git.bundle` with every branch but gh-pages + 請先讀我.txt) and checks it (the files = HEAD
-  byte for byte, the bundle clones to HEAD and passes fsck); with `--tag` it also marks HEAD on GitHub as the backup: an
-  annotated tag 「備份-<date>」 (never moved; a second one that day is 「備份-<date>-2」), which the root README's 「備份」
-  section links to — GitHub gives its files as one ZIP. A Release cannot be made here (HTTP 403 "Creating, editing, or
-  deleting releases is not permitted for this session type"): do not try another way. Never commit a backup ZIP into the
-  repo (the history and the Pages site would carry it for ever), and never put the classroom edition into a backup, a tag or
-  a Release: the repository is PUBLIC. The teacher keeps copies on her computer, a USB stick and her own Google Drive — no
-  link to her Drive in the repo.
+  GitHub 好了。然後寫個備份兩個字」): `python3 tools/make_backup.py <dir outside the repo>` makes the FULL backup
+  土城英語日-完整備份-<date>.zip (every file of HEAD but `備份/`, `修改紀錄-git.bundle` with every branch but gh-pages,
+  請先讀我.txt) and checks it (the files = HEAD byte for byte, the bundle clones to HEAD and passes fsck); it stays OFF
+  GitHub (her computer, a USB stick, her own Google Drive — no link to her Drive in the repo). The copy ON GitHub is the
+  folder `備份/` on this branch: `python3 tools/make_backup.py --in-repo` writes 備份/土城英語日-備份-<date>.zip (the same
+  files, no bundle — the history is the repository; about 16 MB) and 備份/README.md, then commit and push them; the root
+  README's 「備份」 section points there. A Release (HTTP 403 "Creating, editing, or deleting releases is not permitted for
+  this session type") and a tag (git push: HTTP 403) were refused on 2026-12-13 — do not try other ways. Every copy in
+  `備份/` stays in the history for ever: make one only when the teacher asks for a backup on GitHub, never replace one, and
+  never put the classroom edition into any backup: the repository is PUBLIC.
 - Pictures (the teacher, 2026-12-10: 「圖案你都要自己畫過，然後確認沒有做著作權侵權的問題 而你畫的時候要修改的話要先經過我的同意」
   「盡量保持原來這麼棒的成品的樣子」): every picture of the game is drawn by us, in code, and NO picture may be changed — redrawn,
   recoloured, moved within its drawing, replaced or removed — without the teacher's consent FIRST: describe the change (with a

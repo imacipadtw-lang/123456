@@ -16,9 +16,6 @@
 
 ## 備份
 
-GitHub 上的備份是「標籤」（tag），名字是「備份」加日期；它記下那一天整個儲存庫的樣子，之後不會再改變：
-
-- [備份-2026-12-13](https://github.com/imacipadtw-lang/123456/tree/%E5%82%99%E4%BB%BD-2026-12-13)：[直接下載 ZIP](https://github.com/imacipadtw-lang/123456/archive/refs/tags/%E5%82%99%E4%BB%BD-2026-12-13.zip)，解壓縮後在 `english-quest/index.html` 上按右鍵 →「開啟檔案」→ Chrome 或 Edge，不用網路也能玩。
-- 所有的備份：[標籤列表](https://github.com/imacipadtw-lang/123456/tags)。
+GitHub 上的備份在 **[備份](%E5%82%99%E4%BB%BD/) 資料夾**：每一份是那一天整個儲存庫所有檔案的 ZIP（約 16 MB），之後不會再改變。點檔名，再按「View raw」就會下載；解壓縮後在 `english-quest/index.html` 上按右鍵 →「開啟檔案」→ Chrome 或 Edge，不用網路也能玩。
 
 含完整修改紀錄的「完整備份」ZIP（用 `python3 tools/make_backup.py <儲存庫以外的資料夾>` 製作）放在老師的電腦、隨身碟和雲端硬碟。教室版（無須連線版）不放在 GitHub：這個儲存庫是公開的，教室版只放教室電腦和隨身碟。
