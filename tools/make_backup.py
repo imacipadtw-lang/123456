@@ -2,8 +2,8 @@
 """The full backup of this repository as ONE ZIP (the teacher, 2026-12-13: 「你要不要做一個備份？我真的很怕這一份資料
 不見」, then 「你再做一份，然後一樣是放在 GitHub 好了。然後寫個備份兩個字」).
 
-    python3 tools/make_backup.py <dir outside the repo>             the ZIP, checked
-    python3 tools/make_backup.py <dir outside the repo> --release   ... and the GitHub Release 「備份 <date>」 with it
+    python3 tools/make_backup.py <dir outside the repo>         the ZIP, checked
+    python3 tools/make_backup.py <dir outside the repo> --tag   ... and the tag 「備份-<date>」 on GitHub at HEAD
 
 The ZIP 土城英語日-完整備份-<date>.zip has one folder of the same name, holding
   * every file of HEAD, byte for byte (the commit, not the working tree: the working tree must be clean);
@@ -18,14 +18,14 @@ Before the script ends the ZIP is checked: exactly the files of HEAD plus those 
 it, every CRC right; the bundle verifies; a clone of it checks out this branch at HEAD, has the other branches and the
 same number of commits, and passes `git fsck --full`.
 
---release puts it on GitHub with `gh api` (REST; gh's other commands are refused in this environment): a draft Release
-on a NEW tag backup-<date> (backup-<date>-2, -3 ... when that day has one already; an old backup is never replaced) at
-HEAD, which must already be on GitHub; the ZIP is uploaded as backup-tucheng-english-day-<date>.zip (GitHub renames a
-non-ASCII asset name; the label carries the Chinese name), downloaded again and compared by SHA-256; only then is the
-Release published, named 「備份 <date>（運動會英語日 英語闖關）」, and the public download is compared once more. A tag
-does not start the Pages workflow (it runs on branch pushes only). If anything fails, the draft is deleted again.
+--tag marks HEAD on GitHub as the backup: an annotated tag 「備份-<date>」 (「備份-<date>-2」, -3 ... when that day has one
+already; a tag is never moved or replaced), pushed and read back with `git ls-remote`. GitHub shows it in the repository's
+tag list and gives its files as one ZIP (archive/refs/tags/備份-<date>.zip, the files without the history: the history is
+the repository itself). A Release with the ZIP attached cannot be made from this environment (2026-12-13: "Creating,
+editing, or deleting releases is not permitted for this session type", HTTP 403); the full ZIP stays with the teacher
+(her computer, a USB stick, her own Google Drive). A tag does not start the Pages workflow (it runs on branch pushes).
 """
-import datetime, hashlib, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time, urllib.parse, urllib.request, zipfile
+import datetime, hashlib, io, os, re, shutil, subprocess, sys, tarfile, tempfile, urllib.parse, zipfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 MAIN_URL = "https://imacipadtw-lang.github.io/123456/english-quest/"   # the two addresses of english-quest/js/links.js
@@ -40,11 +40,6 @@ def git(*args, cwd=ROOT, binary=False, check=True):
     if check and r.returncode:
         sys.exit("git %s failed:\n%s" % (" ".join(args), r.stderr.decode(errors="replace")))
     return r.stdout if binary else r.stdout.decode().strip()
-
-
-def gh(*args, data=None):
-    r = subprocess.run(["gh", "api", *args], capture_output=True, input=data)
-    return r.returncode, r.stdout, r.stderr.decode(errors="replace")
 
 
 def sha256(path):
@@ -83,7 +78,7 @@ def readme_text(info):
   1. GitHub 原始碼：https://github.com/{repo}（分支 {branch}）
   2. 主網址（GitHub Pages）：{main}
   3. 備用網址（claude.ai）：{backup}
-  4. GitHub 上的備份：https://github.com/{repo}/releases（標題是「備份」加日期，下載裡面的 ZIP）
+  4. GitHub 上的備份：https://github.com/{repo}/tags（名字是「備份」加日期，每一個都能按「zip」下載）
   5. 這份備份：建議再放三個地方——老師的電腦、隨身碟、Google 雲端硬碟。
 
 五、聲音與版權
@@ -211,85 +206,34 @@ def check(zpath, folder, head, branch, others, commits, tmp):
           "with %d commits and passes git fsck" % (len(want), head[:7], branch, commits))
 
 
-def release(b, date):
-    rc, out, err = gh("repos/%s/commits/%s" % (b["repo"], b["head"]), "--jq", ".sha")
-    if rc or out.decode().strip() != b["head"]:
-        sys.exit("HEAD %s is not on GitHub yet: push it first.\n%s" % (b["short"], err))
-    rc, out, err = gh("--paginate", "repos/%s/releases?per_page=100" % b["repo"], "--jq", ".[].tag_name")
-    if rc:
-        sys.exit("Cannot list the releases:\n" + err)
-    taken = set(out.decode().split())
-    rc, out, err = gh("--paginate", "repos/%s/tags?per_page=100" % b["repo"], "--jq", ".[].name")
-    taken |= set(out.decode().split())
-    k, tag = 1, "backup-" + date
-    while tag in taken:
+def tag(b, date):
+    remote = git("ls-remote", "origin", "refs/heads/" + b["branch"]).split()
+    if not remote or remote[0] != b["head"]:
+        sys.exit("HEAD %s is not on GitHub yet (or GitHub cannot be reached): push it first." % b["short"])
+    taken = set(git("tag", "--list").split())
+    for line in git("ls-remote", "--tags", "origin").splitlines():
+        taken.add(line.split("refs/tags/", 1)[1].replace("^{}", ""))
+    k, name = 1, "備份-" + date
+    while name in taken:
         k += 1
-        tag = "backup-%s-%d" % (date, k)
-    nth = "" if k == 1 else "（第 %d 份）" % k
-    asset = "backup-tucheng-english-day-%s%s.zip" % (date, "" if k == 1 else "-%d" % k)
-    label = "土城英語日-完整備份-%s%s.zip" % (date, "" if k == 1 else "-%d" % k)   # the name of the ZIP itself
-    mb = "%.1f" % (b["size"] / 1e6)
-    body = """**土城國小 運動會英語日（英語闖關）的完整備份**　製作時間：{date}（版本 {short}）
-
-下載下面的 **{label}**（約 {mb} MB），裡面有：
-- 整個遊戲（english-quest 資料夾）：首頁、六關、終點登機門、開場動畫、教師手冊、闖關小卡、練習本……以及全部的圖、字型和六種聲音的所有音檔。
-- 修改紀錄-git.bundle：完整的修改紀錄（{commits} 次修改），給技術人員還原整個儲存庫用。
-- 請先讀我.txt：怎麼用、怎麼還原。
-
-**沒有網路時直接玩：** 解壓縮 → 打開 english-quest 資料夾 → 在 index.html 上按右鍵 →「開啟檔案」→ 選 Chrome 或 Edge。
-
-**不包含教室版（無須連線版）：** 這個儲存庫是公開的，教室版只放教室電腦和隨身碟。
-
-歐力的每一句都是學校 ElevenLabs 帳號產生的 AI 語音（不是真人錄音）。下面兩個「Source code」是 GitHub 自動附上的同一版檔案（沒有修改紀錄）。
-
-SHA-256：`{sha}`
-""".format(date=date, short=b["short"], label=label, mb=mb, commits=b["commits"], sha=b["sha"])
-    name = "備份 %s%s（運動會英語日 英語闖關）" % (date, nth)
-    rc, out, err = gh("-X", "POST", "repos/%s/releases" % b["repo"], "-f", "tag_name=" + tag, "-f",
-                      "target_commitish=" + b["head"], "-f", "name=" + name, "-f", "body=" + body, "-F", "draft=true",
-                      "-F", "prerelease=false")
-    if rc:
-        sys.exit("Cannot create the release:\n" + err)
-    rel = json.loads(out)
-    rid = rel["id"]
-
-    def give_up(why):
-        gh("-X", "DELETE", "repos/%s/releases/%d" % (b["repo"], rid))
-        sys.exit(why + "\n(the draft release was deleted again; nothing is on GitHub)")
-
-    with open(b["zip"], "rb") as f:
-        data = f.read()
-    up = "https://uploads.github.com/repos/%s/releases/%d/assets?name=%s&label=%s" % (
-        b["repo"], rid, urllib.parse.quote(asset), urllib.parse.quote(label))
-    rc, out, err = gh("-X", "POST", up, "-H", "Content-Type: application/zip", "--input", "-", data=data)
-    if rc:
-        give_up("The upload failed:\n" + err)
-    a = json.loads(out)
-    if a.get("state") != "uploaded" or a.get("size") != b["size"]:
-        give_up("The upload is not whole: %s" % {k: a.get(k) for k in ("state", "size", "name")})
-    rc, out, err = gh("-H", "Accept: application/octet-stream", "repos/%s/releases/assets/%d" % (b["repo"], a["id"]))
-    if rc or hashlib.sha256(out).hexdigest() != b["sha"]:
-        give_up("The uploaded file read back is not the same (SHA-256).\n" + err)
-    rc, out, err = gh("-X", "PATCH", "repos/%s/releases/%d" % (b["repo"], rid), "-F", "draft=false",
-                      "-f", "make_latest=true")
-    if rc:
-        give_up("Cannot publish the release:\n" + err)
-    rel = json.loads(out)
-    public = "https://github.com/%s/releases/download/%s/%s" % (b["repo"], tag, a["name"])
-    got = None
-    for wait in (0, 5, 15, 30):
-        time.sleep(wait)
-        try:
-            with urllib.request.urlopen(public, timeout=120) as r:
-                got = hashlib.sha256(r.read()).hexdigest()
-            break
-        except Exception as e:  # a new release can take a moment to be served
-            got = "error: %s" % e
-    print("release: %s\n  name : %s\n  tag  : %s at %s\n  asset: %s (label %s), %d bytes\n  public download %s: %s" % (
-        rel["html_url"], name, tag, b["short"], a["name"], label, b["size"], public,
-        "same SHA-256" if got == b["sha"] else "NOT CHECKED (%s)" % got))
-    if got != b["sha"]:
-        sys.exit(1)
+        name = "備份-%s-%d" % (date, k)
+    msg = ("備份 %s：土城國小 運動會英語日（英語闖關）\n\n"
+           "這個標籤是 %s 那一天整個儲存庫的樣子（版本 %s，%d 個檔案，%d 次修改），不會再改變。\n"
+           "下載：在 GitHub 的標籤列表按「zip」，解壓縮後打開 english-quest/index.html（Chrome 或 Edge）。\n"
+           "教室版（無須連線版）不在這裡：這個儲存庫是公開的。") % (date, date, b["short"], b["files"], b["commits"])
+    git("tag", "-a", name, "-m", msg, b["head"])
+    r = subprocess.run(["git", "push", "origin", "refs/tags/%s:refs/tags/%s" % (name, name)], cwd=ROOT, capture_output=True)
+    if r.returncode:
+        git("tag", "-d", name)
+        sys.exit("The tag could not be pushed (nothing is on GitHub):\n" + r.stderr.decode(errors="replace"))
+    peeled = git("ls-remote", "origin", "refs/tags/%s^{}" % name).split()
+    if not peeled or peeled[0] != b["head"]:
+        sys.exit("CHECK FAILED: GitHub does not show the tag %s at %s" % (name, b["short"]))
+    q = urllib.parse.quote(name)
+    print("tag: %s at %s, on GitHub (read back)\n  https://github.com/%s/tree/%s\n  ZIP of its files: "
+          "https://github.com/%s/archive/refs/tags/%s.zip\n  all backups: https://github.com/%s/tags" % (
+              name, b["short"], b["repo"], q, b["repo"], q, b["repo"]))
+    return name
 
 
 def main():
@@ -304,8 +248,8 @@ def main():
     b = make(out, date)
     print("backup: %s\n  %d files of %s (%s) + %s (%d commits) + %s\n  %d bytes, SHA-256 %s" % (
         b["zip"], b["files"], b["short"], b["branch"], BUNDLE, b["commits"], README, b["size"], b["sha"]))
-    if "--release" in sys.argv:
-        release(b, date)
+    if "--tag" in sys.argv:
+        tag(b, date)
 
 
 if __name__ == "__main__":
