@@ -7,13 +7,16 @@
      - 🔊 does not do the step: the tiles do not go into place, no gift box opens, the monster is not fed, the right letter /
        word is not chosen, no model line is played, the scratch card does not open;
      - the gate does not reach the stamp, a computer voice speaks, the page saw a mouse pointer or had an error.
+   The review games that fill the six minutes (2026-12-13, js/puzzles.js "Extra games") come too: without the clock the address
+   asks for XR of them (?xr=, default 6: every kind of game) — 🔊 must find the card of the listening game, put the word tiles
+   in order, choose the letter, and the action screen must have its 🔊.
    usage: node tools/tests/demo-button.js <baseUrl of english-quest> [dir with the classroom files | -] [WxH]
-          GATES=1,4 LEVELS=1,3 JOBS=2 SHOTS=<dir for one picture of every kind of screen> in front to choose. */
+          GATES=1,4 LEVELS=1,3 JOBS=2 XR=6 SHOTS=<dir for one picture of every kind of screen> in front to choose. */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
 const base = process.argv[2] || "http://localhost:8767", dir = process.argv[3] && process.argv[3] !== "-" ? path.resolve(process.argv[3]) : "";
 const [VW, VH] = (process.argv[4] || "1920x1080").split("x").map(Number);
 const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), levels = (process.env.LEVELS || "1,2,3").split(",").map(Number);
-const JOBS = +process.env.JOBS || 2, SHOTS = process.env.SHOTS || "";
+const JOBS = +process.env.JOBS || 2, SHOTS = process.env.SHOTS || "", XR = process.env.XR == null ? 6 : +process.env.XR;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const LV = ["", "低年級", "中年級", "高年級"];
 
@@ -31,7 +34,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
       window.__tts = []; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
       try { Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices: () => [{ name: "Fake US English", lang: "en-US" }], cancel() {}, speak(u) { window.__tts.push(u.text); setTimeout(() => u.onend && u.onend(), 300); } } }); } catch (e) {}
       // every 100 ms: can a finger reach a 🔊 聽示範 button? do the teacher's two buttons cover something the child taps?
-      window.__gap = []; window.__cover = []; window.__did = { tiles: 0, box: 0, cards: 0, letters: 0, scratch: [] }; let bad0 = 0, badN = 0, told = false, was = {}, sc0 = 0;
+      window.__gap = []; window.__cover = []; window.__did = { tiles: 0, box: 0, cards: 0, letters: 0, scratch: [], xtiles: 0, xletters: 0, xcards: 0 }; let bad0 = 0, badN = 0, told = false, was = {}, sc0 = 0;
       const reach = (e) => { if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 30 && r.height > 30) || c.visibility === "hidden" || c.display === "none") return false;
         const x = r.left + r.width / 2, y = r.top + r.height / 2; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return false; const top = document.elementFromPoint(x, y); return !!top && (top === e || e.contains(top)); };
       window.__reach = reach;
@@ -51,15 +54,17 @@ const LV = ["", "低年級", "中年級", "高年級"];
         if (ok) { bad0 = 0; badN = 0; told = false; } else { const now = performance.now(); if (!bad0) { bad0 = now; first = why(); } badN++; if (now - bad0 > 900 && badN >= 7 && !told) { told = true; window.__gap.push(what() + " [" + first + "]"); } }
         // the steps that got done (no finger touches a tile, a box, a card or the foil in this test: 🔊 did them)
         const q = (s) => document.querySelector(s);
-        if (edge("tiles", !!q(".pz.ok"))) window.__did.tiles++;
+        const review = !!(window.TC && TC.pace && (TC.pace.extras || []).length); // the review games have begun
+        if (edge("tiles", !!q(".pz.ok"))) window.__did[review ? "xtiles" : "tiles"]++;
         if (edge("box", !!q(".pz .mb-box.open"))) window.__did.box++;
-        if (edge("abc", !!q("#kLine .abc-btn.ok"))) window.__did.letters++;   // (no finger touches a letter in this test: 🔊 chose it)
+        if (edge("abc", !!q("#kLine .abc-btn.ok"))) window.__did[review ? "xletters" : "letters"]++;   // (no finger touches a letter in this test: 🔊 chose it)
+        if (edge("xr", !!q(".xr .xr-card.ok"))) window.__did.xcards++;
         if (edge("cards", /^2/.test(((q(".g4 .slots b") || q(".slots b") || {}).textContent || "").trim()) && !q(".pz"))) window.__did.cards++;
         if (edge("sc", !!q(".sc-ov"))) sc0 = performance.now();
         if (edge("scDone", !!q(".sc-win.done"))) window.__did.scratch.push(Math.round(performance.now() - sc0));
         if (on && dock && getComputedStyle(dock).display !== "none") {
           const d = dock.getBoundingClientRect();
-          document.querySelectorAll(".pz .tile, .pz .mb-box, .cards .slot, .g5 .pad, .ab .done, .sc-next, .sc-win canvas, #toyLayer [data-toy]").forEach((e) => {
+          document.querySelectorAll(".pz .tile, .pz .mb-box, .cards .slot, .g5 .pad, .ab .done, .sc-next, .sc-win canvas, .xr .xr-card, #toyLayer [data-toy]").forEach((e) => {
             const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!r.width || c.visibility === "hidden" || c.display === "none" || +c.opacity < 0.2) return;
             const ox = Math.min(r.right, d.right) - Math.max(r.left, d.left), oy = Math.min(r.bottom, d.bottom) - Math.max(r.top, d.top);
             if (ox > 8 && oy > 8) { const k = (e.dataset && e.dataset.toy ? "toy " + e.dataset.toy : e.className.toString().split(" ").slice(0, 2).join(".")) + " under the teacher buttons"; if (!window.__cover.includes(k)) window.__cover.push(k); }
@@ -67,7 +72,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
         }
       }, 100);
     });
-    await p.goto(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`); await p.waitForTimeout(1500);
+    await p.goto(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}&xr=${XR}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}&xr=${XR}`); await p.waitForTimeout(1500);
     await p.evaluate(() => { // count the questions and the model lines
       window.__askN = 0; window.__modelN = 0;
       const a = TC.ask; TC.ask = function () { window.__askN++; return a.apply(this, arguments); };
@@ -86,6 +91,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
       const st = await p.evaluate(() => {
         const R = window.__reach, q = (s) => document.querySelector(s);
         return { stamp: !!q(".overlay .stamp"), wait: !!q(".overlay, .settings"), talk: !!q("#talk.show"), bar: R(q("#hearBtn")), dock: R(q("#dockHear")), askN: window.__askN, modelN: window.__modelN,
+          xr: !!q(".xr .xr-card") && !q(".xr .xr-card.ok"), xrDone: !!q(".xr .xr-card.ok"),
           ab: !!q(".ab"), sc: !!q(".sc-ov"), scNext: R(q(".sc-next")), tiles: !!q(".pz .bank .tile") && !q(".pz.ok"), box: !!q(".pz .mb-row .mb-box") && !q(".mb-box.open, .mb-box.away"),
           cards: !!q(".cards .slot") && !!q(".bubble .b2") && !q("#talk.show") && !!q(".slots b") && /\/ 2/.test((q(".slots b") || {}).textContent || "") ? (q(".slots b").textContent || "").trim() : "",
           abc: !!q("#kLine .abc-btn"), abcOk: !!q("#kLine .abc-btn.ok"), pick: !!q("#kLine .pick-btn"), pickOk: !!q("#kLine .pick-btn.ok"), blank: !!q("#kLine .w.blank"), level: (TC.kid && TC.kid.level) || 0 };
@@ -113,6 +119,17 @@ const LV = ["", "低年級", "中年級", "高年級"];
         if (st.abc && st.abcOk) { await p.waitForTimeout(300); continue; } // the action screen is coming
         await tap("#okBtn", "✓"); await p.waitForTimeout(700); continue; }
       if (!st.dock) { await p.waitForTimeout(200); continue; }
+      if (st.xr) { where = "listen & tap"; await shot("listen"); await p.waitForTimeout(600); await quiet();
+        // look again right before pressing (2026-12-13): the 🔊 of the loop's last turn ("scene", in the praise after an action game)
+        // can have met this game the moment it came up — its demonstration is then running already, the game solves itself and
+        // can be gone by now, and a press would act on the NEXT screen (gate 4, the last review game: the press scratched the
+        // card, and the game was reported as not found). No finger touches a card and there is no clock here, so a game that is
+        // solved was solved by a 🔊 press; the page counts every found card (__did.xcards, checked at the end).
+        if (!(await p.evaluate(() => !!document.querySelector(".xr .xr-card") && !document.querySelector(".xr .xr-card.ok")).catch(() => false))) { count("listen: shown by the 🔊 before"); continue; }
+        await tap("#dockHear", "🔊 listen");
+        if (await until(() => !!document.querySelector(".xr .xr-card.ok"), 9000)) await shot("listen-done"); else bad.push("🔊 did not find the card of the listening game");
+        continue; }
+      if (st.xrDone) { await p.waitForTimeout(300); continue; } // Ollie says the line once more and praises
       if (st.tiles) { where = "sentence tiles"; await shot("tiles"); await p.waitForTimeout(500); await tap("#dockHear", "🔊 tiles");
         if (await until(() => !!document.querySelector(".pz.ok"), 9000)) await shot("tiles-done");
         continue; }
@@ -132,7 +149,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
       while (open && Date.now() - s0 < 12000) { await p.waitForTimeout(1200); await tap(".res-actions .big-btn.go", "DONE"); await p.waitForTimeout(600); open = await p.evaluate(() => !!document.querySelector(".overlay .stamp")); }
       home = open ? "DONE did not close the stamp in 12 s" : ""; }
     // has: what this gate has at this level (2026-12-12: no 🧩 puzzle in gates 2 and 3, no 低年級 gift box in gate 6)
-    const s = await p.evaluate((L) => ({ ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], cover: window.__cover, did: window.__did,
+    const s = await p.evaluate((L) => ({ extras: (TC.pace.extras || []).map((x) => x.form), ptr: window.__ptr, tts: [...new Set(window.__tts || [])], gap: [...new Set(window.__gap)], cover: window.__cover, did: window.__did,
       has: { box: TC.boxPool ? TC.boxPool(TC.gate, L).length : 1, puzzle: (((window.TC_CONTENT || {}).sentences || {})[TC.gate] || []).length } }), L).catch(() => ({ ptr: {}, tts: [], gap: [], cover: [], did: { scratch: [] }, has: { box: 1, puzzle: 1 } }));
     if (s.did.tiles) n["tiles by 🔊"] = s.did.tiles; if (s.did.box) n["box by 🔊"] = s.did.box; if (s.did.cards) n["cards by 🔊"] = s.did.cards;
     // the letters are counted in the page (2026-12-08): a 🔊 press meant for the scene can meet a letter question that is just
@@ -148,6 +165,13 @@ const LV = ["", "低年級", "中年級", "高年級"];
     if (!s.has.box && n["box by 🔊"]) bad.push("a gift box opened, but this gate has none at this level");
     if (L >= 2 && !s.has.puzzle && n["tiles by 🔊"]) bad.push("word tiles came, but this gate has no puzzle");
     need.forEach((k) => { if (!n[k]) bad.push("never happened: " + k); });
+    // the review games: every listening card found, every word order put in place, every letter chosen by 🔊
+    const xn = (f) => (s.extras || []).filter((x) => x === f).length;
+    if (XR && (s.extras || []).length !== XR) bad.push(`${(s.extras || []).length} review games, not ${XR}`);
+    if (s.did.xcards !== xn("tap")) bad.push(`🔊 found ${s.did.xcards} cards in ${xn("tap")} listening games`);
+    if (s.did.xtiles !== xn("build")) bad.push(`🔊 put ${s.did.xtiles} of ${xn("build")} review sentences in order`);
+    if (s.did.xletters !== xn("abc")) bad.push(`🔊 chose ${s.did.xletters} letters in ${xn("abc")} letter games`);
+    if (XR) n["review games"] = (s.extras || []).join(",");
     line(!bad.length, `gate ${g} ${LV[L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(n)}${bad.length ? " | " + [...new Set(bad)].join(" | ") : ""}`);
     await ctx.close();
   }

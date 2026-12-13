@@ -8,14 +8,16 @@
    Chromium's touch emulation sends real touch events (the page sees pointerType "touch"); the test fails if the page
    saw a mouse pointer, a page error, a computer voice, or could not reach the stamp.
    It cannot tell whether a classroom's screen itself delivers touches to the computer — that is the teachers' test.
+   The review games that fill the six minutes (2026-12-13) come after the gate's own steps: without the clock the address asks
+   for XR of them (?xr=, default 6 — every kind): the right listening card, the word tiles in order, the letter, 做好了.
    usage: node tools/tests/touch.js <baseUrl of english-quest> [dir with the classroom files | -] [WxH]
-          GATES=1,4 LEVELS=3,1 PARTS=home,gates,final in front to choose.  With a dir the gates and the Final Gate are
+          GATES=1,4 LEVELS=3,1 PARTS=home,gates,final XR=6 in front to choose.  With a dir the gates and the Final Gate are
           the classroom files (opened from the disk, network off); without one they are the pages of baseUrl. */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
 const base = process.argv[2] || "http://localhost:8767", dir = process.argv[3] && process.argv[3] !== "-" ? path.resolve(process.argv[3]) : "";
 const [VW, VH] = (process.argv[4] || "1920x1080").split("x").map(Number);
 const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), levels = (process.env.LEVELS || "3,1,2").split(",").map(Number);
-const parts = (process.env.PARTS || "home,gates,final").split(",");
+const parts = (process.env.PARTS || "home,gates,final").split(","), XR = process.env.XR == null ? 6 : +process.env.XR;
 
 (async () => {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }); let fail = 0;
@@ -85,7 +87,7 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
     const g = gates[gi], L = levels[gi % levels.length];
     const file = dir ? fs.readdirSync(dir).find((x) => new RegExp("(^gate" + g + "-|第" + g + "關).*\\.html$").test(x)) : "";
     if (dir && !file) { line(false, "gate " + g, "no file for it in " + dir); continue; }
-    const { p, f, ctx } = await open(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`, !!dir);
+    const { p, f, ctx } = await open(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}&xr=${XR}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}&xr=${XR}`, !!dir);
     const room = await p.evaluate(() => !!document.querySelector(".lvl-room .lr-b"));
     if (room) await f.tap((await p.$$(".lvl-room .lr-b"))[L - 1], "level"); else await f.sel(`#lvSwitch [data-l="${L}"]`, "level");
     await p.waitForTimeout(300); await f.sel("#startBtn", "start"); await p.waitForTimeout(800);
@@ -96,7 +98,10 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
         const o = { level: (window.TC && TC.kid && TC.kid.level) || 0, stamp: !!document.querySelector(".overlay .stamp"), sc: !!document.querySelector(".sc-ov"), scNext: vis(document.querySelector(".sc-next")), talk: !!document.querySelector("#talk.show"), tile: -1, box: false, card: -1 };
         const bank = document.querySelector(".pz .bank");
         if (bank && !document.querySelector(".pz.ok")) { const placed = [...document.querySelectorAll(".pz .slots .tile")].map((t) => t.textContent), left = [...bank.querySelectorAll(".tile")].map((t) => t.textContent), all = placed.concat(left).sort().join(" ");
-          const S = ((TC_CONTENT.sentences || {})[TC.gate] || []).map((x) => x.s).find((s) => s.split(/\s+/).sort().join(" ") === all); if (S) o.tile = left.indexOf(S.split(/\s+/)[placed.length]); }
+          const X = (TC.pace.extras || []).filter((x) => x.form === "build").map((x) => x.say); // a review game's word order
+          const S = ((TC_CONTENT.sentences || {})[TC.gate] || []).map((x) => x.s).concat(X).find((s) => s.split(/\s+/).sort().join(" ") === all); if (S) o.tile = left.indexOf(S.split(/\s+/)[placed.length]); }
+        o.xr = vis(document.querySelector('.xr .xr-card[data-ok="1"]:not(.ok)')) && !TC.isQuiet(); // a review game: the card Ollie said
+        o.xab = (TC.pace.extras || []).length > 0 && vis(document.querySelector(".ab .done"));    // a review game: 做好了 when the action is done
         o.box = !!document.querySelector(".pz .mb-row .mb-box") && !document.querySelector(".mb-box.open, .mb-box.away");
         const letter = ((document.querySelector(".bubble .b2") || {}).textContent || "").replace(/[^a-z]/gi, "").toLowerCase(), cards = [...document.querySelectorAll(".cards .slot")];
         if (letter && cards.length && !o.talk) o.card = cards.findIndex((s) => vis(s) && ((s.querySelector("img") || {}).alt || "").toLowerCase().startsWith(letter));
@@ -112,6 +117,8 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
         const cv = await p.$(".sc-win canvas"), q = cv && (await cv.boundingBox());
         if (q) { const pts = []; for (let r = 0; r < 6; r++) for (let i = 0; i <= 10; i++) pts.push([q.x + q.width * (0.08 + 0.84 * ((r % 2 ? 10 - i : i) / 10)), q.y + q.height * (0.12 + 0.152 * r)]); await f.drag(pts, "scratch"); }
         await p.waitForTimeout(900); continue; }
+      if (st.xr) { where = "listen & tap"; await p.waitForTimeout(500); await f.sel('.xr .xr-card[data-ok="1"]', "listening card"); await p.waitForTimeout(900); continue; }
+      if (st.xab) { where = "review action"; await p.waitForTimeout(1500); await f.sel(".ab .done", "做好了"); await p.waitForTimeout(700); continue; }
       if (st.tile >= 0) { where = "sentence tiles"; await f.tap((await p.$$(".pz .bank .tile"))[st.tile], "tile"); await p.waitForTimeout(350); continue; }
       if (st.box) { where = "gift box"; await f.tap((await p.$$(".pz .mb-row .mb-box"))[1], "box"); await p.waitForTimeout(900); continue; }
       if (st.card >= 0) { where = "picture cards"; await f.tap((await p.$$(".cards .slot"))[st.card], "card"); await p.waitForTimeout(1300); continue; }
@@ -134,7 +141,8 @@ const parts = (process.env.PARTS || "home,gates,final").split(",");
         if (open) home = "ONE early touch of DONE did not close the stamp in 6 s";
         else { await p.waitForTimeout(250); await f.at(q[0], q[1], "done again"); await p.waitForTimeout(500);
           if (await p.evaluate(() => document.body.classList.contains("playing"))) home = "a second touch at the DONE place began the next visit"; } } }
-    const v = await f.verdict(), bad = v.bad.concat(done ? [] : ["did not reach the stamp (stopped at: " + (where || "the game") + ")"], home ? [home] : [], kidLevel === L ? [] : ["played level " + kidLevel + ", not " + L]);
+    const xn = await p.evaluate(() => (TC.pace.extras || []).length).catch(() => -1);
+    const v = await f.verdict(), bad = v.bad.concat(done ? [] : ["did not reach the stamp (stopped at: " + (where || "the game") + ")"], home ? [home] : [], kidLevel === L ? [] : ["played level " + kidLevel + ", not " + L], xn === XR ? [] : [`${xn} review games, not ${XR}`]);
     line(!bad.length, `gate ${g} ${["", "低年級", "中年級", "高年級"][L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s, ${v.touches} touches ${JSON.stringify(f.n)}${bad.length ? " | " + bad.join(" | ") : ""}`);
     await ctx.close();
   }

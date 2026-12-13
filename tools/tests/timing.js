@@ -4,10 +4,16 @@
    it taps the right letter, then up to 6 s on the "do the action" screen), TD ms per tile of the word puzzle, 2.5 s before a gift box
    or a card of gate 4, and prints, per gate × level, when the stamp came up and what was asked (TC.ask), opened (the puzzle, the
    boxes, the scratch card), shown (TC.actionBuddy) and said (TC.teacherLine: gate 3's 低年級 commands go through it only).
-   NOT real children: the guide calls these figures "simulated". Runs of 2026-12-08 / 2026-12-10 are in guide.html, section 4.
+   Since 2026-12-13 the review games fill the rest of the six minutes (js/puzzles.js "Extra games"): the robot taps the right
+   card of a listening game after 0.6 × QD (Ollie has said the line), puts the word tiles in order (TD per tile), taps 做好了
+   on the action screen and the letter like a 低年級 question; the line shows how many review games of which kind came.
+   NOT real children: the guide calls these figures "simulated". Runs of 2026-12-08 / 2026-12-10 / 2026-12-13 are in guide.html, section 4.
    usage: GATES=1,2 LEVELS=2,3 QD=14000 TD=3000 T=360 JOBS=3 node tools/tests/timing.js [base]
      QD = the child's time per question in ms (0 = the machine's own time alone), T = the gate's clock in s (?t=), JOBS = pages at a time
-   A busy machine moves the figures by some twenty seconds (gate 3, 低年級: 3:38 alone, 4:01 beside another suite). */
+   A busy machine moves the figures by some twenty seconds (gate 3, 低年級: 3:38 alone, 4:01 beside another suite).
+   "DONE" is the robot's own lag: its touch events wait for a frame, and gate 5 draws 7–9 frames a second in this headless browser
+   (no GPU; the other gates 20–29) — three gate-5 pages at once: its finger on the scratch card took ~55 s (the card scratched itself)
+   and DONE came 20–53 s after the stamp. Nothing covers DONE (2026-12-13: the button is on top from the moment the stamp is up). */
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767";
 const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), levels = (process.env.LEVELS || "2").split(",").map(Number);
@@ -24,7 +30,7 @@ const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */,
       const ask0 = TC.ask; TC.ask = function (spec) { mark("ask", spec.say); const pr = ask0.call(TC, spec); pr.then((r) => mark("ans", (r && r.ok ? "ok " : r && r.skipped ? "skip " : "no ") + spec.say)); return pr; };
       { const tl = TC.teacherLine; if (tl) TC.teacherLine = function (s) { mark("line", typeof s === "string" ? s : String(JSON.stringify(s))); return tl.apply(TC, arguments); }; } // what Ollie says (gate 3, 低年級: one per command)
       new MutationObserver(() => { if (!window.__stampSeen && document.querySelector(".overlay .stamp")) { window.__stampSeen = 1; mark("STAMP"); } }).observe(document.body, { childList: true, subtree: true });
-      ["sentencePuzzle", "mysteryBox", "scratchCard", "clapBanner", "actionBuddy"].forEach((n) => { const f = TC[n]; if (!f) return; TC[n] = function () { mark(n + ":start"); const pr = f.apply(TC, arguments); Promise.resolve(pr).then(() => mark(n + ":end")); return pr; }; });
+      ["sentencePuzzle", "mysteryBox", "scratchCard", "clapBanner", "actionBuddy", "extraRound"].forEach((n) => { const f = TC[n]; if (!f) return; TC[n] = function () { mark(n + ":start"); const pr = f.apply(TC, arguments); Promise.resolve(pr).then(() => mark(n + ":end")); return pr; }; });
     });
     const tap = async (el) => { if (!el) return; const q = await el.boundingBox().catch(() => null); if (q && q.width) await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); };
     await p.evaluate(() => window.__mark("START")); await tap(await p.$("#startBtn")); await p.waitForTimeout(500);
@@ -36,7 +42,9 @@ const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */,
         const o = { stamp: !!document.querySelector(".overlay .stamp"), go: vis(document.querySelector(".overlay .res-actions .go")), sc: !!document.querySelector(".sc-ov"), scNext: vis(document.querySelector(".sc-next")), talk: !!document.querySelector("#talk.show.in"), tile: -1, box: false, card: -1, quiet: TC.isQuiet() };
         const bank = document.querySelector(".pz .bank");
         if (bank && !document.querySelector(".pz.ok")) { const placed = [...document.querySelectorAll(".pz .slots .tile")].map((t) => t.textContent), left = [...bank.querySelectorAll(".tile")].map((t) => t.textContent), all = placed.concat(left).sort().join(" ");
-          const S = ((TC_CONTENT.sentences || {})[TC.gate] || []).map((x) => x.s).find((s) => s.split(/\s+/).sort().join(" ") === all); if (S) o.tile = left.indexOf(S.split(/\s+/)[placed.length]); }
+          const X = ((TC.pace || {}).extras || []).filter((x) => x.form === "build").map((x) => x.say); // a review game's word order
+          const S = ((TC_CONTENT.sentences || {})[TC.gate] || []).map((x) => x.s).concat(X).find((s) => s.split(/\s+/).sort().join(" ") === all); if (S) o.tile = left.indexOf(S.split(/\s+/)[placed.length]); }
+        o.xr = vis(document.querySelector('.xr .xr-card[data-ok="1"]:not(.ok)')) && !TC.isQuiet(); // a listening game: Ollie has said the line
         o.ab = vis(document.querySelector(".ab .done"));
         o.box = !!document.querySelector(".pz .mb-row .mb-box:not(.open):not(.away):not(.used)") && !document.querySelector(".mb-box.open");
         const letter = ((document.querySelector(".bubble .b2") || {}).textContent || "").replace(/[^a-z]/gi, "").toLowerCase(), cards = [...document.querySelectorAll(".cards .slot")];
@@ -55,6 +63,7 @@ const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */,
         if (q) { const cdp = await ctx.newCDPSession(p); const pts = []; for (let r = 0; r < 6; r++) for (let i = 0; i <= 10; i++) pts.push([q.x + q.width * (0.08 + 0.84 * ((r % 2 ? 10 - i : i) / 10)), q.y + q.height * (0.12 + 0.152 * r)]);
           await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pts[0][0], y: pts[0][1] }] }); for (const q2 of pts.slice(1)) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: q2[0], y: q2[1] }] }); await p.waitForTimeout(10); } await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); }
         await p.waitForTimeout(700); continue; }
+      if (st.xr) { const w = QD ? QD * 0.6 : 200; await p.waitForTimeout(w); human += w; await tap(await p.$('.xr .xr-card[data-ok="1"]')); await p.waitForTimeout(900); continue; }
       if (st.tile >= 0) { await p.waitForTimeout(TD); human += TD; await tap((await p.$$(".pz .bank .tile"))[st.tile]); await p.waitForTimeout(250); continue; }
       if (st.box) { const w = QD ? 2500 : 300; await p.waitForTimeout(w); human += w; const bx = await p.$$(".pz .mb-row .mb-box:not(.open):not(.away):not(.used)"); await tap(bx[bx.length > 1 ? 1 : 0]); await p.waitForTimeout(700); continue; }
       if (st.card >= 0) { const w = QD ? 2500 : 300; await p.waitForTimeout(w); human += w; await tap((await p.$$(".cards .slot"))[st.card]); await p.waitForTimeout(900); continue; }
@@ -67,9 +76,10 @@ const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */,
       await p.waitForTimeout(150);
     }
     const ev = await p.evaluate(() => window.__T), s0 = (ev.find((e) => e[1] === "START") || [0])[0], sec = (t) => ((t - s0) / 1000).toFixed(1);
-    const asks = ev.filter((e) => e[1] === "ask"), line = [];
+    const xr = await p.evaluate(() => ((TC.pace || {}).extras || []).map((x) => x.form)).catch(() => []), xby = {}; xr.forEach((f) => (xby[f] = (xby[f] || 0) + 1));
+    const asks = ev.filter((e) => e[1] === "ask" && e[2]), line = []; // (a review game's letter has no line: it is counted with the review games)
     const at = (k) => { const e = ev.find((x) => x[1] === k); return e ? sec(e[0]) : "-"; };
-    line.push(`gate ${g} lv${L} (QD ${QD}, T ${T}): ${done ? "stamp at " + at("STAMP") + " s, DONE " + at("DONE") + " s" : "NOT FINISHED"} · ${asks.length} questions · human waits ${(human / 1000).toFixed(0)} s${errs.length ? " · ERR " + errs[0] : ""}`);
+    line.push(`gate ${g} lv${L} (QD ${QD}, T ${T}): ${done ? "stamp at " + at("STAMP") + " s, DONE " + at("DONE") + " s" : "NOT FINISHED"} · ${asks.length} questions · ${xr.length} review games ${JSON.stringify(xby)} from ${at("extraRound:start")} s · human waits ${(human / 1000).toFixed(0)} s${errs.length ? " · ERR " + errs[0] : ""}`);
     line.push("   " + ev.filter((e) => e[1] !== "ans" && e[1] !== "line").map((e) => `${sec(e[0])} ${e[1]}${e[2] ? " [" + e[2].slice(0, 22) + "]" : ""}`).join(" · "));
     line.push("   lines: " + ev.filter((e) => e[1] === "line").map((e) => `${sec(e[0])} ${String(e[2]).slice(0, 26)}`).join(" | "));
     console.log(line.join("\n"));

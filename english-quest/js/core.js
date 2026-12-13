@@ -67,14 +67,25 @@
      the scratch card (the child scratches, or it scratches itself after 14 s; the points stay up to 9 s) does not depend on
      the group, the stamp follows it at once (RESULT); STAMP is the time kept free after the stamp (stickers, next room). P.f = what a question took lately / what it takes the ordinary
      group in this gate (o.unit of TC.pace.more, NOMINAL when a gate gives none); 1 = ordinary, above SLOW no word puzzle. */
-  const PACE = { MIN: 4, NOMINAL: 22, PUZZLE: [6, 28], BOX: [10, 14], SCRATCH: 18, RESULT: 1, STAMP: 30, SLOW: 1.3, GO: 0.5 };
+  /* 2026-12-13 (the teacher: 「每一個關卡都要到操作到六分鐘才可以停止。如果六分鐘還沒有到，就繼續出題目…整個畫面就不要停，不需要提早結束」
+     「遊戲方式可以變化…一定要做到六分鐘才會結束…要非常簡單…題目的範圍不能超過手冊的範圍」): a visit now USES its six minutes.
+     When the gate's own list, its word puzzle and its gift boxes are done and time is left, the EXTRA GAMES go on — little
+     listening, word-order and action games with this gate's own booklet lines (TC.extraRound in js/puzzles.js) — one after
+     the other until the ending just fits. The stamp is meant to be up STAMP = 12 seconds before the time is up (it was 30:
+     the scratch card now starts at about 5:29 of 6:00). A question, a puzzle, a box or an extra game is started only when
+     all of it fits but for OVER seconds at most (or half of it, when it is short) — the extra games fill what is left. */
+  const PACE = { MIN: 4, NOMINAL: 22, PUZZLE: [6, 28], BOX: [10, 14], SCRATCH: 18, RESULT: 1, STAMP: 12, SLOW: 1.3, GO: 0.5, OVER: 8, RED: 30 };
   TC.PACE = PACE;
   { const q = new URLSearchParams(location.search).get("t"); if (q != null && q !== "" && isFinite(+q)) TC.paceQuery = Math.max(0, +q); }
+  /* ?xr=<n> (the tests): without the clock, so many extra games are played after the gift boxes (with the clock the clock decides) */
+  { const q = new URLSearchParams(location.search).get("xr"); if (q != null && q !== "" && isFinite(+q)) TC.extraQuery = Math.max(0, Math.round(+q)); }
   /** the seconds one gate may take (0 = no clock) */
   TC.gateSeconds = () => (TC.cfg.rounds ? 0 : TC.paceQuery != null ? TC.paceQuery : Math.max(0, +TC.cfg.gateTime || 0));
   const P = (TC.pace = {
     on: false, total: 0, t0: 0, wrap: false, marks: [], asked: 0, f: 1,
-    begin(sec) { P.total = Math.max(0, +sec || 0); P.on = P.total > 0; P.t0 = performance.now(); P.wrap = false; P.marks = []; P.asked = 0; P.f = 1; },
+    said: [],   // what was asked in this visit ({ say, low }: TC.ask writes it down) — the extra games begin with these lines
+    extras: [], // the extra games of this visit ({ form, key, say }: TC.extraRound; the tests read it)
+    begin(sec) { P.total = Math.max(0, +sec || 0); P.on = P.total > 0; P.t0 = performance.now(); P.wrap = false; P.marks = []; P.asked = 0; P.f = 1; P.said = []; P.extras = []; },
     end() { P.on = false; P.wrap = false; },
     elapsed() { return (performance.now() - P.t0) / 1000; },
     left() { return P.on ? P.total - P.elapsed() : Infinity; },
@@ -109,9 +120,12 @@
       const k = Math.min(done, 3), from = P.marks[done - k] || P.t0;
       const est = Math.max(8, Math.min(70, (now - from) / 1000 / k)); // what one question took lately (the last three)
       P.f = Math.max(0.5, Math.min(1.8, est / (o.unit || PACE.NOMINAL))); // … and with it how fast this group is
-      // one more only if at least half of it fits: the stamp then comes at "end − STAMP" give or take half a question
-      return P.left() - (o.tail || 0) - P.ending(TC.kid ? TC.kid.level : 2) - (o.keep || 0) * est >= est * PACE.GO;
+      // one more only if at least half of it fits — and all of it but for OVER seconds (a slow group's question is long:
+      // half of it would be too much over the time now that the stamp comes only 12 s before the end)
+      return P.left() - (o.tail || 0) - P.ending(TC.kid ? TC.kid.level : 2) - (o.keep || 0) * est >= P.part(est);
     },
+    /** the part of something that takes `sec` seconds that must still fit before it is started */
+    part(sec) { return sec - Math.min(sec * PACE.GO, PACE.OVER); },
     /** is there time for something that needs `need` seconds until the time is up?  (always yes without the clock) */
     fits(need) { return !P.wrap && (!P.on || P.left() >= need); }
   });
@@ -415,10 +429,12 @@
     if (!TC.canSayHuman(text) && TC.canSentence()) { TC.caption(text, "tts"); return ttsSpeak(spoken, opt); }
     const line = opt.human != null && !TC.canSayHuman(text) ? opt.human : text, toks = TC.voiceTokens(text);
     const tag = TC.voicePieces(line).some((x) => x.clip && clipOf(x.clip).ai) ? "AI 語音" : "";
-    TC.caption(text, -1, toks, tag);
+    // opt.noCap (the listening game of the extra games, js/puzzles.js): the line is only HEARD — its words are on one of the
+    // three cards the children choose from, and a subtitle would give the answer away
+    if (!opt.noCap) TC.caption(text, -1, toks, tag); else TC.caption("");
     if (!TC.voicePieces(line).some((x) => x.clip)) { await sleep(Math.min(1600, 600 + text.length * 30)); return; }
     TC.ollie && TC.ollie("talk");
-    await TC.sayHuman(line, (pc) => { if (!pc) return; const i = toks.findIndex((t) => t.clip === pc.clip); TC.caption(text, i, toks, tag); }, opt.voice || TC.voiceOf("host"));
+    await TC.sayHuman(line, (pc) => { if (!pc || opt.noCap) return; const i = toks.findIndex((t) => t.clip === pc.clip); TC.caption(text, i, toks, tag); }, opt.voice || TC.voiceOf("host"));
     TC.ollie && TC.ollie("idle");
   };
   /** after an answer: the whole model sentence, "Yes! It's a tiger." (one voice, in one go); on a screen without the sentence
@@ -671,8 +687,11 @@
       // spec.low (2026-12-08): the easy word of this question, chosen in js/content.js so that no letter comes twice in a gate
       // and no easy word twice in the game; without it the word is worked out from the answer word, as before
       const lw = String(spec.low || kw).trim();
-      if (TC.kid && TC.kid.level === 1 && !spec.noAbc && lw && /^[a-z]/i.test(lw)) {
-        const ans = lw, low = TC.lowAction ? TC.lowAction(lw) : { w: lw }, word = low.w; // easy word + its own action
+      // spec.letter (2026-12-13, the extra games of js/puzzles.js): ONLY the letter — big ↔ small, no word, no picture and no
+      // action afterwards. It is a letter this gate has not asked (so "no letter twice in a gate" still holds).
+      const letterOnly = /^[a-z]$/i.test(String(spec.letter || ""));
+      if (TC.kid && TC.kid.level === 1 && !spec.noAbc && (letterOnly || (lw && /^[a-z]/i.test(lw)))) {
+        const ans = lw, low = letterOnly ? { w: String(spec.letter) } : TC.lowAction ? TC.lowAction(lw) : { w: lw }, word = low.w; // easy word + its own action
         const L = word[0].toUpperCase(), l = L.toLowerCase();
         // true: "H" is shown, the child finds "h". A lone "l" looks like "I", so L and I are always shown as capitals
         const bigShown = L === "L" || L === "I" || Math.random() < 0.5;
@@ -692,7 +711,7 @@
         $("#kLine").querySelectorAll(".abc-btn").forEach((b) => b.addEventListener("click", () => {
           TC.ac();
           if (b.dataset.c === L) { if (b.classList.contains("ok")) return; b.classList.add("ok"); TC.sfx("coin"); const mine = turn;
-            setTimeout(() => { if (turn !== mine) return; (TC.actionBuddy ? TC.actionBuddy(ans) : Promise.resolve()).then(() => { if (turn === mine) TC.teacherOK(); }); }, 450); }
+            setTimeout(() => { if (turn !== mine) return; (TC.actionBuddy && !letterOnly ? TC.actionBuddy(ans) : Promise.resolve()).then(() => { if (turn === mine) TC.teacherOK(); }); }, 450); }
           else { b.classList.remove("bad"); void b.offsetWidth; b.classList.add("bad"); TC.sfx("wrong"); }
         }));
       }
@@ -738,6 +757,8 @@
       let finished = false, hintT = null, best = 0;
       const t0 = Date.now();
       TC.lastAsk = spec; // 🔊 聽示範 between two questions says this line once more
+      // what this visit has asked so far — the extra games (js/puzzles.js) begin with the lines the children have just met
+      if (TC.pace && !spec.extra) TC.pace.said.push({ say: spec.say || "", low: lowLine && !letterOnly && TC.lowAction ? TC.lowAction(lw).w : "" });
       const finish = async (r) => {
         if (finished) return; finished = true; turn = null;
         if (TC._abClose) TC._abClose(); // ⏭ 跳過 while Ollie shows the action: the action screen closes with the turn

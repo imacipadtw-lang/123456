@@ -50,24 +50,44 @@
   `TC.pace.more(done, { tail, min, keep, unit })`: it measures how long the last three questions took and goes on only while the ending
   still fits (always at least four questions; `unit` = the seconds one question of that gate takes an ordinary group, which scales
   the cost of the ending — the `PACE` table in `js/core.js`). A gate asks its whole list ONCE, in a new order, and never starts a
-  second round (see "Nothing is asked twice"): a slow group is asked fewer questions, a fast group finishes early (gate 6 reads the
-  story in its order and leaves middle pages out when late). The ending in `js/station.js`
-  follows the clock too: the word puzzle only when it fits (never for a slow group), one to three gift boxes, the scratch card and
-  the stamp always; the stamp is meant to be up about 30 s before the time ends (stickers). `#clock` counts down (mint → amber
-  at 1:30 → red at 0:30 → "+m:ss"); a tap on it: ⏩ 現在收尾 (`TC.pace.wrapUp()`), ＋1 分鐘, －1 分鐘. The header shows ONE star and a
+  second round (see "Nothing is asked twice"): a slow group is asked fewer questions (gate 6 reads the story in its order and leaves
+  middle pages out when late). The ending in `js/station.js` follows the clock too: the word puzzle only when it fits (a slow
+  中／高年級 group gets it after its gift boxes when the whole puzzle still fits), the gift boxes that fit, and then — while the clock
+  still has time — the REVIEW GAMES (複習小遊戲; the teacher, 2026-12-13: 「想辦法設計到每一個關卡都要到操作到六分鐘才可以停止。如果六
+  分鐘還沒有到，就繼續出題目，出到完成為止…整個畫面就不要停，不需要提早結束」「遊戲方式可以變化…原則就是要非常簡單，不要現場練不出
+  來。就算他練不出來，也要有一個機制來處理…題目的範圍不能超過手冊的範圍」): `TC.extraRound` in `js/puzzles.js` ("Extra games")
+  plays games with the gate's OWN lines and words until the scratch card is due — 🎧 Listen & Tap (Ollie says a line, no subtitle;
+  three cards with a picture and the words; a wrong card shakes and drops out; after 8 s one wrong card leaves by itself, after
+  15 s the other and the right one waves), 🧩 word order (中／高年級, lines of 3–5 words, no "Say it!" after it), 🙌 do it with
+  Ollie (中／高年級: an easy word of the gate, gate 3 the whole command), and for 低年級 the big ↔ small letter of a letter the gate
+  does NOT ask (only the letter, no word). Enter / ⏭ solves a game, 🔊 shows it (`TC.pending`, `TC.setDemo`); when the time is up
+  a game nobody finishes ends by itself (listen & tap and the letter 18 s after they began, the word order 15 s after the last
+  touch or 25 s after it came). Each game adds a star (the round counts them itself: `api.progress`). The scratch card and the
+  stamp always; the stamp is meant to be up about 12 s before the time ends (`TC.PACE.STAMP`; 30 s until 2026-12-13). No review
+  game without the clock (⚙ 不計時), in quick mode or after ⏩ 現在收尾 (pressed DURING a review game it ends that game and the scratch
+  card follows — tried for all four kinds on 2026-12-13); `?xr=<n>` plays n of them without the clock (tests). `#clock` counts down (mint → amber
+  at 1:30 → red at 0:30 → "+m:ss"); a tap on it: ⏩ 現在收尾 (`TC.pace.wrapUp()`), ＋1 分鐘, －1 分鐘 (the action screen `.ab` — about 7 s —
+  lies over `#clock`, as it always did; 🔊 / ⏭ of `#tdock` stay above it: the guide says so). The header shows ONE star and a
   number (`api.progress`), never a row of dots — a row pushed the school name and the clock out of the header.
-  `node tools/tests/pace.js <base>` must pass (short clock, no clock, the clock menu, a long clock with instant answers: the list
-  once, then the ending). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
-  measured: say "simulated" for the figures in the guide (a robot that waits 5 / 9 / 14 / 30 s per question; 2026-12-12, after the
-  lines that meant the same were removed, alone on the machine — `GATES=1,2,3,4,5,6 LEVELS=<L> QD=<ms> TD=3000 T=360 JOBS=3 node
-  tools/tests/timing.js <base>`, eight runs of 7–12 min: 中年級 the stamp at 2:18–4:06 / 3:04–5:13 / 4:00–5:28 / 5:34–5:43 — at 14 s
-  gates 1, 3, 4, 5 at 5:00–5:28 but gate 2 at 4:00 and gate 6 at 4:09: their lists and boxes are used up; 低年級 at about 14 / 24 s a
-  question (the letter after 0.6 × 14 / 30 s, then 6 s of action) gates 1, 4 at 5:15 / 5:16–5:30, gates 2, 5 at 4:13–4:26 / 5:30–5:41,
-  gate 6 (no box for 低年級) 3:22 / 4:32, and gate 3 runs itself for 低年級 (Ollie leads the twelve actions, about 10 s each, then the
-  nap and two boxes): 3:10 / 3:31; 高年級 (the word after 7 / 15 s, then 14 / 30 s to read) gates 1–5 at 5:16–5:28, gate 6 at 4:37 /
-  5:31–5:52, mostly without the word puzzle: an ordinary 高年級 group counts as slow for it (P.f ≈ 1.36 at gate 6) — task: let a slow
-  group have the puzzle when its list ran out and the whole puzzle fits, with the next classroom rebuild). A fast group runs out of questions and gets its stamp early — by design, because nothing is asked
-  twice; only NEW booklet sentences could lengthen its visit, and none of the booklet lines ON RECORD is left (117 lines gathered from
+  `node tools/tests/pace.js <base>` must pass (a short clock: the stamp near its end; no clock: the fixed numbers and no review
+  game; the clock menu; the six-minute clock with instant answers: the list once, the two boxes, then the review games until the
+  stamp near the end — about six minutes). The other suites play WITHOUT the clock (`t=0` in their addresses; `T=360 node …` plays with it). Times of real children are not
+  measured: say "simulated" for the figures in the guide (a robot that waits 5 / 14 / 30 s per question and plays the review
+  games itself — a listening card after 0.6 × that time, 3 s per word tile, the action screen 6 s; 2026-12-13, with the review
+  games, alone on the machine — `GATES=1,2,3,4,5,6 LEVELS=<L> QD=<ms> TD=3000 T=360 JOBS=3 node tools/tests/timing.js <base>`, QD
+  14000 and 30000 for 低／中／高年級 and 5000 for 中年級, 85 min in all: ALL 42 visits stamped at 5:41–5:52, the scratch card at
+  5:24–5:41 (a review game or a box is never cut off); review games: the fast 中年級 group 13–25 (gate 2's list and boxes were done
+  at 2:00), the ordinary groups 0–12, the slow ones 0–6; 低年級 gate 3 (Ollie leads the twelve actions and the nap; it stamped at
+  3:10 before) 12 / 6; the ordinary 高年級 group had the puzzle in gates 4 and 6 — gate 6 after its box, the puzzle after all).
+  With the scratch card scratched at once (the teacher's Enter) the stamp comes about 30 s before the end (pace.js A: 88–92 s of a
+  120 s clock); the robot's card took 7–24 s (its finger and OK ▶, or the card scratched itself after 14 s). The robot's DONE time
+  is its own lag, not the game's: its touch events (CDP) wait for a frame, and gate 5 draws about 7–9 frames a second in the
+  headless test browser (no GPU; gates 1–4 and 6 20–29 during the card, measured one page alone) — with three gate-5 pages at
+  once its finger on the card took about 55 s, so gate 5's cards scratched themselves and DONE came 20–53 s after the stamp.
+  Nothing covers DONE: `elementFromPoint` at its centre is the button from the moment the stamp is up, also while the clock runs
+  out (checked 2026-12-13). Whether gate 5 is smooth on a classroom computer is NOT known: the teacher is asked to look at it in
+  the rehearsal. A fast group runs out of questions: since 2026-12-13 the review games fill its time (games with the
+  gate's own lines, not new questions); NEW booklet sentences would still be better, and none of the booklet lines ON RECORD is left (117 lines gathered from
   the game's history; the booklet photos are not in the repo): each one the game does not use is a form of a game line or repeats
   one in meaning or key word (Could you please turn off the fan? → Okay. / Can you close the door, please? → Sure., Could you give
   me a hand? → Of course., Wear your mask! / gate 4's mask, Drink lots of water. / gate 1's water, No running! Please walk. /
@@ -81,7 +101,9 @@
   gate asks its own list once: gate 1 nine situations, gate 2 eight questions (one answer each) + the finale, gate 3 twelve commands +
   the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 seven lines,
   gate 6 seven pages. WITHOUT the clock (⚙ 不計時) the fixed numbers: eight, all eight + the finale, eight + the nap, three monsters +
-  three bonus pictures (no bonus in quick mode), all seven, all seven pages. (2026-12-12: gate 2 lost "How are you guys doing? →
+  three bonus pictures (no bonus in quick mode), all seven, all seven pages. WITH the clock, after the list, the puzzle and the
+  boxes: the review games of the gate (`TC.extraDeck`: 18–31 per gate × level — 低年級 listen & tap + letters, 中／高年級 listen &
+  tap + word order + action, gate 3 中／高年級 action + word order, gate 4 no word order). (2026-12-12: gate 2 lost "How are you guys doing? →
   Great!", gate 5 "Let's take a rest!", gate 6 "Time to wake up!" and "Close your eyes and rest." — each said again what another
   line says, see "Nothing is asked twice" G.) The ending: 🧩 a word puzzle in gates 1, 4, 5, 6 only (中／高年級); 🎁 gift boxes —
   three in gates 1 and 3, two in gates 2, 4 and 5, one in gate 6 (中／高年級); 低年級 opens only the boxes with an easy word (`low`):
@@ -98,11 +120,16 @@
   a question any more. C) 高年級: no blank word twice in the whole game — the blank is a row's `w`, or its `blank` when another word
   is hidden (gate 1's "Thank you for listening." hides "Thank", because gate 3 hides "listen"). D) 低年級: inside a gate no letter
   twice, in the whole game no easy word twice (a row's `low` = a key of the ACT table in `js/puzzles.js`; gate 3 asks no letters —
-  the children copy Ollie). E) Every list is asked ONCE: no second round for a fast group. F) Two forms of one word count as one
+  the children copy Ollie). E) Every list is asked ONCE: no second round for a fast group. The review games (2026-12-13) are no list of
+  questions: games with the gate's own lines, easy words, commands and picture words (never another gate's — gate 4 never water,
+  teeth, lunchbox, drink or brush), and letters the gate does not ask; no review game twice before the gate's whole deck of them
+  was played (a very fast group then starts the deck again, in a new order: the screen never stands still before the time is up).
+  `node tools/tests/extra.js <base>` (about 25 minutes) must end with "OK  the review games are this gate's own, simple, never
+  stuck, and in reach of the teacher's buttons"; `no-repeat.js` checks them as X while it plays. F) Two forms of one word count as one
   word in C and D (listen / listening, answer / answers, bye / goodbye — so gate 6's last page is "you" for 低年級, gate 2 has
   "bye"). Gate 4: each monster asks ONE of its two cards (`ask: true` in `words`), the other is only fed; gate 5's last chorus chants
   its lines once more (not questions). `node tools/tests/no-repeat.js <base>` must pass: it checks the data, then PLAYS every gate
-  × level with the clock and writes down everything that is asked (about ten minutes; without `<base>` only the data).
+  × level with the clock and writes down everything that is asked (about forty minutes: every visit lasts its six minutes; without `<base>` only the data).
   A new sentence, blank word or easy word must be new to the WHOLE game. Since 2026-12-12 (the teacher: 「確認一下每一關的題目不能
   一樣，因為聽說一到六關有的題目是有重複的，如果有重複直接改掉，而且題目要非常簡單，因為現場都有家長在看，不能出錯」「你要非常注意，孩子只會
   小冊子中手冊裡面的英文，不能範圍絕對不能超過這本冊子，而且題目要非常簡單」) also: G) NOT EVEN THE SAME MEANING — two lines that ask
@@ -158,7 +185,8 @@
   place, a gift box opens, gate 4's monster is fed the two right cards, the scratch card scratches itself, the action screen says
   the word again); between two questions the last line is said once more. Nothing a child taps may lie under the two buttons
   (gate 4's card row and gate 5's pads end before them). A new kind of screen needs its `TC.setDemo`, and
-  `node tools/tests/demo-button.js <base> [classroom dir]` (only the teacher's buttons are pressed, every gate × level) must pass.
+  `node tools/tests/demo-button.js <base> [classroom dir]` (only the teacher's buttons are pressed, every gate × level; with `XR`
+  review games, default 6 — every kind) must pass.
 - Waiting, and style names (2026-12-08; found by playing as a group that does NOT answer — every other robot answers at once,
   so nothing that only happens after WAITING had ever been looked at): (1) gate 6 — nine seconds without an answer the question
   bar puts its hint class `glow` on ✓ 說得好 and 🔊 聽示範; gate 6's own sheet had a bare `.glow{opacity:0;transform:scale(.2)}`
@@ -190,7 +218,8 @@
   is MEANT goes into its `SHARED` table with the reason; it also fails on an animation name with two different `@keyframes` and on
   a rule that runs an animation the page has no `@keyframes` for — `NO_SCREEN` names a script that is loaded for its tables only) and `node tools/tests/slow-child.js <base> [classroom dir]` (about 35 minutes
   with two plays at a time, 19 plays: on every kind of screen it waits until the screen shows nothing more by itself — the bar's hint after
-  9 s, gate 4's two hints after 14 / 28 s, the scratch card that scratches itself after 14 s — and then presses only the
+  9 s, gate 4's two hints after 14 / 28 s, the scratch card that scratches itself after 14 s, the first listening game of the review games (`XR`, default 6: a wrong
+  card leaves after 8 s, the other after 15 s, the right one waves) — and then presses only the
   teacher's buttons; after the bar's hint both buttons must visibly move, and EVERY animation that runs anywhere during the play
   is looked at once: it fails when all it moves is `!important` on its element or it only transforms an inline box;
   `GATES=4,6 LEVELS=2 FINAL=0` in front to choose) must pass. A look at the hint in which the page's animation clock
@@ -380,7 +409,8 @@
   end to end (`node tools/tests/e2e.js <base> <gates, default 1–6> <levels 1,2,3>`; with `SLOW=4500 FAKE_TTS=1` in front it taps the 高年級 word buttons,
   presses 🔊 so every model line plays, and lists the lines a computer voice had to read — there must be none);
   `node tools/tests/opening.js <base>` does the same for the opening show; `node tools/tests/no-repeat.js <base>` must end with
-  "OK  nothing is asked twice (data + played)"; `node tools/tests/css-scope.js <base>` must end with "OK  every global style rule
+  "OK  nothing is asked twice (data + played)"; `node tools/tests/extra.js <base>` with "OK  the review games are this gate's own,
+  simple, never stuck, and in reach of the teacher's buttons"; `node tools/tests/css-scope.js <base>` must end with "OK  every global style rule
   belongs to the module that owns the name"; after a change to a gate's flow, timers, hints or styles also
   `node tools/tests/slow-child.js <base>` ("OK  the teacher's buttons stay in reach however long a group waits") and
   `node tools/tests/motion.js <base>` ("OK  the system's "reduce motion" changes nothing, and ?calm=1 is calm"); `python3 tools/offline_version.py --check` must say OK (the

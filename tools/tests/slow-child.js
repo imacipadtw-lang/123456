@@ -27,13 +27,17 @@
      - no 🔊 聽示範 can be reached for 0.9 s, the gate does not reach the stamp, a computer voice speaks, the page saw a
        mouse pointer or had an error.
    The Final Gate is played the same way (its last line has the same bar).
+   The review games that fill the six minutes (2026-12-13, js/puzzles.js "Extra games") come after the gate's own steps:
+   without the clock the address asks for XR of them (?xr=, default 6 — every kind). At the first listening game nobody taps:
+   one wrong card has to leave after 8 s, the other after 15 s, and the right card waves (class "hint", its 👆) — then the
+   right card and 🔊 must be in reach; the action, the word tiles and the letter are waited at like the gate's own.
    usage: node tools/tests/slow-child.js <baseUrl of english-quest> [dir with the classroom files | -] [WxH]
-          GATES=4,6 LEVELS=2 FINAL=0 JOBS=2 REAL=1 SHOTS=<dir: one picture of every hint> T=<seconds of the clock> in front to choose. */
+          GATES=4,6 LEVELS=2 FINAL=0 JOBS=2 REAL=1 XR=6 SHOTS=<dir: one picture of every hint> T=<seconds of the clock> in front to choose. */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
 const base = (process.argv[2] || "http://localhost:8767").replace(/\/$/, ""), dir = process.argv[3] && process.argv[3] !== "-" ? path.resolve(process.argv[3]) : "";
 const [VW, VH] = (process.argv[4] || "1920x1080").split("x").map(Number);
 const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").filter(Boolean).map(Number), levels = (process.env.LEVELS || "1,2,3").split(",").map(Number);
-const JOBS = +process.env.JOBS || 2, SHOTS = process.env.SHOTS || "", REAL = !!process.env.REAL, FINAL = process.env.FINAL !== "0";
+const JOBS = +process.env.JOBS || 2, SHOTS = process.env.SHOTS || "", REAL = !!process.env.REAL, FINAL = process.env.FINAL !== "0", XR = process.env.XR == null ? 6 : +process.env.XR;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const LV = ["", "低年級", "中年級", "高年級"];
 /* Rules of a game's style sheet that are MEANT to reach outside the game (gate → the start of the selector → why). */
@@ -236,7 +240,7 @@ const INIT = () => {
   async function play(g, L) {
     const file = dir ? fs.readdirSync(dir).find((x) => new RegExp("(^gate" + g + "-|第" + g + "關).*\\.html$").test(x)) : "";
     if (dir && !file) return line(false, "gate " + g, "no file for it in " + dir);
-    const o = await open(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}`, !!dir); o.gate = g;
+    const o = await open(dir ? "file://" + encodeURI(path.join(dir, file)) + `?t=${process.env.T || 0}&xr=${XR}` : `${base}/station.html?gate=${g}&lv=1&t=${process.env.T || 0}&xr=${XR}`, !!dir); o.gate = g;
     const { p, bad, n, count, tap, until, quiet } = o, tag = `g${g}-lv${L}`;
     const room = await p.evaluate(() => !!document.querySelector(".lvl-room .lr-b"));
     if (room) { const bs = await p.$$(".lvl-room .lr-b"), q = await bs[L - 1].boundingBox(); await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); } else await tap(`#lvSwitch [data-l="${L}"]`);
@@ -251,9 +255,10 @@ const INIT = () => {
         return { stamp: !!q(".overlay .stamp"), wait: !!q(".overlay, .settings"), talk: !!q("#talk.show"), bar: R(q("#hearBtn")), dock: R(q("#dockHear")), askN: window.__askN, hide: window.__hide,
           ab: !!q(".ab"), sc: !!q(".sc-ov"), scNext: R(q(".sc-next")), tiles: !!q(".pz .bank .tile") && !q(".pz.ok"), box: !!q(".pz .mb-row .mb-box") && !q(".mb-box.open, .mb-box.away"), pz: !!q(".pz"),
           cards: !!q(".cards .slot") && !!q(".bubble .b2") && !q("#talk.show") && !!q(".slots b") && /\/ 2/.test((q(".slots b") || {}).textContent || "") ? (q(".slots b").textContent || "").trim() : "",
-          abc: !!q("#kLine .abc-btn"), abcOk: !!q("#kLine .abc-btn.ok"), pick: !!q("#kLine .pick-btn"), big: !!q(".g4 .big") && !q("#talk.show") }; });
+          abc: !!q("#kLine .abc-btn"), abcOk: !!q("#kLine .abc-btn.ok"), pick: !!q("#kLine .pick-btn"), big: !!q(".g4 .big") && !q("#talk.show"),
+          xr: !!q(".xr .xr-card") && !q(".xr .xr-card.ok"), xrDone: !!q(".xr") && (!!q(".xr .xr-card.ok") || !q(".xr .xr-card")) }; });
       if (st.stamp) { done = true; break; }
-      if (st.wait || st.sc || st.ab || st.talk || st.pz || st.cards || st.big) idle0 = 0;
+      if (st.wait || st.sc || st.ab || st.talk || st.pz || st.cards || st.big || st.xr || st.xrDone) idle0 = 0;
       if (st.wait) { await p.waitForTimeout(300); continue; }
       if (st.sc) { where = "scratch card";
         if (st.scNext) { await tap(".sc-next", "OK ▶"); await p.waitForTimeout(600); continue; }
@@ -274,6 +279,21 @@ const INIT = () => {
         if (!st.bar) { if (++noBar > 40) { bad.push("the bar's 🔊 cannot be reached at a question: " + (await p.evaluate(() => window.__barWrong(null).join("; ")))); await p.evaluate(() => TC.teacherOK()); noBar = 0; } await p.waitForTimeout(200); continue; }
         await tap("#okBtn", "✓"); await p.waitForTimeout(700); continue; }
       if (!st.dock) { await p.waitForTimeout(200); continue; }
+      if (st.xr) { where = "listen & tap";
+        if (once("xr")) { // nobody taps: a wrong card leaves after 8 s, the other after 15 s, and the right card waves
+          const k = () => p.evaluate(() => ({ gone: document.querySelectorAll(".xr .xr-card.gone").length, hint: !!document.querySelector('.xr .xr-card.hint[data-ok="1"] .xr-hand') }));
+          if (!(await until(() => document.querySelectorAll(".xr .xr-card.gone").length === 1, 14000))) bad.push("listen & tap: no wrong card left after 8 s (+ Ollie's line) without a tap");
+          if (!(await until(() => !!document.querySelector('.xr .xr-card.hint[data-ok="1"] .xr-hand'), 12000))) bad.push("listen & tap: the right card did not wave after 15 s without a tap");
+          else { await p.waitForTimeout(700); const h = await k(); count("listen hint");
+            if (h.gone !== 2) bad.push(`listen & tap: ${h.gone} wrong cards gone when the right one waves`);
+            if (!(await p.evaluate(() => window.__reach(document.querySelector('.xr .xr-card[data-ok="1"]'))))) bad.push("listen & tap: the waving card cannot be reached");
+            if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${tag}-listen-hint.png`) }); }
+          if (!(await o.can("#dockHear"))) bad.push("no 🔊 at the listening game after waiting"); }
+        else await p.waitForTimeout(900);
+        await quiet(); await tap("#dockHear", "🔊 listen");
+        if (!(await until(() => !!document.querySelector(".xr .xr-card.ok") || !document.querySelector(".xr"), 9000))) bad.push("🔊 did not find the card of the listening game");
+        continue; }
+      if (st.xrDone) { await p.waitForTimeout(300); continue; } // Ollie says the line once more and praises
       if (st.tiles) { where = "sentence tiles"; if (once("tiles")) { await p.waitForTimeout(5000);
           const t = await p.evaluate(() => ({ still: !!document.querySelector(".pz .bank .tile") && !document.querySelector(".pz.ok"), dock: window.__reach(document.querySelector("#dockHear")) }));
           if (t.still && !t.dock) bad.push("no 🔊 at the tiles after 5 s"); else if (t.still) count("tiles waited"); } else await p.waitForTimeout(500);
@@ -318,6 +338,10 @@ const INIT = () => {
     const s = await verdict(o);
     if (!n["hint (real time)"] && !bad.some((x) => /hint did not come/.test(x))) bad.push("no question was waited at for the real hint time");
     if (g === 4 && !n["monster hint"] && !bad.some((x) => /monster's hint/.test(x))) bad.push("gate 4: the picture cards were never waited at");
+    const xn = await p.evaluate(() => (TC.pace.extras || []).map((x) => x.form)).catch(() => []);
+    if (xn.length !== XR) bad.push(`${xn.length} review games, not ${XR}`);
+    if (xn.indexOf("tap") >= 0 && !n["listen hint"] && !bad.some((x) => /listen & tap/.test(x))) bad.push("the listening game was never waited at");
+    if (XR) n["review games"] = xn.join(",");
     if (!s.rules) bad.push("the game's own style sheet was not found (the test has to learn where the game puts it)");
     line(!bad.length, `gate ${g} ${LV[L]} ${dir ? file : "(online page)"} ${VW}x${VH}`, `${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(n)}${bad.length ? " | " + [...new Set(bad)].join(" | ") : ""}`);
     if (o.part && o.part.length) console.log("     (not a failure) an animation that moves only a part of what it names: " + o.part.join(" ; "));

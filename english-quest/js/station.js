@@ -138,7 +138,7 @@
   }
 
   /* ⏱ the clock of this visit (the teacher, 2026-12-08: 每一關 6 分鐘; the day before 6 分 30 秒).  With the clock on it counts DOWN and the bar behind the
-     numbers empties: mint → amber in the last 90 seconds → red in the last 30 (the stamp should be on the screen by then) → "+0:12"
+     numbers empties: mint → amber in the last 90 seconds → red in the last 30 (the scratch card and the stamp) → "+0:12"
      when the time is over.  Without the clock (⚙ 不計時, quick mode) it shows the time played, as before.
      A tap on it opens the teacher's little menu: 現在收尾 (straight to the scratch card) · one minute more · one minute less. */
   let kidStart = 0;
@@ -152,7 +152,7 @@
     const left = P.left();
     t.textContent = left >= 0 ? "⏱ " + mmss(Math.ceil(left)) : "⏱ +" + mmss(-left);
     f.style.width = Math.max(0, Math.min(100, (left / P.total) * 100)).toFixed(1) + "%";
-    c.className = "ai-pill clock down" + (left < 0 ? " over" : left <= TC.PACE.STAMP ? " late" : left <= 90 ? " warn" : "") + (P.wrap ? " wrap" : "");
+    c.className = "ai-pill clock down" + (left < 0 ? " over" : left <= TC.PACE.RED ? " late" : left <= 90 ? " warn" : "") + (P.wrap ? " wrap" : "");
   }
   setInterval(paintClock, 500);
   function closeClockMenu() { document.querySelectorAll(".clock-menu").forEach((m) => m.remove()); }
@@ -176,7 +176,7 @@
     let t = sub.querySelector(".st-time"); if (!t) { t = h("span", { class: "st-time" }); sub.append(" ", t); }
     const s = TC.gateSeconds();
     t.textContent = s ? "⏱ " + mmss(s) : TC.cfg.rounds ? "⚡ 快速" : "⏱ 不計時";
-    $("#startBtn").title = s ? `這一關 ${timeZh(s)}：題數跟著時間走，時間快到會自動收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "快速 3 回合（不計時）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
+    $("#startBtn").title = s ? `這一關 ${timeZh(s)}：題數跟著時間走；題目問完還有時間，會接著玩這一關的複習小遊戲（聽一聽、拼句子、做動作、找字母），時間快到才收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "快速 3 回合（不計時）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
   }
   showTime(); TC.onCfg = showTime;
   async function playKid(kid) {
@@ -217,33 +217,42 @@
     TC.hideTalk();
     if (api.aborted) return;
     // (115.11.20) the "everybody say it — the louder, the more fireworks" step was removed: the classrooms have no microphone
-    /* The rest of the visit follows the clock (TC.pace, 2026-12-07): the stamp is meant to be on the screen TC.PACE.STAMP seconds
-       before the time is up.  Short of time → first the word puzzle is left out, then the gift box; time left → a second and a
-       third gift box.  The scratch card and the stamp always come.  Without the clock: puzzle + one box, as before. */
-    const P = TC.pace, E = TC.PACE, c = (k) => P.cost(k), used = []; let boxes = 0;
-    // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode, and for a group that needs long for every question)
-    // (the gate let its last question through when half of it still fitted — PACE.GO — so the puzzle may be a little short of
-    //  time too: it is played when 60 % of it fits; then the stamp comes a few seconds later than planned, still inside STAMP)
-    if (!TC.cfg.rounds && P.puzzle(kid.level) && P.fits(c("PUZZLE") * 0.6 + c("BOX") + P.rest())) {
-      // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
-      const pz = (TC_CONTENT.sentences[gate] || [])[0];
-      if (pz) { used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api, pz.w); }
-      if (api.aborted) return;
-    }
+    /* The rest of the visit follows the clock (TC.pace, 2026-12-07) and USES the time (the teacher, 2026-12-13: 「每一個關卡都要到
+       操作到六分鐘才可以停止…六分鐘還沒到，整個畫面就不要停，不需要提早結束」): the word puzzle and every gift box of the gate while
+       they fit, then the EXTRA GAMES (TC.extraRound, js/puzzles.js: listening, word-order and action games with this gate's own
+       lines) until the scratch card is due — it starts about TC.PACE.SCRATCH + STAMP seconds before the time is up, so the stamp
+       is on the screen about TC.PACE.STAMP seconds before the end.  Short of time → first the word puzzle is left out, then the
+       gift box.  The scratch card and the stamp always come.  Without the clock: puzzle + one box, as before. */
+    const P = TC.pace, c = (k) => P.cost(k), used = []; let boxes = 0, puzzled = false;
+    // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
+    const pz = (TC_CONTENT.sentences[gate] || [])[0];
+    const puzzle = async () => { puzzled = true; used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api, pz.w); };
+    const boxLeft = () => TC.boxPool(gate, kid.level).some((x) => used.indexOf(x.text) < 0);
+    // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode, and — at this place — for a group that needs
+    // long for every question).  Something is started only when all of it fits but for a few seconds (TC.pace.part): the
+    // stamp comes only TC.PACE.STAMP seconds before the end now, and the extra games fill whatever time is left over.
+    if (!TC.cfg.rounds && pz && P.puzzle(kid.level) && P.fits(P.part(c("PUZZLE")) + (boxLeft() ? c("BOX") : 0) + P.rest())) { await puzzle(); if (api.aborted) return; }
     // 🎁 Mystery Box: tap a gift box, it opens to a sentence, say it (children do not bring passports)
     // (2026-12-12: a gate has one to three box sentences — 低年級 none in gate 6 — and a box is opened only while one of them
-    //  is still new in this visit)
-    const boxLeft = () => TC.boxPool(gate, kid.level).some((x) => used.indexOf(x.text) < 0);
-    if (boxLeft() && P.fits(c("BOX") * 0.5 + P.rest())) { await TC.mysteryBox(gate, api, { used }); boxes++; if (api.aborted) return; }
-    while (P.on && boxes && boxes < 3 && boxLeft() && P.fits(c("BOX") * 0.75 + P.rest())) { await TC.mysteryBox(gate, api, { used, again: true }); boxes++; if (api.aborted) return; }
+    //  is still new in this visit; 2026-12-13: with the clock EVERY box of the gate while it fits)
+    if (boxLeft() && P.fits(P.part(c("BOX")) + P.rest())) { await TC.mysteryBox(gate, api, { used }); boxes++; if (api.aborted) return; }
+    while (P.on && boxes && boxLeft() && P.fits(P.part(c("BOX")) + P.rest())) { await TC.mysteryBox(gate, api, { used, again: true }); boxes++; if (api.aborted) return; }
+    // the word puzzle after all, for a group that was too slow for it above (中／高年級): when the WHOLE puzzle still fits
+    if (P.on && !TC.cfg.rounds && pz && !puzzled && kid.level >= 2 && P.fits(c("PUZZLE") + P.rest())) { await puzzle(); if (api.aborted) return; }
+    // ⏳ time left: the extra games, one after the other, until the scratch card is due
+    const extra = await TC.extraRound(gate, api);
+    if (api.aborted) return;
     // 🎟 scratch card: points to trade for prizes
     // the sticker card has six places (the teacher, 2026-11-22): each of the six gates gives one points sticker
-    const pts = TC.pointsFor(kid.id, gate), late = P.on && P.left() < E.STAMP + 6; // late: the card scratches itself sooner
-    await TC.scratchCard(Object.assign({ id: kid.id, name: "", gate, city: G.city, points: pts }, late ? { auto: 6000, stay: 5000 } : {}));
+    const pts = TC.pointsFor(kid.id, gate), left = P.left(), card = { id: kid.id, name: "", gate, city: G.city, points: pts };
+    // a card that starts with little time left waits less long for a finger and shows its points less long, so that the stamp
+    // is still up before the time ends (the card by itself: up to 14 s until it scratches itself + 9 s of points)
+    if (P.on && left < 34) { const stay = left < 26 ? 5 : 7; card.stay = stay * 1000; card.auto = Math.max(5, Math.min(14, left - stay - 9)) * 1000; }
+    await TC.scratchCard(card);
     if (api.aborted) return;
     TC.log({ type: "points", points: pts });
     const usedSec = Math.round((Date.now() - kidStart) / 1000);
-    TC.log({ type: "time", seconds: usedSec, asked: P.asked, plan: P.on ? P.total : 0 });
+    TC.log({ type: "time", seconds: usedSec, asked: P.asked, extra, plan: P.on ? P.total : 0 });
     await showResult(kid, Object.assign(res || {}, { points: pts, seconds: usedSec }));
   }
 
@@ -292,7 +301,7 @@
     // could scroll, on a screen that is too small for them
     const card = h("div", { class: "card tlist" },
       h("div", { class: "tl-head" }, h("h2", {}, `📋 Gate ${gate} ${G.title} · 老師台詞`), h("button", { class: "save", onclick: () => wrap.remove() }, "✕ 關閉 Close")),
-      h("p", { class: "zh tl-tip" }, "主持人問左欄（歐力會唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。🔈 點任何一句英文，歐力就會念（老師不用自己發音）。🦉 念題目＝歐力再問一次；🔊 聽示範＝歐力念答案（每個畫面右下角都有，孩子答不出來就按它）。⏱ 點右上角的時間：⏩ 現在收尾、＋1／－1 分鐘。Enter＝說得好 · R＝念題目 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
+      h("p", { class: "zh tl-tip" }, "主持人問左欄（歐力會唸），孩子只要說出「答案字」就過關（低年級只要說字母、做動作；中年級畫面顯示整句；高年級是填空）。🔈 點任何一句英文，歐力就會念（老師不用自己發音）。🦉 念題目＝歐力再問一次；🔊 聽示範＝歐力念答案（每個畫面右下角都有，孩子答不出來就按它）。⏱ 題目問完還有時間，會接著玩這一關的複習小遊戲；點右上角的時間：⏩ 現在收尾、＋1／－1 分鐘。Enter＝說得好 · R＝念題目 · H＝示範 · N＝跳過 · Esc＝回到開始畫面"),
       h("div", { class: "tl-rows" }, h("table", {},
         h("tr", {}, ...["主持人問／指令", "畫面上的句子", "答案字（高年級空格）", "低年級單字", "中文"].map((t) => h("th", {}, t))),
         // 老師可按英語句子代替自己發音 (2026-12-07): a line that has a clip carries 🔈 and is said when it is tapped
@@ -332,7 +341,7 @@
     } else if (k === "h" || k === "H") TC.hearModel();
     else if (k === "r" || k === "R") TC.sayAgain(); // 🦉 念題目
     else if (k === "n" || k === "N" || k === "ArrowRight") TC.skipAny(); // the same as ⏭ on the screen: a question, or the step without the bar
-    else if (k === "Escape") { if (running) { api.aborted = true; TC.skipTurn(); TC.ASR.stop(); document.querySelectorAll(".overlay,.pz,.actbtn,.lineup,.chorus").forEach((o) => o.remove()); if (TC.pending) { const p = TC.pending; TC.pending = null; p(); } if (resultOpen) resultOpen(); } }
+    else if (k === "Escape") { if (running) { api.aborted = true; TC.skipTurn(); TC.ASR.stop(); document.querySelectorAll(".overlay,.pz,.xr,.actbtn,.lineup,.chorus").forEach((o) => o.remove()); if (TC.pending) { const p = TC.pending; TC.pending = null; p(); } if (resultOpen) resultOpen(); } }
     else if ((k === "s" || k === "S") && !running) TC.openSettings();
   };
   game.idle && game.idle(api);

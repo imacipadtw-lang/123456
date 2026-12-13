@@ -61,17 +61,18 @@
         <div class="box"><b>老師按鍵</b><br><span class="kbd">Enter</span>/<span class="kbd">空白</span> START／說得好 ✓／DONE　<span class="kbd">Esc</span> 回開始畫面<br><span class="kbd">R</span> 🦉 念題目　<span class="kbd">H</span> 🔊 聽示範　<span class="kbd">N</span> ⏭ 跳過<br>點英文句子＝歐力念那一句（老師不用發音）<br>點 ⏱：⏩ 現在收尾、＋1／－1 分鐘　📋 台詞　⚙ 設定</div>
       </div>
       <div class="box url" style="margin-top:3mm"><b>主網址</b>（GitHub）<code>${esc(TC_LINKS.gate(g).github)}</code><br><b>備用網址</b>（Claude，需登入老師帳號；主網址打不開時用）<code>${esc(TC_LINKS.gate(g).claude)}</code></div>
-      <h2>每一組的流程（⏱ 6 分鐘倒數；題數由電視看時間拿捏，題目不會重複）</h2>
+      <h2>每一組的流程（⏱ 6 分鐘倒數，玩滿 6 分鐘；題數由電視看時間拿捏，題目不會重複）</h2>
       <ol><li>一組進來，按 START（Enter），⏱ 開始倒數 → 👋 歐力說 <b>${esc(O.say)}</b>（開場白，不是題目；孩子揮揮手就好，不用按鍵）</li>
       <li>🎮 遊戲回合：${esc(TOUCH[G.key])} <b>歐力只問，孩子自己先念</b>（低年級：點大小寫字母＋跟立體歐力做動作；中年級：整句、不填空；高年級：先點字填空再念）；按 🔊 歐力才示範。</li><li>👏 孩子輪流，一人一題；答對歐力會誇獎。<b>每一題只出一次</b>；時間快到就自己收尾</li>
       <li>${pz ? "🧩 句子拼拼看（中、高年級，時間夠才有）：排好單字卡再念 → " : ""}${boxTxt}</li>
+      <li>⏱ 還有時間 → <b>複習小遊戲</b>，玩到時間快到：低年級 🎧 聽歐力說、點對的圖卡＋找大小寫字母；中、高年級 ${g === 3 ? "🙌 跟歐力做動作＋🧩 排句子" : g === 4 ? "🎧 點對的圖卡＋🙌 跟歐力做動作" : "🎧 點對的句子卡＋🧩 排句子＋🙌 跟歐力做動作"}。都是這一關學過的句子和單字；沒人點時，錯的卡片會自己消失、對的卡片會閃</li>
       <li>🎟 刮刮卡：用手指刮開，露出 10／20／30 點 → 老師發同點數的貼紙（全組每人一張），貼在闖關小卡第 <b>${g}</b> 格（1–6 關過關換零食＋飲料；六張貼紙合計 80 點以上，再加一份零食）</li>
-      <li>全息印章＋點數（約 5:30）→ 按 DONE ✓（Enter）回到 START，換下一組</li></ol>
+      <li>全息印章＋點數（約 5:40–5:50，時間快到時）→ 按 DONE ✓（Enter）回到 START，換下一組</li></ol>
       <h2>台詞（歐力問 → 孩子自己念；空格字＝高年級；低年級＝字母題的單字；★ 最後　🧩 拼句　🎁 禮物盒）</h2>
       <table class="${r.length > 7 ? "compact xs" : "compact"}"><tr><th style="width:25%">主持人／指令</th><th style="width:29%">畫面上的句子</th><th style="width:11%">空格字</th><th style="width:10%">低年級</th><th>中文</th></tr>
       ${r.map((x) => `<tr><td>${MARK[x.kind]}${esc(x.t)}</td><td class="en">${esc(x.say)}</td><td class="en"><b>${esc(x.word)}</b></td><td class="en">${esc(x.low || "")}</td><td>${esc(x.zh)}　<span class="en" style="color:#667">${esc(x.no ? "（" + x.no + "）" : "")}</span></td></tr>`).join("")}</table>
       <h2>狀況處理</h2>
-      <ul><li>孩子說完 → 老師按 ✓（Enter）；沒網路也一樣玩</li><li>要重來 → Esc，再按 START；來不及 → 點 ⏱「⏩ 現在收尾」</li><li>畫面卡住 → 重新整理（貼紙在闖關小卡上，不會遺失）</li><li>孩子不會念、不會點 → 按 🔊 聽示範（<b>每個畫面右下角都有</b>）：歐力示範，或幫忙做這一步（排字卡、開禮物盒、餵圖卡、刮刮卡），孩子跟著說，再按 ✓</li></ul>`;
+      <ul><li>孩子說完 → 老師按 ✓（Enter）；沒網路也一樣玩</li><li>要重來 → Esc，再按 START；來不及 → 點 ⏱「⏩ 現在收尾」</li><li>畫面卡住 → 重新整理（貼紙在闖關小卡上，不會遺失）</li><li>孩子不會念、不會點 → 按 🔊 聽示範（<b>每個畫面右下角都有</b>）：歐力示範，或幫忙做這一步（排字卡、開禮物盒、餵圖卡、選卡片、刮刮卡），孩子跟著說，再按 ✓</li></ul>`;
     out.append(pg);
   }
 </script>

@@ -3,7 +3,8 @@
    node tools/tests/no-repeat.js                 the question data only (english-quest/js/content.js)
    node tools/tests/no-repeat.js <base>          … and then every gate × level is PLAYED in the browser (a fast group on
                                                  the six-minute clock: the whole list, the puzzle, every gift box the
-                                                 clock allows) and everything that is asked is written down
+                                                 clock allows, then the review games until the time is up) and everything
+                                                 that is asked is written down (about forty minutes)
    GATES=1,2 LEVELS=3 node tools/tests/no-repeat.js <base>      a part of it        T=<seconds> another clock
 
    What "twice" means here (the rules in the header of js/content.js):
@@ -24,7 +25,13 @@
      H  only the booklet: every sentence a child says has its booklet number, and every 低年級 easy word is a word of a booklet
         line (a line of the game, or one of BOOKLET_WORDS with its number);
      I  低年級: every easy word that is asked has its own picture beside the letter, its own row of three pictures and its own
-        action text, and a gift-box word also has a 3D action of its own in its gate (js/puzzles.js ACT, js/ollie3d.js WORD). */
+        action text, and a gift-box word also has a 3D action of its own in its gate (js/puzzles.js ACT, js/ollie3d.js WORD);
+   and since 2026-12-13 (the teacher: 「如果六分鐘還沒有到，就繼續出題目…其他的題目可以再想想怎麼設計加進來…題目的範圍不能超過手冊的
+   範圍」) the REVIEW GAMES that fill the rest of the six minutes (js/puzzles.js "Extra games"; tools/tests/extra.js):
+     X  played: every review game is this gate's OWN line, easy word, command or picture word (never another gate's), its
+        letters are letters the gate does not ask, and no review game comes twice before the gate's whole deck of them was
+        played (a very fast group then starts it again, in a new order). They are games with the gate's lines, not new
+        questions: the checks E and F above do not count them. */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, "..", "..", "english-quest");
 const norm = (s) => String(s || "").toLowerCase().replace(/[’‘]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
@@ -247,6 +254,7 @@ const base = process.argv[2];
         const ask0 = TC.ask;
         TC.ask = function (spec) {
           const r = ask0.apply(this, arguments);
+          if (spec && spec.extra) { window.__xLetters.push(String(spec.letter || "")); return r; } // a review game's letter (X below)
           try {
             const lvl = TC.kid && TC.kid.level, lowKey = lvl === 1 && !spec.noAbc ? String(spec.low || spec.word || "").trim() : "";
             const letter = !!document.querySelector("#kLine .abc-btn"), bl = document.querySelector("#kLine .w.blank");
@@ -255,8 +263,8 @@ const base = process.argv[2];
           } catch (e) { window.__asked.push({ say: "ERROR " + e.message }); }
           return r;
         };
-        window.__puzzles = []; const pz0 = TC.sentencePuzzle;
-        TC.sentencePuzzle = function (sentence) { window.__puzzles.push(sentence); return pz0.apply(this, arguments); };
+        window.__puzzles = []; window.__xLetters = []; const pz0 = TC.sentencePuzzle;
+        TC.sentencePuzzle = function (sentence) { if (!(arguments[5] && arguments[5].extra)) window.__puzzles.push(sentence); return pz0.apply(this, arguments); };
       });
       await p.click("#startBtn", { force: true }); await p.waitForTimeout(700);
       const t0 = Date.now(); let done = false;
@@ -265,11 +273,12 @@ const base = process.argv[2];
         if (done) break;
         await p.keyboard.press("Enter"); await p.waitForTimeout(350); // the teacher's ✓ (or: solve the puzzle, open a box)
       }
-      const out = await p.evaluate(() => ({ asked: window.__asked, puzzles: window.__puzzles }));
+      const out = await p.evaluate(() => ({ asked: window.__asked, puzzles: window.__puzzles, letters: window.__xLetters,
+        extras: (TC.pace.extras || []).map((x) => ({ form: x.form, key: x.key, say: x.say })), deck: TC.extraDeck ? TC.extraDeck(TC.gate, TC.kid ? TC.kid.level : 2).length : 0 }));
       await p.close();
       const secs = Math.round((Date.now() - t0) / 1000);
-      process.stderr.write(`  played gate ${g} lv${lv}: ${out.asked.length} asks, ${secs} s${done ? "" : " — NO STAMP"}\n`); // progress (a full run takes about ten minutes)
-      return { lv, g, asked: out.asked, puzzles: out.puzzles, perr, done, secs };
+      process.stderr.write(`  played gate ${g} lv${lv}: ${out.asked.length} asks + ${out.extras.length} review games, ${secs} s${done ? "" : " — NO STAMP"}\n`); // progress (a full run takes about forty minutes: every visit lasts its six minutes)
+      return { lv, g, asked: out.asked, puzzles: out.puzzles, extras: out.extras, deck: out.deck, letters: out.letters, perr, done, secs };
     };
     const results = [];
     for (let i = 0; i < jobs.length; i += 3) results.push(...await Promise.all(jobs.slice(i, i + 3).map(play)));
@@ -297,11 +306,32 @@ const base = process.argv[2];
       const fam = (kind) => { const ks = [...M.entries()].filter(([k]) => k.startsWith(kind + " ")).map(([k, gg]) => [k.slice(kind.length + 1), gg]);
         for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (related(ks[i][0], ks[j][0])) { const e = `F played: ${LV[r.lv]} "${ks[i][0]}" (gate ${ks[i][1]}) and "${ks[j][0]}" (gate ${ks[j][1]}) are two forms of one word`; if (errs.indexOf(e) < 0) errs.push(e); } };
       if (r.lv === 1) fam("word"); if (r.lv === 3) fam("blank");
+      // X — the review games of this visit
+      {
+        const mineSay = new Set(rows.filter((x) => x.g === r.g).map((x) => norm(x.say))), otherSay = new Map(rows.filter((x) => x.g !== r.g).map((x) => [norm(x.say), x.g]));
+        const mineLow = new Set(lowRows.filter((x) => x.g === r.g).map((x) => norm(x.shown))), otherLow = new Map(lowRows.filter((x) => x.g !== r.g).map((x) => [norm(x.shown), x.g]));
+        const letters = new Set(lowRows.filter((x) => x.g === r.g).map((x) => norm(x.shown)[0]));
+        const pic = (k) => { const m = /^(?:it's (?:an? )?|they're )(.+?)\.?$/i.exec(String(k).trim()); return m ? "picture: " + m[1].toLowerCase() : ""; }; // gate 4: "It's a window." is the picture "window"
+        for (const x of r.extras) {
+          const k = norm(x.key), id = `${x.form}:${x.key}`;
+          if (x.form === "abc") { if (letters.has(k)) errs.push(`X played: gate ${r.g} ${LV[r.lv]} review letter ${x.key} — the gate asks this letter already`); continue; }
+          const own = mineSay.has(k) || mineLow.has(k) || (pic(x.key) && mineSay.has(norm(pic(x.key))));
+          if (!own) errs.push(`X played: gate ${r.g} ${LV[r.lv]} review game ${id} is not a line or word of this gate`);
+          if (otherSay.has(k)) errs.push(`X played: gate ${r.g} ${LV[r.lv]} review game ${id} is a line of gate ${otherSay.get(k)}`);
+          if (otherLow.has(k)) errs.push(`X played: gate ${r.g} ${LV[r.lv]} review game ${id} is an easy word of gate ${otherLow.get(k)}`);
+        }
+        for (let i = 0; r.deck && i < r.extras.length; i += r.deck) {
+          const part = r.extras.slice(i, i + r.deck).map((x) => x.form + ":" + x.key);
+          part.forEach((x, k) => { if (part.indexOf(x) !== k) errs.push(`X played: gate ${r.g} ${LV[r.lv]} review game ${x} twice before the deck of ${r.deck} was played`); });
+        }
+        if (r.letters.length !== r.extras.filter((x) => x.form === "abc").length) errs.push(`X played: gate ${r.g} ${LV[r.lv]}: ${r.letters.length} letter questions of the review games, ${r.extras.filter((x) => x.form === "abc").length} letter games`);
+      }
       if (r.perr.length) errs.push(`gate ${r.g} ${LV[r.lv]}: page error ${r.perr[0]}`);
       if (!r.asked.length) errs.push(`gate ${r.g} ${LV[r.lv]}: nothing was asked (the play did not run)`);
       if (!r.done) errs.push(`gate ${r.g} ${LV[r.lv]}: the visit did not reach the stamp in ${r.secs} s`);
       console.log(`  played gate ${r.g} ${LV[r.lv]} (${r.secs} s): ${r.asked.length} asked${r.puzzles.length ? ", puzzle: " + r.puzzles.join(" / ") : ""} — ` +
-        r.asked.map((a) => (r.lv === 1 && a.low ? a.low : a.say) + (r.lv === 3 && a.blank ? ` [${a.blank}]` : "")).join(" | "));
+        r.asked.map((a) => (r.lv === 1 && a.low ? a.low : a.say) + (r.lv === 3 && a.blank ? ` [${a.blank}]` : "")).join(" | ") +
+        (r.extras.length ? `\n      + ${r.extras.length} review games (a deck has ${r.deck}): ` + r.extras.map((x) => x.form + ":" + x.key).join(" | ") : ""));
     }
   }
   for (const n of note) console.log("note: " + n);

@@ -95,7 +95,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   bullet([t("中年級：", { bold: true }), t("畫面上整句都看得到，孩子看著唸出來，不用填空。")]);
   bullet([t("低年級：", { bold: true }), t("不用說句子。歐力說 "), en("Find the small letter!", 22), t("（或 "), en("Find the big letter!", 22), t("），孩子從三個字母中點出對的那一個；接著歐力說一個單字並做動作，孩子跟著說、跟著做。第 3 關例外，見第二部分。")]);
   bullet([t("每一關玩完、拿點數之前，還有 "), t("🎁 神秘禮物盒", { bold: true }), t("（三個盒子選一個打開，中年級唸出裡面的句子，低年級是一個單字；時間夠會多開一、兩個，每一盒都不一樣；第 6 關低年級沒有禮物盒）；第 1、4、5、6 關中年級時間夠的話另外還有 "), t("🧩 句子拼拼看", { bold: true }), t("（把字卡排成一句再唸）。")]);
-  bullet([t("一組一關 6 分鐘", { bold: true }), t("（六關 36 分鐘，加上換教室約 40 分鐘）：一組孩子一起進教室、輪流回答。電視會看時間出題——每一題只出一次，順序每次不同；時間不夠就少出幾題，所以整份都要練。")]);
+  bullet([t("一組一關 6 分鐘", { bold: true }), t("（六關 36 分鐘，加上換教室約 40 分鐘）：一組孩子一起進教室、輪流回答。每一題只出一次，順序每次不同；答得慢的組會少出幾題，所以整份都要練。題目、句子拼拼看和禮物盒做完還有時間，電視就接著玩這一關的 "), t("複習小遊戲", { bold: true }), t("，玩到時間快到：🎧 聽歐力說，從三張卡片點出對的（低年級是單字，第 3 關是指令）；🧩 排句子、🙌 跟歐力做動作（中年級）；🔤 找大小寫（低年級，是這一關沒考的字母，Q、X、Z 不會出現）。用的都是這一關表上的句子和單字，不是新題目。🎧 沒人點時，錯的卡片會自己消失；老師也可以按 🔊 示範或 ⏭ 跳過。")]);
   bullet([t("題目不重複", { bold: true }), t("：每一句只在一個地方出現（某一關的題目、句子拼拼看或禮物盒），同一句不會在兩關都考，意思一樣的兩句也只留一句；低年級的單字也都不一樣，同一關裡不會出現兩次同一個字母。")]);
   bullet([t("題目全部來自《校園生活英語》護照，表格最右欄是護照的「單元-句號」，例如 (4)-7。終點的 We are friends! 不在護照裡。")]);
   body.push(H2("線上練習本（可以聽聲音跟讀）"));
@@ -154,14 +154,14 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     if (g) {
       // 低年級 opens only the boxes that have an easy word (js/content.js `low`; js/puzzles.js TC.boxPool)
       const seen = new Set(), box = D.pool[g].filter((o) => o.box && o.hasLow && !seen.has(o.low) && seen.add(o.low)); // (低年級 has no word puzzle)
-      if (!box.length) body.push(para(t("🎁 神秘禮物盒：這一關低年級沒有禮物盒（題目說完就刮刮卡、蓋章）。", { size: 20, color: "555555" }), { before: 120 }));
+      if (!box.length) body.push(para(t("🎁 神秘禮物盒：這一關低年級沒有禮物盒（題目說完，時間還有就玩複習小遊戲，再刮刮卡、蓋章）。", { size: 20, color: "555555" }), { before: 120 }));
       else {
         body.push(para(t("🎁 神秘禮物盒：過關前選一個盒子打開，裡面是下面" + (box.length > 1 ? "其中一個字" : "這個字") + "（先配對字母，再跟歐力說、做動作）" + (box.length > 1 ? "；時間夠會開到 " + box.length + " 個，每一盒的字都不一樣。" : "。"), { size: 20, color: "555555" }), { before: 120, keepNext: true }));
         body.push(table([620, 2700, 1700, 1900, 2682], ["", "", "大小寫配對", "盒子裡的字", "一起做的動作"], box.map((o, i) => [num(i + 1), t("🎁 神秘禮物盒"), pair(o.low.charAt(0)), two(o.low, "", 26), t(o.lowzh)])));
       }
     }
   });
-  body.push(para(t("依 115 年 12 月 12 日的闖關內容整理（每關 6 分鐘、題目不重複、只用小冊子的英文）；題目若有更動，會再更新這份題庫。", { size: 18, color: "777777" }), { before: 240 }));
+  body.push(para(t("依 115 年 12 月 13 日的闖關內容整理（每關玩滿 6 分鐘、題目不重複、只用小冊子的英文）；題目若有更動，會再更新這份題庫。", { size: 18, color: "777777" }), { before: 240 }));
 
   const doc = new Document({
     creator: "土城國小英語闖關", title: "運動會英語闖關 題庫（低年級・中年級）",
