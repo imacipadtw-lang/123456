@@ -1,8 +1,32 @@
 /* The home page must show the six gates — and nothing else to tap but the three level buttons and the 📥 離線版 button
    (the teacher, 2026-12-13) — on ONE screen with nothing cut off or shortened, at every screen shape. The 離線版 button lies
-   on nothing else, and its panel fits the screen without scrolling, its ✕ 關閉 in sight.
+   on nothing else, and its panel fits the screen without scrolling, its ✕ 關閉 in sight — also with its two longest messages
+   (① saved, with the date; ② the wait with the Chrome way by hand, and Edge's app window with the edge://apps hint).
    usage: node tools/tests/home-fit.js [url of index.html] [screenshot prefix] */
 const { chromium } = require("playwright");
+const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+/** the copy of this version is in the browser (only its mark: the page reads nothing else to say so) */
+async function markSaved(p) {
+  await p.evaluate(async () => { const O = window.TC_OFFLINE, c = await caches.open(O.cache);
+    await c.put(O.mark, new Response(JSON.stringify({ at: Date.UTC(2026, 11, 13, 15, 58, 58), version: O.version, files: O.count, by: "test" }), { headers: { "Content-Type": "application/json" } })); });
+}
+/** opens the panel (closing it first) and returns "" when it fits; `want` = words the ② message must hold */
+async function panelFits(p, want) {
+  await p.evaluate(() => { const ov = document.getElementById("offlOv"); if (ov && !ov.hidden) document.getElementById("offlX").click(); });
+  await p.click("#offlBtn").catch(() => {}); await p.waitForTimeout(400);
+  return p.evaluate((want) => {
+    const ov = document.getElementById("offlOv"), c = document.querySelector(".offl-card"), x = document.getElementById("offlX");
+    if (!ov || ov.hidden || !c) return "did not open";
+    const dm = document.getElementById("offlDeskMsg").textContent, m = document.getElementById("offlMsg").textContent;
+    if (want && !dm.includes(want)) return "② says " + JSON.stringify(dm) + ", not the message with " + want;
+    if (want && !m.startsWith("✓")) return "① says " + JSON.stringify(m);
+    const q = c.getBoundingClientRect(), xq = x.getBoundingClientRect();
+    if (q.top < -0.5 || q.left < -0.5 || q.bottom > innerHeight + 0.5 || q.right > innerWidth + 0.5) return "off the screen" + (want ? " (" + want + ")" : "");
+    if (c.scrollHeight > c.clientHeight + 1) return "it scrolls" + (want ? " (" + want + ")" : "");
+    if (xq.top < q.top || xq.bottom > q.bottom || xq.right > q.right + 0.5) return "✕ out of sight";
+    return "";
+  }, want);
+}
 (async () => {
   const url = process.argv[2] || "http://localhost:8767/index.html";
   const sizes = [[1920, 1080], [1366, 768], [1280, 720], [3840, 2160], [1024, 768], [2560, 1080], [390, 844], [412, 915], [360, 640], [768, 1024], [820, 1180], [600, 960], [844, 390], [1180, 820]];
@@ -43,19 +67,24 @@ const { chromium } = require("playwright");
       return { tiles: tiles.length, links: document.querySelectorAll("a[href]:not(.flag-link)").length, flags: document.querySelectorAll("a.flag-link").length, cut, clipped, minFont: Math.round(minFont), scroll: document.documentElement.scrollHeight > vh + 1 || document.documentElement.scrollWidth > vw + 1, lvCut: lv, heroCut: hero.right > vw + 0.5, textCut, capOver, offl };
     });
     // the panel of the 離線版 button: it opens, fits the screen without scrolling, and closes with its ✕ 關閉
-    await p.click("#offlBtn").catch(() => {}); await p.waitForTimeout(300);
-    r.panel = await p.evaluate(() => {
-      const ov = document.getElementById("offlOv"), c = document.querySelector(".offl-card"), x = document.getElementById("offlX");
-      if (!ov || ov.hidden || !c) return "did not open";
-      const q = c.getBoundingClientRect(), xq = x.getBoundingClientRect();
-      if (q.top < -0.5 || q.left < -0.5 || q.bottom > innerHeight + 0.5 || q.right > innerWidth + 0.5) return "off the screen";
-      if (c.scrollHeight > c.clientHeight + 1) return "it scrolls";
-      if (xq.top < q.top || xq.bottom > q.bottom || xq.right > q.right + 0.5) return "✕ out of sight";
-      return "";
-    });
+    r.panel = await panelFits(p, "");
     if (process.argv[3] && (w === 1920 || w === 390 || w === 1366)) await p.screenshot({ path: process.argv[3] + "-panel-" + w + ".png" });
     await p.click("#offlX").catch(() => {}); await p.waitForTimeout(200);
     if (!r.panel && !(await p.evaluate(() => document.getElementById("offlOv").hidden))) r.panel = "✕ 關閉 did not close it";
+    // …and with its longest messages: ① saved (the date and the number of files), ② the wait and the Chrome way by hand
+    if (!r.panel) { await markSaved(p); r.panel = await panelFits(p, "請稍等"); }
+    if (process.argv[3] && (w === 390 || w === 1366)) await p.screenshot({ path: process.argv[3] + "-panel-long-" + w + ".png" });
+    // …and in Edge's app window: ② says it is the app and where edge://apps makes the desktop shortcut
+    if (!r.panel) {
+      const e = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, userAgent: EDGE });
+      e.on("pageerror", (x) => errs.push(x.message));
+      await e.addInitScript(() => { const mm = window.matchMedia.bind(window), no = () => {};
+        window.matchMedia = (q) => /display-mode:\s*standalone/.test(q) ? { matches: true, media: q, onchange: null, addEventListener: no, removeEventListener: no, addListener: no, removeListener: no, dispatchEvent: () => false } : mm(q); });
+      await e.goto(url); await e.waitForTimeout(500); await markSaved(e);
+      r.panel = await panelFits(e, "edge://apps");
+      if (process.argv[3] && (w === 390 || w === 1366)) await e.screenshot({ path: process.argv[3] + "-panel-edge-" + w + ".png" });
+      await e.close();
+    }
     const ok = r.tiles === 6 && r.links === 6 && !r.cut && !r.clipped && !r.scroll && !r.lvCut && !r.heroCut && !r.textCut && !r.capOver && !r.offl && !r.panel && !errs.length;
     if (!ok) bad++;
     console.log((ok ? "ok   " : "FAIL ") + w + "x" + h + " " + JSON.stringify(r) + (errs.length ? " " + errs[0] : ""));

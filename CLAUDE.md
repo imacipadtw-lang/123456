@@ -225,8 +225,19 @@
   other five voices: an <audio> asks with `Range: bytes=0-`, GitHub Pages answers 206, and a cache keeps only whole 200
   answers; measured on the live site 2026-12-13 — the old sw.js was the same). The
   button is green for this version, yellow for an older one; from a file:// page it only says that the page needs no network.
-  The backup launcher has no such button and `js/offline.js` is not published there. `node tools/tests/home-fit.js` checks that
-  the button and its panel fit beside everything at 14 sizes, `touch.js` opens and closes it with a finger, and
+  The panel's ② 放到桌面 (the teacher, 2026-12-13: 「它也會自動放在桌面…讓他們老師能夠在離線的時候點桌面就能夠進去離線版」)
+  installs the site as an app (`app.webmanifest`: 「土城國小英語闖關」, the emblem `tucheng-emblem-192.png` / `-512.png`, its own
+  window) and waits for ① — the app window uses the same saved copy. No page can put anything on the desktop, into the
+  favourites or the bookmarks by itself: the browser's own 「安裝」 window asks (`beforeinstallprompt`, `prompt()` from the tap,
+  once); Chrome on Windows then makes a desktop shortcut with the icon (Chromium's windows_pwa_integration doc), Edge lists the
+  app in edge://apps (詳細資訊 → 建立桌面捷徑, Microsoft's support page); Chrome offers it only after a tap and about 30 s on the
+  page (web.dev install criteria), never again once installed. The panel says how to install by hand and that favourites need
+  Ctrl+D. `node tools/tests/install.js` must pass after a change to the panel, the manifest or its icons (the manifest and icons,
+  ② before and after ①, the offer, every message for Chrome / Edge / installed / inside the app, the start address with no
+  network); the real 「安裝」 window and the Windows desktop cannot be seen in the test browser — say so.
+  The backup launcher has no such button: `js/offline.js`, `app.webmanifest` and `tucheng-emblem-512.png` are not published there.
+  `node tools/tests/home-fit.js` checks that the button and its panel fit beside everything at 14 sizes (also with the panel's
+  longest messages), `touch.js` opens and closes it with a finger, and
   `node tools/tests/offline.js` (its own server, about ten minutes) must end with "OK  the offline copy saves, plays without a
   network, and is replaced only whole" after any change to the code of `sw.js` or `js/offline.js` (not the version line alone,
   which `offline_version.py` rewrites after every change of a file) or to the home page's button. No copyright

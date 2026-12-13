@@ -3,7 +3,7 @@
   - a sound file is in no manifest, or a manifest names a file that is not there;
   - a clip is not marked as an ElevenLabs AI voice with its voice and model (every sound comes from the school's own
     ElevenLabs account; the Wikimedia recordings were removed on 2026-12-04);
-  - a picture file is not one of the four we made ourselves (the school emblem, our own Ollie);
+  - a picture file is not one of the five we made ourselves (the school emblem: its vector picture and two sizes of it; our own Ollie);
   - a page loads a script or a style sheet from another site (only Google Fonts style sheets are allowed);
   - a font file has no licence text beside it;
   - an emoji is newer than Emoji 11.0 anywhere, or a picture of a 低年級 action word is an emoji newer than Emoji 5.0;
@@ -28,7 +28,7 @@ for name in ("el-words", "ai-sentences", "m-words", "m-sentences", "v-f2", "v-m2
 if list(AUD.glob("credits.js*")): bad.append("the Wikimedia manifest is back (credits.json / credits.js): every sound must be an ElevenLabs clip of the school's account")
 for p in sorted(AUD.rglob("*.mp3")):
     if str(p.relative_to(AUD)) not in man: bad.append(f"sound file in no manifest: {p.relative_to(APP)}")
-OURS = {"assets/img/ollie-cheer.png", "assets/img/ollie-wave.png", "assets/img/tucheng-emblem-192.png", "assets/img/tucheng-emblem.svg"}
+OURS = {"assets/img/ollie-cheer.png", "assets/img/ollie-wave.png", "assets/img/tucheng-emblem-192.png", "assets/img/tucheng-emblem-512.png", "assets/img/tucheng-emblem.svg"}
 pics = [str(p.relative_to(APP)) for p in APP.rglob("*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico", ".bmp", ".avif")]
 for p in pics:
     if p not in OURS: bad.append(f"picture file with no recorded source: {p}")

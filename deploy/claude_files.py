@@ -15,7 +15,8 @@ packed = {"assets/audio/voice-m.js": arg("--packed-m"), "assets/audio/voice-x.js
 names = subprocess.run(["git", "ls-files", "english-quest"], capture_output=True, text=True, check=True).stdout.split()
 skip = {"index.html", "README.md", "sw.js", "assets/audio/m-words.json", "assets/audio/m-sentences.json",
         "assets/audio/v-f2.json", "assets/audio/v-m2.json", "assets/audio/v-f3.json", "assets/audio/v-m3.json",
-        "assets/audio/toy-words.json", "js/offline.js"}
+        "assets/audio/toy-words.json", "js/offline.js",
+        "app.webmanifest", "assets/img/tucheng-emblem-512.png"}
 m = {}
 for n in names:
     p = n[len("english-quest/"):]

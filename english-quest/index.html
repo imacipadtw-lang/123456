@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="assets/img/tucheng-emblem-192.png">
+<link rel="manifest" href="app.webmanifest">
 <title>Tucheng English Day</title>
 <link rel="stylesheet" href="css/core.css">
 <style>
@@ -113,6 +114,8 @@
   .offl-go{display:block;width:100%;font:inherit;font-size:1.12em;font-weight:700;padding:.55em 1em;border:0;border-radius:.8em;cursor:pointer;touch-action:manipulation;
     background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);color:#063a2c;box-shadow:0 .25em 0 #0b7a5c}
   .offl-go:disabled{opacity:.6;cursor:default}
+  .offl-desk{margin-top:.6em;background:linear-gradient(180deg,#ffe58a,#ffc83d);color:#3a2a00;box-shadow:0 .25em 0 #a87a00}
+  .offl-desk[hidden]{display:none}
   .offl-bar{height:.5em;margin:.7em 0 .3em;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
   .offl-bar i{display:block;height:100%;width:0;background:#7dffd8;transition:width .3s}
   .offl-msg{min-height:1.45em;font-weight:700}
@@ -185,14 +188,16 @@
 <div class="offl-ov" id="offlOv" role="dialog" aria-modal="true" aria-labelledby="offlT" hidden>
   <div class="offl-card zh">
     <div class="offl-head"><b id="offlT">📥 離線版：沒有網路也能玩</b><button class="offl-x" id="offlX" type="button">✕ 關閉</button></div>
-    <p>在這台電腦按一次「存到這台電腦」，等到 100%。之後沒有網路時，用<b>同一個瀏覽器</b>打開<b>這個網址</b>，六關、終點站、開場秀和所有的聲音都能用。</p>
-    <button class="offl-go" id="offlGo" type="button">存到這台電腦</button>
+    <p>① 按「存到這台電腦」，等到 100%。② 按「放到桌面」，再按瀏覽器跳出的「安裝」：桌面會多一個校徽圖示「土城國小英語闖關」，沒有網路時點兩下就能玩六關、終點站、開場秀和所有的聲音。</p>
+    <button class="offl-go" id="offlGo" type="button">① 存到這台電腦</button>
     <div class="offl-bar" aria-hidden="true"><i id="offlFill"></i></div>
     <div class="offl-msg" id="offlMsg" role="status" aria-live="polite"></div>
+    <button class="offl-go offl-desk" id="offlDesk" type="button" disabled>② 放到桌面</button>
+    <div class="offl-msg" id="offlDeskMsg" role="status" aria-live="polite"></div>
     <ul>
-      <li>每一台電腦、每一個瀏覽器（Edge、Chrome）要各存一次；不要用無痕視窗。</li>
-      <li>把這個網址加入書籤（我的最愛），當天從書籤打開。</li>
-      <li>網站之後有更新時，這台電腦只要連著網路打開這個網站，就會自動換成新版。</li>
+      <li>每一台電腦、每一個瀏覽器（Edge、Chrome）要各做一次；不要用無痕視窗。</li>
+      <li>我的最愛／書籤：網頁不能自己加，要加請按 Ctrl＋D。</li>
+      <li>網站之後有更新時，這台電腦只要連著網路打開，就會自動換成新版。</li>
       <li>各班教室也可以用「無須連線版」檔案（點兩下就能玩），請向承辦老師索取。</li>
     </ul>
   </div>
@@ -204,6 +209,7 @@
   (function () {
     const O = window.TC_OFFLINE, $ = (id) => document.getElementById(id);
     const btn = $("offlBtn"), sub = $("offlSub"), ov = $("offlOv"), go = $("offlGo"), fill = $("offlFill"), msg = $("offlMsg");
+    const desk = $("offlDesk"), deskMsg = $("offlDeskMsg");
     const can = !!O && window.isSecureContext && location.protocol !== "file:" && "caches" in window && "serviceWorker" in navigator;
     const mb = O ? Math.max(1, Math.round(O.bytes / 1048576)) : 0;
     let busy = false, pct = 0, state = { saved: false };
@@ -225,8 +231,9 @@
       const s = busy ? "" : state.saved ? (state.current ? "ok" : "old") : "";
       if (s) btn.dataset.s = s; else delete btn.dataset.s;
       sub.textContent = busy ? `正在存 ${pct}%` : state.saved ? (state.current ? "✓ 這台已存好" : "有新版，要再存") : "沒網路也能玩";
-      go.textContent = busy ? "正在存…" : `${state.saved && state.current ? "重新存一次" : "存到這台電腦"}（約 ${mb} MB）`;
+      go.textContent = busy ? "① 正在存…" : `① ${state.saved && state.current ? "重新存一次" : "存到這台電腦"}（約 ${mb} MB）`;
       go.disabled = busy || !can;
+      paintDesk();
       if (busy) return;
       if (!can && location.protocol === "file:") say("這一頁是從這台電腦裡的檔案打開的：不用網路就能玩，不必再存。", "ok");
       else if (!can) say("這個瀏覽器不能存離線版。請用 Edge 或 Chrome 打開主網址，再按一次。", "bad");
@@ -256,6 +263,48 @@
       busy = false; state = await look(); if (!done && state.current) state = { saved: false }; // green only when it really works
       paint(); if (note) say(note, "bad");
     }
+    /* ② 放到桌面 (the teacher, 2026-12-13: 「它也會自動放在桌面…讓他們老師能夠在離線的時候點桌面就能夠進去離線版」): install
+       the site as an app (app.webmanifest). No page can put anything on the desktop or into the favourites by itself: the
+       browser asks the person in its own 「安裝」 window (beforeinstallprompt → prompt()). Chrome on Windows then makes a desktop
+       shortcut with the emblem; Edge lists the app in edge://apps (詳細資訊 → 建立桌面捷徑). The app opens this page in a window
+       of its own and, with the copy of ① saved, plays without a network (same browser, same storage) — so ② waits for ①.
+       Chrome offers the install only after the page was tapped once and looked at for about 30 s, and never twice. */
+    const isEdge = /\bEdg\//.test(navigator.userAgent), canAsk = "onbeforeinstallprompt" in window;
+    const inApp = () => ["standalone", "minimal-ui", "fullscreen", "window-controls-overlay"].some((m) => matchMedia(`(display-mode: ${m})`).matches);
+    const deskHint = isEdge ? "桌面上如果沒有校徽圖示：打開 edge://apps →「土城國小英語闖關」的「詳細資訊」→「建立桌面捷徑」。"
+                            : "桌面上有校徽圖示「土城國小英語闖關」，沒有網路時點兩下就能玩。";
+    let ask = null, installed = false;
+    try { installed = !!localStorage.getItem("tc_app_desk"); } catch (e) {}
+    const sayDesk = (t, kind) => { deskMsg.textContent = t; deskMsg.dataset.k = kind || ""; };
+    function paintDesk() {
+      desk.hidden = deskMsg.hidden = !can; // (a page opened from a file needs neither ① nor ②)
+      if (!can) return;
+      const ready = state.saved && state.current && !busy;
+      desk.disabled = !(ready && ask) || inApp();
+      if (inApp()) sayDesk("✓ 這個視窗就是「土城國小英語闖關」應用程式。" + deskHint, "ok");
+      else if (!ready) sayDesk("先做完 ①，② 才能按。");
+      else if (ask) sayDesk("按 ②，再按瀏覽器跳出來的「安裝」。");
+      else if (installed) sayDesk("✓ 這台電腦已經安裝好了。" + deskHint, "ok");
+      else if (!canAsk) sayDesk("這個瀏覽器不能放到桌面：請用 Edge 或 Chrome 打開主網址。", "bad");
+      else sayDesk("請稍等（在這一頁約半分鐘），② 會自己變成可以按。也可以自己裝：" + (isEdge
+        ? "右上角「⋯」→「應用程式」（有的版本在「更多工具」裡）→「將本網站安裝為應用程式」。"
+        : "網址列右邊的「安裝」圖示，或右上角「⋮」→「投放、儲存及分享」→「將頁面安裝為應用程式」。"));
+    }
+    window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; installed = false; paintDesk(); });
+    window.addEventListener("appinstalled", () => {
+      ask = null; installed = true;
+      try { localStorage.setItem("tc_app_desk", String(Date.now())); } catch (e) {}
+      paintDesk(); if (!inApp()) sayDesk("✓ 安裝好了。" + deskHint, "ok");
+    });
+    desk.addEventListener("click", async () => {
+      const e = ask; if (!e) return;
+      ask = null; desk.disabled = true;
+      try {
+        await e.prompt();
+        const c = await e.userChoice;
+        if (!c || c.outcome !== "accepted") sayDesk("沒有安裝。要放到桌面：按 F5 重新整理這一頁，再按一次 ②，然後按「安裝」。");
+      } catch (err) { sayDesk("瀏覽器沒有打開安裝視窗：按 F5 重新整理這一頁，再按一次 ②。", "bad"); }
+    });
     const open = async () => { ov.hidden = false; if (!busy) { state = await look(); paint(); } go.focus(); };
     const close = () => { ov.hidden = true; btn.focus(); };
     btn.addEventListener("click", open);

@@ -15,7 +15,7 @@
 const { chromium } = require("playwright"), http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 const ROOT = path.resolve(__dirname, "../../english-quest"), PORT = +process.argv[2] || 8781, base = `http://127.0.0.1:${PORT}`;
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".css": "text/css", ".mp3": "audio/mpeg",
-  ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
+  ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json" };
 global.self = {}; require(path.join(ROOT, "js/offline.js")); const O = self.TC_OFFLINE;
 const disk = (u) => fs.readFileSync(path.join(ROOT, u === "./" ? "index.html" : u));
 let fails = 0; const line = (ok, what, more) => { if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"} ${what}${more ? "  " + more : ""}`); };

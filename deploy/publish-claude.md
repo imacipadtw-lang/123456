@@ -7,7 +7,8 @@ Every screen has two addresses (see `english-quest/js/links.js`):
 
 To update the backup, a Claude session publishes `deploy/claude-launch.html` with the Artifact tool to the URL above, with
 `root: "english-quest"` and `files` = every tracked file under `english-quest/` except `index.html` (the launcher replaces it),
-`README.md`, `sw.js`, `js/offline.js` (the list of the main site's 📥 離線版 button — only `index.html` and `sw.js` use it) and
+`README.md`, `sw.js`, `js/offline.js` (the list of the main site's 📥 離線版 button — only `index.html` and `sw.js` use it),
+`app.webmanifest` and `assets/img/tucheng-emblem-512.png` (its ② 放到桌面 — only `index.html` uses them) and
 `apps-script/` (list them with `python3 deploy/claude_files.py`). The backup has no microphone, camera, print or offline
 (the claude.ai frame does not allow them), so teachers press ✓/Enter after a child speaks.
 
