@@ -70,6 +70,13 @@
   the card 30.2–31.1 s after the robot's START tap (its own lag included), the stamp 40.6–44.4 s; a fast group (5 s per question)
   1–2 questions, an ordinary (14 s) or slow (30 s) one ONE (gate 3 低年級: three actions Ollie led); the big countdown in 7 of the
   54 (0.4–5.9 s, nearly all fast groups). In the guide's table (section 4) say "simulated" — real children were not timed.
+  A robot that answers AT ONCE gets more (e2e, 2026-12-16): gate 2 five questions + the finale, gate 3 中年級 four commands + the
+  wake-up call, gate 4 two monsters, gate 6 three pages — so the documents say "time permitting, the next question", never "one
+  more"; gate 4's bonus pictures (after three monsters) never come in 30 s. 低年級 gate 3: Ollie leads, ✓ ends each action
+  screen (6 s without it) — nobody pressing: two commands + the nap; ✓ at once: six + the nap + the clapping. The suites that
+  play without the clock can play 30-second visits too: `T=30 node tools/tests/e2e.js`, `T=30 XR=0 node tools/tests/touch.js`
+  and `T=30 XR=0 node tools/tests/demo-button.js` (with T ≤ 60 it asks for no gift box, word tiles or review game — a short
+  visit has none — and for no letter in 低年級 gate 3).
 - The 6-MINUTE visit (⚙ 6 分鐘; the default from 2026-12-08 to 2026-12-15 — the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; the day
   before it was 6 min 30 s: 「每一關要6.5分鐘 6關要40分鐘 請重新拿捏出題 不少不多剛剛好」) and the other long clocks: one press of START is
   one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`?t=<seconds>` for one page;

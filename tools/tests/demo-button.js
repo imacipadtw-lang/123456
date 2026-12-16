@@ -10,6 +10,8 @@
    The review games that fill the six minutes (2026-12-13, js/puzzles.js "Extra games") come too: without the clock the address
    asks for XR of them (?xr=, default 6: every kind of game) — 🔊 must find the card of the listening game, put the word tiles
    in order, choose the letter, and the action screen must have its 🔊.
+   A 30-second visit (the default since 2026-12-16): T=30 XR=0 in front — no gift box, word puzzle or review game is asked for
+   (a short visit has none), the rest is checked as above: 🔊 on every screen (also the big countdown) until the scratch card at 0:00.
    usage: node tools/tests/demo-button.js <baseUrl of english-quest> [dir with the classroom files | -] [WxH]
           GATES=1,4 LEVELS=1,3 JOBS=2 XR=6 SHOTS=<dir for one picture of every kind of screen> in front to choose. */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
@@ -17,6 +19,8 @@ const base = process.argv[2] || "http://localhost:8767", dir = process.argv[3] &
 const [VW, VH] = (process.argv[4] || "1920x1080").split("x").map(Number);
 const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), levels = (process.env.LEVELS || "1,2,3").split(",").map(Number);
 const JOBS = +process.env.JOBS || 2, SHOTS = process.env.SHOTS || "", XR = process.env.XR == null ? 6 : +process.env.XR;
+// T=30 (a 30-second visit, the default of ⚙ since 2026-12-16; with XR=0): only the heart of the gate, cut at 0:00 — see `need` below
+const SHORTV = +(process.env.T || 0) > 0 && +(process.env.T || 0) <= 60;
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const LV = ["", "低年級", "中年級", "高年級"];
 
@@ -160,10 +164,12 @@ const LV = ["", "低年級", "中年級", "高年級"];
     if (s.gap.length) bad.push("no 🔊 聽示範 for a finger on: " + s.gap.join(", "));
     if (s.cover.length) bad.push(s.cover.join("; "));
     if (s.ptr.mouse) bad.push("the page saw a mouse pointer"); if (s.tts.length) bad.push("computer voice: " + s.tts.slice(0, 2).join(" / ")); if (errs.length) bad.push(errs[0]);
-    // what 🔊 must have done at this level
-    const need = (s.has.box ? ["box by 🔊"] : []).concat(["scratch by 🔊"], L === 1 ? ["letter by 🔊", "🔊 action"] : s.has.puzzle ? ["tiles by 🔊"] : [], L === 3 ? ["word by 🔊"] : [], g === 4 ? ["cards by 🔊"] : []);
-    if (!s.has.box && n["box by 🔊"]) bad.push("a gift box opened, but this gate has none at this level");
-    if (L >= 2 && !s.has.puzzle && n["tiles by 🔊"]) bad.push("word tiles came, but this gate has no puzzle");
+    // what 🔊 must have done at this level (a 30-second visit, T=30: no gift box and no word puzzle at all — and 低年級 gate 3
+    // has no letter either: Ollie leads the commands, the letter and its action came only with the gift box)
+    const has = SHORTV ? { box: 0, puzzle: 0 } : s.has, none = SHORTV ? "a 30-second visit has none" : "this gate has none at this level";
+    const need = (has.box ? ["box by 🔊"] : []).concat(["scratch by 🔊"], L === 1 ? (SHORTV && g === 3 ? [] : ["letter by 🔊", "🔊 action"]) : has.puzzle ? ["tiles by 🔊"] : [], L === 3 ? ["word by 🔊"] : [], g === 4 ? ["cards by 🔊"] : []);
+    if (!has.box && n["box by 🔊"]) bad.push("a gift box opened, but " + none);
+    if (L >= 2 && !has.puzzle && n["tiles by 🔊"]) bad.push("word tiles came, but " + (SHORTV ? none : "this gate has no puzzle"));
     need.forEach((k) => { if (!n[k]) bad.push("never happened: " + k); });
     // the review games: every listening card found, every word order put in place, every letter chosen by 🔊
     const xn = (f) => (s.extras || []).filter((x) => x === f).length;

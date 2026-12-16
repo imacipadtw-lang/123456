@@ -14,6 +14,10 @@ async function markSaved(p) {
 async function panelFits(p, want) {
   await p.evaluate(() => { const ov = document.getElementById("offlOv"); if (ov && !ov.hidden) document.getElementById("offlX").click(); });
   await p.click("#offlBtn").catch(() => {}); await p.waitForTimeout(400);
+  // the panel looks the saved copy up when it opens (caches.keys / match: asynchronous) and paints its messages after that;
+  // on a busy machine this took longer than the 400 ms above (2026-12-16: "① says 這個瀏覽器還沒有存離線版" at one size or
+  // another while other suites ran, never twice at the same size) — so wait up to 4 s for the message that is due
+  if (want) await p.waitForFunction((want) => document.getElementById("offlDeskMsg").textContent.includes(want) && document.getElementById("offlMsg").textContent.startsWith("✓"), want, { timeout: 4000 }).catch(() => {});
   return p.evaluate((want) => {
     const ov = document.getElementById("offlOv"), c = document.querySelector(".offl-card"), x = document.getElementById("offlX");
     if (!ov || ov.hidden || !c) return "did not open";
