@@ -545,8 +545,8 @@
      ==================================================================================================================== */
   async function play(api) {
     api0 = api; stopAll();
-    /* How many lines?  With the clock (TC.pace, 每一關 6 分鐘): every line ONCE in a new order, until the clock says stop (never
-       fewer than four).  No second round — a line is never asked twice (the teacher, 2026-12-08: 題目不能重複).
+    /* How many lines?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every line
+       ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a line is never asked twice (the teacher, 2026-12-08: 題目不能重複).
        Without the clock: 7 of them (quick mode: 3).
        `lines` holds the different lines that were chanted: the finale chants each of them once more. */
     const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], timed = TC.pace.on;

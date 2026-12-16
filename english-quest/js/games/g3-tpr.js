@@ -415,9 +415,12 @@
       // 中／高年級: nobody has to freeze — Ollie snores until the child shouts him awake
       await TC.waitAction(1200); if (api.aborted) return false;
       hideBanner();
-      const off = TC.setDemo(null); // the question bar's own 🔊 models "Wake up, everyone!"
-      await api.ask({ teacher: "Ollie is sleeping! Wake him up!", tzh: "歐力睡著了！用英文把他叫醒！", say: Wk.say, zh: Wk.zh, keys: Wk.keys || [[Wk.w]], word: Wk.w, hideKey: true });
-      off(); TC.hideTalk();
+      // a 30-second visit without the time for one more question: the alarm clock wakes him (the line shows on the banner)
+      if (TC.pace.oneMore()) {
+        const off = TC.setDemo(null); // the question bar's own 🔊 models "Wake up, everyone!"
+        await api.ask({ teacher: "Ollie is sleeping! Wake him up!", tzh: "歐力睡著了！用英文把他叫醒！", say: Wk.say, zh: Wk.zh, keys: Wk.keys || [[Wk.w]], word: Wk.w, hideKey: true });
+        off(); TC.hideTalk();
+      }
     } else {
       setRing("big", "Eyes closed!", "閉上眼睛<br>不要動"); cdBig = true; cdStart = performance.now();
       await TC.waitAction(6000); cdBig = false; cdStart = 0;
@@ -476,13 +479,13 @@
       document.addEventListener("keydown", onKey, true);
       root.classList.add("playing");
       try {
-        /* How many commands?  With the clock (TC.pace, 每一關 6 分鐘): every command ONCE in a new order, until the clock says stop
-           (never fewer than four).  No second round — a command never comes twice (the teacher, 2026-12-08: 題目不能重複).
+        /* How many commands?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
+           command ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a command never comes twice (the teacher, 2026-12-08: 題目不能重複).
            Without the clock: 8 of them (quick mode: 3). */
         const timed = TC.pace.on, A = api.G.actions, L = timed ? A.length : Math.min(TC.rounds(8), A.length), next = TC.laps(A), max = L;
         let n = 0;
         api.progress(0, timed ? 1 : L);
-        await titleCard(api); if (api.aborted) return;
+        if (!TC.pace.short) { await titleCard(api); if (api.aborted) return; } // a 30-second visit starts with the first command at once
         for (let i = 0; i < max; i++) {
           // 中／高年級: the nap ends with one more line of the children (keep: 1); 低年級: Ollie wakes up by himself
           if (!TC.pace.more(i, api.level === 1 ? { tail: 22, unit: 22 } : { tail: 12, keep: 1, unit: 22 })) break;

@@ -124,7 +124,7 @@
     "6:hurry": "故事第一頁：上學快遲到了！", "6:wash": "故事第二頁：要吃午餐了，手髒髒的。",
     "6:clean": "故事第三頁：吃完飯，桌上有飯粒。", "6:teeth": "故事第四頁：吃飽了，該刷牙了。",
     "6:break": "故事第五頁：下課了，休息一下。", "6:matter": "故事第六頁：體育課同學跌倒了，你要關心他。", "6:time": "故事最後一頁：下課鐘響了，歐力說下課了，你跟大家說下次見。",
-    hi: "每一關一開始，歐力都會先跟大家打招呼。這一句不是題目：聽到了，揮揮手就好。"
+    hi: "歐力跟大家打招呼（每關 30 秒時沒有這一句；⚙ 改成 6 分鐘時，每一關一開始會說）。這一句不是題目：聽到了，揮揮手就好。"
   };
   const PIC = { late: "late", in: "knock", restroom: "restroom", water: "water", lunchbox: "lunchbox", hurt: "hurt", morning: "sun", good: "smile", yes: "yay", okay: "worry",
     welcome: "help", goodbye: "bye", fun: "ball", stand: "stand", sit: "sit", bow: "bow", clap: "clap", raise: "raise", down: "down", open: "open", close: "close", wash: "wash",
@@ -137,14 +137,15 @@
   const GAPS = []; // cards without a situation text or a picture (tools/tests/practice.js wants none)
   function chapters() {
     const G = C.gates, O = C.opener, out = [];
-    // Ollie's opening line of every gate: he says it, nobody has to answer (it was a question until 2026-12-08)
-    out.push({ id: "hi", g: 1, tab: "開場", title: "歐力的開場白", desc: "每一關一開始，歐力都會先跟大家打招呼。這一句不是題目，聽到揮揮手就好。", items: [
+    // Ollie's opening line of every gate: he says it, nobody has to answer (it was a question until 2026-12-08; a 30-second
+    // visit — the default since 2026-12-16 — has no opening line, a longer clock of ⚙ such as 6 分鐘 has)
+    out.push({ id: "hi", g: 1, tab: "開場", title: "歐力的開場白", desc: "歐力打招呼的一句（2026-12-16 起每關 30 秒，沒有這一句；⚙ 每關時間改成 6 分鐘時，每一關一開始歐力會說）。這一句不是題目，聽到揮揮手就好。", items: [
       { id: "hi", kind: "listen", no: O.no, q: O.say, qzh: "", a: "", azh: O.zh, note: "聽到了就揮揮手，不用回答。", w: "hi", sit: SIT.hi, pic: "wave" }] });
     // the ending of a visit: 🧩 the gate's own puzzle sentence (中／高年級; gates 1, 4, 5, 6) and 🎁 its gift-box sentences (one to
     // three: one box is opened, up to as many as the gate has)
     const extras = (g, items) => {
-      const nb = ((C.boxes || {})[g] || []).length, boxSit = "過關前會打開禮物盒，裡面是" + (nb === 1 ? "這一句。" : "這" + (nb === 2 ? "兩" : "三") + "句裡的一句。");
-      (C.sentences[g] || []).forEach((s, i) => items.push({ id: "order" + i, kind: "order", no: s.no, extra: "🧩 句子拼拼看", lv: [2, 3], q: "Say it!", qzh: "把句子排好，再唸出來！", a: s.s, azh: s.zh, w: s.w, sit: "把字卡排成一句話。", pic: "cards" }));
+      const nb = ((C.boxes || {})[g] || []).length, boxSit = "（⚙ 每關時間改成 6 分鐘時才有，30 秒的回合沒有）過關前會打開禮物盒，裡面是" + (nb === 1 ? "這一句。" : "這" + (nb === 2 ? "兩" : "三") + "句裡的一句。");
+      (C.sentences[g] || []).forEach((s, i) => items.push({ id: "order" + i, kind: "order", no: s.no, extra: "🧩 句子拼拼看", lv: [2, 3], q: "Say it!", qzh: "把句子排好，再唸出來！", a: s.s, azh: s.zh, w: s.w, sit: "把字卡排成一句話（⚙ 每關時間改成 6 分鐘時才有，30 秒的回合沒有）。", pic: "cards" }));
       ((C.boxes || {})[g] || []).forEach((b, i) => items.push({ id: "box" + i, kind: "say", no: b.no, extra: "🎁 神秘禮物盒 " + (i + 1), lv: b.low ? null : [2, 3], q: "What's in the box?", qzh: "盒子裡是哪一句？說說看！", a: b.text, azh: b.zh, w: b.w, low: b.low, sit: boxSit, pic: "gift" }));
       return items;
     };

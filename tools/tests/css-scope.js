@@ -26,7 +26,8 @@ const base = (process.argv[2] || "http://localhost:8767").replace(/\/$/, ""), AL
 /* Meant: "<owner of the rule> <selector>" (for every other script) or "<owner> <selector> ~ <the other script>" → why. */
 const SHARED = {
   "js/games/g3-tpr.js .tpr ~ js/toys.js": "\"tpr\" is gate 3's KEY in the toys' table (curKey === \"tpr\") and stands in its selectors; the toys put it on nothing",
-  "practice.html .act ~ js/puzzles.js": "the practice book's own green tip box; the action screen of js/puzzles.js (TC.actionBuddy, class \"act\") is only built by the question bar, which the practice book does not have",
+  "js/puzzles.js .xr ~ js/core.js": "\"xr\" in js/core.js is the address parameter ?xr=<n> (the tests: so many review games) and stands in the selector with which TC.cutAll removes the review game's box at 0:00 of a 30-second visit (2026-12-16); js/core.js puts the class on nothing",
+  "practice.html .act ~ js/puzzles.js":"the practice book's own green tip box; the action screen of js/puzzles.js (TC.actionBuddy, class \"act\") is only built by the question bar, which the practice book does not have",
 };
 
 function strings(src) { // the text of every string and template literal of a script; comments and code are left out

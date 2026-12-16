@@ -43,10 +43,37 @@
   and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
   When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
   `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
-- One visit = 6 minutes (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; the day before it was 6 min 30 s: 「每一關要6.5分鐘 6關要40分鐘
-  請重新拿捏出題 不少不多剛剛好」): one press of START is
-  one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`TC.cfg.gateTime`, default 360 s;
-  ⚙ 每關時間 5:00–10:00 or 不計時; `?t=<seconds>` for one page; quick mode has no clock). Before every question a gate asks
+- One visit = 30 SECONDS (the teacher, 2026-12-16: 「改成每關30秒 優化一下」「您秒數都要設定成30秒倒數的版面」「無論如何30秒就出現刮刮卡」
+  「把最精華有趣互動動畫精彩的畫面留下來 每關30秒」; until then 6 minutes, below): `TC.cfg.gateTime` defaults to 30, and every computer
+  is moved to 30 s ONCE (`TC.cfg.t30` in `js/core.js`; quick mode is switched off with it — what the teacher sets in ⚙ afterwards
+  stays). ⚙ 每關時間: 30 秒（建議）· 1 分鐘 · 6 分鐘 · 5:00–10:00 · 不計時. A clock of `TC.PACE.SHORT` (60) seconds or less is a SHORT
+  visit (`TC.pace.short`): only the heart of the gate — the boarding pass (shorter), NO opening line, the gate's own questions with
+  their animations (at least ONE; one more only while `SGO` × what one question of this group took still fits, the last `STAIL`
+  seconds of the gate's finale may be cut; gate 2's finale question, gate 3's wake-up call and gate 6's last page only while
+  `TC.pace.oneMore()`; gate 3 has no title card), the gate's finale while there is time — and NO word puzzle, gift box or review
+  game. At 0:00 the scratch card comes WHATEVER is on the screen: `js/station.js` looks at the clock every 0.1 s and CUTS the
+  visit (`doCut` → `TC.cutAll()`: the question, Ollie's voice, the action screen and everything over the scene go; `TC.cutOff`
+  makes the engine inert for the gate's own code — `TC.ask`, `speak`, `model`, `waitAction`, `clapBanner`, the puzzle, the box,
+  the action buddy and `extraRound` end at once, `TC.setDemo` takes nothing unless forced — and the gate's code sees
+  `api.aborted` in its own view of api (`gapi`) and ends as for Esc; the flow waits at most 0.4 s for it). ⏩ 現在收尾 (the only
+  button of the clock menu in a short visit) cuts the same way. A gate that is done before 0:00 shows `.final-count` (a big
+  number that hops every second with a tick, confetti in the last three; nothing on it catches a tap); Enter, ⏭ and 🔊 bring
+  the card at once — not in its first 1.2 s (a second press of the last ✓ must not skip it). The clock: mint → amber at 0:10 →
+  red and pulsing (`#clock.final`) at 0:05 → ⏱ 0:00 (never "+m:ss"), painted every 0.25 s. The card scratches itself after
+  `SCARD` 8 s and shows its points `SSTAY` 5 s; the stamp's "⏱ 這一關用了" is the gate's own time (≤ 0:30). After the card only
+  "… points!" and "Great!" speak (`opt.ending`). `node tools/tests/pace.js <base>` part E must pass (every gate × level: a group
+  that answers, one that answers NOTHING, and for 中年級 ⏩ at 12 s and 🔊 on the countdown: the card at 29.7–30.7 s of the clock
+  or within 1 s of the press, a question (gate 3 低年級: a command Ollie led; gate 4 and a silent group: the monster), no puzzle,
+  box or review game, nothing of the gate on the screen or heard over the card and the stamp, the clock at 0:00).
+  Simulated (2026-12-16, a robot, not children: `GATES=1,2,3,4,5,6 LEVELS=1,2,3 QD=<5000|14000|30000> TD=3000 T=30 OK=0 JOBS=3
+  node tools/tests/timing.js <base>` — `OK=0`: nobody taps the card or the stamp, it scratches and closes by itself; 54 visits):
+  the card 30.2–31.1 s after the robot's START tap (its own lag included), the stamp 40.6–44.4 s; a fast group (5 s per question)
+  1–2 questions, an ordinary (14 s) or slow (30 s) one ONE (gate 3 低年級: three actions Ollie led); the big countdown in 7 of the
+  54 (0.4–5.9 s, nearly all fast groups). In the guide's table (section 4) say "simulated" — real children were not timed.
+- The 6-MINUTE visit (⚙ 6 分鐘; the default from 2026-12-08 to 2026-12-15 — the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; the day
+  before it was 6 min 30 s: 「每一關要6.5分鐘 6關要40分鐘 請重新拿捏出題 不少不多剛剛好」) and the other long clocks: one press of START is
+  one GROUP's visit to the gate, and the gate fits itself to the clock — `TC.pace` in `js/core.js` (`?t=<seconds>` for one page;
+  quick mode has no clock). Before every question a gate asks
   `TC.pace.more(done, { tail, min, keep, unit })`: it measures how long the last three questions took and goes on only while the ending
   still fits (always at least four questions; `unit` = the seconds one question of that gate takes an ordinary group, which scales
   the cost of the ending — the `PACE` table in `js/core.js`). A gate asks its whole list ONCE, in a new order, and never starts a

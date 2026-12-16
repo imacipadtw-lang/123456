@@ -142,7 +142,7 @@
       const autoT = setTimeout(autoScratch, opt.auto || 14000);
       // the teacher's two buttons (station page): 🔊 聽示範 scratches the card for the child (afterwards: the points once more),
       // ⏭ 跳過 scratches it too and, once it is open, goes on
-      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (!done) autoScratch(); else if (!(TC.isQuiet && TC.isQuiet())) TC.sayPoints && TC.sayPoints(pts); }) : () => {};
+      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (!done) autoScratch(); else if (!(TC.isQuiet && TC.isQuiet())) TC.sayPoints && TC.sayPoints(pts); }, true) : () => {}; // (true: also after a short visit's 0:00, TC.cutOff)
       const goOn = () => { if (done) close(); else { TC.pending = goOn; autoScratch(); } };
       TC.pending = goOn;
       function key(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); done ? close() : autoScratch(); } else if (e.key === "Escape") close(); }

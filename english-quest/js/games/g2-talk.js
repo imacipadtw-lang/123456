@@ -722,8 +722,8 @@ html.calm .tk .bm,html.calm .tk .p,html.calm .tk .prop,html.calm .tk .pw{animati
       document.body.classList.add("tk-on");
       const G = a.G;
       try {
-        /* How many questions?  With the clock (TC.pace, 每一關 6 分鐘): every question ONCE in a new order, until the clock says stop
-           (never fewer than four).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複).
+        /* How many questions?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
+           question ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複).
            Without the clock: eight of them (quick mode: 3). */
         const timed = TC.pace.on, seen = new Set();
         // every host line once (js/content.js gives each row its own question; the filter is only a safety net)
@@ -747,7 +747,8 @@ html.calm .tk .bm,html.calm .tk .p,html.calm .tk .prop,html.calm .tk .pw{animati
         if (a.aborted) return;
         // finale (G.finale in content.js: "Wanna play basketball?" -> "Yeah, that sounds fun!"), then everybody claps
         // (⏩ 現在收尾 in the clock menu: no more questions, not even this one)
-        if (!TC.pace.wrap && !(await turn(Object.assign({}, G.finale), 6))) return;
+        // (a 30-second visit: only when most of a question still fits — TC.pace.oneMore; otherwise straight on to the clapping)
+        if (TC.pace.oneMore() && !(await turn(Object.assign({}, G.finale), 6))) return;
         applause(3.6, 1.2, 3); ollieCheer(3400);
         await guard(TC.clapBanner(3400));
         if (a.aborted) return;

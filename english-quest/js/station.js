@@ -64,6 +64,9 @@
   TC.setAIPill();
 
   let running = false, resultOpen = null, startAfter = 0;
+  // a short visit (TC.pace.short, 30 s): cutNow() = its 0:00 now (⏩ 現在收尾 in the clock menu) · lastMain = the gate's part of the
+  // visit, which may still be ending its own code after the cut · clockStop = the countdown is over (the clock shows 0:00)
+  let cutNow = null, lastMain = null, clockStop = false;
   const api = {
     G, gate, stage: $("#stage"), aborted: false,
     get kid() { return TC.kid; },
@@ -130,31 +133,45 @@
     $("#scan").classList.add("hidden"); $("#startBtn").classList.remove("pressed");
     document.body.classList.add("playing");
     await playKid(newPlayer());
-    TC.pace.end(); closeClockMenu(); paintClock();
+    if (lastMain) await Promise.race([lastMain.catch(() => {}), sleep(1500)]); // a gate cut off at 0:00 has ended its own code by now
+    lastMain = null; cutNow = null; TC.cutOff = false; clockStop = false;
+    TC.pace.end(); closeClockMenu();
     api.aborted = false; running = false; TC.kid = null; TC.demoStep = null; TC.lastAsk = null;
+    paintClock(); // (after running = false: until then the clock would show the time the visit took, "⏱ 0:34", until its next tick)
     $("#kidChip").classList.add("hidden"); $("#pips").innerHTML = "";
     $("#scan").classList.remove("hidden"); document.body.classList.remove("playing");
     game.idle && game.idle(api);
   }
 
-  /* ⏱ the clock of this visit (the teacher, 2026-12-08: 每一關 6 分鐘; the day before 6 分 30 秒).  With the clock on it counts DOWN and the bar behind the
-     numbers empties: mint → amber in the last 90 seconds → red in the last 30 (the scratch card and the stamp) → "+0:12"
-     when the time is over.  Without the clock (⚙ 不計時, quick mode) it shows the time played, as before.
-     A tap on it opens the teacher's little menu: 現在收尾 (straight to the scratch card) · one minute more · one minute less. */
+  /* ⏱ the clock of this visit (the teacher, 2026-12-16: 每關 30 秒; from 2026-12-08 to 12-15 每一關 6 分鐘, the day before 6 分 30 秒).
+     With the clock on it counts DOWN and the bar behind the numbers empties.  A 30-second visit: mint → amber in the last 10
+     seconds → red and pulsing in the last 5 → 0:00, and the scratch card comes; a tap opens a menu with ⏩ 現在收尾 only.  A long
+     clock (⚙, e.g. 6 分鐘): mint → amber in the last 90 seconds → red in the last 30 (the scratch card and the stamp) → "+0:12"
+     when the time is over; its menu: 現在收尾 (straight to the scratch card) · one minute more · one minute less.  Without the
+     clock (⚙ 不計時, quick mode) it shows the time played, as before. */
   let kidStart = 0;
   const mmss = (s) => { s = Math.max(0, Math.round(s)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, "0")}`; };
-  const timeZh = (s) => (s % 60 ? `${(s / 60) | 0} 分 ${s % 60} 秒` : `${s / 60} 分鐘`);
+  const timeZh = (s) => (s < 60 ? `${s} 秒` : s % 60 ? `${(s / 60) | 0} 分 ${s % 60} 秒` : `${s / 60} 分鐘`);
   function paintClock() {
     const c = $("#clock"); if (!c) return;
     const t = c.querySelector(".cl-t"), f = c.querySelector(".cl-fill"), P = TC.pace;
     if (!running || !kidStart) { t.textContent = "⏱ 0:00"; c.className = "ai-pill clock"; f.style.width = "0%"; return; }
     if (!P.on) { const s = (Date.now() - kidStart) / 1000; t.textContent = "⏱ " + mmss(s); c.className = "ai-pill clock up" + (P.wrap ? " wrap" : ""); f.style.width = "0%"; return; }
     const left = P.left();
+    if (P.short) {
+      // a short visit (30 s): mint → amber in the last SWARN seconds → red and pulsing in the last SRED → 0:00 (never "+0:01":
+      // at 0:00 the scratch card comes)
+      const l = clockStop ? 0 : Math.max(0, left), A = TC.PACE;
+      t.textContent = "⏱ " + mmss(Math.ceil(l));
+      f.style.width = Math.max(0, Math.min(100, (l / P.total) * 100)).toFixed(1) + "%";
+      c.className = "ai-pill clock down short" + (l <= A.SRED ? " late" + (l > 0 ? " final" : "") : l <= A.SWARN ? " warn" : "");
+      return;
+    }
     t.textContent = left >= 0 ? "⏱ " + mmss(Math.ceil(left)) : "⏱ +" + mmss(-left);
     f.style.width = Math.max(0, Math.min(100, (left / P.total) * 100)).toFixed(1) + "%";
     c.className = "ai-pill clock down" + (left < 0 ? " over" : left <= TC.PACE.RED ? " late" : left <= 90 ? " warn" : "") + (P.wrap ? " wrap" : "");
   }
-  setInterval(paintClock, 500);
+  setInterval(paintClock, 250); // (a short visit counts whole seconds: a quarter of a second late at most)
   function closeClockMenu() { document.querySelectorAll(".clock-menu").forEach((m) => m.remove()); }
   function clockMenu() {
     if (document.querySelector(".clock-menu")) { closeClockMenu(); return; }
@@ -162,9 +179,15 @@
     const P = TC.pace, info = h("div", { class: "cm-info zh" });
     const paint = () => { info.textContent = (P.on ? `已用 ${mmss(P.elapsed())} · 還剩 ${P.left() >= 0 ? mmss(P.left()) : "0:00（超過 " + mmss(-P.left()) + "）"}` : `已玩 ${mmss((Date.now() - kidStart) / 1000)}（不計時）`) + (P.wrap ? " · 收尾中" : ""); };
     const btn = (txt, sub, cls, fn) => h("button", { type: "button", class: "cm-b " + cls, onclick: (e) => { e.stopPropagation(); TC.ac(); TC.sfx("pop"); fn(); paint(); paintClock(); } }, h("b", {}, txt), h("i", { class: "zh" }, sub));
+    // a short visit (30 s): only ⏩ — the scratch card comes now (no ＋／－1 分鐘: the card comes at 0:00 whatever happens)
+    const short = P.on && P.short;
     const menu = h("div", { class: "clock-menu", role: "dialog", "aria-label": "時間", "data-toys-clear": "" }, info,
-      btn("⏩ 現在收尾", "不再出題，直接刮刮卡、蓋章", "wrap", () => { P.wrapUp(); closeClockMenu(); TC.skipAny(); TC.toast("⏩ 收尾：接著是刮刮卡和蓋章", 2200); }),
-      ...(P.on ? [btn("＋1 分鐘", "多玩一分鐘", "plus", () => P.add(60)), btn("－1 分鐘", "少玩一分鐘", "minus", () => P.add(-60))] : []));
+      btn("⏩ 現在收尾", short ? "現在就出刮刮卡、蓋章" : "不再出題，直接刮刮卡、蓋章", "wrap", () => {
+        closeClockMenu();
+        if (short && cutNow) { cutNow(); TC.toast("⏩ 收尾：刮刮卡來了", 1800); return; }
+        P.wrapUp(); TC.skipAny(); TC.toast("⏩ 收尾：接著是刮刮卡和蓋章", 2200);
+      }),
+      ...(P.on && !short ? [btn("＋1 分鐘", "多玩一分鐘", "plus", () => P.add(60)), btn("－1 分鐘", "少玩一分鐘", "minus", () => P.add(-60))] : []));
     document.body.append(menu); paint();
     const iv = setInterval(() => { if (!menu.isConnected) { clearInterval(iv); return; } paint(); }, 500);
     setTimeout(() => { const off = (e) => { if (!menu.isConnected) { document.removeEventListener("pointerdown", off, true); return; } if (menu.contains(e.target) || (e.target.closest && e.target.closest("#clock"))) return; closeClockMenu(); document.removeEventListener("pointerdown", off, true); }; document.addEventListener("pointerdown", off, true); }, 0);
@@ -176,84 +199,135 @@
     let t = sub.querySelector(".st-time"); if (!t) { t = h("span", { class: "st-time" }); sub.append(" ", t); }
     const s = TC.gateSeconds();
     t.textContent = s ? "⏱ " + mmss(s) : TC.cfg.rounds ? "⚡ 快速" : "⏱ 不計時";
-    $("#startBtn").title = s ? `這一關 ${timeZh(s)}：題數跟著時間走；題目問完還有時間，會接著玩這一關的複習小遊戲（聽一聽、拼句子、做動作、找字母），時間快到才收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "快速 3 回合（不計時）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
+    const short = s > 0 && s <= TC.PACE.SHORT;
+    $("#startBtn").title = short ? `這一關 ${timeZh(s)}：只玩這一關最精彩的畫面；倒數到 0，不管做到哪裡都出刮刮卡（⚙ 設定可以改）`
+      : s ? `這一關 ${timeZh(s)}：題數跟著時間走；題目問完還有時間，會接著玩這一關的複習小遊戲（聽一聽、拼句子、做動作、找字母），時間快到才收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "快速 3 回合（不計時）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
+    const c = $("#clock"); if (c) c.title = short ? "這一關的時間（倒數到 0 就出刮刮卡；點一下：現在收尾）" : "這一關的時間（點一下：現在收尾／加一分鐘／減一分鐘）";
   }
   showTime(); TC.onCfg = showTime;
+  /* a short visit whose gate is done before 0:00: the last seconds count down big in the middle (the teacher, 2026-12-16:
+     「30秒倒數的版面」「無論如何30秒就出現刮刮卡」) — the number hops, a tick every second, stars in the last three; nothing on it
+     can be tapped.  Enter, ⏭ 跳過 and 🔊 聽示範 bring the scratch card at once (go) — not in its first 1.2 seconds: a second
+     press of the ✓ that ended the gate must not skip the countdown by mistake (START ignores taps as long after the stamp). */
+  function finalCountdown(over, go) {
+    return new Promise((resolve) => {
+      const P = TC.pace, n = h("b", { class: "fc-n" }),
+        el = h("div", { class: "final-count", "aria-hidden": "true" }, h("div", { class: "fc-ring" }, n), h("div", { class: "fc-t zh" }, "刮刮卡要來囉！"));
+      document.body.append(el); TC.ollie("cheer");
+      const t0 = performance.now();
+      const skip = () => { if (performance.now() - t0 < 1200) { if (!TC.pending) TC.pending = skip; return; } go(); };
+      TC.pending = skip; const undoDemo = TC.setDemo(skip);
+      let shown = -1;
+      const iv = setInterval(() => {
+        if (over()) { clearInterval(iv); undoDemo(); if (TC.pending === skip) TC.pending = null; el.remove(); TC.ollie("idle"); resolve(); return; }
+        const sec = Math.max(1, Math.ceil(P.left()));
+        if (sec !== shown) { shown = sec; n.textContent = String(sec); n.classList.remove("hop"); void n.offsetWidth; n.classList.add("hop"); TC.sfx("tick"); if (sec <= 3) TC.confetti(36); }
+      }, 100);
+    });
+  }
   async function playKid(kid) {
-    TC.kid = kid; api.aborted = false; kidStart = Date.now();
+    TC.kid = kid; api.aborted = false; TC.cutOff = false; clockStop = false; kidStart = Date.now();
     TC.pace.begin(TC.gateSeconds()); paintClock();
+    const P = TC.pace, short = P.short, c = (k) => P.cost(k);
     TC.stats = { lines: 0, stars: 0, turns: 0 }; TC.lastSay = ""; TC.demoStep = null; TC.lastAsk = null;
     setKidChip(kid);
-    const ov = h("div", { class: "overlay welcome" },
-      h("div", { class: "bpass" },
-        h("div", { class: "av", style: `background:radial-gradient(circle at 35% 30%,#fff,${kid.color} 55%)` }, "★"),
-        h("div", {}, h("div", { class: "k" }, "BOARDING PASS · TUCHENG ENGLISH DAY"), h("div", { class: "nm" }, "Welcome!"),
-          h("div", { class: "rt" }, `TPE ✈ ${G.city.toUpperCase()} · GATE ${gate}`), h("div", { class: "zh", style: "font-size:2rem;color:#5a6aa8" }, TC.LEVELS[kid.level].zh + " · " + G.zh)),
-        TC.badgeEl(gate, "bp-badge bob")));
-    document.body.append(ov); TC.sfx("fanfare"); TC.confetti(80);
-    // with sync on: show how many gates this traveller has already stamped
-    TC.fetchState().then((st) => {
-      const k = st && st.kids && (st.kids[kid.id] || st.kids[String(+kid.id)]);
-      if (!k || !ov.isConnected) return;
-      const n = (k.gates || []).filter((g) => g !== gate).length;
-      ov.querySelector(".bpass > div:nth-child(2)").append(h("div", { style: "font-size:2.2rem;font-weight:700;color:#e8a21a;margin-top:.4rem" }, `★ ${n} / 6 stamps · 已收集 ${n} 個印章`));
-    });
-    await TC.speak("Welcome!");
-    await sleep(600); ov.remove();
-    TC.log({ type: "start" });
-    // 👋 Ollie's opening line, booklet (1)-5 "Hi, everyone!" (standard mode).  It is NOT a question any more (the teacher,
-    // 2026-12-08: 「題目不能重複」 — the same "Hi, everyone! → Hi, Ollie!" was asked at the start of all six gates): Ollie says
-    // it, the children may wave or answer as they like, and the gate starts.  Nothing to press, no ✓.
-    if (!TC.cfg.rounds) {
-      const O = TC_CONTENT.opener;
-      api.progress(-1, 0);
-      await TC.speak(O.say);
-      await sleep(350);
-      TC.lastSay = ""; TC.lastAsk = null; // (🦉 念題目 pressed right now says "Hi, everyone!" once more: it is Ollie's own line)
-      if (api.aborted) return;
-    }
-    let res = null;
-    try { res = await game.play(api); } catch (e) { console.error(e); TC.toast("遊戲發生錯誤，老師可按 Esc 重來"); }
-    TC.hideTalk();
+    /* The gate's own code gets its own view of api (gapi): its api.aborted is true after Esc AND after a short visit's 0:00.
+       At 0:00 (or ⏩ 現在收尾) the short visit is CUT (the teacher, 2026-12-16: 「無論如何30秒就出現刮刮卡」): TC.cutAll stops the
+       question, the voice and the pictures over the scene, the gate's code ends as it does for Esc — and this flow goes on to
+       the scratch card.  A long clock (6 分鐘) is never cut: its ending follows the clock as before. */
+    let cut = false, cutDone = null, extra = 0;
+    const cutP = new Promise((r) => { cutDone = r; });
+    const gapi = Object.create(api, { aborted: { get: () => api.aborted || cut } });
+    const doCut = () => { if (cut || api.aborted) return; cut = true; P.wrap = true; closeClockMenu(); TC.cutAll(); cutDone(); };
+    cutNow = short ? doCut : null;
+    const watch = short ? setInterval(() => { if (P.left() <= 0) doCut(); }, 100) : 0;
+    const main = (async () => {
+      const ov = h("div", { class: "overlay welcome" },
+        h("div", { class: "bpass" },
+          h("div", { class: "av", style: `background:radial-gradient(circle at 35% 30%,#fff,${kid.color} 55%)` }, "★"),
+          h("div", {}, h("div", { class: "k" }, "BOARDING PASS · TUCHENG ENGLISH DAY"), h("div", { class: "nm" }, "Welcome!"),
+            h("div", { class: "rt" }, `TPE ✈ ${G.city.toUpperCase()} · GATE ${gate}`), h("div", { class: "zh", style: "font-size:2rem;color:#5a6aa8" }, TC.LEVELS[kid.level].zh + " · " + G.zh)),
+          TC.badgeEl(gate, "bp-badge bob")));
+      document.body.append(ov); TC.sfx("fanfare"); TC.confetti(80);
+      // with sync on: show how many gates this traveller has already stamped
+      TC.fetchState().then((st) => {
+        const k = st && st.kids && (st.kids[kid.id] || st.kids[String(+kid.id)]);
+        if (!k || !ov.isConnected) return;
+        const n = (k.gates || []).filter((g) => g !== gate).length;
+        ov.querySelector(".bpass > div:nth-child(2)").append(h("div", { style: "font-size:2.2rem;font-weight:700;color:#e8a21a;margin-top:.4rem" }, `★ ${n} / 6 stamps · 已收集 ${n} 個印章`));
+      });
+      await TC.speak("Welcome!");
+      await sleep(short ? 250 : 600); ov.remove();
+      if (gapi.aborted) return null;
+      TC.log({ type: "start" });
+      // 👋 Ollie's opening line, booklet (1)-5 "Hi, everyone!" (standard mode).  It is NOT a question any more (the teacher,
+      // 2026-12-08: 「題目不能重複」 — the same "Hi, everyone! → Hi, Ollie!" was asked at the start of all six gates): Ollie says
+      // it, the children may wave or answer as they like, and the gate starts.  Nothing to press, no ✓.
+      // (A short visit goes straight to the gate: its 30 seconds are for the gate's own best part.)
+      if (!TC.cfg.rounds && !short) {
+        const O = TC_CONTENT.opener;
+        api.progress(-1, 0);
+        await TC.speak(O.say);
+        await sleep(350);
+        TC.lastSay = ""; TC.lastAsk = null; // (🦉 念題目 pressed right now says "Hi, everyone!" once more: it is Ollie's own line)
+        if (gapi.aborted) return null;
+      }
+      let res = null;
+      try { res = await game.play(gapi); } catch (e) { if (!gapi.aborted) { console.error(e); TC.toast("遊戲發生錯誤，老師可按 Esc 重來"); } }
+      if (gapi.aborted) return res;
+      TC.hideTalk();
+      if (short) return res; // a short visit: no word puzzle, no gift box, no review game — only the gate's own best part
+      // (115.11.20) the "everybody say it — the louder, the more fireworks" step was removed: the classrooms have no microphone
+      /* The rest of the visit follows the clock (TC.pace, 2026-12-07) and USES the time (the teacher, 2026-12-13: 「每一個關卡都要到
+         操作到六分鐘才可以停止…六分鐘還沒到，整個畫面就不要停，不需要提早結束」): the word puzzle and every gift box of the gate while
+         they fit, then the EXTRA GAMES (TC.extraRound, js/puzzles.js: listening, word-order and action games with this gate's own
+         lines) until the scratch card is due — it starts about TC.PACE.SCRATCH + STAMP seconds before the time is up, so the stamp
+         is on the screen about TC.PACE.STAMP seconds before the end.  Short of time → first the word puzzle is left out, then the
+         gift box.  The scratch card and the stamp always come.  Without the clock: puzzle + one box, as before. */
+      const used = []; let boxes = 0, puzzled = false;
+      // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
+      const pz = (TC_CONTENT.sentences[gate] || [])[0];
+      const puzzle = async () => { puzzled = true; used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, gapi, pz.w); };
+      const boxLeft = () => TC.boxPool(gate, kid.level).some((x) => used.indexOf(x.text) < 0);
+      // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode, and — at this place — for a group that needs
+      // long for every question).  Something is started only when all of it fits but for a few seconds (TC.pace.part): the
+      // stamp comes only TC.PACE.STAMP seconds before the end now, and the extra games fill whatever time is left over.
+      if (!TC.cfg.rounds && pz && P.puzzle(kid.level) && P.fits(P.part(c("PUZZLE")) + (boxLeft() ? c("BOX") : 0) + P.rest())) { await puzzle(); if (gapi.aborted) return res; }
+      // 🎁 Mystery Box: tap a gift box, it opens to a sentence, say it (children do not bring passports)
+      // (2026-12-12: a gate has one to three box sentences — 低年級 none in gate 6 — and a box is opened only while one of them
+      //  is still new in this visit; 2026-12-13: with the clock EVERY box of the gate while it fits)
+      if (boxLeft() && P.fits(P.part(c("BOX")) + P.rest())) { await TC.mysteryBox(gate, gapi, { used }); boxes++; if (gapi.aborted) return res; }
+      while (P.on && boxes && boxLeft() && P.fits(P.part(c("BOX")) + P.rest())) { await TC.mysteryBox(gate, gapi, { used, again: true }); boxes++; if (gapi.aborted) return res; }
+      // the word puzzle after all, for a group that was too slow for it above (中／高年級): when the WHOLE puzzle still fits
+      if (P.on && !TC.cfg.rounds && pz && !puzzled && kid.level >= 2 && P.fits(c("PUZZLE") + P.rest())) { await puzzle(); if (gapi.aborted) return res; }
+      // ⏳ time left: the extra games, one after the other, until the scratch card is due
+      extra = await TC.extraRound(gate, gapi);
+      return res;
+    })();
+    lastMain = main;
+    const CUT = {};
+    let res = await Promise.race([main, cutP.then(() => CUT)]);
+    if (res === CUT) { await Promise.race([main.catch(() => {}), sleep(400)]); res = null; } // the gate's code notices the cut and ends (as for Esc)
+    else if (short && !api.aborted && !cut) await finalCountdown(() => cut || api.aborted, doCut); // done before 0:00: count down to the card
+    clearInterval(watch); cutNow = null;
     if (api.aborted) return;
-    // (115.11.20) the "everybody say it — the louder, the more fireworks" step was removed: the classrooms have no microphone
-    /* The rest of the visit follows the clock (TC.pace, 2026-12-07) and USES the time (the teacher, 2026-12-13: 「每一個關卡都要到
-       操作到六分鐘才可以停止…六分鐘還沒到，整個畫面就不要停，不需要提早結束」): the word puzzle and every gift box of the gate while
-       they fit, then the EXTRA GAMES (TC.extraRound, js/puzzles.js: listening, word-order and action games with this gate's own
-       lines) until the scratch card is due — it starts about TC.PACE.SCRATCH + STAMP seconds before the time is up, so the stamp
-       is on the screen about TC.PACE.STAMP seconds before the end.  Short of time → first the word puzzle is left out, then the
-       gift box.  The scratch card and the stamp always come.  Without the clock: puzzle + one box, as before. */
-    const P = TC.pace, c = (k) => P.cost(k), used = []; let boxes = 0, puzzled = false;
-    // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
-    const pz = (TC_CONTENT.sentences[gate] || [])[0];
-    const puzzle = async () => { puzzled = true; used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, api, pz.w); };
-    const boxLeft = () => TC.boxPool(gate, kid.level).some((x) => used.indexOf(x.text) < 0);
-    // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode, and — at this place — for a group that needs
-    // long for every question).  Something is started only when all of it fits but for a few seconds (TC.pace.part): the
-    // stamp comes only TC.PACE.STAMP seconds before the end now, and the extra games fill whatever time is left over.
-    if (!TC.cfg.rounds && pz && P.puzzle(kid.level) && P.fits(P.part(c("PUZZLE")) + (boxLeft() ? c("BOX") : 0) + P.rest())) { await puzzle(); if (api.aborted) return; }
-    // 🎁 Mystery Box: tap a gift box, it opens to a sentence, say it (children do not bring passports)
-    // (2026-12-12: a gate has one to three box sentences — 低年級 none in gate 6 — and a box is opened only while one of them
-    //  is still new in this visit; 2026-12-13: with the clock EVERY box of the gate while it fits)
-    if (boxLeft() && P.fits(P.part(c("BOX")) + P.rest())) { await TC.mysteryBox(gate, api, { used }); boxes++; if (api.aborted) return; }
-    while (P.on && boxes && boxLeft() && P.fits(P.part(c("BOX")) + P.rest())) { await TC.mysteryBox(gate, api, { used, again: true }); boxes++; if (api.aborted) return; }
-    // the word puzzle after all, for a group that was too slow for it above (中／高年級): when the WHOLE puzzle still fits
-    if (P.on && !TC.cfg.rounds && pz && !puzzled && kid.level >= 2 && P.fits(c("PUZZLE") + P.rest())) { await puzzle(); if (api.aborted) return; }
-    // ⏳ time left: the extra games, one after the other, until the scratch card is due
-    const extra = await TC.extraRound(gate, api);
-    if (api.aborted) return;
+    if (short) { doCut(); clockStop = true; paintClock(); } // (doCut: nothing of the gate may speak over the card — it is over anyway)
     // 🎟 scratch card: points to trade for prizes
     // the sticker card has six places (the teacher, 2026-11-22): each of the six gates gives one points sticker
     const pts = TC.pointsFor(kid.id, gate), left = P.left(), card = { id: kid.id, name: "", gate, city: G.city, points: pts };
+    const playSec = Math.round(Math.min(P.total || Infinity, P.elapsed()));
+    // a short visit: the card scratches itself after SCARD seconds and shows its points SSTAY seconds — then the stamp
+    if (short) { card.auto = TC.PACE.SCARD * 1000; card.stay = TC.PACE.SSTAY * 1000; }
     // a card that starts with little time left waits less long for a finger and shows its points less long, so that the stamp
     // is still up before the time ends (the card by itself: up to 14 s until it scratches itself + 9 s of points)
-    if (P.on && left < 34) { const stay = left < 26 ? 5 : 7; card.stay = stay * 1000; card.auto = Math.max(5, Math.min(14, left - stay - 9)) * 1000; }
+    else if (P.on && left < 34) { const stay = left < 26 ? 5 : 7; card.stay = stay * 1000; card.auto = Math.max(5, Math.min(14, left - stay - 9)) * 1000; }
     await TC.scratchCard(card);
     if (api.aborted) return;
     TC.log({ type: "points", points: pts });
     const usedSec = Math.round((Date.now() - kidStart) / 1000);
     TC.log({ type: "time", seconds: usedSec, asked: P.asked, extra, plan: P.on ? P.total : 0 });
-    await showResult(kid, Object.assign(res || {}, { points: pts, seconds: usedSec }));
+    // (a short visit: "⏱ 這一關用了" is the time of the gate itself — the countdown — not the card and the stamp after it)
+    await showResult(kid, Object.assign(res || {}, { points: pts, seconds: short ? playSec : usedSec }));
   }
 
   async function showResult(kid, res) {
@@ -281,7 +355,7 @@
     TC.sfx("levelup"); TC.confetti(200);
     TC.log({ type: "complete", stars, lines: TC.stats.lines });
     await sleep(500);
-    await TC.speak("Great!");
+    await TC.speak("Great!", { ending: true }); // (after a short visit's 0:00 only the card and the stamp speak: TC.cutOff)
     await sleep(300);
     if (!early) await new Promise((r) => { resultOpen = r; next.onclick = r; });
     resultOpen = null; ov.remove(); TC.ollie("idle");

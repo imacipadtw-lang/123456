@@ -8,8 +8,13 @@
    card of a listening game after 0.6 × QD (Ollie has said the line), puts the word tiles in order (TD per tile), taps 做好了
    on the action screen and the letter like a 低年級 question; the line shows how many review games of which kind came.
    NOT real children: the guide calls these figures "simulated". Runs of 2026-12-08 / 2026-12-10 / 2026-12-13 are in guide.html, section 4.
-   usage: GATES=1,2 LEVELS=2,3 QD=14000 TD=3000 T=360 JOBS=3 node tools/tests/timing.js [base]
-     QD = the child's time per question in ms (0 = the machine's own time alone), T = the gate's clock in s (?t=), JOBS = pages at a time
+   usage: GATES=1,2 LEVELS=2,3 QD=14000 TD=3000 T=360 JOBS=3 [OK=0] node tools/tests/timing.js [base]
+     QD = the child's time per question in ms (0 = the machine's own time alone), T = the gate's clock in s (?t=), JOBS = pages at a time,
+     OK=0: on the open scratch card the robot does NOT tap OK ▶ — it looks at its points until the card closes by itself (a
+     30-second visit: TC.PACE.SSTAY = 5 s; the longer clocks: 9 s, 5–7 s when the card came late); by default it taps OK ▶ after 0.3 s.
+     T=30 is the default visit since 2026-12-16 (the card at 0:00 of the clock, whatever is on the screen: tools/tests/pace.js E).
+     "SCRATCHED" in the list of events = the card is open (Ollie says the points); "COUNTDOWN" = the big countdown of a 30-second
+     visit whose gate was done before 0:00.
    A busy machine moves the figures by some twenty seconds (gate 3, 低年級: 3:38 alone, 4:01 beside another suite).
    "DONE" is the robot's own lag: its touch events wait for a frame, and gate 5 draws 7–9 frames a second in this headless browser
    (no GPU; the other gates 20–29) — three gate-5 pages at once: its finger on the scratch card took ~55 s (the card scratched itself)
@@ -17,7 +22,7 @@
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767";
 const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), levels = (process.env.LEVELS || "2").split(",").map(Number);
-const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */, T = process.env.T == null ? "0" : process.env.T, JOBS = +(process.env.JOBS || 3);
+const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */, T = process.env.T == null ? "0" : process.env.T, JOBS = +(process.env.JOBS || 3), OK = process.env.OK !== "0";
 (async () => {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   const jobs = []; for (const g of gates) for (const L of levels) jobs.push([g, L]);
@@ -29,7 +34,10 @@ const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */,
       window.__T = []; const mark = (k, x) => window.__T.push([Math.round(performance.now()), k, x || ""]); window.__mark = mark;
       const ask0 = TC.ask; TC.ask = function (spec) { mark("ask", spec.say); const pr = ask0.call(TC, spec); pr.then((r) => mark("ans", (r && r.ok ? "ok " : r && r.skipped ? "skip " : "no ") + spec.say)); return pr; };
       { const tl = TC.teacherLine; if (tl) TC.teacherLine = function (s) { mark("line", typeof s === "string" ? s : String(JSON.stringify(s))); return tl.apply(TC, arguments); }; } // what Ollie says (gate 3, 低年級: one per command)
-      new MutationObserver(() => { if (!window.__stampSeen && document.querySelector(".overlay .stamp")) { window.__stampSeen = 1; mark("STAMP"); } }).observe(document.body, { childList: true, subtree: true });
+      { const sp = TC.sayPoints; if (sp) TC.sayPoints = function () { if (!window.__scSeen) { window.__scSeen = 1; mark("SCRATCHED"); } return sp.apply(TC, arguments); }; } // the card is open
+      new MutationObserver(() => {
+        if (!window.__fcSeen && document.querySelector(".final-count")) { window.__fcSeen = 1; mark("COUNTDOWN"); } // a 30-second visit whose gate is done before 0:00
+        if (!window.__stampSeen && document.querySelector(".overlay .stamp")) { window.__stampSeen = 1; mark("STAMP"); } }).observe(document.body, { childList: true, subtree: true });
       ["sentencePuzzle", "mysteryBox", "scratchCard", "clapBanner", "actionBuddy", "extraRound"].forEach((n) => { const f = TC[n]; if (!f) return; TC[n] = function () { mark(n + ":start"); const pr = f.apply(TC, arguments); Promise.resolve(pr).then(() => mark(n + ":end")); return pr; }; });
     });
     const tap = async (el) => { if (!el) return; const q = await el.boundingBox().catch(() => null); if (q && q.width) await p.touchscreen.tap(q.x + q.width / 2, q.y + q.height / 2); };
@@ -58,7 +66,7 @@ const QD = +(process.env.QD || 0), TD = +(process.env.TD || 300) /* per tile */,
       if (st.stamp) { if (!done) { done = true; } if (st.go) { await p.waitForTimeout(300); await tap(await p.$(".overlay .res-actions .go")); await p.evaluate(() => window.__mark("DONE")); break; } await p.waitForTimeout(200); continue; }
       if (st.ab) { const w = QD ? Math.min(QD, 6000) : 300; await p.waitForTimeout(w); human += w; await tap(await p.$(".ab .done")); await p.waitForTimeout(400); continue; }
       if (st.sc && !st.scNext && !window0) { window0 = 1; await p.waitForTimeout(900); }
-      if (st.sc) { if (st.scNext) { await p.waitForTimeout(300); await tap(await p.$(".sc-next")); await p.waitForTimeout(500); continue; }
+      if (st.sc) { if (st.scNext) { if (!OK) { await p.waitForTimeout(250); continue; } await p.waitForTimeout(300); await tap(await p.$(".sc-next")); await p.waitForTimeout(500); continue; }
         const cv = await p.$(".sc-win canvas"), q = cv && (await cv.boundingBox());
         if (q) { const cdp = await ctx.newCDPSession(p); const pts = []; for (let r = 0; r < 6; r++) for (let i = 0; i <= 10; i++) pts.push([q.x + q.width * (0.08 + 0.84 * ((r % 2 ? 10 - i : i) / 10)), q.y + q.height * (0.12 + 0.152 * r)]);
           await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pts[0][0], y: pts[0][1] }] }); for (const q2 of pts.slice(1)) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: q2[0], y: q2[1] }] }); await p.waitForTimeout(10); } await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); }

@@ -616,6 +616,20 @@ html.calm .t-line:not(:empty)::after,html.calm .said{animation:none}
 #clock.wrap .cl-t::after{content:" ⏩"}
 #clock:active{transform:translateY(.25rem);box-shadow:0 .1rem 0 #0a1233}
 @keyframes clockOver{50%{filter:brightness(1.4)}}
+/* a 30-second visit (js/station.js, the teacher 2026-12-16: 「30秒倒數的版面」「無論如何30秒就出現刮刮卡」): the clock is mint, amber in
+   its last 10 seconds, red and pulsing in its last 5; a gate that is done before 0:00 shows the last seconds big in the middle
+   (.final-count, under the confetti and the 🔊 / ⏭ corner) — nothing on it catches a tap */
+#clock.final{animation:clockFinal .5s ease-in-out infinite alternate}
+@keyframes clockFinal{to{transform:scale(1.1);filter:brightness(1.45)}}
+.final-count{position:fixed;inset:0;z-index:54;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;pointer-events:none;
+  background:radial-gradient(circle at 50% 45%,rgba(10,22,51,.25),rgba(10,22,51,.72));animation:fcIn .3s ease-out}
+.final-count .fc-ring{width:24rem;height:24rem;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,#fff9d6,#ffc83d 55%,#f08a1b);border:.7rem solid #fff;box-shadow:0 1.2rem 0 #b5650c,0 2.4rem 3.6rem rgba(0,0,0,.5)}
+.final-count .fc-n{display:inline-block;font-size:14rem;line-height:1;font-weight:700;color:#5a2d00;font-variant-numeric:tabular-nums}
+.final-count .fc-n.hop{animation:fcHop .45s cubic-bezier(.3,1.6,.5,1)}
+.final-count .fc-t{font-size:4rem;font-weight:700;color:#fff;text-shadow:0 .3rem .6rem rgba(0,0,0,.65)}
+@keyframes fcIn{from{opacity:0}}
+@keyframes fcHop{from{transform:scale(.35)}}
 .clock-menu{position:fixed;top:7.8rem;right:1.6rem;z-index:70;display:flex;flex-direction:column;gap:.9rem;min-width:26rem;padding:1.3rem;border-radius:2rem;background:rgba(10,22,51,.97);
   border:.25rem solid rgba(255,255,255,.3);box-shadow:0 1.4rem 3rem rgba(0,0,0,.6);animation:cmIn .22s ease-out}
 @keyframes cmIn{from{transform:translateY(-1rem) scale(.9);opacity:0}}
@@ -634,4 +648,4 @@ html.calm .t-line:not(:empty)::after,html.calm .said{animation:none}
 .pip-n{font-size:2.1rem;font-weight:700;color:#ffe58a;line-height:1;font-variant-numeric:tabular-nums;display:inline-block}
 .pip-of{font-size:1.25rem;font-weight:700;color:var(--ink2);align-self:flex-end;margin-bottom:.3rem}
 .res-time{font-size:1.9rem;color:#cfe0ff;font-variant-numeric:tabular-nums}
-html.calm #clock.over{animation:none}
+html.calm #clock.over,html.calm #clock.final,html.calm .final-count,html.calm .final-count .fc-n.hop{animation:none}

@@ -53,6 +53,7 @@
       question of any gate or a puzzle sentence, so a box never holds a line the child has just said. */
   TC.mysteryBox = async function (gate, api, opt) {
     opt = opt || {};
+    if (TC.cutOff) return; // a 30-second visit is over (TC.cutAll in js/core.js)
     // 低年級 opens only the boxes that have an easy word (`low` in js/content.js, 2026-12-12: not every box sentence has one)
     const pool = TC.boxPool(gate); if (!pool.length) return;
     // opt.used (station.js, when the clock leaves time for another box): a sentence opened in this visit is never put in again —
@@ -109,6 +110,7 @@
       order Ollie reads it (everybody may read along) and the game goes on; there is no "Say it!" question and no ✓ to wait for. */
   TC.sentencePuzzle = async function (sentence, zh, keys, api, word, opt) {
     opt = opt || {};
+    if (TC.cutOff) return; // a 30-second visit is over (TC.cutAll in js/core.js)
     const words = sentence.split(/\s+/);
     let order = shuffle(words.map((w, i) => ({ w, i })));
     if (order.every((t, k) => t.i === k)) order.reverse();
@@ -370,7 +372,7 @@
      (js/ollie3d.js) · props = the three pictures round him · ms = how long the screen stays */
   TC.actionBuddy = function (word, opt = {}) {
     return new Promise((resolve) => {
-      if (!TC.art) { resolve(); return; }
+      if (!TC.art || TC.cutOff) { resolve(); return; } // (TC.cutOff: a 30-second visit is over — js/core.js TC.cutAll)
       const A = TC.lowAction(word), anim = A.anim, props = opt.props || A.props; word = A.w;
       const use3d = !!(TC.O3 && TC.O3.supported()); // the real 3D Ollie (js/ollie3d.js); the stacked picture below is only the fallback
       const src = TC.art("ollie"), N = use3d ? 0 : 26, act = h("div", { class: "act", style: `--anim:${anim};--sp:${anim === "abTwirl" ? "2.4s" : anim === "abSleep" || anim === "abWalkIn" ? "1.8s" : anim === "abRun" || anim === "abBrush" ? ".7s" : anim === "abKnock" || anim === "abBow" || anim === "abOuch" ? "1.6s" : "1.1s"}` });
@@ -420,6 +422,8 @@
 
 /* =====================================================================
    Extra games — 六分鐘還沒到，畫面不停 (the teacher, 2026-12-13)
+   (Since 2026-12-16 a visit is 30 seconds by default — 「每關30秒」 — and a 30-second visit has NO review games; they come with
+   a long clock of ⚙ 每關時間, such as 6 分鐘.)
    「想辦法設計到每一個關卡都要到操作到六分鐘才可以停止。如果六分鐘還沒有到，就繼續出題目…整個畫面就不要停，不需要提早結束。」
    「遊戲方式可以變化…其他的題目可以再想想怎麼設計加進來，讓它達到六分鐘。但是原則就是要非常簡單，不要現場練不出來。就算他練不出來，
      也要有一個機制來處理…現場有家長才不會尷尬…題目的範圍不能超過手冊的範圍。」
@@ -695,7 +699,7 @@
   /** the extra games of a visit: one after the other while the clock has time for them. Resolves with their number. */
   TC.extraRound = async function (gate, api) {
     const force = P.on ? 0 : TC.extraQuery || 0; // without the clock: only the tests' ?xr=<n>
-    if ((!P.on && !force) || P.wrap || TC.cfg.rounds || !api) return 0;
+    if ((!P.on && !force) || P.wrap || P.short || TC.cutOff || TC.cfg.rounds || !api) return 0; // (P.short: a 30-second visit has no review games)
     // the seconds one game takes: first a guess for this group (P.f: how fast it answered the gate's questions), then what
     // the group really needed for the games of that kind
     const f0 = Math.max(0.7, Math.min(1.6, P.f || 1)), est = { tap: 12 * f0, abc: 9 * f0, build: 20 * f0, act: 11 * f0 }, played = {};

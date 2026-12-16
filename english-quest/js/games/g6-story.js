@@ -956,13 +956,15 @@
         await nap(600);
 
         // ---- 2. one page after another ----
-        // A story is read once, in its order.  With the clock (TC.pace, 每一關 6 分鐘): when the time runs short the pages in
-        // the middle are passed over (never the first four) — the last page ("See you next time.") is always read.
+        // A story is read once, in its order.  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such
+        // as 6 分鐘): when the time runs short the pages in the middle are passed over (never the first four) — the last page
+        // ("See you next time.") is always read; a 30-second visit reads the first page, and the last one only while most of a
+        // question still fits (TC.pace.oneMore).
         let read = 0, rush = false;
         for (let i = 0; i < n && !api.aborted; i++) {
           const P = pages[i];
           if (i > 0 && i < n - 1) { if (rush || !TC.pace.more(read, { tail: 12, keep: 1, unit: 22 })) { rush = true; continue; } }
-          else if (!TC.pace.more(read, { tail: 12, unit: 22 }) && TC.pace.wrap) continue; // 現在收尾 (the teacher's clock menu): not even the last page
+          else if (!TC.pace.more(read, { tail: 12, unit: 22 }) && (TC.pace.wrap || (TC.pace.short && !TC.pace.oneMore()))) continue; // 現在收尾 (the teacher's clock menu): not even the last page — nor in a 30-second visit without the time for it
           read++;
           api.progress(i, n);
           rib.style.left = 6.2 + i * 8.4 + "em";

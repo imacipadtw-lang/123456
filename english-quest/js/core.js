@@ -38,12 +38,15 @@
   TC.esc = esc;
 
   /* ---------------- settings (stored on this device only) ---------------- */
-  const DEF = { syncUrl: "", listen: false, /* no microphone at the venue: the host presses the tick; older saved "asr" settings are ignored on purpose */ volume: 0.9, voice: "", roster: "", hintAfter: 9, rounds: 0, gateTime: 360, /* one gate = 6 minutes (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」; it was 6 min 30 s on 2026-12-07); 0 = no clock, fixed number of questions */ ollieAsks: true, sentence: "auto", level: 1 };
+  const DEF = { syncUrl: "", listen: false, /* no microphone at the venue: the host presses the tick; older saved "asr" settings are ignored on purpose */ volume: 0.9, voice: "", roster: "", hintAfter: 9, rounds: 0, gateTime: 30, /* one gate = 30 seconds (the teacher, 2026-12-16: 「改成每關30秒」「您秒數都要設定成30秒倒數的版面」「無論如何30秒就出現刮刮卡」「把最精華有趣互動動畫精彩的畫面留下來 每關30秒」); from 2026-12-08 to 12-15 it was 6 minutes (「抓定時間6分鐘一個關卡」), on 2026-12-07 6 min 30 s — ⚙ 每關時間 still offers them; 0 = no clock, fixed number of questions */ ollieAsks: true, sentence: "auto", level: 1 };
   TC.cfg = Object.assign({}, DEF, safeJSON(localStorage.getItem("tc_cfg")) || {});
   delete TC.cfg.wordVoice; // 2026-12-04: the Wikimedia recordings are gone — every voice is ElevenLabs
   TC.cfg.ollieAsks = true; // 115.11.20: the 老師問 mode was removed — Ollie (the TV) always asks
   // 115.11.20: three levels — 1 低年級 (only the ABC letter + do the action) · 2 中年級 (whole sentence shown, read it) · 3 高年級 (fill in the blank)
   if (!TC.cfg.lv3) { TC.cfg.level = TC.cfg.level === 2 ? 3 : 2; TC.cfg.lv3 = 1; } // old 初級 (word shown) → 中年級, old 中級 (blank) → 高年級
+  // 2026-12-16 (the teacher: 「您秒數都要設定成30秒倒數的版面」): every computer goes to 30 seconds ONCE — also one that kept 6 minutes,
+  // 不計時 or 快速 3 回合 (quick mode has no clock); what the teacher sets in ⚙ afterwards stays
+  if (!TC.cfg.t30) { TC.cfg.gateTime = 30; TC.cfg.rounds = 0; TC.cfg.t30 = 1; }
   { const q = +(new URLSearchParams(location.search).get("lv") || 0); if (q >= 1 && q <= 3) TC.cfg.level = q; }
   if (!(TC.cfg.level >= 1 && TC.cfg.level <= 3)) TC.cfg.level = 2;
   TC.LEVELS = { 1: { zh: "低年級", tip: "1–2 年級 · 大小寫字母＋做動作" }, 2: { zh: "中年級", tip: "3–4 年級 · 看整句念出來" }, 3: { zh: "高年級", tip: "5–6 年級 · 點字填空再念" } };
@@ -53,7 +56,8 @@
   /** rounds per child: standard, or capped in quick mode */
   TC.rounds = (d) => (TC.cfg.rounds ? Math.min(d, TC.cfg.rounds) : d);
 
-  /* ---------------- 每一關 6 分鐘 (the teacher, 2026-12-08: 「抓定時間6分鐘一個關卡」) ----------------
+  /* ---------------- the clock of a gate: 30 秒 since 2026-12-16 (below); 每一關 6 分鐘 from 2026-12-08 to 12-15 (the teacher,
+     2026-12-08: 「抓定時間6分鐘一個關卡」), still one of the choices of ⚙ 每關時間 ----------------
      (2026-12-07: 「每一關要6.5分鐘 6關要40分鐘 請重新拿捏出題 不少不多剛剛好」 — the next day the teacher fixed it at six minutes.)
      Nobody knows beforehand how fast a group answers, so the NUMBER of questions is not fixed any more: the clock decides.
      station.js starts the clock at START (TC.pace.begin). Before every question a gate asks TC.pace.more(done, { tail }):
@@ -74,7 +78,15 @@
      the other until the ending just fits. The stamp is meant to be up STAMP = 12 seconds before the time is up (it was 30:
      the scratch card now starts at about 5:29 of 6:00). A question, a puzzle, a box or an extra game is started only when
      all of it fits but for OVER seconds at most (or half of it, when it is short) — the extra games fill what is left. */
-  const PACE = { MIN: 4, NOMINAL: 22, PUZZLE: [6, 28], BOX: [10, 14], SCRATCH: 18, RESULT: 1, STAMP: 12, SLOW: 1.3, GO: 0.5, OVER: 8, RED: 30 };
+  /* 2026-12-16 (the teacher: 「改成每關30秒」「無論如何30秒就出現刮刮卡」「把最精華有趣互動動畫精彩的畫面留下來 每關30秒」): THE SHORT
+     VISIT.  A clock of SHORT seconds or less (30 s by default) plays only the heart of the gate: no opening line of Ollie, no word
+     puzzle, no gift box, no review game — the gate's own questions with their animations (at least ONE), and its own finale while
+     there is time.  At 0:00 the scratch card comes WHATEVER is on the screen (station.js cuts the gate off, js/core.js TC.cutOff);
+     a gate that is done before 0:00 shows a big countdown until then.  A further question is started only when most of it
+     still fits (SGO × what one question of this group took — the answer and its animation; the last STAIL seconds of the
+     finale may be cut).  The scratch card scratches itself after SCARD seconds and shows its points SSTAY seconds. */
+  const PACE = { MIN: 4, NOMINAL: 22, PUZZLE: [6, 28], BOX: [10, 14], SCRATCH: 18, RESULT: 1, STAMP: 12, SLOW: 1.3, GO: 0.5, OVER: 8, RED: 30,
+    SHORT: 60, SGO: 0.8, STAIL: 5, SWARN: 10, SRED: 5, SCARD: 8, SSTAY: 5 };
   TC.PACE = PACE;
   { const q = new URLSearchParams(location.search).get("t"); if (q != null && q !== "" && isFinite(+q)) TC.paceQuery = Math.max(0, +q); }
   /* ?xr=<n> (the tests): without the clock, so many extra games are played after the gift boxes (with the clock the clock decides) */
@@ -85,8 +97,8 @@
     on: false, total: 0, t0: 0, wrap: false, marks: [], asked: 0, f: 1,
     said: [],   // what was asked in this visit ({ say, low }: TC.ask writes it down) — the extra games begin with these lines
     extras: [], // the extra games of this visit ({ form, key, say }: TC.extraRound; the tests read it)
-    begin(sec) { P.total = Math.max(0, +sec || 0); P.on = P.total > 0; P.t0 = performance.now(); P.wrap = false; P.marks = []; P.asked = 0; P.f = 1; P.said = []; P.extras = []; },
-    end() { P.on = false; P.wrap = false; },
+    begin(sec) { P.total = Math.max(0, +sec || 0); P.on = P.total > 0; P.short = P.on && P.total <= PACE.SHORT; P.t0 = performance.now(); P.wrap = false; P.marks = []; P.asked = 0; P.f = 1; P.est = 0; P.said = []; P.extras = []; },
+    end() { P.on = false; P.short = false; P.wrap = false; },
     elapsed() { return (performance.now() - P.t0) / 1000; },
     left() { return P.on ? P.total - P.elapsed() : Infinity; },
     /** the teacher's clock menu: one minute more / less */
@@ -100,8 +112,8 @@
         (a slow group keeps its time for the easy part: the questions of the gate) */
     puzzle(level) { return level >= 2 && P.f <= PACE.SLOW; },
     /** the seconds the rest of the visit needs once the gate's own game is over */
-    rest() { return PACE.SCRATCH + PACE.RESULT + PACE.STAMP; }, // from the scratch card to the end of the visit
-    ending(level) { return (P.puzzle(level) && P.hasPuzzle() ? P.cost("PUZZLE") : 0) + (P.hasBox(level) ? P.cost("BOX") : 0) + P.rest(); },
+    rest() { return P.short ? 0 : PACE.SCRATCH + PACE.RESULT + PACE.STAMP; }, // from the scratch card to the end of the visit (a short visit: the card comes AT 0:00)
+    ending(level) { return P.short ? 0 : (P.puzzle(level) && P.hasPuzzle() ? P.cost("PUZZLE") : 0) + (P.hasBox(level) ? P.cost("BOX") : 0) + P.rest(); },
     /** does this gate have a word puzzle / a gift box for this level?  (2026-12-12: gates 2 and 3 have no puzzle sentence, and
         低年級 opens only the boxes with an easy word — the ending must not keep time for what never comes) */
     hasPuzzle() { const C = window.TC_CONTENT || {}; return TC.gate == null || ((C.sentences || {})[TC.gate] || []).length > 0; },
@@ -116,16 +128,24 @@
       if (!P.on) return true;
       const now = performance.now();
       P.marks[done] = now;
-      if (!done || done < (o.min || PACE.MIN)) return true;
+      if (!done || (!P.short && done < (o.min || PACE.MIN))) return true; // a short visit: at least ONE question
       const k = Math.min(done, 3), from = P.marks[done - k] || P.t0;
       const est = Math.max(8, Math.min(70, (now - from) / 1000 / k)); // what one question took lately (the last three)
+      P.est = est;
       P.f = Math.max(0.5, Math.min(1.8, est / (o.unit || PACE.NOMINAL))); // … and with it how fast this group is
+      // a short visit: one more only while most of it fits — with what must still come after it (o.keep) and a few seconds
+      // of the gate's finale; the card comes at 0:00 anyway
+      if (P.short) return P.left() - Math.min(o.tail || 0, PACE.STAIL) - (o.keep || 0) * est >= PACE.SGO * est;
       // one more only if at least half of it fits — and all of it but for OVER seconds (a slow group's question is long:
       // half of it would be too much over the time now that the stamp comes only 12 s before the end)
       return P.left() - (o.tail || 0) - P.ending(TC.kid ? TC.kid.level : 2) - (o.keep || 0) * est >= P.part(est);
     },
     /** the part of something that takes `sec` seconds that must still fit before it is started */
     part(sec) { return sec - Math.min(sec * PACE.GO, PACE.OVER); },
+    /** may a gate still ask the question it keeps for its end (gate 2's finale, gate 3's wake-up call, gate 6's last page)?
+        With a long clock: unless the teacher pressed ⏩ 現在收尾 (as before).  A short visit: only while most of a question
+        of this group still fits — otherwise the gate goes straight on to its finale. */
+    oneMore() { return !P.wrap && (!P.short || P.left() >= PACE.SGO * (P.est || PACE.NOMINAL)); },
     /** is there time for something that needs `need` seconds until the time is up?  (always yes without the clock) */
     fits(need) { return !P.wrap && (!P.on || P.left() >= need); }
   });
@@ -422,7 +442,7 @@
    *    heard (opt.human can name what to say then) and the teacher says the sentence.
    */
   TC.speak = async function (text, opt = {}) {
-    if (!text) return;
+    if (!text || (TC.cutOff && !opt.ending)) return; // after a short visit's 0:00 only the scratch card and the stamp speak (TC.cutAll)
     TC.lastSpoken = { text, opt }; // 🦉 念題目 between two questions says this line again
     TC.stopModel(); // a 🔊 demonstration still being said stops when Ollie's next line starts (never two voices at once)
     const spoken = String(text).replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
@@ -452,18 +472,22 @@
   TC.countTurn = function (stars = 3) { TC.stats.turns++; TC.stats.lines++; TC.stats.stars += stars; };
   /** Big "Give him a big hand!" banner (passport (5)-4): parents and friends clap. */
   TC.clapBanner = async function (ms = 3200) {
+    if (TC.cutOff) return; // a short visit is over (TC.cutAll)
     const c = TC_CONTENT.clap, b = h("div", { class: "clap-banner" }, h("div", { class: "hands" }, "👏"), h("div", { class: "en" }, c.say), h("div", { class: "zh" }, c.zh + "　拍拍手！"));
     document.body.append(b); TC.sfx("fanfare"); TC.confetti(160);
-    await TC.speak(c.say); await sleep(Math.max(0, ms - 1200)); b.classList.add("out"); await sleep(400); b.remove();
+    // (a wait that ends at once when a 30-second visit is cut off at 0:00 — TC.cutAll has taken the banner away)
+    const nap = async (t) => { const end = performance.now() + t; while (!TC.cutOff && performance.now() < end) await sleep(Math.min(60, end - performance.now())); };
+    await TC.speak(c.say); await nap(Math.max(0, ms - 1200)); b.classList.add("out"); await nap(400); b.remove();
   };
   /** number of points on the scratch card: the number word is a human recording */
-  TC.sayPoints = (n) => { const w = { 10: "ten", 20: "twenty", 30: "thirty" }[n]; /* a scratch card is 10, 20 or 30 points */ return w ? TC.speak(`${w[0].toUpperCase() + w.slice(1)} points!`, { human: w }) : Promise.resolve(); };
+  TC.sayPoints = (n) => { const w = { 10: "ten", 20: "twenty", 30: "thirty" }[n]; /* a scratch card is 10, 20 or 30 points */ return w ? TC.speak(`${w[0].toUpperCase() + w.slice(1)} points!`, { human: w, ending: true }) : Promise.resolve(); };
   /** Model the answer: first the answer word (or the whole phrase, "Good morning!") from its human recording,
       then — when the answer is a sentence — the whole sentence read in one go by the computer voice. */
   let modelRun = 0, modelOn = 0;
   /** stop Ollie's model line at once (the teacher pressed ✓ while he was still saying it) */
   TC.stopModel = function () { modelRun++; if (modelOn > 0 && curClip) { const c = curClip; try { c.au.pause(); } catch (e) {} c.done(false); } };
   TC.model = async function (sentence, word) {
+    if (TC.cutOff) return "none"; // a short visit is over (TC.cutAll)
     const kl = $("#kLine"), spans = kl ? [...kl.querySelectorAll(".w")] : [];
     const light = (on, words) => spans.forEach((sp) => sp.classList.toggle("saying", !!on && (words || []).some((w) => sp.dataset.n === TC.norm(w)[0])));
     const whole = TC.voicePieces(sentence), one = whole.length === 1 && whole[0].clip ? whole[0].clip : null;
@@ -660,6 +684,7 @@
   let turn = null, revealKey = () => {};
   TC.ask = function (spec) {
     // spec: {teacher, tzh, say, zh, keys, word, distractors:[{w, keys}], onWrong(w), onHeard(tokens)}
+    if (TC.cutOff) return Promise.resolve({ ok: false, cancelled: true, cut: true }); // a short visit is over: no new question (TC.cutAll)
     if (turn) turn.finish({ ok: false, cancelled: true });
     return new Promise((resolve) => {
       const talk = $("#talk");
@@ -834,7 +859,7 @@
     if (TC.pending) { const p = TC.pending; TC.pending = null; p(); }
   };
   /** wait for a tap/swipe (or teacher Enter, or timeout) between turns */
-  TC.waitAction = (ms = 6000) => new Promise((res) => { let t; const done = () => { clearTimeout(t); if (TC.pending === done) TC.pending = null; res(); }; TC.pending = done; t = setTimeout(done, ms); });
+  TC.waitAction = (ms = 6000) => TC.cutOff ? Promise.resolve() : new Promise((res) => { let t; const done = () => { clearTimeout(t); if (TC.pending === done) TC.pending = null; res(); }; TC.pending = done; t = setTimeout(done, ms); });
   TC.skipTurn = () => turn && turn.finish({ ok: false, skipped: true });
   /* 🔊 聽示範 works on EVERY screen of a gate (the teacher, 2026-12-07: 「不要只有跳過按鈕，每一個畫面都要有示範按鈕，
      避免學生答不出來的時候可以按下示範鈕過關」). What it does depends on what the child is asked to do there:
@@ -845,7 +870,8 @@
        - any other question: Ollie reads the whole sentence (as before);
        - between two questions (an animation is running): the line that was just asked is said once more. */
   TC.demoStep = null;
-  TC.setDemo = (fn) => { const prev = TC.demoStep; TC.demoStep = fn; return () => { if (TC.demoStep === fn) TC.demoStep = prev; }; };
+  // (after a short visit's 0:00 only the scratch card registers its demonstration: it passes force — TC.cutAll)
+  TC.setDemo = (fn, force) => { if (TC.cutOff && !force) return () => {}; const prev = TC.demoStep; TC.demoStep = fn; return () => { if (TC.demoStep === fn) TC.demoStep = prev; }; };
   TC.lastAsk = null;
   TC.replayLast = () => {
     const sp = TC.lastAsk; if (!sp || !sp.say || TC.isQuiet()) return; // never two voices at once
@@ -906,6 +932,24 @@
     if (!hadTurn && p && TC.pending === p) { TC.pending = null; p(); }
   };
   TC.hideTalk = () => $("#talk").classList.remove("show");
+  /* A short visit's 0:00 (2026-12-16, the teacher: 「無論如何30秒就出現刮刮卡」; station.js calls it — also for ⏩ 現在收尾): whatever
+     the gate is doing stops at once — the open question, Ollie's voice, the pictures and banners over the scene — and until
+     the visit is over the engine does nothing more for the gate's own code (TC.cutOff: a question, a line, a model answer, a
+     wait, a clap banner end at once, a demonstration is not taken), so the scratch card and the stamp have the screen and the
+     voice to themselves.  The gate's code sees api.aborted and ends as it does for Esc. */
+  TC.cutOff = false;
+  TC.stopVoices = () => { cutSay(); TC.stopModel(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} TC.caption(""); };
+  TC.cutAll = () => {
+    TC.cutOff = true;
+    TC.skipTurn();
+    TC.stopVoices(); TC.quiet(false);
+    try { TC.ASR.stop(); } catch (e) {}
+    if (TC._abClose) TC._abClose();
+    TC.hideTalk();
+    document.querySelectorAll(".overlay,.pz,.xr,.actbtn,.lineup,.chorus,.clap-banner,.float-txt,.ai-badge").forEach((o) => o.remove());
+    TC.demoStep = null;
+    if (TC.pending) { const p = TC.pending; TC.pending = null; p(); }
+  };
   TC.stats = { lines: 0, stars: 0, turns: 0 };
 
   /* ---------------- little visual helpers ---------------- */
@@ -1022,7 +1066,7 @@
     card.innerHTML = `<h2>⚙ 設定 Settings <small>（只存在這台電腦 · stored on this device）</small></h2>
       <label><span>關卡 Gate</span><select id="sGate">${Object.keys(TC_CONTENT.gates).map(Number).map((g) => `<option value="${g}" ${g === TC.gate ? "selected" : ""}>Gate ${g} · ${TC_CONTENT.gates[g].title}</option>`).join("")}</select></label>
       <label><span>麥克風／AI 語音辨識</span><select id="sAsr"><option value="0">關（建議：現場不收音，孩子說完老師按 ✓）</option><option value="1">開（需要麥克風和網路，Chrome / Edge）</option></select></label>
-      <label><span>每關時間 Time</span><select id="sTime"><option value="360">6 分鐘（建議）：題數跟著時間走，時間快到自動收尾</option><option value="300">5 分鐘</option><option value="330">5 分 30 秒</option><option value="390">6 分 30 秒</option><option value="420">7 分鐘</option><option value="480">8 分鐘</option><option value="600">10 分鐘</option><option value="0">不計時：每關固定題數，問完就收尾</option></select></label>
+      <label><span>每關時間 Time</span><select id="sTime"><option value="30">30 秒（建議）：只玩最精彩的畫面，倒數到 0 就出刮刮卡</option><option value="60">1 分鐘（一樣倒數到 0 就出刮刮卡）</option><option value="360">6 分鐘：題數跟著時間走，問完接複習小遊戲，時間快到自動收尾</option><option value="300">5 分鐘</option><option value="330">5 分 30 秒</option><option value="390">6 分 30 秒</option><option value="420">7 分鐘</option><option value="480">8 分鐘</option><option value="600">10 分鐘</option><option value="0">不計時：每關固定題數，問完就收尾</option></select></label>
       <label><span>回合數</span><select id="sRounds"><option value="0">標準</option><option value="3">快速 3 回合（不計時，約 2 分鐘）</option></select></label>
       <label hidden><span>誰來問問題</span><select id="sOllie"><option value="1">電腦問：歐力用語音唸出問題</option></select></label>
       <label><span>整句怎麼唸</span><select id="sVMode"><option value="auto">整句一次唸完：播放 ElevenLabs AI 語音檔（建議）</option><option value="off">只唸單字，整句由老師親口示範</option></select></label>
@@ -1035,7 +1079,7 @@
       <div class="row"><button id="sTest">🎤 測試麥克風</button><button id="sCsv">⬇ 匯出紀錄 CSV</button><button id="sClose">取消</button><button class="save" id="sSave">儲存 Save</button></div>`;
     document.body.append(wrap);
     $("#sAsr").value = TC.cfg.listen ? "1" : "0"; $("#sRounds").value = String(TC.cfg.rounds || 0);
-    { const st = $("#sTime"), v = String(Math.max(0, +TC.cfg.gateTime || 0)); if (![...st.options].some((o) => o.value === v)) st.append(h("option", { value: v }, `${(v / 60) | 0} 分 ${v % 60} 秒`)); st.value = v; } $("#sOllie").value = TC.cfg.ollieAsks ? "1" : "0"; $("#sVMode").value = TC.cfg.sentence === "off" ? "off" : "auto";
+    { const st = $("#sTime"), v = String(Math.max(0, +TC.cfg.gateTime || 0)); if (![...st.options].some((o) => o.value === v)) st.append(h("option", { value: v }, v < 60 ? `${v} 秒` : `${(v / 60) | 0} 分 ${v % 60} 秒`)); st.value = v; } $("#sOllie").value = TC.cfg.ollieAsks ? "1" : "0"; $("#sVMode").value = TC.cfg.sentence === "off" ? "off" : "auto";
     $("#sClose").onclick = () => wrap.remove();
     $("#sCsv").onclick = () => TC.exportCSV();
     $("#sTest").onclick = async () => { const ok = await Mic.init(); TC.toast(ok ? "🎤 麥克風 OK，請說話看下方音量條" : "❌ 麥克風無法開啟"); };

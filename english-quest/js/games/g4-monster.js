@@ -649,9 +649,10 @@
         TC.preloadClips && TC.preloadClips(api.G.words.map((w) => w.w));
         let letters;
         if (TC.pace.on) {
-          /* With the clock (TC.pace, 每一關 6 分鐘): monster · monster · monster · picture · picture · monster · picture · monster ·
-             picture — all five monsters and all four bonus pictures, each ONCE (the teacher, 2026-12-08: 題目不能重複) —
-             until the clock says stop (never fewer than four turns: three monsters and a picture). */
+          /* With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): monster · monster ·
+             monster · picture · picture · monster · picture · monster · picture — all five monsters and all four bonus pictures,
+             each ONCE (the teacher, 2026-12-08: 題目不能重複) — until the clock says stop (never fewer than four turns: three
+             monsters and a picture; a 30-second visit: at least one monster). */
           const round = () => { const M = shuffle(all).map((L) => ({ L })), X = shuffle(pics).map((w) => ({ w })); return [M[0], M[1], M[2], X[0], X[1], M[3], X[2], M[4], X[3]].filter(Boolean); };
           const seq = round(), max = seq.length; let n = 0, pno = 0; letters = [];
           for (let i = 0; i < max; i++) {
