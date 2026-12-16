@@ -8,8 +8,12 @@
    values are given out equally often (counted from the first card, no value is ever more than one
    card ahead of another). Until that day each card was a free pick among the two values the card
    before did not show: a third each too, but one screen could give 10, 20, 10, 20, 10 … (in nine
-   groups up to five cards apart). The round is kept per gate in the browser (localStorage
-   "tc_points_<gate>"), so a reload of the page does not start it again.
+   groups up to five cards apart). The round is kept in the browser (localStorage "tc_points"), so a
+   reload of the page does not start it again. Since 2026-12-16 (the teacher: 「刮刮卡要平均分配 不要每次都一樣」)
+   ONE round serves every gate on a computer — until then each gate had its own ("tc_points_<gate>"), so a
+   teacher trying gate 1, gate 2, gate 3 … on one computer drew each gate's first card on its own and could
+   see 30, 30, 30. On the day each classroom computer shows one gate, so there nothing changes: every three
+   groups get one 10, one 20 and one 30.
    The teacher hands the child a sticker with those points (it goes on the child's sticker card).
    A child plays only the six gates of their own level: six stickers → 60 to 180 points.
    Prizes (the teacher, 2026-12-11: 「1-6關過關： 零食+飲料  如果80點以上加一份零食」): gates 1–6
@@ -23,7 +27,7 @@
   /** the prize line on every card (the teacher's words, 2026-12-11) */
   TC.PRIZE_RULE = ["1–6 關過關：零食＋飲料", "如果 80 點以上，加一份零食"];
   TC.PRIZE_BONUS = 80; // a total of this many points or more = one more snack
-  const KEY = (gate) => "tc_points_" + (gate || 0);
+  const KEY = () => "tc_points"; // one round for every gate on this computer (the old per-gate rounds "tc_points_<gate>" are left alone)
   let mem = {}; // the rounds when the browser keeps nothing
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function load(gate) {
@@ -33,7 +37,7 @@
       s.bag.every((v) => VALUES.includes(v)) && (s.last === 0 || VALUES.includes(s.last)) && !s.bag.includes(s.last);
     return ok ? s : mem[KEY(gate)] || { bag: [], last: 0 };
   }
-  /** points on the next scratch card of this gate: 10, 20 or 30 — one of each in every round of three, never the same twice in a row */
+  /** points on the next scratch card: 10, 20 or 30 — one of each in every round of three on this computer (whatever gate), never the same twice in a row */
   TC.pointsFor = function (id, gate) {
     const s = load(gate);
     if (!s.bag.length) { let b; do { b = shuffle(VALUES.slice()); } while (b[0] === s.last); s.bag = b; }

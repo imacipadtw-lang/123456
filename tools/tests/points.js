@@ -2,7 +2,8 @@
    「10 點 20點 30點 出現的機率平均一點」):
      rounds   TC.pointsFor deals each gate's cards in rounds of three — one 10, one 20, one 30 — never the same card twice in a
               row; 6000 cards per gate are checked, and a page that is reloaded in the middle of a round goes on with it
-              (localStorage "tc_points_<gate>");
+              (localStorage "tc_points" — ONE round for all gates of a computer since 2026-12-16); cards drawn by the six
+              gates in turn, on one computer, come in rounds of three as well;
      odds     every place of a round shows 10, 20 and 30 about a third of the time each, and all six orders of a round come up;
      words    the scratch card of every gate shows the teacher's two lines (TC.PRIZE_RULE) and nothing of the old rule;
      final    the Final Gate's start screen shows the same two lines; on its certificate 60 and 70 leave the second box
@@ -31,7 +32,7 @@ const OLD = /點心|小點心|超過 ?100|100 ?點/;
     const url = dir ? fileOf(new RegExp("(^gate" + g + "-|第" + g + "關).*\\.html$")) : `${base}/station.html?gate=${g}&lv=2&t=0`;
     const { p, ctx, errs } = await open(url);
     // a clean start: no round kept from before
-    await p.evaluate((g) => localStorage.removeItem("tc_points_" + g), g); await p.reload(); await p.waitForFunction(() => window.TC && TC.pointsFor);
+    await p.evaluate(() => localStorage.removeItem("tc_points")); await p.reload(); await p.waitForFunction(() => window.TC && TC.pointsFor);
     // 1) cards with reloads in the middle of rounds, then 2) 3000 cards in one go
     const seq = [], cuts = [1, 2, 1, 1, 3, 2, 2, 1];
     for (const n of cuts) { seq.push(...(await p.evaluate(([g, n]) => Array.from({ length: n }, () => TC.pointsFor(0, g)), [g, n]))); await p.reload(); await p.waitForFunction(() => window.TC && TC.pointsFor); }
@@ -51,6 +52,12 @@ const OLD = /點心|小點心|超過 ?100|100 ?點/;
     line(!bad.length && !odd.length && cnt[10] === 2000 && cnt[20] === 2000 && cnt[30] === 2000 && !errs.length, `gate ${g} rounds`,
       `${seq.length} cards (the first ${reloaded} with ${cuts.length} reloads): 10×${cnt[10]} 20×${cnt[20]} 30×${cnt[30]}; places ${place.map((c) => [10, 20, 30].map((v) => ((c[v] / rounds) * 100).toFixed(0)).join("/")).join(" · ")} %; ${Object.keys(orders).length} orders` +
       (bad.length || odd.length ? " | " + bad.concat(odd).join(" | ") : "") + (errs.length ? " | page error: " + errs[0] : ""));
+    if (g === 1) { // one computer, the six gates in turn (a teacher trying them all): still one 10, one 20, one 30 in every three cards
+      const mix = await p.evaluate(() => { localStorage.removeItem("tc_points"); return Array.from({ length: 600 }, (_, i) => TC.pointsFor(0, (i % 6) + 1)); });
+      const badMix = []; for (let i = 0; i + 2 < mix.length; i += 3) if (new Set(mix.slice(i, i + 3)).size !== 3) { badMix.push(`round ${i / 3 + 1} is ${mix.slice(i, i + 3).join(",")}`); break; }
+      for (let i = 1; i < mix.length; i++) if (mix[i] === mix[i - 1]) { badMix.push(`cards ${i} and ${i + 1} are both ${mix[i]}`); break; }
+      line(!badMix.length, "gates 1–6 in turn on one computer share one round", `${mix.length} cards, first twelve ${mix.slice(0, 12).join(" ")}` + (badMix.length ? " | " + badMix.join(" | ") : ""));
+    }
     // the words on the card
     const w = await p.evaluate(() => { TC.scratchCard({ gate: 1, city: "x", points: 20, auto: 1e9, stay: 1e9 }); const r = document.querySelector(".sc-rule"), c = document.querySelector(".sc-card").getBoundingClientRect(); const t = r ? r.textContent : ""; TC._scratchClose && TC._scratchClose(); return { t, fits: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth }; });
     line(w.t === CARD_LINE && !OLD.test(w.t) && w.fits, `gate ${g} card words`, `“${w.t}”${w.fits ? "" : " | the card is not inside the screen"}`);

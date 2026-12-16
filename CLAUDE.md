@@ -287,7 +287,10 @@
   computer that never pressed the button gets what it got before (the core files, Bella's clips and the toy words' clips — NOT the
   other five voices: an <audio> asks with `Range: bytes=0-`, GitHub Pages answers 206, and a cache keeps only whole 200
   answers; measured on the live site 2026-12-13 — the old sw.js was the same). The
-  button is green for this version, yellow for an older one; from a file:// page it only says that the page needs no network.
+  button is green for this version, ORANGE and pulsing for an older one (the teacher, 2026-12-16: 「如果那個教室的電腦還沒有更新
+  30秒版的 請提醒重新下載」): 「舊版！請重新下載」 when the copy was saved before the 30-second version went online (`T30` in
+  `index.html`, 2026-12-16 07:12 UTC), else 「有新版，請重新下載」; the panel's button then reads 「① 重新下載」 — keep the words
+  short and plain (the teacher: 「解說不要太複雜這樣老師們看不懂」); from a file:// page it only says that the page needs no network.
   The panel's ② 放到桌面 (the teacher, 2026-12-13: 「它也會自動放在桌面…讓他們老師能夠在離線的時候點桌面就能夠進去離線版」)
   installs the site as an app (`app.webmanifest`: 「土城國小英語闖關」, the emblem `tucheng-emblem-192.png` / `-512.png`, its own
   window) and waits for ① — the app window uses the same saved copy. No page can put anything on the desktop, into the
@@ -330,8 +333,10 @@
   lines live in ONE place, `TC.PRIZE_RULE` / `TC.PRIZE_BONUS` in `js/scratch.js` (the card and the Final Gate's certificate use them;
   `control.html`'s start screen, the host cards, the guide, the README and `tools/build_classroom.py` repeat the words). The cards
   come EVENLY (the teacher, 2026-12-11: 「10 點 20點 30點 出現的機率平均一點」): `TC.pointsFor` deals each gate's cards in rounds of
-  three — one 10, one 20, one 30, a new random order each round, never the same card twice in a row — kept per gate in
-  localStorage `tc_points_<gate>` so a reload goes on with the round (until then: a free pick among the two values the card
+  three — one 10, one 20, one 30, a new random order each round, never the same card twice in a row — kept in
+  localStorage `tc_points` so a reload goes on with the round; since 2026-12-16 (the teacher: 「刮刮卡要平均分配 不要每次都一樣」)
+  ONE round serves every gate of a computer (until then one per gate, `tc_points_<gate>`: a teacher trying several gates on one
+  computer drew each gate's first card on its own and could see 30, 30, 30; a classroom shows one gate, so there nothing changed) (until then: a free pick among the two values the card
   before did not show — a third each as well, but one screen could give 10, 20, 10, 20 …). Six cards of a third each reach 80 in
   722 of the 729 equally likely sets (99.0 %; only 60 and 70 miss), so the guide asks for 56 snacks for 28 children.
   `node tools/tests/points.js <base> [classroom dir]` checks the rounds, a reload, the card's words and the Final Gate's 70 / 80.

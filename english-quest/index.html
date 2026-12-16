@@ -103,6 +103,10 @@
   .hero .offl[data-s=ok]{background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);color:#063a2c;box-shadow:0 calc(var(--u) * .5) 0 #0b7a5c}
   .hero .offl[data-s=old]{background:linear-gradient(180deg,#ffe58a,#ffc83d);color:#3a2a00;box-shadow:0 calc(var(--u) * .5) 0 #a87a00}
   .hero .offl:active{transform:translateY(calc(var(--u) * .3))}
+  /* an older copy on this computer: the button turns orange and pulses until it is downloaded again (the teacher, 2026-12-16) */
+  .hero .offl.warn{background:linear-gradient(180deg,#ffb36b,#ff7a2e);color:#3a1400;box-shadow:0 calc(var(--u) * .5) 0 #a84300;animation:offlWarn 1.2s ease-in-out infinite}
+  @keyframes offlWarn{50%{filter:brightness(1.25) drop-shadow(0 0 calc(var(--u) * 1.2) #ffb36b)}}
+  html.calm .hero .offl.warn{animation:none}
   @media (orientation:portrait){.hero .offl{padding:calc(var(--u) * .7) calc(var(--u) * 1.2)}.hero .offl i{display:none}}
   .offl-ov{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:calc(var(--u) * 2);box-sizing:border-box;background:rgba(5,10,30,.74)}
   .offl-ov[hidden]{display:none}
@@ -215,6 +219,7 @@
     const can = !!O && window.isSecureContext && location.protocol !== "file:" && "caches" in window && "serviceWorker" in navigator;
     const mb = O ? Math.max(1, Math.round(O.bytes / 1048576)) : 0;
     let busy = false, pct = 0, state = { saved: false };
+    const T30 = Date.UTC(2026, 11, 16, 7, 12); // when the 30-second version went online (commit 572dbd0, 2026-12-16 07:12 UTC)
     const say = (t, kind) => { msg.textContent = t; msg.dataset.k = kind || ""; };
     const when = (t) => { try { return new Date(t).toLocaleString("zh-TW", { hour12: false }); } catch (e) { return ""; } };
     /** what this browser holds: the copy of this version, of an older one, or none */
@@ -232,15 +237,19 @@
     function paint() {
       const s = busy ? "" : state.saved ? (state.current ? "ok" : "old") : "";
       if (s) btn.dataset.s = s; else delete btn.dataset.s;
-      sub.textContent = busy ? `正在存 ${pct}%` : state.saved ? (state.current ? "✓ 這台已存好" : "有新版，要再存") : "沒網路也能玩";
-      go.textContent = busy ? "① 正在存…" : `① ${state.saved && state.current ? "重新存一次" : "存到這台電腦"}（約 ${mb} MB）`;
+      // a copy saved before the 30-second version (the teacher, 2026-12-16: 「如果那個教室的電腦還沒有更新30秒版的 請提醒重新下載」)
+      const pre30 = state.saved && !state.current && !((state.info && state.info.at) >= T30);
+      btn.classList.toggle("warn", !busy && state.saved && !state.current);
+      sub.textContent = busy ? `正在存 ${pct}%` : state.saved ? (state.current ? "✓ 這台已存好" : pre30 ? "舊版！請重新下載" : "有新版，請重新下載") : "沒網路也能玩";
+      go.textContent = busy ? "① 正在存…" : `① ${state.saved ? (state.current ? "重新存一次" : "重新下載") : "存到這台電腦"}（約 ${mb} MB）`;
       go.disabled = busy || !can;
       paintDesk();
       if (busy) return;
       if (!can && location.protocol === "file:") say("這一頁是從這台電腦裡的檔案打開的：不用網路就能玩，不必再存。", "ok");
       else if (!can) say("這個瀏覽器不能存離線版。請用 Edge 或 Chrome 打開主網址，再按一次。", "bad");
       else if (state.saved && state.current) say(`✓ 這個瀏覽器已存好離線版（${when(state.info.at)}，${state.info.files || O.count} 個檔案），沒有網路也能玩。`, "ok");
-      else if (state.saved) say("網站有新版本：連著網路時會自動更新，也可以現在按「存到這台電腦」。");
+      else if (pre30) say("⚠ 這台電腦存的是舊版（還不是每關 30 秒）。請按上面的「① 重新下載」。", "bad");
+      else if (state.saved) say("⚠ 網站有新版本。請按上面的「① 重新下載」。", "bad");
       else say("這個瀏覽器還沒有存離線版。");
     }
     async function save() {
