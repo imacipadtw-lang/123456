@@ -424,8 +424,10 @@
   page, every gate and the Final Gate with touch events only (no mouse, no keyboard) and fails if the page saw a mouse pointer.
   For the teachers: `english-quest/downloads/online-shortcut.html` (one file for the desktop, buttons to the ONLINE pages) and the
   classroom edition, one file per classroom, made by `python3 tools/pack_classroom.py <built dir> <out dir outside the repo>`
-  (never committed). Which gate is in which classroom (the teacher, 2026-12-02): gate 1 五年級教室, gate 2 六年級教室,
-  gate 3 三年級教室, gate 4 四年級教室, gate 5 一年級教室, gate 6 二年級教室 — the files are named 五年級教室-第1關-教室大救援.html …
+  (never committed). Which gate is in which classroom (the teacher, 2026-12-16: 「請寫上一年級教室第一關以此類推」): gate N in
+  the N年級教室 — gate 1 一年級教室 … gate 6 六年級教室 (until then, 2026-12-02: 1 五年級, 2 六年級, 3 三年級, 4 四年級,
+  5 一年級, 6 二年級). The files are named 一年級教室-第1關-教室大救援.html …; each gate's `room` in `js/content.js` shows
+  「（N年級教室）」 under the gate number on the home tiles, the backup launcher, the gate's header and its START screen.
 - Sources (the teacher, 2026-12-04: 「確定不會有著作權問題嗎」): everything in the game is our own or licensed — art, code, music and
   effects made for it (no third-party library, image or tune; the bell is the 1793 Westminster chime, synthesised), the school's own
   booklet sentences and emblem, ElevenLabs AI voices from the school's paid plan and Fredoka (OFL), all listed on

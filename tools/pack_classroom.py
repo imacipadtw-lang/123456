@@ -2,15 +2,17 @@
 Takes the files made by tools/build_classroom.py (they are copied unchanged — the SHA-1 of every copy is checked), gives
 them the names below, writes a read-me with the classroom table and makes one ZIP of the lot.
 
-Which gate is in which classroom (the teacher, 2026-12-02):
-    gate 1 → 五年級教室    gate 2 → 六年級教室    gate 3 → 三年級教室
-    gate 4 → 四年級教室    gate 5 → 一年級教室    gate 6 → 二年級教室
+Which gate is in which classroom (the teacher, 2026-12-16: gate N in the N年級教室; until then, 2026-12-02: 1 五年級, 2 六年級,
+3 三年級, 4 四年級, 5 一年級, 6 二年級):
+    gate 1 → 一年級教室    gate 2 → 二年級教室    gate 3 → 三年級教室
+    gate 4 → 四年級教室    gate 5 → 五年級教室    gate 6 → 六年級教室
+The same names are in js/content.js (each gate's `room`, shown under the gate number on the screens).
 
 usage: python3 tools/pack_classroom.py <dir made by build_classroom.py> <out dir OUTSIDE the repo>
 (the files must not spread: never commit the output)"""
 import os, sys, shutil, zipfile, hashlib, datetime, subprocess, pathlib
 
-ROOM = {1: "五年級教室", 2: "六年級教室", 3: "三年級教室", 4: "四年級教室", 5: "一年級教室", 6: "二年級教室"}
+ROOM = {1: "一年級教室", 2: "二年級教室", 3: "三年級教室", 4: "四年級教室", 5: "五年級教室", 6: "六年級教室"}
 GATE = {1: ("gate1-classroom-rescue.html", "教室大救援"), 2: ("gate2-ollie-talk-show.html", "歐力脫口秀"), 3: ("gate3-ollie-says.html", "歐力說"),
         4: ("gate4-sound-monsters.html", "音節怪獸"), 5: ("gate5-classroom-beat.html", "教室節奏派對"), 6: ("gate6-storybook-day.html", "校園一天故事書")}
 OTHER = {"final-gate.html": "終點登機門.html", "opening-show.html": "開場動畫.html"}

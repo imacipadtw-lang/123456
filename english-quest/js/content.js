@@ -69,7 +69,7 @@ window.TC_CONTENT = {
   gates: {
     /* ---------------- Gate 1 · Classroom Rescue — SITUATIONS ---------------- */
     1: {
-      key: "rescue", title: "Classroom Rescue", zh: "教室大救援", city: "San Diego", color: "#ff9a2e",
+      key: "rescue", title: "Classroom Rescue", zh: "教室大救援", city: "San Diego", room: "一年級教室", color: "#ff9a2e",
       genre: "情境題 Situations", passport: "護照 (2) 開始上課、(4) 提問、(6)–(9) 的短句",
       teacher: "What do you say?", tzh: "這時候要說什麼？",
       // img = the situation picture the game draws; the child says the sentence Ollie needs
@@ -89,7 +89,7 @@ window.TC_CONTENT = {
 
     /* ---------------- Gate 2 · Ollie Talk Show — DIALOGUE ---------------- */
     2: {
-      key: "talk", title: "Ollie Talk Show", zh: "歐力脫口秀", city: "Tokyo", color: "#4cc9ff",
+      key: "talk", title: "Ollie Talk Show", zh: "歐力脫口秀", city: "Tokyo", room: "二年級教室", color: "#4cc9ff",
       genre: "對話 Dialogue", passport: "護照 (1) 打招呼、(2) 開始上課、(4) 提問、(5) 給回饋",
       teacher: "", tzh: "",
       // the greetings the children say every day.  t = what the host (Ollie) says, say = the guest's answer.
@@ -111,7 +111,7 @@ window.TC_CONTENT = {
 
     /* ---------------- Gate 3 · Ollie Says — TPR ACTIONS ---------------- */
     3: {
-      key: "tpr", title: "Ollie Says", zh: "歐力說", city: "Sydney", color: "#2ee6b6",
+      key: "tpr", title: "Ollie Says", zh: "歐力說", city: "Sydney", room: "三年級教室", color: "#2ee6b6",
       genre: "動作 TPR", passport: "護照 (2) 開始上課、(3) 上課中、(5) 給回饋、(6) 午休",
       teacher: "", tzh: "",
       // the classroom commands of every lesson.  id = Ollie's 3D action in js/ollie3d.js; w = the word shown big
@@ -140,7 +140,7 @@ window.TC_CONTENT = {
 
     /* ---------------- Gate 4 · Sound Monsters — PHONICS ---------------- */
     4: {
-      key: "monster", title: "Sound Monsters", zh: "音節怪獸", city: "Vancouver", color: "#9b6bff",
+      key: "monster", title: "Sound Monsters", zh: "音節怪獸", city: "Vancouver", room: "四年級教室", color: "#9b6bff",
       genre: "字母與發音 Phonics", passport: "護照 (2)–(4)、(6)、(7) 的單字",
       teacher: "What is it?", tzh: "這是什麼？",
       // every word is a thing from the booklet; the monster only eats words that START with its letter sound.
@@ -161,7 +161,7 @@ window.TC_CONTENT = {
 
     /* ---------------- Gate 5 · Classroom Beat — CHANT (sing & dance) ---------------- */
     5: {
-      key: "chant", title: "Classroom Beat", zh: "教室節奏派對", city: "Cairo", color: "#ff5fa2",
+      key: "chant", title: "Classroom Beat", zh: "教室節奏派對", city: "Cairo", room: "五年級教室", color: "#ff5fa2",
       genre: "唱跳 Chant & Dance", passport: "護照 (1) 打招呼、(3) 上課中、(5) 給回饋與下課",
       teacher: "", tzh: "",
       // a chant of short classroom lines — none of them is a question of another gate (the wash / clean / brush / wake-up lines
@@ -180,7 +180,7 @@ window.TC_CONTENT = {
 
     /* ---------------- Gate 6 · Storybook Day — STORY ---------------- */
     6: {
-      key: "story", title: "Storybook Day", zh: "校園一天故事書", city: "Paris", color: "#ffc83d",
+      key: "story", title: "Storybook Day", zh: "校園一天故事書", city: "Paris", room: "六年級教室", color: "#ffc83d",
       genre: "故事 Story", passport: "護照 (5)–(7)：一天的校園生活",
       teacher: "What do we do?", tzh: "接下來做什麼？",
       // a pop-up book of one school day; every page the child says the line of the page (t overrides the question)

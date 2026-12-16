@@ -30,6 +30,12 @@ button{font-family:inherit;cursor:pointer;border:0;color:inherit}
 .gate-badge .num{width:3.8rem;height:3.8rem;border-radius:1rem;background:var(--gate);color:#0a1633;display:grid;place-items:center;font-weight:700;font-size:2.2rem}
 .gate-badge .t1{font-weight:700;font-size:1.9rem;line-height:1}
 .gate-badge .t2{font-size:1.15rem;color:var(--ink2);margin-top:.25rem}
+/* the classroom under the gate number (the teacher, 2026-12-16): it hangs below the number box and reaches into the badge's
+   padding and gap, so the badge grows only by those few rem and the gate's title keeps its one line */
+.gate-badge .numc{position:relative;flex:none;align-self:stretch;display:flex;align-items:center;padding-bottom:1.15rem}
+.gate-badge .gate-room{position:absolute;left:50%;bottom:-.1rem;transform:translateX(-50%);font-size:1rem;font-weight:700;color:#ffe58a;white-space:nowrap;line-height:1}
+.gate-badge .gate-room:empty{display:none}
+.gate-badge:has(.gate-room:not(:empty)){padding-left:1.7rem;gap:1.6rem}
 .kid-chip{display:flex;align-items:center;gap:.8rem;background:var(--panel);border:2px solid var(--line);border-radius:3rem;padding:.4rem 1.4rem .4rem .4rem;font-size:1.8rem;font-weight:600}
 .kid-chip .av{width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0a1633}
 .lvl{display:flex;gap:.3rem;margin-left:.6rem}

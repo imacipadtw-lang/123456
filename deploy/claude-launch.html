@@ -52,6 +52,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
 .gate .no { font-family: var(--display); font-size: calc(var(--u) * 2.5); letter-spacing: .06em; color: var(--muted); white-space: nowrap }
 .gate h2 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 4.2); margin: calc(var(--u) * .6) 0 calc(var(--u) * .4); line-height: 1.1 }
 .gate .zh { font-size: calc(var(--u) * 2.8); color: var(--muted); line-height: 1.25 }
+.gate .gate-room { font-size: calc(var(--u) * 2.6); font-weight: 700; color: var(--c); filter: brightness(.7); margin-top: calc(var(--u) * .3); white-space: nowrap }
 /* The school from the air (js/campus3d.js) turns through 360° in the middle and the six gates stand round it; its six flags
    carry the gate numbers. Without WebGL the plain 3 × 2 grid above is used. */
 .campus { display: none; position: relative; min-width: 0; min-height: 0 }
@@ -64,6 +65,7 @@ h1 { font-family: var(--display); font-weight: 700; font-size: calc(var(--u) * 5
 .has-campus .gate .no { font-size: calc(var(--u) * 2.2) }
 .has-campus .gate h2 { font-size: calc(var(--u) * 3.3); margin: calc(var(--u) * .4) 0 calc(var(--u) * .2) }
 .has-campus .gate .zh { font-size: calc(var(--u) * 2.3) }
+.has-campus .gate .gate-room { font-size: calc(var(--u) * 2.2); margin-top: calc(var(--u) * .2) }
 .flag-link{position:absolute;left:0;top:0;z-index:2;width:calc(var(--u) * 5.6);height:calc(var(--u) * 5.6);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:transparent;font-size:1px;cursor:pointer;touch-action:manipulation}
 .flag-link:hover,.flag-link:focus-visible{box-shadow:0 0 0 calc(var(--u) * .5) #fff,0 0 calc(var(--u) * 2.4) #fff;outline:none}
 /* the model has its own box above the caption, so the words never lie on the campus */
@@ -141,7 +143,7 @@ try { var cm = /[?&]calm=([01])(?:&|$)/.exec(location.search); if (cm) sessionSt
       if (TC.tapHint) document.getElementById("campus").append(TC.tapHint("campus-hint")); } } } catch (e) {}
 
   var box = document.getElementById("gates");
-  function tile(href, color, badge, no, title, zh, gate) {
+  function tile(href, color, badge, no, title, zh, gate, room) {
     var a = document.createElement("a");
     a.className = "gate"; a.href = href; a.style.setProperty("--c", color); if (gate) { a.dataset.gate = gate; a.style.setProperty("--i", gate - 1); }
     var img = document.createElement("div"); img.className = "bdg"; img.innerHTML = badge;
@@ -149,14 +151,15 @@ try { var cm = /[?&]calm=([01])(?:&|$)/.exec(location.search); if (cm) sessionSt
     var n = document.createElement("span"); n.className = "no"; n.textContent = no;
     var t = document.createElement("h2"); t.textContent = title;
     var z = document.createElement("div"); z.className = "zh"; z.textContent = zh;
-    tx.append(n, t, z); a.append(img, tx); box.append(a);
+    var r = document.createElement("div"); r.className = "gate-room";
+    tx.append(n); if (room) { r.textContent = "（" + room + "）"; tx.append(r); } tx.append(t, z); a.append(img, tx); box.append(a);
   }
   // the six gates — the only links on this page; the list comes from the same content file the games use
   var C = (window.TC_CONTENT && TC_CONTENT.gates) || {};
   [1, 2, 3, 4, 5, 6].forEach(function (n) {
     if (!C[n]) return;
     var b = ""; try { if (window.TC && TC.badgeSVG) b = TC.badgeSVG(n); } catch (e) {}
-    tile("station.html?gate=" + n + "#gate-" + n, C[n].color, b, "GATE " + n, C[n].title, C[n].zh + " · " + C[n].city, n);
+    tile("station.html?gate=" + n + "#gate-" + n, C[n].color, b, "GATE " + n, C[n].title, C[n].zh + " · " + C[n].city, n, C[n].room);
   });
 
   var lv = saved() || 2, pick = document.getElementById("lv");

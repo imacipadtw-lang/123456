@@ -20,6 +20,7 @@
 
   /* HUD + attract screen */
   $("#gNum").textContent = gate;
+  { const a = $("#gRoom"); if (a) a.textContent = G.room ? `（${G.room}）` : ""; } // the teacher, 2026-12-16: the classroom under the gate number
   $("#gTitle").textContent = G.title;
   $("#gSub").innerHTML = `<span class="zh">${G.zh}</span> · ${G.city}`;
   $("#scanTitle").textContent = G.title;

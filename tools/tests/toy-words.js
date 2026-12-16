@@ -35,7 +35,7 @@ const START_PIC = { "rq-bell": "bell", "rq-heart": "heart", "rq-lunchbox": "lunc
   "p-water": "water", "p-light": "light", "p-book": "book", "p-drink": "drink", "p-brush": "toothbrush", "p-lunchbox": "lunchbox", "p-fan": "fan", "p-window": "window",
   "chant-dj": "dj", "chant-ball": "disco ball", "chant-vinyl": "record", "chant-rest": "rest", "chant-thumb": "great", "chant-run": "run",
   "st-rooster": "rooster", "st-clock": "clock", "st-teddy": "teddy bear", "st-moon": "moon", "st-boy": "boy", "st-girl": "girl", "st-bus": "school bus" };
-const ROOM = { 1: "五年級教室-第1關", 2: "六年級教室-第2關", 3: "三年級教室-第3關", 4: "四年級教室-第4關", 5: "一年級教室-第5關", 6: "二年級教室-第6關" };
+const ROOM = { 1: "一年級教室-第1關", 2: "二年級教室-第2關", 3: "三年級教室-第3關", 4: "四年級教室-第4關", 5: "五年級教室-第5關", 6: "六年級教室-第6關" };
 
 (async () => {
   const b = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] }); let fail = 0, total = 0;

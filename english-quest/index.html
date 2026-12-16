@@ -57,6 +57,7 @@
   a.gate .th{font-size:calc(var(--u) * 2.5);font-weight:700;color:var(--c);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   a.gate h2{margin:calc(var(--u) * .9) 0 calc(var(--u) * .3);font-size:calc(var(--u) * 4.3);line-height:1.08}
   a.gate .zh{font-size:calc(var(--u) * 2.8);color:#fff;font-weight:700;line-height:1.2}
+  a.gate .gate-room{color:#ffe58a;font-size:calc(var(--u) * 2.6);margin-top:calc(var(--u) * .5);white-space:nowrap}
   a.gate .go{display:inline-flex;align-items:center;gap:calc(var(--u) * .5);margin-top:calc(var(--u) * 1.2);padding:calc(var(--u) * .5) calc(var(--u) * 1.8);border-radius:calc(var(--u) * 3);background:var(--c);color:#0a1633;font-weight:700;font-size:calc(var(--u) * 2.4);box-shadow:0 calc(var(--u) * .3) 0 rgba(0,0,0,.35);white-space:nowrap}
   /* The school from the air: with WebGL the six gates stand round a 3D model of our own campus that turns through 360°
      (js/campus3d.js — the track, the classroom block, the footbridge, the big trees…); the six flags on the model carry the
@@ -72,6 +73,7 @@
   body.has-campus a.gate .th{font-size:calc(var(--u) * 2.2)}
   body.has-campus a.gate h2{font-size:calc(var(--u) * 3.3);margin:calc(var(--u) * .5) 0 calc(var(--u) * .2)}
   body.has-campus a.gate .zh{font-size:calc(var(--u) * 2.3)}
+  body.has-campus a.gate .gate-room{font-size:calc(var(--u) * 2.2);margin-top:calc(var(--u) * .35)}
   body.has-campus a.gate .go{margin-top:calc(var(--u) * .6);padding:calc(var(--u) * .3) calc(var(--u) * 1.4);font-size:calc(var(--u) * 2)}
   .flag-link{position:absolute;left:0;top:0;z-index:2;width:calc(var(--u) * 5.6);height:calc(var(--u) * 5.6);border-radius:50%;display:grid;place-items:center;text-decoration:none;color:transparent;font-size:1px;cursor:pointer;touch-action:manipulation}
   .flag-link:hover,.flag-link:focus-visible{box-shadow:0 0 0 calc(var(--u) * .5) #fff,0 0 calc(var(--u) * 2.4) #fff;outline:none}
@@ -169,7 +171,7 @@
   [1, 2, 3, 4, 5, 6].forEach((n) => {
     const G = TC_CONTENT.gates[n];
     g.insertAdjacentHTML("beforeend", `<a class="gate" style="--c:${G.color};--i:${n - 1}" data-gate="${n}" href="station.html?gate=${n}&lv=${TC.cfg.level}#gate-${n}"><div class="bdg">${TC.badgeSVG(n)}</div>
-      <div class="tx"><div class="top"><span class="n">${n}</span><span class="th">${G.genre.split(" ")[0]}</span></div><h2>${G.title}</h2><div class="zh">${G.zh} · ${G.city}</div><span class="go">▶ <span class="zh" style="color:inherit;font-size:inherit">進入這一關</span></span></div></a>`);
+      <div class="tx"><div class="top"><span class="n">${n}</span><span class="th">${G.genre.split(" ")[0]}</span></div><div class="gate-room zh">（${G.room}）</div><h2>${G.title}</h2><div class="zh">${G.zh} · ${G.city}</div><span class="go">▶ <span class="zh" style="color:inherit;font-size:inherit">進入這一關</span></span></div></a>`);
   });
 </script>
 <script>
