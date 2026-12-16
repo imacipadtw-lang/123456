@@ -55,7 +55,9 @@
       s += c.path("M94 64 L112 54 L112 160 L94 172Z", "#d9700a");
       s += c.path("M24 64 L94 64 L112 54 L44 54Z", "#ffd98a");
       s += c.path("M24 64 H94 V172 Q94 176 88 176 H30 Q24 176 24 170Z", "#ffa52e");
-      s += `<path d="M58 62 L58 22 Q58 8 40 8 L16 8" stroke="#e0272b" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M58 52 L58 36 M58 24 Q56 12 44 10 M32 8 L24 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 6"/>`;
+      // the straw stands in a little hole in the TOP of the box (2026-12-16, with the teacher's consent: its end used to lie on
+      // the front face's top edge); its bottom end is cut flat into the hole, so nothing of it reaches the front face
+      s += `<ellipse cx="70" cy="59" rx="6.5" ry="2.4" fill="#9a4d06"/><path d="M70 59.4 L70 22 Q70 8 52 8 L28 8" stroke="#e0272b" stroke-width="8" fill="none" stroke-linecap="butt"/><circle cx="28" cy="8" r="4" fill="#e0272b"/><path d="M70 52 L70 36 M70 24 Q68 12 56 10 M44 8 L36 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="6 6"/><path d="M63.5 59 Q70 62.6 76.5 59" stroke="#ffd98a" stroke-width="1.6" fill="none"/>`;
       s += `<rect x="31" y="70" width="56" height="44" rx="10" fill="#fff"/><rect x="31" y="70" width="56" height="44" rx="10" fill="none" stroke="#e58a12" stroke-width="2" opacity=".55"/>`;
       s += c.sphere(59, 146, 21, "#ff8a00") + `<path d="M59 146 L59 126 M59 146 L78 153 M59 146 L43 159 M59 146 L40 139" stroke="#ffd18a" stroke-width="3"/>` + `<path d="M62 124 Q75 115 85 122 Q73 131 62 124Z" fill="#46c35a"/>`;
       s += c.hl(38, 140, 6, 26, 0, 0.45);

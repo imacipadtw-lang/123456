@@ -5,7 +5,7 @@
    new version of the site downloads the whole new copy before it takes over; if that fails, the install fails and the old
    copy stays (the browser tries again at a later visit) — a complete copy is never swapped for a broken one.
    Every other visitor gets, as before, the pages and Ollie's own voice set. Only this site's own old caches are deleted. */
-importScripts("js/offline.js?v=aa842a595d1b"); // OFFLINE-VERSION: the address changes with every version (tools/offline_version.py), so a browser never takes an old list from its own cache
+importScripts("js/offline.js?v=64a27c4043c8"); // OFFLINE-VERSION: the address changes with every version (tools/offline_version.py), so a browser never takes an old list from its own cache
 const O = self.TC_OFFLINE, CACHE = O.cache;
 const getJSON = (u) => fetch(O.net(u), { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
 /** did this computer save the whole copy of an earlier version? */

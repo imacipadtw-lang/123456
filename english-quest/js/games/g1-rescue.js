@@ -239,13 +239,9 @@
     if (flip) s = `<g transform="translate(200 0) scale(-1 1)">${s}</g>`; // the second desk is drawn mirrored in the art, so its plate still reads 土城
     return c.out(c.shadow(100, 166, 78, 8) + s + TC.seal(100, 119, 9.4, 0, "plate"), "0 0 200 170"); // brass plate on the front panel
   });
-  reg("rq-lunchbox", [50, 91, 12, -8, "sticker"], () => {
-    const c = Ctx();
-    let s = c.shadow(85, 122, 66, 7) + `<path d="M62 30 Q85 -2 108 30" stroke="#2a9bd0" stroke-width="9" fill="none" stroke-linecap="round"/>`;
-    s += `<rect x="14" y="46" width="142" height="72" rx="16" fill="${c.g("#4cc9ff")}"/><rect x="8" y="30" width="154" height="28" rx="14" fill="${c.g("#9ae8ff")}"/>`;
-    s += `<rect x="70" y="42" width="30" height="20" rx="7" fill="${c.g("#ffc83d")}"/><path d="${star5(124, 94, 12, 5.5)}" fill="${c.g("#ff5fa2")}"/>` + c.hl(44, 62, 30, 9, -8, 0.8);
-    return c.out(s, "0 0 170 130");
-  });
+  // the lunchbox: an OPEN bento box, blue, with the pink star (2026-12-16, with the teacher's consent: the closed box with a handle
+  // looked like a toolbox) — drawn in js/art.js with gate 4's box (TC.bentoArt); the school mark is the sticker on its lid
+  reg("rq-lunchbox", "none", () => TC.bentoArt("blue"));
   reg("rq-bag-f", [100, 127, 13.5, 0, "patch"], () => { const c = Ctx(); return c.out(`<path d="M10 60 Q100 86 190 60 L186 160 Q100 176 14 160Z" fill="${c.g("#ff9a2e")}"/><rect x="46" y="103" width="108" height="48" rx="12" fill="#e07b1a" opacity=".55"/><path d="M10 60 Q100 86 190 60" stroke="#ffd08a" stroke-width="5" fill="none"/>` + c.hl(50, 100, 36, 14, -10, 0.45), "0 0 200 170"); });
   TC.ART["rq-bag-b"] = () => { const c = Ctx(); return c.out(`<path d="M16 34 Q100 10 184 34 L190 152 Q100 172 10 152Z" fill="${c.g("#c0661a")}"/><ellipse cx="100" cy="44" rx="86" ry="18" fill="#3a2410"/><ellipse cx="100" cy="48" rx="76" ry="12" fill="#1a0f06"/>`, "0 0 200 170"); };
   TC.SEAL["rq-bag-b"] = "none"; // the back of the bag: the mark is the patch on its front piece
@@ -609,7 +605,7 @@
       const rb = put(b, art("rainbow"), "position:absolute;left:12%;top:6%;width:76%;transform:scale(0);transform-origin:50% 100%");
       const bg = "position:absolute;left:30%;bottom:6%;width:40%";
       put(b, art("rq-bag-b", bg + ";z-index:1"));
-      const lb = put(b, art("rq-lunchbox"), "position:absolute;left:36%;bottom:12%;width:28%;z-index:2;transform:translateY(60%)");
+      const lb = put(b, art("rq-lunchbox"), "position:absolute;left:39%;bottom:12%;width:22%;z-index:2;transform:translateY(60%)"); // the open box is square: 22 % keeps the height of the old 170 × 130 box
       put(b, art("rq-bag-f", bg + ";z-index:3"));
       TC.sfx("click"); await wait(250);
       TC.sfx("boost");

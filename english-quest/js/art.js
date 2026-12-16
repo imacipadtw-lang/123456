@@ -559,16 +559,21 @@ html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hi
   // lunchbox — an OPEN bento box (2026-12-12, the teacher: 「這個 lunchbox 不像 要改」 — the closed box with a handle looked like a
   // toolbox): the lid leans behind it with the school sticker, rice with sesame, a drumstick, rolled egg and broccoli in their
   // compartments, a cheerful face on the front wall
-  A["p-lunchbox"] = () => {
-    const c = TC.ArtCtx(); let s = c.shadow(100, 190, 84, 8);
+  // the same box in two colours (2026-12-16, with the teacher's consent: gate 1's closed blue box with a handle looked like a
+  // toolbox too): pink with a face for gate 4 (p-lunchbox, unchanged), blue with gate 1's pink star for rq-lunchbox
+  const BENTO = { pink: { lid: "#ff7fb0", lidIn: "#ffb3d1", rim: "#ffc2da", inside: "#cf3f7c", edge: "#e65a95", wall: "#ff6fa5", band: "#b8265f" },
+    blue: { lid: "#4cc9ff", lidIn: "#9ae8ff", rim: "#c4efff", inside: "#1f78ad", edge: "#2a9bd0", wall: "#38b8f2", band: "#0f5f8c", star: "#ff5fa2" } };
+  const star5 = (cx, cy, R, r) => { let d = ""; for (let i = 0; i < 10; i++) { const t = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; d += (i ? "L" : "M") + (cx + Math.cos(t) * rr).toFixed(1) + " " + (cy + Math.sin(t) * rr).toFixed(1); } return d + "Z"; };
+  const bento = (k) => {
+    const B = BENTO[k], c = TC.ArtCtx(); let s = c.shadow(100, 190, 84, 8);
     // the lid leans behind the box, its school sticker on top
-    s += `<g transform="rotate(-4 100 42)"><rect x="28" y="9" width="144" height="63" rx="18" fill="${c.g("#ff7fb0")}"/><rect x="36" y="15" width="128" height="50" rx="13" fill="${c.g("#ffb3d1")}"/>` + c.hl(68, 20, 26, 5, 0, 0.8) + mark(100, 29.5, 11.5, 0, "sticker") + `</g>`;
+    s += `<g transform="rotate(-4 100 42)"><rect x="28" y="9" width="144" height="63" rx="18" fill="${c.g(B.lid)}"/><rect x="36" y="15" width="128" height="50" rx="13" fill="${c.g(B.lidIn)}"/>` + c.hl(68, 20, 26, 5, 0, 0.8) + mark(100, 29.5, 11.5, 0, "sticker") + `</g>`;
     // perspective of the opening: back edge y 54 (x 37..163), front edge y 111 (x 18..182)
     const yb = 54, yf = 111, xlb = 37, xrb = 163, xlf = 18, xrf = 182;
     const P = (f, d) => { const xl = xlb + (xlf - xlb) * d, xr = xrb + (xrf - xrb) * d; return (xl + (xr - xl) * f).toFixed(1) + " " + (yb + (yf - yb) * d).toFixed(1); };
     // the rim (the top of the four walls) and the inside of the box
-    s += `<path d="M31 47 H169 L192 116 H8Z" fill="${c.g("#ffc2da")}" stroke="#ffc2da" stroke-width="6" stroke-linejoin="round"/>`;
-    s += `<path d="M${P(0, 0)} L${P(1, 0)} L${P(1, 1)} L${P(0, 1)}Z" fill="#cf3f7c"/>`;
+    s += `<path d="M31 47 H169 L192 116 H8Z" fill="${c.g(B.rim)}" stroke="${B.rim}" stroke-width="6" stroke-linejoin="round"/>`;
+    s += `<path d="M${P(0, 0)} L${P(1, 0)} L${P(1, 1)} L${P(0, 1)}Z" fill="${B.inside}"/>`;
     // rice (left), heaped a little, with black sesame
     s += `<path d="M${P(0.03, 0.12)} Q${P(0.12, -0.06)} ${P(0.24, 0.06)} Q${P(0.36, -0.07)} ${P(0.47, 0.07)} L${P(0.53, 0.1)} L${P(0.53, 0.97)} L${P(0.02, 0.97)}Z" fill="${c.v("#ffffff", "#e8edf5")}"/>`;
     s += `<g fill="#e3e8f0">` + [[0.12, 0.3], [0.3, 0.22], [0.42, 0.4], [0.18, 0.62], [0.36, 0.7], [0.08, 0.85], [0.47, 0.88], [0.27, 0.48]].map(([f, d]) => { const [x, y] = P(f, d).split(" "); return `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.6" transform="rotate(${(f * 97) % 50 - 25} ${x} ${y})"/>`; }).join("") + `</g>`;
@@ -581,14 +586,16 @@ html.calm .tap-hint .hd,html.calm .tap-hint .rp{animation:none}html.calm .tap-hi
     // broccoli
     s += `<path d="M160 108 L162 98 L166 98 L167 108Z" fill="#b4de6e"/>` + [[156, 95, 5.4], [163, 91, 6], [170, 95, 5.4], [163, 98, 4.6]].map(([x, y, r]) => c.sphere(x, y, r, "#3fae4a", 0.5)).join("");
     // the dividers: one from back to front, one across the right side (top face light, front face darker)
-    s += `<path d="M${P(0.545, 0)} L${P(0.575, 0)} L${P(0.575, 1)} L${P(0.545, 1)}Z" fill="#ffc2da"/><path d="M${P(0.575, 0)} L${P(0.575, 1)}" stroke="#e65a95" stroke-width="1.4"/>`;
-    s += `<path d="M${P(0.575, 0.44)} L${P(1, 0.44)} L${P(1, 0.49)} L${P(0.575, 0.49)}Z" fill="#ffc2da"/><path d="M${P(0.575, 0.49)} L${P(1, 0.49)} L${P(1, 0.54)} L${P(0.575, 0.54)}Z" fill="#e65a95"/>`;
+    s += `<path d="M${P(0.545, 0)} L${P(0.575, 0)} L${P(0.575, 1)} L${P(0.545, 1)}Z" fill="${B.rim}"/><path d="M${P(0.575, 0)} L${P(0.575, 1)}" stroke="${B.edge}" stroke-width="1.4"/>`;
+    s += `<path d="M${P(0.575, 0.44)} L${P(1, 0.44)} L${P(1, 0.49)} L${P(0.575, 0.49)}Z" fill="${B.rim}"/><path d="M${P(0.575, 0.49)} L${P(1, 0.49)} L${P(1, 0.54)} L${P(0.575, 0.54)}Z" fill="${B.edge}"/>`;
     // the front wall with the face
-    s += `<path d="M8 116 H192 V162 Q192 184 170 184 H30 Q8 184 8 162Z" fill="${c.g("#ff6fa5")}"/><rect x="8" y="116" width="184" height="4" fill="#b8265f" opacity=".35"/>`;
-    s += c.eyes(100, 144, 22, 8.5) + c.smile(100, 160, 9) + c.blush(100, 156, 40);
+    s += `<path d="M8 116 H192 V162 Q192 184 170 184 H30 Q8 184 8 162Z" fill="${c.g(B.wall)}"/><rect x="8" y="116" width="184" height="4" fill="${B.band}" opacity=".35"/>`;
+    s += B.star ? `<path d="${star5(100, 150, 22, 10)}" fill="${c.g(B.star)}"/>` + c.hl(93, 141, 6, 3, -20, 0.8) : c.eyes(100, 144, 22, 8.5) + c.smile(100, 160, 9) + c.blush(100, 156, 40);
     s += c.hl(46, 126, 26, 4.5, 0, 0.75) + c.hl(20, 150, 5, 17, 0, 0.45) + c.hl(60, 112.5, 40, 2, 0, 0.8);
     return c.out(s);
   };
+  TC.bentoArt = bento;
+  A["p-lunchbox"] = () => bento("pink");
   SEAL["p-lunchbox"] = "none";
 
   // light — a glowing bulb with a face; the mark is stamped on the metal band of its base
