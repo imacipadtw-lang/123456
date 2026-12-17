@@ -67,10 +67,11 @@
   or within 1 s of the press, a question (gate 3 低年級: a command Ollie led; gate 4 and a silent group: the monster), no puzzle,
   box or review game, nothing of the gate on the screen or heard over the card and the stamp, the clock at 0:00).
   Simulated (2026-12-16, a robot, not children: `GATES=1,2,3,4,5,6 LEVELS=1,2,3 QD=<5000|14000|30000> TD=3000 T=30 OK=0 JOBS=3
-  node tools/tests/timing.js <base>` — `OK=0`: nobody taps the card or the stamp, it scratches and closes by itself; 54 visits):
-  the card 30.2–31.1 s after the robot's START tap (its own lag included), the stamp 40.6–44.4 s; a fast group (5 s per question)
-  1–2 questions, an ordinary (14 s) or slow (30 s) one ONE (gate 3 低年級: three actions Ollie led); the big countdown in 7 of the
-  54 (0.4–5.9 s, nearly all fast groups). In the guide's table (section 4) say "simulated" — real children were not timed.
+  node tools/tests/timing.js <base>` — `OK=0`: nobody taps the card or the stamp, it scratches and closes by itself; 54 visits;
+  run again on 2026-12-17 with SMIN 2): the card 30.2–31.1 s after the robot's START tap (its own lag included), the stamp
+  40.8–45.1 s; a fast group (5 s per question) TWO questions in every gate and level (gate 3 低年級: three actions Ollie led;
+  gate 4: a monster and a bonus picture), an ordinary (14 s) one two in gates 1–3 and 6 (高年級 and gates 4–5 mostly one: the
+  first question and its animation take the 30 s), a slow (30 s) one ONE; the big countdown once (0.3 s). In the guide's table (section 4) say "simulated" — real children were not timed.
   A robot that answers AT ONCE gets more (e2e, 2026-12-16): gate 2 five questions + the finale, gate 3 中年級 four commands + the
   wake-up call, gate 4 two monsters, gate 6 three pages — so the documents say "time permitting, the next question", never "one
   more"; gate 4's bonus pictures (after three monsters) never come in 30 s. 低年級 gate 3: Ollie leads, ✓ ends each action
