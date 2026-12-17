@@ -1,11 +1,11 @@
 {
  "url": "https://claude.ai/artifact/EGDBXGnMnVbkMtdUMgWxjn",
- "commit": "4ceb6e9",
- "date": "2026-12-16",
- "files": 247,
+ "commit": "b1350cb",
+ "date": "2026-12-17",
+ "files": 246,
  "packed": {
-  "assets/audio/voice-m.js": "0d3f8c379b740c98eaa434dd65488a9b",
-  "assets/audio/voice-x.js": "1ca31bde2d27a9f8eef005f3c192bda7",
+  "assets/audio/voice-m.js": "c62c407c06160a24c17bb1af18518d40",
+  "assets/audio/voice-x.js": "3c7f401552804881e0d968b7b6fab676",
   "assets/audio/toy-voice.js": "8fcf7a83135f3cf39e1e07aaf5f725f6"
  }
 }
