@@ -755,24 +755,6 @@
   "sha1": "a9ddc9fc4455f6e4663b8c1ba8b9b0e9552ea0c0",
   "durationSec": 0.76
  },
- "great work": {
-  "file": "v/m3/great-work.mp3",
-  "text": "Great work!",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Brian - Deep, Resonant and Comforting",
-  "voiceId": "nPczCjzI2devNBz1zQrb",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "QxaRCKQVFaqB0JPTjlD7",
-  "generated": "2026-12-08T03:28:52Z",
-  "downloaded": "2026-12-08T03:33:39Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "6018691e46040e10e7b2072dca5d36ae13c76979",
-  "durationSec": 0.89
- },
  "that's all for today": {
   "file": "v/m3/thats-all-for-today.mp3",
   "text": "That's all for today!",

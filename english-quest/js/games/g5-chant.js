@@ -546,7 +546,7 @@
   async function play(api) {
     api0 = api; stopAll();
     /* How many lines?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every line
-       ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a line is never asked twice (the teacher, 2026-12-08: 題目不能重複).
+       ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a line is never asked twice (the teacher, 2026-12-08: 題目不能重複).
        Without the clock: 7 of them (quick mode: 3).
        `lines` holds the different lines that were chanted: the finale chants each of them once more. */
     const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], timed = TC.pace.on;
@@ -571,16 +571,18 @@
       if (lines.indexOf(x) < 0) lines.push(x);
       const mv = MOVES[x.move] ? x.move : "run";
       // 中／高年級: the CHILD reads the line first (the teacher's rule: Ollie never reads the answer before the child);
-      // then Ollie and everybody chant it over the beat and dance. 低年級 (no sentence to say): Ollie chants first.
-      const kidFirst = api.level >= 2;
+      // then Ollie and everybody chant it over the beat and dance. 低年級 (no sentence to say): Ollie chants first — but in a
+      // 30-second visit the child's turn comes first at every level (the teacher, 2026-12-17: 「至少兩題」 — Ollie's chant and
+      // the dance before the question left no time for a second one)
+      const kidFirst = api.level >= 2 || TC.pace.short;
       const askKid = async () => {
         music(0, 0.06); root.classList.add("asking"); setChip("");
-        const r = await api.ask({ teacher: "Your turn!", tzh: kidFirst ? "你先唸！" : "換你唸！", say: x.say, zh: x.zh, keys: [[x.w]], word: x.w, low: x.low, hideKey: true });
+        const r = await api.ask({ teacher: "Your turn!", tzh: api.level >= 2 ? "你先唸！" : "換你唸！", say: x.say, zh: x.zh, keys: [[x.w]], word: x.w, low: x.low, hideKey: true });
         if (aborted()) return false;
         if (r && r.ok) { TC.confetti(110); TC.floatText("YEAH!", 50, 30, MOVES[mv].c); ripple(MOVES[mv].c); await TC.praise(); if (aborted()) return false; }
         TC.hideTalk(); return true;
       };
-      if (kidFirst) { setMove(mv); setLyric(x, "YOUR TURN 你先唸！", ""); if (!(await askKid())) return quit(); }
+      if (kidFirst) { setMove(mv); setLyric(x, api.level >= 2 ? "YOUR TURN 你先唸！" : "YOUR TURN 換你！", ""); if (!(await askKid())) return quit(); }
       // 🔊 聽示範 while everybody chants and dances: Ollie says this line once more
       const undoDemo = TC.setDemo(() => { if (!TC.isQuiet()) TC.teacherLine(x.say); });
       /* the bar restarts here (the music is silent after a question) */

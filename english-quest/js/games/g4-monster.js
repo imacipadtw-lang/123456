@@ -652,8 +652,11 @@
           /* With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): monster · monster ·
              monster · picture · picture · monster · picture · monster · picture — all five monsters and all four bonus pictures,
              each ONCE (the teacher, 2026-12-08: 題目不能重複) — until the clock says stop (never fewer than four turns: three
-             monsters and a picture; a 30-second visit: at least one monster). */
-          const round = () => { const M = shuffle(all).map((L) => ({ L })), X = shuffle(pics).map((w) => ({ w })); return [M[0], M[1], M[2], X[0], X[1], M[3], X[2], M[4], X[3]].filter(Boolean); };
+             monsters and a picture; a 30-second visit: a monster and a picture at least). */
+          // a 30-second visit (the teacher, 2026-12-17: 「至少兩題」): a monster takes about 15 s even with instant answers, so the
+          // second question is a bonus picture (a "What is it?" without feeding), then a monster again, and so on
+          const round = () => { const M = shuffle(all).map((L) => ({ L })), X = shuffle(pics).map((w) => ({ w }));
+            return (TC.pace.short ? [M[0], X[0], M[1], X[1], M[2], X[2], M[3], X[3], M[4]] : [M[0], M[1], M[2], X[0], X[1], M[3], X[2], M[4], X[3]]).filter(Boolean); };
           const seq = round(), max = seq.length; let n = 0, pno = 0; letters = [];
           for (let i = 0; i < max; i++) {
             if (!TC.pace.more(i, { tail: 18, unit: 27 })) break;

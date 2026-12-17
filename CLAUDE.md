@@ -48,7 +48,8 @@
   is moved to 30 s ONCE (`TC.cfg.t30` in `js/core.js`; quick mode is switched off with it — what the teacher sets in ⚙ afterwards
   stays). ⚙ 每關時間: 30 秒（建議）· 1 分鐘 · 6 分鐘 · 5:00–10:00 · 不計時. A clock of `TC.PACE.SHORT` (60) seconds or less is a SHORT
   visit (`TC.pace.short`): only the heart of the gate — the boarding pass (shorter), NO opening line, the gate's own questions with
-  their animations (at least ONE; one more only while `SGO` × what one question of this group took still fits, the last `STAIL`
+  their animations (at least TWO — `TC.PACE.SMIN`, the teacher, 2026-12-17: 「至少兩題」 — gate 4 then asks a monster and a bonus
+  picture by turns, gate 5 低年級 lets the child answer before Ollie's chant; one more only while `SGO` × what one question of this group took still fits, the last `STAIL`
   seconds of the gate's finale may be cut; gate 2's finale question, gate 3's wake-up call and gate 6's last page only while
   `TC.pace.oneMore()`; gate 3 has no title card), the gate's finale while there is time — and NO word puzzle, gift box or review
   game. At 0:00 the scratch card comes WHATEVER is on the screen: `js/station.js` looks at the clock every 0.1 s and CUTS the
@@ -133,9 +134,9 @@
   leaves, so an impatient second tap cannot begin the next visit.
 - Questions per play (the teacher, 2026-12-07: 「題目太少 請出簡單的題目每個關卡多個三題」; 2026-12-08: 「題目不能重複」). WITH the clock every
   gate asks its own list once: gate 1 nine situations, gate 2 eight questions (one answer each) + the finale, gate 3 twelve commands +
-  the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 seven lines,
+  the nap, gate 4 five monsters + four BONUS pictures (fan, hands, mask, nurse — the letters with only one word), gate 5 six lines (2026-12-17: "Great work!" removed — the teacher: 「小的對大的不能說辛苦你了 要換別的或刪除」),
   gate 6 seven pages. WITHOUT the clock (⚙ 不計時) the fixed numbers: eight, all eight + the finale, eight + the nap, three monsters +
-  three bonus pictures (no bonus in quick mode), all seven, all seven pages. WITH the clock, after the list, the puzzle and the
+  three bonus pictures (no bonus in quick mode), all six, all seven pages. WITH the clock, after the list, the puzzle and the
   boxes: the review games of the gate (`TC.extraDeck`: 18–31 per gate × level — 低年級 listen & tap + letters, 中／高年級 listen &
   tap + word order + action, gate 3 中／高年級 action + word order, gate 4 no word order). (2026-12-12: gate 2 lost "How are you guys doing? →
   Great!", gate 5 "Let's take a rest!", gate 6 "Time to wake up!" and "Close your eyes and rest." — each said again what another

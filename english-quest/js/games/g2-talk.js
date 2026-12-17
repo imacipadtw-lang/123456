@@ -723,7 +723,7 @@ html.calm .tk .bm,html.calm .tk .p,html.calm .tk .prop,html.calm .tk .pw{animati
       const G = a.G;
       try {
         /* How many questions?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
-           question ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複).
+           question ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複).
            Without the clock: eight of them (quick mode: 3). */
         const timed = TC.pace.on, seen = new Set();
         // every host line once (js/content.js gives each row its own question; the filter is only a safety net)

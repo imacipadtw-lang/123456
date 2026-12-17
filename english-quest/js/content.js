@@ -166,14 +166,14 @@ window.TC_CONTENT = {
       teacher: "", tzh: "",
       // a chant of short classroom lines — none of them is a question of another gate (the wash / clean / brush / wake-up lines
       // of the first versions belong to gate 6's story; "Let's take a rest!" was removed on 2026-12-12 — the same booklet line
-      // (5)-14 as gate 6's "Take a break.").  w = the last word of the line (lit up in the lyric); move = the dance
+      // (5)-14 as gate 6's "Take a break."); "Great work!" was removed on 2026-12-17 (the teacher: 「小的對大的不能說辛苦你了 要換別的或刪除」 —
+      // it is what a teacher says to a pupil, and the children said it to Ollie).  w = the last word of the line (lit up in the lyric); move = the dance
       lines: [
         { say: "Let's go!", w: "go", low: "run", zh: "出發囉", no: "(1)-3", move: "run" },
-        { say: "Great work!", w: "work", low: "great", zh: "做得真好", no: "(5)-1", move: "thumb", fits: ["question", "answers", "English", "read"] },
         { say: "That's all for today!", w: "today", low: "today", zh: "今天就到這裡", no: "(5)-20", move: "bow" },
         { say: "One minute left!", w: "left", low: "one", zh: "剩下一分鐘", no: "(5)-16", move: "clock" },
         { say: "Please be quiet!", w: "quiet", low: "quiet", zh: "請安靜", no: "(3)-5", move: "quiet" },
-        { say: "Check your answers!", w: "answers", low: "check", zh: "檢查答案", no: "(5)-8", move: "check", fits: ["work", "English"] },
+        { say: "Check your answers!", w: "answers", low: "check", zh: "檢查答案", no: "(5)-8", move: "check", fits: ["English"] },
         { say: "Fantastic!", w: "fantastic", low: "yeah", zh: "太精彩了", no: "(5)-2", move: "cheer" }
       ]
     },

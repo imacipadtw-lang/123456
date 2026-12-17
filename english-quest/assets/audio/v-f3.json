@@ -755,24 +755,6 @@
   "sha1": "ad2097e0c492e480a0d9311ad0a4de494e245e6a",
   "durationSec": 0.86
  },
- "great work": {
-  "file": "v/f3/great-work.mp3",
-  "text": "Great work!",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Matilda - Knowledgable, Professional",
-  "voiceId": "XrExE9yKIg1WjnnlVkGX",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "uzRFezTLWRRWyASKTNoY",
-  "generated": "2026-12-08T03:28:50Z",
-  "downloaded": "2026-12-08T03:33:29Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "45c61655003ebf8b9e73f7e6bbaf9df4985f6a5a",
-  "durationSec": 0.91
- },
  "that's all for today": {
   "file": "v/f3/thats-all-for-today.mp3",
   "text": "That's all for today!",

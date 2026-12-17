@@ -722,7 +722,7 @@
       const quit = () => { discoOn = false; clearTimeout(discoT); resetScene(); return null; };
       resetScene();
       /* How many situations?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
-         situation ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複); a fast
+         situation ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複); a fast
          group simply goes on to the ending.  Without the clock: 8 of them (quick mode: 3). */
       const timed = TC.pace.on, L = timed ? G.scenes.length : Math.min(TC.rounds(8), G.scenes.length), next = TC.laps(G.scenes), max = L;
       let n = 0;

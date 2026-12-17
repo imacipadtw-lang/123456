@@ -6,7 +6,7 @@
    The teacher's keys only (Enter = ✓ / go on), a little "thinking time" before every answer:
      A  a short clock (?t=120): the gate still asks at least four questions, and the stamp is on the screen near the END of the
         time — not after it, and not more than LATE_MAX seconds before it (the review games fill the rest)
-     B  no clock (?t=0): the fixed number of questions of every gate (8 · 8 · 8 · 3+3 · 7 · 7; TC.pace.asked), one word puzzle (中／高年級,
+     B  no clock (?t=0): the fixed number of questions of every gate (8 · 8 · 8 · 3+3 · 6 · 7; TC.pace.asked), one word puzzle (中／高年級,
         gates 1, 4, 5, 6 — gates 2 and 3 have none since 2026-12-12), one gift box (none for 低年級 in gate 6: its box has no easy word),
         and no review game (they need the clock)
      C  the clock menu: the countdown runs down, ＋1 分鐘 adds a minute, 現在收尾 goes straight to the scratch card (no puzzle, no box,
@@ -20,8 +20,8 @@
         scratch itself and close by itself), and for 中年級 also ⏩ 現在收尾 from the clock menu (only that button; the card at
         once) and "hear": a group that answers, and when its gate is done before 0:00 the teacher presses 🔊 on the big countdown
         1.5 s after it came (the card within a second; the countdown ignores presses in its first 1.2 s). The card starts at 0:00
-        of the clock (CARD_MIN–CARD_MAX seconds after the clock began), at least one question was asked (gate 3, 低年級: one
-        command Ollie led; gate 4 and a group that does nothing: the monster it should feed), no word puzzle, gift box or review game; while the card and the stamp are up nothing of the gate
+        of the clock (CARD_MIN–CARD_MAX seconds after the clock began), at least one question was asked — a group that answers:
+        at least TWO (the teacher, 2026-12-17: 「至少兩題」) — (gate 3, 低年級: a command Ollie led; gate 4 and a group that does nothing: the monster it should feed), no word puzzle, gift box or review game; while the card and the stamp are up nothing of the gate
         speaks (only "… points!" and "Great!"), and the question bar, a clap banner, a puzzle, the action screen and the
         countdown are gone; the clock shows 0:00. The last line says how many visits showed the countdown.
    usage: node tools/tests/pace.js [base] [gates, default 1-6] [levels, default 1,2,3] [parts, default ABCDE]
@@ -29,7 +29,7 @@
 const { chromium } = require("playwright");
 const base = process.argv[2] || "http://localhost:8767";
 const gates = (process.argv[3] || "1,2,3,4,5,6").split(",").map(Number), levels = (process.argv[4] || "1,2,3").split(",").map(Number), parts = process.argv[5] || "ABCDE";
-const FIXED = { 1: 8, 2: 8, 3: 8, 4: 6, 5: 7, 6: 7 }; // gate questions without the clock, as the gate counts them (TC.pace.asked); the finales of gates 2 and 3 come on top
+const FIXED = { 1: 8, 2: 8, 3: 8, 4: 6, 5: 6, 6: 7 }; // gate questions without the clock, as the gate counts them (TC.pace.asked); the finales of gates 2 and 3 come on top
 const LIST2 = 8; // gate 2 with the clock: the questions of its list (the eight host lines in content.js `qa`, 2026-12-12), each once
 const PUZZLE = { 1: 1, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1 }; // gates with a 🧩 sentence (content.js `sentences`, 2026-12-12)
 const LOWBOX = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 0 }; // 低年級: a gate with a gift box that has an easy word (`low`)
@@ -201,10 +201,11 @@ const SHORT = 30, CARD_MIN = SHORT - 0.3, CARD_MAX = SHORT + 0.7;
     const inTime = mode === "wrap" ? r.cardAt >= r.wrapAt && r.cardAt <= r.wrapAt + 1 : mode === "hear" && r.hearAt ? r.cardAt >= r.hearAt && r.cardAt <= r.hearAt + 1 : r.cardAt >= CARD_MIN && r.cardAt <= CARD_MAX;
     const menuOk = mode !== "wrap" || (r.menu && r.menu.length === 1 && /wrap/.test(r.menu[0]));
     const clockOk = E.clock.length > 0 && E.clock.every((c) => /⏱ 0:00/.test(c));
-    const ok = r.done && inTime && menuOk && steps >= 1 && E.puzzles === 0 && E.boxes === 0 && E.extras === 0 && !r.lateLines.length && !E.bad.length && clockOk && E.stamp > E.card && !r.errs.length;
+    const want = mode === "answer" ? 2 : 1; // a group that answers: at least TWO questions (the teacher, 2026-12-17: 「至少兩題」)
+    const ok = r.done && inTime && menuOk && steps >= want && E.puzzles === 0 && E.boxes === 0 && E.extras === 0 && !r.lateLines.length && !E.bad.length && clockOk && E.stamp > E.card && !r.errs.length;
     say(ok, `E gate ${g} lv${L} · 30 s, ${mode === "answer" ? "a group that answers" : mode === "silent" ? "a group that answers NOTHING" : mode === "hear" ? "answers, then 🔊 on the countdown" + (r.hearAt ? " at " + r.hearAt.toFixed(1) + " s" : " (no countdown: the gate used its 30 s)") : "⏩ 現在收尾 at " + r.wrapAt.toFixed(1) + " s"}: ` +
       `${E.fc ? "countdown from " + r.fcAt.toFixed(1) + " s, " : ""}the card at ${r.cardAt.toFixed(1)} s` +
-      `${inTime ? "" : mode === "wrap" ? " — NOT RIGHT AFTER ⏩" : mode === "hear" && r.hearAt ? " — NOT RIGHT AFTER 🔊" : ` — WANT ${CARD_MIN}–${CARD_MAX} s`}${menuOk ? "" : " · clock menu " + JSON.stringify(r.menu) + " (want ⏩ only)"}, ${r.asks} question${r.asks === 1 ? "" : "s"}${r.lines ? " + " + r.lines + " line" + (r.lines === 1 ? "" : "s") + " Ollie led (gate 3: commands, gate 5: chants)" : ""}${mode === "silent" && !r.asks && E.mon && E.mon < E.card ? " (a monster waited to be fed)" : ""} before it${steps ? "" : " — NOTHING OF THE GATE"}, ` +
+      `${inTime ? "" : mode === "wrap" ? " — NOT RIGHT AFTER ⏩" : mode === "hear" && r.hearAt ? " — NOT RIGHT AFTER 🔊" : ` — WANT ${CARD_MIN}–${CARD_MAX} s`}${menuOk ? "" : " · clock menu " + JSON.stringify(r.menu) + " (want ⏩ only)"}, ${r.asks} question${r.asks === 1 ? "" : "s"}${r.lines ? " + " + r.lines + " line" + (r.lines === 1 ? "" : "s") + " Ollie led (gate 3: commands, gate 5: chants)" : ""}${mode === "silent" && !r.asks && E.mon && E.mon < E.card ? " (a monster waited to be fed)" : ""} before it${steps ? (steps < want ? " — FEWER THAN TWO" : "") : " — NOTHING OF THE GATE"}, ` +
       `${E.puzzles} puzzle, ${E.boxes} box, ${E.extras} review games · then said: ${r.endLines.join(" | ") || "-"}${r.lateLines.length ? " — THE GATE SPOKE OVER THE CARD: " + r.lateLines.join(" | ") : ""}` +
       `${E.bad.length ? " — ON THE SCREEN OVER THE CARD: " + E.bad.join(", ") : ""} · clock ${E.clock.join(" ")}${clockOk ? "" : " (want ⏱ 0:00)"}${r.done ? "" : " · DONE NEVER CAME"}${r.errs.length ? " · ERR " + r.errs[0] : ""}`);
   }))), 3);

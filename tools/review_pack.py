@@ -51,7 +51,7 @@ ZH = {
     "Take out your textbooks.": "把課本拿出來。", "Hand in your homework.": "交作業。",
     "Please turn to the next page.": "請翻到下一頁。", "Don't forget to write your name.": "別忘了寫名字。",
     # gate 5
-    "Your turn!": "換你了！", "Let's go!": "出發囉！", "Let's take a rest!": "我們休息一下！", "Great work!": "做得真好！",
+    "Your turn!": "換你了！", "Let's go!": "出發囉！", "Let's take a rest!": "我們休息一下！",
     "That's all for today!": "今天就到這裡！", "One minute left!": "剩下一分鐘！", "Please be quiet!": "請安靜！",
     "Check your answers!": "檢查答案！", "Fantastic!": "太精彩了！", "Please speak English.": "請說英語。",
     "Let's read together.": "我們一起念。", "I have a question.": "我有問題。", "I don't know the answer.": "我不知道答案。",

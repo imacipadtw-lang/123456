@@ -1656,24 +1656,6 @@ window.TC_M_AI = {
   "sha1": "99a0aea33e204261fc304d50c72e7e87c44f5839",
   "durationSec": 0.71
  },
- "great work": {
-  "file": "m/ai/great-work.mp3",
-  "text": "Great work!",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Liam - Energetic, Social Media Creator",
-  "voiceId": "TX3LPaxmHKxFdv7VOQHJ",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "3HaYdZZsel9qb1aVXj1K",
-  "generated": "2026-12-08T03:27:55Z",
-  "downloaded": "2026-12-08T03:33:05Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "3a63eda7213b8b98efed1e7add9e0ef1b0a39f13",
-  "durationSec": 0.76
- },
  "that's all for today": {
   "file": "m/ai/thats-all-for-today.mp3",
   "text": "That's all for today!",

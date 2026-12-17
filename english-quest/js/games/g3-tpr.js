@@ -482,7 +482,7 @@
       root.classList.add("playing");
       try {
         /* How many commands?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
-           command ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least one).  No second round — a command never comes twice (the teacher, 2026-12-08: 題目不能重複).
+           command ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a command never comes twice (the teacher, 2026-12-08: 題目不能重複).
            Without the clock: 8 of them (quick mode: 3). */
         const timed = TC.pace.on, A = api.G.actions, L = timed ? A.length : Math.min(TC.rounds(8), A.length), next = TC.laps(A), max = L;
         let n = 0;

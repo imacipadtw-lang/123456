@@ -1656,24 +1656,6 @@ window.TC_AI_AUDIO = {
   "sha1": "9c57d8381b9e2bbd3783592887666890990b68c9",
   "durationSec": 0.71
  },
- "great work": {
-  "file": "ai/great-work.mp3",
-  "text": "Great work!",
-  "ai": true,
-  "source": "ElevenLabs text-to-speech — AI voice, NOT a human recording",
-  "voice": "Bella - Professional, Bright, Warm",
-  "voiceId": "hpp4J3VqNfWAUOO0d1Us",
-  "voiceKind": "ElevenLabs premade voice",
-  "accent": "American (ElevenLabs label: Standard American)",
-  "model": "eleven_multilingual_v2",
-  "generationId": "Pk6edTVzvQyu2JKBNHwt",
-  "generated": "2026-12-08T03:26:52Z",
-  "downloaded": "2026-12-08T03:32:45Z",
-  "licence": "ElevenLabs Creator (paid) plan output — see credits.html for the terms",
-  "changes": "cut from a batch generation between its pauses (50 ms before, 120 ms after the speech, short fades), converted to MP3 96 kbps mono, peak level set to -1.5 dB",
-  "sha1": "fa8dadc44b602c81ba2d93c99f2e727395fdf24c",
-  "durationSec": 0.86
- },
  "that's all for today": {
   "file": "ai/thats-all-for-today.mp3",
   "text": "That's all for today!",

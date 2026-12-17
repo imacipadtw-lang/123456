@@ -80,13 +80,13 @@
      all of it fits but for OVER seconds at most (or half of it, when it is short) — the extra games fill what is left. */
   /* 2026-12-16 (the teacher: 「改成每關30秒」「無論如何30秒就出現刮刮卡」「把最精華有趣互動動畫精彩的畫面留下來 每關30秒」): THE SHORT
      VISIT.  A clock of SHORT seconds or less (30 s by default) plays only the heart of the gate: no opening line of Ollie, no word
-     puzzle, no gift box, no review game — the gate's own questions with their animations (at least ONE), and its own finale while
+     puzzle, no gift box, no review game — the gate's own questions with their animations (at least TWO — SMIN; the teacher, 2026-12-17: 「至少兩題」), and its own finale while
      there is time.  At 0:00 the scratch card comes WHATEVER is on the screen (station.js cuts the gate off, js/core.js TC.cutOff);
      a gate that is done before 0:00 shows a big countdown until then.  A further question is started only when most of it
      still fits (SGO × what one question of this group took — the answer and its animation; the last STAIL seconds of the
      finale may be cut).  The scratch card scratches itself after SCARD seconds and shows its points SSTAY seconds. */
   const PACE = { MIN: 4, NOMINAL: 22, PUZZLE: [6, 28], BOX: [10, 14], SCRATCH: 18, RESULT: 1, STAMP: 12, SLOW: 1.3, GO: 0.5, OVER: 8, RED: 30,
-    SHORT: 60, SGO: 0.8, STAIL: 5, SWARN: 10, SRED: 5, SCARD: 8, SSTAY: 5 };
+    SHORT: 60, SMIN: 2, SGO: 0.8, STAIL: 5, SWARN: 10, SRED: 5, SCARD: 8, SSTAY: 5 };
   TC.PACE = PACE;
   { const q = new URLSearchParams(location.search).get("t"); if (q != null && q !== "" && isFinite(+q)) TC.paceQuery = Math.max(0, +q); }
   /* ?xr=<n> (the tests): without the clock, so many extra games are played after the gift boxes (with the clock the clock decides) */
@@ -128,7 +128,7 @@
       if (!P.on) return true;
       const now = performance.now();
       P.marks[done] = now;
-      if (!done || (!P.short && done < (o.min || PACE.MIN))) return true; // a short visit: at least ONE question
+      if (done < (P.short ? PACE.SMIN : o.min || PACE.MIN)) return true; // a short visit: at least TWO questions (the teacher, 2026-12-17)
       const k = Math.min(done, 3), from = P.marks[done - k] || P.t0;
       const est = Math.max(8, Math.min(70, (now - from) / 1000 / k)); // what one question took lately (the last three)
       P.est = est;

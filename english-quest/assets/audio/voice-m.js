@@ -177,7 +177,6 @@ window.TC_VOICE_M = {
 "don't forget to write your name": "m/ai/dont-forget-to-write-your-name.mp3",
 "wake up everyone": "m/ai/wake-up-everyone.mp3",
 "let's go": "m/ai/lets-go.mp3",
-"great work": "m/ai/great-work.mp3",
 "that's all for today": "m/ai/thats-all-for-today.mp3",
 "one minute left": "m/ai/one-minute-left.mp3",
 "please be quiet": "m/ai/please-be-quiet.mp3",
