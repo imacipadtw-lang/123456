@@ -12,7 +12,7 @@ const base = process.argv[2] || "http://127.0.0.1:8770", room = process.argv[3];
 const GATES = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), LEVELS = (process.env.LEVELS || "1,2,3").split(",").map(Number);
 const VISITS = +process.env.VISITS || 3, JOBS = +process.env.JOBS || 3;
 const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z' ]+/g, " ").replace(/\s+/g, " ").trim();
-function roomFile(g) { const f = fs.readdirSync(room).find((x) => new RegExp(`第${g}關`).test(x) && /\.html$/.test(x)); return "file://" + path.resolve(room, f); }
+function roomFile(g) { const f = fs.readdirSync(room).find((x) => new RegExp(`第${g}關|^gate${g}-`).test(x) && /\.html$/.test(x)); return "file://" + path.resolve(room, f); }
 
 async function play(b, g, L) {
   const p = await b.newPage({ viewport: { width: 1366, height: 768 } }); const errs = [];
