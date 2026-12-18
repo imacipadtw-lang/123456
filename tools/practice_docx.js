@@ -60,29 +60,25 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   const pair = (L) => para(en(L.toUpperCase() + "  ↔  " + L.toLowerCase(), 28));
   const gOf = (ch) => (/^g\d$/.test(ch.id) ? +ch.id.slice(1) : 0);
 
-  /* what happens at each gate on the day, per level (from the game code). A gate is ONE group's visit of 30 SECONDS since
-     2026-12-16 (the teacher: 「改成每關30秒」「無論如何30秒就出現刮刮卡」「把最精華有趣互動動畫精彩的畫面留下來」; TC.pace.short
-     in js/core.js): no opening line, the gate's own questions in a new order — at least one, one more only while most of a
-     question still fits — then the gate's finale while there is time; at 0:00 the scratch card comes whatever is on the screen.
-     No word puzzle, gift box or review game (those come with a longer clock of ⚙ 每關時間, such as 6 分鐘). Simulated
-     (2026-12-16, a robot, not children): a fast group 1–2 questions, an ordinary or slow one 1; 低年級 gate 3 three actions. */
-  const CLOCK = "一組一關 30 秒，倒數到 0 就出刮刮卡：";
-  const SIX = "（⚙ 每關時間改成 6 分鐘時：每一題各出一次，時間夠就全部出完。）";
-  const DAY2 = { hi: "⚙ 每關時間改成 6 分鐘時，每一關一開始歐力會說這一句；30 秒的回合沒有這一句。這不是題目：孩子揮揮手就可以。",
-    g1: `${CLOCK}從這 ${S[1]} 題隨機出 2 題（第 2 題來不及答完，到 0 一樣出刮刮卡），答得快、時間還夠就再出下一題；每一組抽到的不一樣，所以整份都要練。時間夠的話最後是派對和拍手。${SIX}`,
-    g2: `${CLOCK}從第 1–${S[2]} 題隨機問 2 題（第 2 題來不及答完，到 0 一樣出刮刮卡），答得快、時間還夠就再問下一題；第 ${S[2] + 1} 題（壓軸題）也是時間夠才有。${SIX}`,
-    g3: `${CLOCK}從第 1–${S[3]} 題隨機出 2 題（答得快、時間還夠就再出下一題）：孩子用英文下指令，歐力照著做。接著是午休：歐力說完第 ${S[3] + 1} 題就睡著了，時間夠的話孩子說第 ${S[3] + 2} 題把他叫醒（不夠就由鬧鐘叫醒）。${SIX}`,
-    g4: `${CLOCK}先出 1 隻怪獸（一隻連餵食帶回答要十幾到二十幾秒），再出 1 題加碼題（圖片直接出現），答得快、時間還夠再輪流出下一隻怪獸、下一題加碼題：怪獸說「我只吃 /W/ 開頭的東西」，孩子從圖卡中點出 2 個這個字母開頭的東西餵牠，再回答其中一個是什麼（下表第 1–${D.g4ask.length} 題；每隻怪獸固定問這一個，另一個 ${D.g4fed.join("、")} 只餵不問）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 題，圖片直接出現，孩子回答它是什麼）30 秒的回合裡接在每隻怪獸後面；⚙ 改成 6 分鐘時排在三隻怪獸之後。`,
-    g5: `${CLOCK}從這 ${S[5]} 句隨機出 2 句（答得快、時間還夠就再出下一句）。中年級：孩子先唸，然後大家跟歐力一起唸、跟著節奏跳；時間夠的話最後是大合唱，把唸過的句子再一起唸一遍。${SIX}`,
-    g6: `${CLOCK}故事從第 1 頁開始（一定有），答得快、時間還夠就接著翻下一頁；時間不夠時中間的頁會跳過，最後一頁也是時間夠才有；時間夠的話最後歐力說 Have a nice day!，大家可以一起說。（⚙ 每關時間改成 6 分鐘時：${S[6]} 頁依序出現，時間不夠時中間幾頁會跳過。）`,
+  /* what happens at each gate on the day, per level (from the game code). Since 2026-12-18 (the principal: 「把時間限制去除，但是每個人
+     要闖三題，然後三題要從十幾題隨機挑出來」; TC.deal in js/core.js) a visit is THREE QUESTIONS, no clock: the gate's questions, its
+     gift-box sentences and its word puzzle are a deck, each child gets the next three cards, the next child other ones. */
+  const CLOCK = "每人 3 題（不計時），答完 3 題出刮刮卡。題目像一副牌：這一關的題目（加上這一關的禮物盒句子和句子拼拼看）洗好，每人發 3 張，下一位拿到的不一樣，所以整份都要練。";
+  const DAY2 = { hi: "⚙ 每關時間改成 6 分鐘時，每一關一開始歐力會說這一句；每人 3 題時沒有這一句。這不是題目：孩子揮揮手就可以。",
+    g1: `${CLOCK}答完歐力有派對和拍手。`,
+    g2: `${CLOCK}第 1–${S[2] + 1} 題（第 ${S[2] + 1} 題是壓軸題）都在牌裡。`,
+    g3: `${CLOCK}孩子用英文下指令，歐力照著做。最後是午休：歐力說完第 ${S[3] + 1} 題就睡著了，由鬧鐘叫醒（每人 3 題時不問第 ${S[3] + 2} 題）。`,
+    g4: `${CLOCK}每人至少一隻怪獸：怪獸說「我只吃 /W/ 開頭的東西」，孩子從圖卡中點出 2 個這個字母開頭的東西餵牠，再回答其中一個是什麼（下表第 1–${D.g4ask.length} 題；每隻怪獸固定問這一個，另一個 ${D.g4fed.join("、")} 只餵不問）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 題）圖片直接出現，孩子回答它是什麼。`,
+    g5: `${CLOCK}中年級：孩子先唸，然後大家跟歐力一起唸、跟著節奏跳；最後是大合唱，把唸過的句子再一起唸一遍。`,
+    g6: `${CLOCK}發到的頁照故事的順序出現；最後歐力說 Have a nice day!，大家可以一起說。`,
     final: "六關都過了，到終點登機門。" };
-  const DAY1 = { hi: "⚙ 每關時間改成 6 分鐘時，每一關一開始歐力會說這一句；30 秒的回合沒有這一句。這不是題目（不用配對字母）：孩子揮揮手就可以。",
-    g1: `${CLOCK}從這 ${S[1]} 題隨機出 2 題（第 2 題來不及答完，到 0 一樣出刮刮卡），答得快、時間還夠就再出下一題；每一組抽到的不一樣，所以整份都要練。${SIX}`,
-    g2: `${CLOCK}從第 1–${S[2]} 題隨機問 2 題（第 2 題來不及答完，到 0 一樣出刮刮卡），答得快、時間還夠就再問下一題；第 ${S[2] + 1} 題也是時間夠才有。${SIX}`,
-    g3: `低年級這一關是「歐力說」：不用配對字母。歐力說一句（例如 Stand up!）並做動作，大家跟著做。${CLOCK}從第 1–${S[3]} 題隨機出：大家跟著做完、關主老師按 ✓ 就換下一句（沒人按，每句 6 秒後自己往下），所以 30 秒裡大約 2–6 句；時間夠的話最後是午休：閉上眼睛不動，歐力會自己大喊 Wake up, everyone! 起床。${SIX}`,
-    g4: `${CLOCK}先出 1 隻怪獸（一隻連餵食帶回答要十幾到二十幾秒），再出 1 題加碼題（圖片直接出現），答得快、時間還夠再輪流出下一隻怪獸、下一題加碼題：怪獸只吃某個字母開頭的東西，孩子點圖卡餵牠，每吃一個，歐力就說出它的英文；吃完再用其中一個字做字母配對和動作（下表第 1–${D.g4ask.length} 個，每隻怪獸固定是這一個）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 個，圖片直接出現，做字母配對和動作）30 秒的回合裡接在每隻怪獸後面；⚙ 改成 6 分鐘時排在三隻怪獸之後。`,
-    g5: `${CLOCK}從這 ${S[5]} 句隨機出 2 句（時間還夠就再出下一句）。孩子先做字母配對＋動作，然後大家跟歐力一起跟著節奏唸、跳舞（⚙ 改成 6 分鐘時是歐力先唸、大家跳舞，然後才輪到孩子）；時間夠的話最後是大合唱。${SIX}`,
-    g6: `${CLOCK}故事從第 1 頁開始（一定有），時間還夠就接著翻下一頁；時間不夠時中間的頁會跳過，最後一頁也是時間夠才有；時間夠的話最後歐力說 Have a nice day!，大家可以一起說、揮揮手。（⚙ 每關時間改成 6 分鐘時：${S[6]} 頁依序出現，時間不夠時中間幾頁會跳過。）`,
+  const DAY1 = { hi: "⚙ 每關時間改成 6 分鐘時，每一關一開始歐力會說這一句；每人 3 題時沒有這一句。這不是題目（不用配對字母）：孩子揮揮手就可以。",
+    g1: `${CLOCK}（低年級沒有句子拼拼看，也只開有簡單單字的禮物盒。）`,
+    g2: `${CLOCK}第 1–${S[2] + 1} 題都在牌裡。`,
+    g3: `低年級這一關是「歐力說」：不用配對字母。歐力說一句（例如 Stand up!）並做動作，大家跟著做。${CLOCK}大家跟著做完、關主老師按 ✓ 就換下一句（沒人按，每句 6 秒後自己往下）；最後是午休：閉上眼睛不動，歐力會自己大喊 Wake up, everyone! 起床。`,
+    g4: `${CLOCK}每人至少一隻怪獸：怪獸只吃某個字母開頭的東西，孩子點圖卡餵牠，每吃一個，歐力就說出它的英文；吃完再用其中一個字做字母配對和動作（下表第 1–${D.g4ask.length} 個，每隻怪獸固定是這一個）。加碼題（第 ${D.g4ask.length + 1}–${D.g4ask.length + D.g4bonus.length} 個）圖片直接出現，做字母配對和動作。`,
+    g5: `${CLOCK}歐力先唸、大家跳舞，然後輪到孩子做字母配對＋動作；最後是大合唱。低年級這一關只有 7 張牌，第 3 位會有一部分和前面相同。`,
+    g6: `${CLOCK}發到的頁照故事的順序出現；最後歐力說 Have a nice day!，大家可以一起說、揮揮手。低年級這一關只有 7 張牌，第 3 位會有一部分和前面相同。`,
     final: "六關都過了，到終點登機門。" };
 
   /* ---------- the opening page ---------- */
@@ -94,7 +90,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   body.push(para(t("運動會當天，孩子要在家長面前自己把英文唸出來。這份題庫收錄六關會出現的每一句，請在課堂上先讓孩子練熟。"), { after: 120 }));
   body.push(H2("當天怎麼進行"));
   const bullet = (runs) => body.push(para(runs, { bullet: true }));
-  bullet([t("一組一關 30 秒", { bold: true }), t("（115 年 12 月 16 日起）：一組孩子一起進教室，螢幕右上角從 0:30 倒數。歐力（大螢幕上的機器貓頭鷹）直接出這一關的題目：至少兩題（第 2 題來不及答完，到 0 一樣出刮刮卡），答得快、時間還夠就再出下一題，再來是這一關的結尾動畫（時間夠才有）。題目是隨機抽的，每一組都不一樣，所以整份都要練。倒數到 0，不管做到哪裡都出刮刮卡。")]);
+  bullet([t("每人 3 題", { bold: true }), t("（115 年 12 月 18 日起，不計時）：歐力（大螢幕上的機器貓頭鷹）出這一關的 3 題，答完就出刮刮卡，再換下一位。題目像一副牌，每人發 3 張，下一位拿到的題目不一樣，所以整份都要練。")]);
   bullet([t("孩子先說", { bold: true }), t("：歐力只問問題，不會先唸答案；關主老師需要時才按「🔊 聽示範」。課堂練習時也請讓孩子先說，說不出來再給示範。")]);
   bullet([t("中年級：", { bold: true }), t("畫面上整句都看得到，孩子看著唸出來，不用填空。")]);
   bullet([t("低年級：", { bold: true }), t("不用說句子。歐力說 "), en("Find the small letter!", 22), t("（或 "), en("Find the big letter!", 22), t("），孩子從三個字母中點出對的那一個；接著歐力說一個單字並做動作，孩子跟著說、跟著做。第 3 關例外，見第二部分。")]);
@@ -128,7 +124,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     body.push(table(cols, ["題", "情境", "歐力問", "孩子說", "護照"], rows));
     if (g) {
       const nb = D.pool[g].filter((o) => o.box).length, np = D.pool[g].filter((o) => o.order).length, CN = ["", "一", "兩", "三", "四"];
-      body.push(para(t("⚙ 每關時間改成 6 分鐘時才有的活動（30 秒的回合沒有；有沒有也看時間）：" + (np ? "🧩 句子拼拼看是有 🧩 的那一句；" : "") + "🎁 神秘禮物盒是有 🎁 的" + (nb > 1 ? CN[nb] + "句，孩子選一個盒子打開（時間夠會開到 " + nb + " 個）" : "那一句，孩子打開一個盒子") + "。" + (nb + np > 1 ? "這" + CN[nb + np] + "句" : "這一句") + "不是任何一關的題目。", { size: 20, color: "555555" }), { before: 120, keepNext: true }));
+      body.push(para(t("這幾句也在這一關的牌裡（每人 3 題時可能發到）：" + (np ? "🧩 句子拼拼看是有 🧩 的那一句（中、高年級）；" : "") + "🎁 神秘禮物盒是有 🎁 的" + (nb > 1 ? CN[nb] + "句，發到時孩子選一個盒子打開" : "那一句，發到時孩子打開一個盒子") + "。" + (nb + np > 1 ? "這" + CN[nb + np] + "句" : "這一句") + "不會出現在別的關。", { size: 20, color: "555555" }), { before: 120, keepNext: true }));
       body.push(table([620, 5182, 2000, 1000, 800], ["", "孩子說", "意思", "會出現在", "護照"],
         D.pool[g].map((o, i) => [num(i + 1), para(en(o.text, 25)), t(o.zh), t([o.box ? "🎁" : "", o.order ? "🧩" : ""].join(" ").trim()), ref(o.no)])));
     }

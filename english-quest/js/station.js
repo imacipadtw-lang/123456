@@ -156,6 +156,8 @@
   function paintClock() {
     const c = $("#clock"); if (!c) return;
     const t = c.querySelector(".cl-t"), f = c.querySelector(".cl-fill"), P = TC.pace;
+    // three questions per visit (2026-12-18: 「把時間限制去除」): no time on the clock at all — it says what a visit is
+    if (TC.cfg.rounds && !P.on) { if (t.textContent !== "⭐ 每人 3 題") t.textContent = "⭐ 每人 3 題"; c.className = "ai-pill clock"; f.style.width = "0%"; return; }
     if (!running || !kidStart) { t.textContent = "⏱ 0:00"; c.className = "ai-pill clock"; f.style.width = "0%"; return; }
     if (!P.on) { const s = (Date.now() - kidStart) / 1000; t.textContent = "⏱ " + mmss(s); c.className = "ai-pill clock up" + (P.wrap ? " wrap" : ""); f.style.width = "0%"; return; }
     const left = P.left();
@@ -199,10 +201,10 @@
     const sub = document.querySelector("#startBtn .tx i"); if (!sub) return;
     let t = sub.querySelector(".st-time"); if (!t) { t = h("span", { class: "st-time" }); sub.append(" ", t); }
     const s = TC.gateSeconds();
-    t.textContent = s ? "⏱ " + mmss(s) : TC.cfg.rounds ? "⚡ 快速" : "⏱ 不計時";
+    t.textContent = s ? "⏱ " + mmss(s) : TC.cfg.rounds ? "⭐ 每人 3 題" : "⏱ 不計時";
     const short = s > 0 && s <= TC.PACE.SHORT;
     $("#startBtn").title = short ? `這一關 ${timeZh(s)}：只玩這一關最精彩的畫面；倒數到 0，不管做到哪裡都出刮刮卡（⚙ 設定可以改）`
-      : s ? `這一關 ${timeZh(s)}：題數跟著時間走；題目問完還有時間，會接著玩這一關的複習小遊戲（聽一聽、拼句子、做動作、找字母），時間快到才收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "快速 3 回合（不計時）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
+      : s ? `這一關 ${timeZh(s)}：題數跟著時間走；題目問完還有時間，會接著玩這一關的複習小遊戲（聽一聽、拼句子、做動作、找字母），時間快到才收尾（⚙ 設定可以改）` : TC.cfg.rounds ? "每人 3 題（不計時）：三題一張刮刮卡，下一位的題目不一樣（⚙ 設定可以改）" : "不計時：固定題數，問完就收尾（⚙ 設定可以改）";
     const c = $("#clock"); if (c) c.title = short ? "這一關的時間（倒數到 0 就出刮刮卡；點一下：現在收尾）" : "這一關的時間（點一下：現在收尾／加一分鐘／減一分鐘）";
   }
   showTime(); TC.onCfg = showTime;
@@ -273,6 +275,8 @@
         TC.lastSay = ""; TC.lastAsk = null; // (🦉 念題目 pressed right now says "Hi, everyone!" once more: it is Ollie's own line)
         if (gapi.aborted) return null;
       }
+      // three questions per visit (the principal, 2026-12-18 — TC.deal in js/core.js): this group's three cards of the gate's deck
+      gapi.deal = TC.deckOn() ? TC.deal(gate, kid.level) : null;
       let res = null;
       try { res = await game.play(gapi); } catch (e) { if (!gapi.aborted) { console.error(e); TC.toast("遊戲發生錯誤，老師可按 Esc 重來"); } }
       if (gapi.aborted) return res;
@@ -286,6 +290,14 @@
          is on the screen about TC.PACE.STAMP seconds before the end.  Short of time → first the word puzzle is left out, then the
          gift box.  The scratch card and the stamp always come.  Without the clock: puzzle + one box, as before. */
       const used = []; let boxes = 0, puzzled = false;
+      if (gapi.deal) {
+        // three questions per visit: the word puzzle and the gift boxes that were DEALT (each box opens to its own sentence:
+        // all the gate's other box sentences count as used), then straight to the scratch card — no review game
+        const d = gapi.deal, pz1 = (TC_CONTENT.sentences[gate] || [])[0], all = (TC_CONTENT.boxes[gate] || []).map((x) => x.text);
+        if (!P.wrap && d.pz && pz1 && kid.level >= 2) { await TC.sentencePuzzle(pz1.s, pz1.zh, pz1.keys, gapi, pz1.w); if (gapi.aborted) return res; }
+        for (const b of d.boxes) { if (P.wrap) break; await TC.mysteryBox(gate, gapi, { used: all.filter((t) => t !== b) }); if (gapi.aborted) return res; }
+        return res;
+      }
       // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
       const pz = (TC_CONTENT.sentences[gate] || [])[0];
       const puzzle = async () => { puzzled = true; used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, gapi, pz.w); };

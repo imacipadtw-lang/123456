@@ -728,6 +728,7 @@ html.calm .tk .bm,html.calm .tk .p,html.calm .tk .prop,html.calm .tk .pw{animati
         const timed = TC.pace.on, seen = new Set();
         // every host line once (js/content.js gives each row its own question; the filter is only a safety net)
         let order = shuffle(G.qa.slice()).filter((x) => !seen.has(x.t) && seen.add(x.t)); if (!timed) order = order.slice(0, TC.rounds(8));
+        const dl = TC.dealt(a, G.qa.concat(G.finale ? [G.finale] : []), (x) => x.t); if (dl) order = dl; // three questions per visit (2026-12-18): the DEALT ones (the finale question is one card of the deck)
         const L = order.length, max = L; let n = 0;
         // curtain up: the audience welcomes the guest of honour
         TC.sfx("whoosh"); applause(1.4, 0.6, 2);

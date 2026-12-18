@@ -21,6 +21,9 @@ const gates = (process.env.GATES || "1,2,3,4,5,6").split(",").map(Number), level
 const JOBS = +process.env.JOBS || 2, SHOTS = process.env.SHOTS || "", XR = process.env.XR == null ? 6 : +process.env.XR;
 // T=30 (a 30-second visit, the default of ⚙ since 2026-12-16; with XR=0): only the heart of the gate, cut at 0:00 — see `need` below
 const SHORTV = +(process.env.T || 0) > 0 && +(process.env.T || 0) <= 60;
+// T=deck (three questions per visit, the default since 2026-12-18; with XR=0): no clock in the address — a gift box or the word
+// puzzle comes only when it was dealt, so neither is asked for (when one comes, 🔊 must still do it)
+const DECKV = process.env.T === "deck";
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const LV = ["", "低年級", "中年級", "高年級"];
 
@@ -166,10 +169,10 @@ const LV = ["", "低年級", "中年級", "高年級"];
     if (s.ptr.mouse) bad.push("the page saw a mouse pointer"); if (s.tts.length) bad.push("computer voice: " + s.tts.slice(0, 2).join(" / ")); if (errs.length) bad.push(errs[0]);
     // what 🔊 must have done at this level (a 30-second visit, T=30: no gift box and no word puzzle at all — and 低年級 gate 3
     // has no letter either: Ollie leads the commands, the letter and its action came only with the gift box)
-    const has = SHORTV ? { box: 0, puzzle: 0 } : s.has, none = SHORTV ? "a 30-second visit has none" : "this gate has none at this level";
+    const has = SHORTV || DECKV ? { box: 0, puzzle: 0 } : s.has, none = SHORTV ? "a 30-second visit has none" : "this gate has none at this level";
     const need = (has.box ? ["box by 🔊"] : []).concat(["scratch by 🔊"], L === 1 ? (SHORTV && g === 3 ? [] : ["letter by 🔊", "🔊 action"]) : has.puzzle ? ["tiles by 🔊"] : [], L === 3 ? ["word by 🔊"] : [], g === 4 ? ["cards by 🔊"] : []);
     if (!has.box && n["box by 🔊"]) bad.push("a gift box opened, but " + none);
-    if (L >= 2 && !has.puzzle && n["tiles by 🔊"]) bad.push("word tiles came, but " + (SHORTV ? none : "this gate has no puzzle"));
+    if (L >= 2 && !has.puzzle && !DECKV && n["tiles by 🔊"]) bad.push("word tiles came, but " + (SHORTV ? none : "this gate has no puzzle"));
     need.forEach((k) => { if (!n[k]) bad.push("never happened: " + k); });
     // the review games: every listening card found, every word order put in place, every letter chosen by 🔊
     const xn = (f) => (s.extras || []).filter((x) => x === f).length;

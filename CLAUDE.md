@@ -43,7 +43,20 @@
   and never reads the answer by himself — he models it only when the teacher presses 🔊 聽示範 (or H). No automatic model, no timer.
   When he models, he reads only the whole sentence, never the answer word on its own first (the teacher, 2026-11-21): `TC.model` in
   `js/core.js` plays just the sentence (its clip, or its pieces in order) — the standalone answer-word clip was removed.
-- One visit = 30 SECONDS (the teacher, 2026-12-16: 「改成每關30秒 優化一下」「您秒數都要設定成30秒倒數的版面」「無論如何30秒就出現刮刮卡」
+- THREE QUESTIONS per visit (the principal, through the teacher, 2026-12-18: 「把時間限制去除，但是每個人要闖三題，然後三題要從十幾題
+  隨機挑出來，因為題庫題目太少，後面的學生都知道答案了」「每三題一張刮刮卡…4-6題題目要不一樣 7-9題也不一樣」): every computer is moved
+  ONCE to `cfg.rounds = 3`, no clock (`TC.cfg.q3` in `js/core.js`); the clock shows 「⭐ 每人 3 題」. One START = one child's three
+  cards dealt from the gate's DECK (`TC.deal` / `TC.dealt` in `js/core.js`, kept in localStorage `tc_deck_<gate>`): the gate's own
+  questions + its gift-box sentences + its word puzzle, shuffled, dealt three by three, a new deck only when it is used up (the
+  last two visits' cards at its end, oldest first); a card a level cannot have (低年級: a box without `low`, the puzzle) waits for
+  the next visit; every visit has at least one of the gate's own questions (gate 4: a monster). Each game takes `api.deal` when
+  set (gate 2's finale is a card; gate 6 reads its dealt pages in story order); `js/station.js` then plays the dealt puzzle and
+  boxes (each box forced to its sentence) and goes to the scratch card — no opening line, no review game; `TC.pace.oneMore()` is
+  false (no finale question; gate 3's alarm wakes Ollie). Cards per gate (中／高年級): 13, 11, 15, 12, 9, 9 — three visits in a
+  row never share a card; 低年級 gates 5 and 6 have seven, so only two visits in a row differ (say so). `?t=<n>` in an address
+  (all the older suites) keeps the clock / fixed numbers on that page. `node tools/tests/deck.js <base> [classroom dir]` must end
+  with "OK  three questions per visit, a scratch card after each three, and the next visits get other questions".
+- (until 2026-12-17) One visit = 30 SECONDS (the teacher, 2026-12-16: 「改成每關30秒 優化一下」「您秒數都要設定成30秒倒數的版面」「無論如何30秒就出現刮刮卡」
   「把最精華有趣互動動畫精彩的畫面留下來 每關30秒」; until then 6 minutes, below): `TC.cfg.gateTime` defaults to 30, and every computer
   is moved to 30 s ONCE (`TC.cfg.t30` in `js/core.js`; quick mode is switched off with it — what the teacher sets in ⚙ afterwards
   stays). ⚙ 每關時間: 30 秒（建議）· 1 分鐘 · 6 分鐘 · 5:00–10:00 · 不計時. A clock of `TC.PACE.SHORT` (60) seconds or less is a SHORT

@@ -549,9 +549,9 @@
        ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a line is never asked twice (the teacher, 2026-12-08: 題目不能重複).
        Without the clock: 7 of them (quick mode: 3).
        `lines` holds the different lines that were chanted: the finale chants each of them once more. */
-    const G = api.G, pool = ((G && G.lines) || []).slice(), lines = [], timed = TC.pace.on;
+    const G = api.G, dl = TC.dealt(api, (G && G.lines) || [], (x) => x.say), pool = dl || ((G && G.lines) || []).slice(), lines = [], timed = TC.pace.on; // dl: three questions per visit (2026-12-18), the lines DEALT to this visit
     if (!pool.length) return { ok: true };
-    const L = timed ? pool.length : Math.min(TC.rounds(7), pool.length), next = TC.laps(pool), max = L;
+    const L = dl ? pool.length : timed ? pool.length : Math.min(TC.rounds(7), pool.length), next = dl ? (i) => dl[i] : TC.laps(pool), max = L;
     const N = L + 1, aborted = () => api.aborted; let asked = 0;
     const quit = () => { stopAll(); return null; };
     root.className = "g5 live"; hits = 0; setCombo(0); lyEl.innerHTML = ""; zhEl.textContent = "";

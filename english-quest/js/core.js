@@ -47,6 +47,10 @@
   // 2026-12-16 (the teacher: 「您秒數都要設定成30秒倒數的版面」): every computer goes to 30 seconds ONCE — also one that kept 6 minutes,
   // 不計時 or 快速 3 回合 (quick mode has no clock); what the teacher sets in ⚙ afterwards stays
   if (!TC.cfg.t30) { TC.cfg.gateTime = 30; TC.cfg.rounds = 0; TC.cfg.t30 = 1; }
+  // 2026-12-18 (the principal, through the teacher: 「把時間限制去除，但是每個人要闖三題，然後三題要從十幾題隨機挑出來，因為題庫題目太少，
+  // 後面的學生都知道答案了」「每三題一張刮刮卡…4-6題題目要不一樣 7-9題也不一樣」): every computer goes ONCE to THREE QUESTIONS per
+  // visit, no clock (cfg.rounds = 3, the old quick mode), the questions dealt from the gate's deck (TC.deal below)
+  if (!TC.cfg.q3) { TC.cfg.rounds = 3; TC.cfg.gateTime = 0; TC.cfg.q3 = 1; }
   { const q = +(new URLSearchParams(location.search).get("lv") || 0); if (q >= 1 && q <= 3) TC.cfg.level = q; }
   if (!(TC.cfg.level >= 1 && TC.cfg.level <= 3)) TC.cfg.level = 2;
   TC.LEVELS = { 1: { zh: "低年級", tip: "1–2 年級 · 大小寫字母＋做動作" }, 2: { zh: "中年級", tip: "3–4 年級 · 看整句念出來" }, 3: { zh: "高年級", tip: "5–6 年級 · 點字填空再念" } };
@@ -89,6 +93,9 @@
     SHORT: 60, SMIN: 2, SGO: 0.8, STAIL: 5, SWARN: 10, SRED: 5, SCARD: 8, SSTAY: 5 };
   TC.PACE = PACE;
   { const q = new URLSearchParams(location.search).get("t"); if (q != null && q !== "" && isFinite(+q)) TC.paceQuery = Math.max(0, +q); }
+  // ?t=<seconds> in the address (the test suites, one page) means the clock or — t=0 — the fixed numbers: no three-question deck
+  // on that page (not saved: the settings were stored above)
+  if (TC.paceQuery != null) TC.cfg.rounds = 0;
   /* ?xr=<n> (the tests): without the clock, so many extra games are played after the gift boxes (with the clock the clock decides) */
   { const q = new URLSearchParams(location.search).get("xr"); if (q != null && q !== "" && isFinite(+q)) TC.extraQuery = Math.max(0, Math.round(+q)); }
   /** the seconds one gate may take (0 = no clock) */
@@ -145,7 +152,7 @@
     /** may a gate still ask the question it keeps for its end (gate 2's finale, gate 3's wake-up call, gate 6's last page)?
         With a long clock: unless the teacher pressed ⏩ 現在收尾 (as before).  A short visit: only while most of a question
         of this group still fits — otherwise the gate goes straight on to its finale. */
-    oneMore() { return !P.wrap && (!P.short || P.left() >= PACE.SGO * (P.est || PACE.NOMINAL)); },
+    oneMore() { if (TC.deckOn && TC.deckOn()) return false; /* three questions per visit (2026-12-18): no finale question — gate 2's finale is a card of the deck, gate 3's alarm clock wakes Ollie */ return !P.wrap && (!P.short || P.left() >= PACE.SGO * (P.est || PACE.NOMINAL)); },
     /** is there time for something that needs `need` seconds until the time is up?  (always yes without the clock) */
     fits(need) { return !P.wrap && (!P.on || P.left() >= need); }
   });
@@ -158,6 +165,75 @@
       while (list.length <= i && pool.length) { const lap = TC.shuffle(pool); if (list.length && lap.length > 1 && lap[0] === list[list.length - 1]) lap.push(lap.shift()); list = list.concat(lap); }
       return list[i];
     };
+  };
+
+  /* ---------------- THE DECK of a gate (2026-12-18, the principal: 「每個人要闖三題，三題要從十幾題隨機挑出來…後面的學生都知道
+     答案了」「每三題一張刮刮卡…4-6題題目要不一樣 7-9題也不一樣」) ----------------
+     A visit of three questions (TC.cfg.rounds = 3, no clock) is DEALT three cards from the gate's deck: the gate's own questions
+     and — so that every gate has nine and more — its gift-box sentences and its word-puzzle sentence (js/content.js: they belong
+     to this gate only).  The deck is shuffled once and dealt in order, three by three, so the next two groups get other questions;
+     only when it is used up is a new deck shuffled, with the questions of the last two visits put at its end.  It is kept in
+     localStorage (tc_deck_<gate>) so a reload goes on with it.  A card a level cannot have (低年級: a box without an easy word,
+     the puzzle) is passed over for that visit and stays for the next one; every visit gets at least one of the gate's own
+     questions (its animation is the heart of the gate).  keys: g1 scene.say, g2 qa.t (the finale is one of them), g3 action.say,
+     g4 "L:<letter>" (a monster) / "W:<word>" (a bonus picture), g5 line.say, g6 page.say; "box:<sentence>", "pz". */
+  TC.deckOn = () => !!TC.cfg.rounds && !TC.pace.on;
+  TC.deckNative = function (gate) {
+    const G = (TC_CONTENT.gates || {})[gate] || {};
+    if (G.scenes && G.scenes.length) return G.scenes.map((x) => x.say);
+    if (G.qa && G.qa.length) return G.qa.map((x) => x.t).concat(G.finale ? [G.finale.t] : []);
+    if (G.actions && G.actions.length) return G.actions.map((x) => x.say);
+    if (G.lines && G.lines.length) return G.lines.map((x) => x.say);
+    if (G.pages && G.pages.length) return G.pages.map((x) => x.say);
+    if (G.words && G.words.length) {
+      const L = TC.g4Letters ? TC.g4Letters(G) : [...new Set(G.words.filter((w) => G.words.filter((v) => v.L === w.L).length > 1).map((w) => w.L))];
+      return L.map((l) => "L:" + l).concat(G.words.filter((w) => L.indexOf(w.L) < 0).map((w) => "W:" + w.w));
+    }
+    return [];
+  };
+  TC.deckExtra = (gate) => ((TC_CONTENT.boxes || {})[gate] || []).map((b) => "box:" + b.text).concat(((TC_CONTENT.sentences || {})[gate] || []).length ? ["pz"] : []);
+  TC.deckFits = function (gate, key, level) {
+    if (key === "pz") return level >= 2;
+    if (key.slice(0, 4) === "box:") return TC.boxPool(gate, level).some((b) => "box:" + b.text === key);
+    return true;
+  };
+  TC.deal = function (gate, level, n) {
+    n = n || 3;
+    const K = "tc_deck_" + gate, nat = TC.deckNative(gate), ext = TC.deckExtra(gate), all = nat.concat(ext);
+    const core = nat.filter((k) => k.slice(0, 2) !== "W:"); // every visit gets at least one of these (gate 4: a monster — a bonus picture alone has no monster to dance)
+    let st = null; try { st = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+    if (!st || !Array.isArray(st.deck)) st = { deck: [], recent: [] };
+    st.deck = st.deck.filter((k) => all.indexOf(k) >= 0); st.recent = (st.recent || []).filter((k) => all.indexOf(k) >= 0);
+    // a new deck: the extra cards spread out (one in each three as far as they go), the cards of the last two visits at its end
+    const fresh = () => {
+      const N = TC.shuffle(nat), E = TC.shuffle(ext), T = Math.max(1, Math.ceil(all.length / n)), slots = [];
+      for (let t = 0; t < T; t++) slots.push([]);
+      E.forEach((k, i) => slots[i % T].push(k));
+      let j = 0; for (let t = 0; t < T; t++) while (slots[t].length < n && j < N.length) slots[t].push(N[j++]);
+      for (; j < N.length; j++) slots[T - 1].push(N[j]);
+      const d = [].concat(...slots.map((x) => TC.shuffle(x))), old = st.recent.concat(got);
+      return d.filter((k) => old.indexOf(k) < 0).concat(d.filter((k) => old.indexOf(k) >= 0).sort((a, b) => old.indexOf(a) - old.indexOf(b))); // the oldest of them first
+    };
+    const got = [];
+    const take = () => {
+      for (let i = 0; i < st.deck.length && got.length < n; ) {
+        const k = st.deck[i], needCore = got.length === n - 1 && !got.some((g) => core.indexOf(g) >= 0);
+        if (got.indexOf(k) < 0 && TC.deckFits(gate, k, level) && (!needCore || core.indexOf(k) >= 0)) { got.push(k); st.deck.splice(i, 1); } else i++;
+      }
+    };
+    if (!st.deck.length) st.deck = fresh();
+    take();
+    // this deck cannot fill the visit (used up, or what is left is not for this level): a new deck goes behind it — the cards
+    // left stay first, and no card comes twice in one visit
+    if (got.length < n) { const keep = st.deck; st.deck = keep.concat(fresh().filter((k) => keep.indexOf(k) < 0 && got.indexOf(k) < 0)); take(); }
+    st.recent = st.recent.concat(got).slice(-2 * n);
+    try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {}
+    return { keys: got, native: got.filter((k) => nat.indexOf(k) >= 0), pz: got.indexOf("pz") >= 0, boxes: got.filter((k) => k.slice(0, 4) === "box:").map((k) => k.slice(4)) };
+  };
+  /** the rows of a gate's own list that were dealt to this visit (null: no deck — the gate chooses as before) */
+  TC.dealt = function (api, list, keyOf) {
+    const d = api && api.deal; if (!d) return null;
+    return d.native.map((k) => list.find((x) => keyOf(x) === k)).filter(Boolean);
   };
 
   /* ---------------- players (kept for the Live Board colours; passport scanning was removed) ----------------
@@ -1066,8 +1142,8 @@
     card.innerHTML = `<h2>⚙ 設定 Settings <small>（只存在這台電腦 · stored on this device）</small></h2>
       <label><span>關卡 Gate</span><select id="sGate">${Object.keys(TC_CONTENT.gates).map(Number).map((g) => `<option value="${g}" ${g === TC.gate ? "selected" : ""}>Gate ${g} · ${TC_CONTENT.gates[g].title}</option>`).join("")}</select></label>
       <label><span>麥克風／AI 語音辨識</span><select id="sAsr"><option value="0">關（建議：現場不收音，孩子說完老師按 ✓）</option><option value="1">開（需要麥克風和網路，Chrome / Edge）</option></select></label>
-      <label><span>每關時間 Time</span><select id="sTime"><option value="30">30 秒（建議）：只玩最精彩的畫面，倒數到 0 就出刮刮卡</option><option value="60">1 分鐘（一樣倒數到 0 就出刮刮卡）</option><option value="360">6 分鐘：題數跟著時間走，問完接複習小遊戲，時間快到自動收尾</option><option value="300">5 分鐘</option><option value="330">5 分 30 秒</option><option value="390">6 分 30 秒</option><option value="420">7 分鐘</option><option value="480">8 分鐘</option><option value="600">10 分鐘</option><option value="0">不計時：每關固定題數，問完就收尾</option></select></label>
-      <label><span>回合數</span><select id="sRounds"><option value="0">標準</option><option value="3">快速 3 回合（不計時，約 2 分鐘）</option></select></label>
+      <label><span>每關時間 Time</span><select id="sTime"><option value="30">30 秒：只玩最精彩的畫面，倒數到 0 就出刮刮卡</option><option value="60">1 分鐘（一樣倒數到 0 就出刮刮卡）</option><option value="360">6 分鐘：題數跟著時間走，問完接複習小遊戲，時間快到自動收尾</option><option value="300">5 分鐘</option><option value="330">5 分 30 秒</option><option value="390">6 分 30 秒</option><option value="420">7 分鐘</option><option value="480">8 分鐘</option><option value="600">10 分鐘</option><option value="0">不計時：每關固定題數，問完就收尾</option></select></label>
+      <label><span>回合數</span><select id="sRounds"><option value="0">照每關時間</option><option value="3">每人 3 題（建議）：不計時，三題一張刮刮卡，題目輪流發、不重複</option></select></label>
       <label hidden><span>誰來問問題</span><select id="sOllie"><option value="1">電腦問：歐力用語音唸出問題</option></select></label>
       <label><span>整句怎麼唸</span><select id="sVMode"><option value="auto">整句一次唸完：播放 ElevenLabs AI 語音檔（建議）</option><option value="off">只唸單字，整句由老師親口示範</option></select></label>
 

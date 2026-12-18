@@ -724,7 +724,8 @@
       /* How many situations?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
          situation ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a question never comes twice (the teacher, 2026-12-08: 題目不能重複); a fast
          group simply goes on to the ending.  Without the clock: 8 of them (quick mode: 3). */
-      const timed = TC.pace.on, L = timed ? G.scenes.length : Math.min(TC.rounds(8), G.scenes.length), next = TC.laps(G.scenes), max = L;
+      const dl = TC.dealt(api, G.scenes, (x) => x.say); // three questions per visit (2026-12-18): the scenes DEALT to this visit (TC.deal in js/core.js)
+      const timed = TC.pace.on, L = dl ? dl.length : timed ? G.scenes.length : Math.min(TC.rounds(8), G.scenes.length), next = dl ? (i) => dl[i] : TC.laps(G.scenes), max = L;
       let n = 0;
       buildMeter(L);
       for (let i = 0; i < max; i++) {

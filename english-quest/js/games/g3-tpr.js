@@ -484,7 +484,8 @@
         /* How many commands?  With the clock (TC.pace: 每關 30 秒 since 2026-12-16, or a longer clock of ⚙ such as 6 分鐘): every
            command ONCE in a new order, until the clock says stop (never fewer than four; a 30-second visit: at least two).  No second round — a command never comes twice (the teacher, 2026-12-08: 題目不能重複).
            Without the clock: 8 of them (quick mode: 3). */
-        const timed = TC.pace.on, A = api.G.actions, L = timed ? A.length : Math.min(TC.rounds(8), A.length), next = TC.laps(A), max = L;
+        const dl = TC.dealt(api, api.G.actions, (x) => x.say); // three questions per visit (2026-12-18): the commands DEALT to this visit
+        const timed = TC.pace.on, A = api.G.actions, L = dl ? dl.length : timed ? A.length : Math.min(TC.rounds(8), A.length), next = dl ? (i) => dl[i] : TC.laps(A), max = L;
         let n = 0;
         api.progress(0, timed ? 1 : L);
         if (!TC.pace.short) { await titleCard(api); if (api.aborted) return; } // a 30-second visit starts with the first command at once

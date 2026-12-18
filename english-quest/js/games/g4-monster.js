@@ -668,9 +668,11 @@
           api.progress(n, n);
         } else {
           // without the clock: three monsters, then three bonus pictures (none in quick mode — ⚙ 快速: at most three rounds per child)
-          const eligible = shuffle(all), n = Math.max(1, Math.min(TC.rounds(3), eligible.length));
+          // three questions per visit (2026-12-18): the monsters and bonus pictures DEALT to this visit (TC.deal in js/core.js)
+          const dl = api.deal ? api.deal.native : null;
+          const eligible = dl ? dl.filter((k) => k.slice(0, 2) === "L:").map((k) => k.slice(2)) : shuffle(all), n = dl ? eligible.length : Math.max(1, Math.min(TC.rounds(3), eligible.length));
           letters = eligible.slice(0, n);
-          const extra = shuffle(pics).slice(0, TC.cfg.rounds ? 0 : 3), total = n + extra.length;
+          const extra = dl ? dl.filter((k) => k.slice(0, 2) === "W:").map((k) => pics.find((w) => w.w === k.slice(2))).filter(Boolean) : shuffle(pics).slice(0, TC.cfg.rounds ? 0 : 3), total = n + extra.length;
           for (let i = 0; i < n; i++) {
             if (!TC.pace.more(i)) { letters = letters.slice(0, i); break; }
             prev = await playRound(api, my, letters[i], i, total, prev);

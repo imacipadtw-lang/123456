@@ -915,7 +915,8 @@
     },
 
     async play(api) {
-      const G = api.G, pages = G.pages, n = Math.max(1, Math.min(pages.length, TC.rounds(pages.length)));
+      // three questions per visit (2026-12-18): the pages DEALT to this visit, read in the story's order
+      const dl = TC.dealt(api, api.G.pages, (x) => x.say), G = api.G, pages = dl && dl.length ? dl.sort((a, b) => G.pages.indexOf(a) - G.pages.indexOf(b)) : G.pages, n = Math.max(1, Math.min(pages.length, dl && dl.length ? pages.length : TC.rounds(pages.length)));
       idleBits && idleBits.forEach((e) => e.remove()); idleBits = null;
       // everything that waits is abortable (Esc sets api.aborted)
       const abortP = new Promise((res) => { abortIv = setInterval(() => { if (api.aborted) res(); }, 70); });
