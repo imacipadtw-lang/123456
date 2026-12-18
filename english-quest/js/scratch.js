@@ -83,6 +83,8 @@
   .sc-next{display:block;margin:1.4rem auto 0}
   .sc-finger{position:absolute;left:50%;top:50%;font-size:6rem;pointer-events:none;animation:scFinger 1.6s ease-in-out infinite}
   @keyframes scFinger{0%{transform:translate(-9rem,-1rem) rotate(-10deg)}50%{transform:translate(5rem,1rem) rotate(8deg)}100%{transform:translate(-9rem,-1rem) rotate(-10deg)}}
+  .sc-win.nudge{animation:scNudge .5s ease-in-out}
+  @keyframes scNudge{20%{transform:rotate(-2deg) scale(1.03)}40%{transform:rotate(2deg) scale(1.03)}60%{transform:rotate(-1.5deg)}80%{transform:rotate(1deg)}}
   `;
   document.head.append(h("style", {}, css));
 
@@ -146,10 +148,14 @@
       const autoT = opt.auto === 0 ? 0 : setTimeout(autoScratch, opt.auto || 14000); // 0: never by itself (每人 3 題, 2026-12-18)
       // the teacher's two buttons (station page): 🔊 聽示範 scratches the card for the child (afterwards: the points once more),
       // ⏭ 跳過 scratches it too and, once it is open, goes on
-      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (!done) autoScratch(); else if (!(TC.isQuiet && TC.isQuiet())) TC.sayPoints && TC.sayPoints(pts); }, true) : () => {}; // (true: also after a short visit's 0:00, TC.cutOff)
-      const goOn = () => { if (done) close(); else { TC.pending = goOn; autoScratch(); } };
+      // opt.finger (每人 3 題, the teacher 2026-12-18: 「要等小孩用手指頭在大屏幕上刮開」): only a finger (or the mouse) scratches it —
+      // Enter, ⏭ and 🔊 only point at the silver until it is open; afterwards they go on as before
+      const nudge = () => { TC.sfx && TC.sfx("boing"); win.classList.remove("nudge"); void win.offsetWidth; win.classList.add("nudge"); };
+      const byTeacher = () => opt.finger ? nudge() : autoScratch();
+      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (!done) byTeacher(); else if (!(TC.isQuiet && TC.isQuiet())) TC.sayPoints && TC.sayPoints(pts); }, true) : () => {}; // (true: also after a short visit's 0:00, TC.cutOff)
+      const goOn = () => { if (done) close(); else { TC.pending = goOn; byTeacher(); } };
       TC.pending = goOn;
-      function key(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); done ? close() : autoScratch(); } else if (e.key === "Escape") close(); }
+      function key(e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); done ? close() : byTeacher(); } else if (e.key === "Escape") close(); }
       document.addEventListener("keydown", key, true);
 
       async function finish() {

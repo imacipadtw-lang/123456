@@ -2,7 +2,8 @@
    「每三題一張刮刮卡…4-6題題目要不一樣 7-9題也不一樣」 — TC.deal in js/core.js).
    usage: node tools/tests/deck.js <base> [classroom dir]   GATES=1,2 LEVELS=2 VISITS=3 JOBS=3 in front to choose
    Opens every gate × level as a new computer (its settings as the migration leaves them: no clock, three per visit) and plays
-   VISITS visits in a row — the teacher presses ✓ (Enter) for every answer, Enter on the stamp, then START again.  Checks:
+   VISITS visits in a row — the teacher presses ✓ (Enter) for every answer; the scratch card must stay shut through Enter and ⏭
+   (only a finger opens it — the robot then scratches it with the mouse); Enter on the stamp, then START again.  Checks:
    the clock says 「每人 3 題」, every visit is dealt three cards and reaches the scratch card and the stamp, no review game,
    no page error, the cards of three visits in a row are all different (低年級 gates 5–6 have only seven cards: no card
    that the visit before had), and 中年級: every dealt sentence was really in the question bar. */
@@ -43,7 +44,20 @@ async function play(b, g, L) {
       const st = await p.evaluate(() => ({ stamp: !!document.querySelector(".overlay .stamp"), sc: !!document.querySelector(".sc-ov"),
         k: (document.querySelector("#talk.show #kLine") || {}).innerText || "", ans: [...document.querySelectorAll(".pz .ans, .pz [data-say]")].map((e) => e.getAttribute("data-say") || e.innerText).join(" | ") }));
       if (st.k) bar.add(st.k.replace(/\s+/g, " ")); if (st.ans) bar.add(st.ans);
-      if (st.sc) scratch = true;
+      if (st.sc && !scratch) { // only a finger opens the card (2026-12-18): Enter and ⏭ only wiggle it; then the robot scratches it with the mouse
+        scratch = true; await p.waitForTimeout(600);
+        for (let i = 0; i < 3; i++) { await p.keyboard.press("Enter"); await p.waitForTimeout(400); }
+        await p.evaluate(() => { const b = document.querySelector("#tdock .skip, #tdock [data-skip], #dockSkip"); if (b) b.click(); });
+        await p.waitForTimeout(3000);
+        if (await p.evaluate(() => !!document.querySelector(".sc-win.done") || !document.querySelector(".sc-ov"))) bad.push(`visit ${v + 1}: the scratch card opened without a finger`);
+        const r = await p.evaluate(() => { const c = document.querySelector(".sc-win canvas").getBoundingClientRect(); return { x: c.x, y: c.y, w: c.width, h: c.height }; });
+        for (let row = 0; row < 6 && !(await p.evaluate(() => !!document.querySelector(".sc-win.done"))); row++) {
+          const y = r.y + r.h * (0.1 + row * 0.16); await p.mouse.move(r.x + 10, y); await p.mouse.down();
+          for (let k = 1; k <= 12; k++) await p.mouse.move(r.x + 10 + (r.w - 20) * k / 12, y);
+          await p.mouse.up();
+        }
+        if (!(await p.evaluate(() => !!document.querySelector(".sc-win.done")))) bad.push(`visit ${v + 1}: the finger could not open the scratch card`);
+      }
       if (st.stamp) { stamp = true; break; }
       await p.keyboard.press("Enter"); await p.waitForTimeout(350);
     }

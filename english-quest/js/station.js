@@ -331,7 +331,7 @@
     const playSec = Math.round(Math.min(P.total || Infinity, P.elapsed()));
     // a short visit: the card scratches itself after SCARD seconds and shows its points SSTAY seconds — then the stamp
     if (short) { card.auto = TC.PACE.SCARD * 1000; card.stay = TC.PACE.SSTAY * 1000; }
-    else if (TC.deckOn()) card.auto = 0; // 每人 3 題: the child scratches it (or the teacher presses Enter / 🔊) — never by itself (2026-12-18)
+    else if (TC.deckOn()) { card.auto = 0; card.finger = true; } // 每人 3 題: only the child's finger scratches it — never by itself, not Enter / ⏭ / 🔊 (they only wiggle it; 2026-12-18)
     // a card that starts with little time left waits less long for a finger and shows its points less long, so that the stamp
     // is still up before the time ends (the card by itself: up to 14 s until it scratches itself + 9 s of points)
     else if (P.on && left < 34) { const stay = left < 26 ? 5 : 7; card.stay = stay * 1000; card.auto = Math.max(5, Math.min(14, left - stay - 9)) * 1000; }
