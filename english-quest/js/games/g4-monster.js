@@ -350,7 +350,7 @@
     if (r && r.ok) { TC.confetti(50, [col, "#ffd23d", "#fff", "#2ee6b6"]); await TC.praise(); }
     else { // no answer: Ollie models it, the child repeats, and the game moves on
       await TC.model(sentence, w.w); if (dead(my)) return false;
-      TC.floatText("跟著說 Say it!", 70, 30, "#ffd23d"); await TC.waitAction(5000);
+      TC.floatText("跟著說 Say it!", 70, 30, "#ffd23d"); await TC.holdDone(5000);
     }
     return !dead(my);
   }

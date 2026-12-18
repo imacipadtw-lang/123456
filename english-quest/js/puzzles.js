@@ -402,7 +402,7 @@
         h("div", { class: "stage" + (use3d ? " s3d" : "") }, use3d ? null : h("div", { class: "floor" }), spin, P),
         h("div", { class: "txt" }, h("div", { class: "w" + (T.length > 14 ? " long" : "") }, h("b", {}, (T || W).slice(0, 1).toUpperCase()), T ? T.slice(1) : W.slice(1) + "!"), h("div", { class: "zh" }, "🙌 " + (opt.zh || A.zh))),
         done);
-      let closed = false, t = 0; const timed = () => !!(TC.pace && TC.pace.on);
+      let closed = false, t = 0; const timed = () => !(TC.deckOn && TC.deckOn()); // 每人 3 題: no time limit
       const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
       let o3c = null;
       const sayIt = () => (!TC.speak ? null : opt.say ? TC.speak(opt.say).catch(() => {}) : TC.speak(W.charAt(0).toUpperCase() + W.slice(1) + "!", { human: W.toLowerCase() }).catch(() => {}));

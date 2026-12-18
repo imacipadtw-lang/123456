@@ -738,7 +738,7 @@
         if (api.aborted) return quit();
         const r = await api.ask({ teacher: G.teacher, tzh: G.tzh, say: sc.say, zh: sc.zh, keys: sc.keys, word: sc.blank || sc.w, low: sc.low, hideKey: true }); // "blank": the 高年級 word when it is not the scene's own name (js/content.js)
         if (api.aborted) return quit();
-        if (!r.ok) { await TC.model(sc.say, sc.blank || sc.w); if (api.aborted) return quit(); await TC.waitAction(3500); if (api.aborted) return quit(); }
+        if (!r.ok) { await TC.model(sc.say, sc.blank || sc.w); if (api.aborted) return quit(); await TC.holdDone(3500); if (api.aborted) return quit(); }
         TC.hideTalk();
         const praise = r.ok ? TC.praise() : null;
         await rescue(sc, i % L);

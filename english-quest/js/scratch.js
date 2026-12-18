@@ -143,7 +143,7 @@
         for (let i = 0; i <= 26 && !done; i++) { const t = i / 26; last = i ? last : null; rub(60 + t * (W - 120), H / 2 + Math.sin(t * 16) * (H * 0.36)); await sleep(22); }
         finish();
       }
-      const autoT = setTimeout(autoScratch, opt.auto || 14000);
+      const autoT = opt.auto === 0 ? 0 : setTimeout(autoScratch, opt.auto || 14000); // 0: never by itself (每人 3 題, 2026-12-18)
       // the teacher's two buttons (station page): 🔊 聽示範 scratches the card for the child (afterwards: the points once more),
       // ⏭ 跳過 scratches it too and, once it is open, goes on
       const undoDemo = TC.setDemo ? TC.setDemo(() => { if (!done) autoScratch(); else if (!(TC.isQuiet && TC.isQuiet())) TC.sayPoints && TC.sayPoints(pts); }, true) : () => {}; // (true: also after a short visit's 0:00, TC.cutOff)

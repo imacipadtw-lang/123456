@@ -936,6 +936,17 @@
   };
   /** wait for a tap/swipe (or teacher Enter, or timeout) between turns */
   TC.waitAction = (ms = 6000) => TC.cutOff ? Promise.resolve() : new Promise((res) => { let t; const done = () => { clearTimeout(t); if (TC.pending === done) TC.pending = null; res(); }; TC.pending = done; t = setTimeout(done, ms); });
+  /* A step the CHILD does after Ollie (say it after him, do the action…): with a clock it lasts `ms` as before; in 每人 3 題 (no
+   * clock — the teacher, 2026-12-18: 「其他關卡也都要改，不要有秒數時間的限制，直到按做得好才會到下一關，這樣小朋友才不會來不及做」)
+   * the question bar goes and 做得好 ✓ stands just above 🔊 / ⏭ of #tdock until the teacher presses it (Enter and ⏭ end it too). */
+  TC.holdDone = async (ms) => {
+    if (!TC.deckOn() || TC.cutOff) return TC.waitAction(ms);
+    TC.hideTalk();
+    const b = document.createElement("button"); b.type = "button"; b.className = "hold-done zh"; b.textContent = "做得好 ✓"; b.setAttribute("data-toys-clear", "");
+    b.onclick = () => { TC.ac(); TC.sfx("pop"); if (TC.pending) { const p = TC.pending; TC.pending = null; p(); } };
+    document.body.append(b);
+    try { await TC.waitAction(24 * 3600 * 1000); } finally { b.remove(); }
+  };
   TC.skipTurn = () => turn && turn.finish({ ok: false, skipped: true });
   /* 🔊 聽示範 works on EVERY screen of a gate (the teacher, 2026-12-07: 「不要只有跳過按鈕，每一個畫面都要有示範按鈕，
      避免學生答不出來的時候可以按下示範鈕過關」). What it does depends on what the child is asked to do there:

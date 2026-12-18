@@ -688,7 +688,7 @@ html.calm .tk .bm,html.calm .tk .p,html.calm .tk .prop,html.calm .tk .pw{animati
       guestSay(x, true);
       await guard(TC.model(x.say, x.w));
       if (api.aborted) return false;
-      await guard(TC.waitAction(3500));
+      await guard(TC.holdDone(3500));
       if (api.aborted) return false;
       setMeter(seg); TC.hideTalk(); guestSay(x);
       applause(1.3, 0.55, 1);

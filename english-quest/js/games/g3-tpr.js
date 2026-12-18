@@ -349,7 +349,7 @@
   /** a step the children DO (an action, Freeze!, eyes closed): with a clock it lasts `ms`; in 每人 3 題 (no clock — the teacher,
    *  2026-12-18: 「每一題都不要有固定時間…只要按下做得好才換下一題」) it waits for 做得好 ✓ (Enter and ⏭ end it too; 🔊 says the line again) */
   async function hold(ms) {
-    if (TC.pace && TC.pace.on) return TC.waitAction(ms);
+    if (!TC.deckOn()) return TC.waitAction(ms);
     const b = h("button", { class: "tpr-done zh", type: "button", "data-toys-clear": "" }, "做得好 ✓");
     b.onclick = () => { TC.ac && TC.ac(); TC.sfx("pop"); skipNow(); };
     document.body.append(b); temp.push(b); holdOpen = true;
@@ -440,7 +440,7 @@
       }
     } else {
       setRing("big", "Eyes closed!", "閉上眼睛<br>不要動");
-      if (TC.pace && TC.pace.on) { cdBig = true; cdStart = performance.now(); } // the 6-second countdown only with a clock
+      if (!TC.deckOn()) { cdBig = true; cdStart = performance.now(); } // the 6-second countdown not in 每人 3 題
       await hold(6000); cdBig = false; cdStart = 0;
     }
     if (api.aborted) return false;
