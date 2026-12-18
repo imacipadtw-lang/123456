@@ -210,7 +210,8 @@ window.TC_CONTENT.sentences = {
   1: [{ no: "(4)-12", s: "Is it my turn?", zh: "輪到我了嗎？", w: "turn", keys: [["turn"]] }],
   2: [],
   3: [],
-  4: [{ no: "(2)-9", s: "Take out your textbooks.", zh: "把課本拿出來。", w: "textbooks", keys: [["textbooks", "textbook"]] }],
+  4: [{ no: "(2)-9", s: "Take out your textbooks.", alt: ["Take your textbooks out."], zh: "把課本拿出來。", w: "textbooks", // alt (the teacher, 2026-12-18): the other order is right too
+        keys: [["textbooks", "textbook"]] }],
   5: [{ no: "(3)-4", s: "Please speak English.", zh: "請說英語。", w: "English", keys: [["english"]] }],
   6: [{ no: "(5)-6", s: "Remember to do your homework.", zh: "記得寫回家作業。", w: "remember", keys: [["remember"]] }]
 };

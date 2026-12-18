@@ -60,9 +60,9 @@ async function play(b, g, L) {
       const seen = visits[v].bar.map(norm).join(" / ");
       for (const k of deal.keys) {
         let want = null;
-        if (k.slice(0, 4) === "box:") want = k.slice(4); else if (k === "pz") want = (C.pz[g] || [])[0] && C.pz[g][0].s;
+        if (k.slice(0, 4) === "box:") want = k.slice(4); else if (k === "PUZ") want = (C.pz[g] || [])[0] && C.pz[g][0].s;
         else if (g === 1 || g === 5 || g === 6) want = k; else if (g === 2) { const r = C.g && (C.g.qa.concat(C.g.finale || []).find((x) => x.t === k)); want = r && r.say; }
-        if (want && k !== "pz" && seen.indexOf(norm(want)) < 0) bad.push(`visit ${v + 1}: "${want}" dealt but not in the bar`);
+        if (want && k !== "PUZ" && seen.indexOf(norm(want)) < 0) bad.push(`visit ${v + 1}: "${want}" dealt but not in the bar`);
       }
     }
     // the stamp: Enter = DONE
@@ -85,7 +85,7 @@ async function play(b, g, L) {
   let fail = 0; const out = [];
   async function worker() { while (jobs.length) { const [g, L] = jobs.shift(); const r = await play(b, g, L); out.push(r);
     if (!r.ok) fail++;
-    console.log(`${r.ok ? "PASS" : "FAIL"} gate ${g} level ${L}: ` + r.visits.map((x, i) => `visit ${i + 1} ${x.secs}s [${x.deal ? x.deal.keys.map((k) => k.replace(/^box:/, "🎁").replace(/^pz$/, "🧩")).join(" · ") : "-"}]`).join("  ") + (r.bad.length ? "\n     " + r.bad.join("\n     ") : "")); } }
+    console.log(`${r.ok ? "PASS" : "FAIL"} gate ${g} level ${L}: ` + r.visits.map((x, i) => `visit ${i + 1} ${x.secs}s [${x.deal ? x.deal.keys.map((k) => k.replace(/^box:/, "🎁").replace(/^PUZ$/, "🧩")).join(" · ") : "-"}]`).join("  ") + (r.bad.length ? "\n     " + r.bad.join("\n     ") : "")); } }
   await Promise.all(Array.from({ length: JOBS }, worker));
   await b.close();
   console.log(fail ? `FAIL  ${fail} play(s)` : "OK  three questions per visit, a scratch card after each three, and the next visits get other questions");

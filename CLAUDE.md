@@ -51,7 +51,8 @@
   last two visits' cards at its end, oldest first); a card a level cannot have (低年級: a box without `low`, the puzzle) waits for
   the next visit; every visit has at least one of the gate's own questions (gate 4: a monster). Each game takes `api.deal` when
   set (gate 2's finale is a card; gate 6 reads its dealt pages in story order); `js/station.js` then plays the dealt puzzle and
-  boxes (each box forced to its sentence) and goes to the scratch card — no opening line, no review game; `TC.pace.oneMore()` is
+  boxes (each box forced to its sentence; the puzzle row's `alt` lists other right orders — gate 4: "Take your textbooks out.",
+  the teacher 2026-12-18; the end mark then stands after the finished tiles, 🔊 reads the booklet order: `modelSay`) and goes to the scratch card — no opening line, no review game; `TC.pace.oneMore()` is
   false (no finale question; gate 3's alarm wakes Ollie). Cards per gate (中／高年級): 13, 11, 15, 12, 9, 9 — three visits in a
   row never share a card; 低年級 gates 5 and 6 have seven, so only two visits in a row differ (say so). `?t=<n>` in an address
   (all the older suites) keeps the clock / fixed numbers on that page. `node tools/tests/deck.js <base> [classroom dir]` must end

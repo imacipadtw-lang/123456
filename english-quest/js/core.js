@@ -176,7 +176,7 @@
      localStorage (tc_deck_<gate>) so a reload goes on with it.  A card a level cannot have (低年級: a box without an easy word,
      the puzzle) is passed over for that visit and stays for the next one; every visit gets at least one of the gate's own
      questions (its animation is the heart of the gate).  keys: g1 scene.say, g2 qa.t (the finale is one of them), g3 action.say,
-     g4 "L:<letter>" (a monster) / "W:<word>" (a bonus picture), g5 line.say, g6 page.say; "box:<sentence>", "pz". */
+     g4 "L:<letter>" (a monster) / "W:<word>" (a bonus picture), g5 line.say, g6 page.say; "box:<sentence>", "PUZ" (not "pz": that is a style class of js/puzzles.js). */
   TC.deckOn = () => !!TC.cfg.rounds && !TC.pace.on;
   TC.deckNative = function (gate) {
     const G = (TC_CONTENT.gates || {})[gate] || {};
@@ -191,9 +191,9 @@
     }
     return [];
   };
-  TC.deckExtra = (gate) => ((TC_CONTENT.boxes || {})[gate] || []).map((b) => "box:" + b.text).concat(((TC_CONTENT.sentences || {})[gate] || []).length ? ["pz"] : []);
+  TC.deckExtra = (gate) => ((TC_CONTENT.boxes || {})[gate] || []).map((b) => "box:" + b.text).concat(((TC_CONTENT.sentences || {})[gate] || []).length ? ["PUZ"] : []);
   TC.deckFits = function (gate, key, level) {
-    if (key === "pz") return level >= 2;
+    if (key === "PUZ") return level >= 2;
     if (key.slice(0, 4) === "box:") return TC.boxPool(gate, level).some((b) => "box:" + b.text === key);
     return true;
   };
@@ -228,7 +228,7 @@
     if (got.length < n) { const keep = st.deck; st.deck = keep.concat(fresh().filter((k) => keep.indexOf(k) < 0 && got.indexOf(k) < 0)); take(); }
     st.recent = st.recent.concat(got).slice(-2 * n);
     try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {}
-    return { keys: got, native: got.filter((k) => nat.indexOf(k) >= 0), pz: got.indexOf("pz") >= 0, boxes: got.filter((k) => k.slice(0, 4) === "box:").map((k) => k.slice(4)) };
+    return { keys: got, native: got.filter((k) => nat.indexOf(k) >= 0), pz: got.indexOf("PUZ") >= 0, boxes: got.filter((k) => k.slice(0, 4) === "box:").map((k) => k.slice(4)) };
   };
   /** the rows of a gate's own list that were dealt to this visit (null: no deck — the gate chooses as before) */
   TC.dealt = function (api, list, keyOf) {
@@ -962,7 +962,7 @@
     if (abc) { if (!abc.classList.contains("ok")) abc.click(); return; }
     const pick = kl.querySelector('.pick-btn[data-ok="1"]');
     if (pick && !pick.classList.contains("ok")) { pick.classList.add("ok"); pick.parentNode.classList.add("done"); TC.sfx("coin"); }
-    revealKey(); TC.model(turn.spec.say, turn.spec.word);
+    revealKey(); TC.model(turn.spec.modelSay || turn.spec.say, turn.spec.word); // modelSay: the line Ollie has a clip for (the word puzzle's other right order has none)
   };
   /* 🦉 念題目 (the teacher, 2026-12-07: 「老師可按英語句子代替自己發音，要多一個按鈕讓老師按以自動念句子」): one more teacher button.
      Ollie says HIS line again — the question of the moment (低年級: the letter task), or, between two questions, the last
@@ -987,7 +987,7 @@
   /** can a tap on this sentence be answered with a clip? (the 📋 list marks only such lines) */
   TC.canSayLine = (text) => { const t = String(text || "").replace(/\s+/g, " ").trim(); return !!t && TC.canSayHuman(t) && TC.voicePieces(t).every((x) => x.clip); };
   /** the child's sentence of the open question, read by Ollie (a tap on it; the blank must already be filled) */
-  TC.modelLine = () => { if (!turn || TC.isQuiet()) return false; revealKey(); TC.model(turn.spec.say, turn.spec.word); return true; };
+  TC.modelLine = () => { if (!turn || TC.isQuiet()) return false; revealKey(); TC.model(turn.spec.modelSay || turn.spec.say, turn.spec.word); return true; };
   document.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
     const flash = (el) => { el.classList.remove("said"); void el.offsetWidth; el.classList.add("said"); setTimeout(() => el.classList.remove("said"), 700); };

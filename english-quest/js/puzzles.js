@@ -28,6 +28,7 @@
   .pz .slots .tile{background:linear-gradient(180deg,#fff7d6,#ffd96b);box-shadow:0 .55rem 0 #e0a21a,0 .9rem 1.4rem rgba(0,0,0,.35)}
   .pz.ok .slots .tile{background:linear-gradient(180deg,#d6fff0,#2ee6b6);box-shadow:0 .55rem 0 #17a884}
   .pz .slots.bad{animation:shake .45s}
+  .pz .slots .pz-end{font-size:3.6rem;font-weight:700;color:#ffd96b;align-self:flex-end;margin-left:-.6rem;line-height:1}
   .pz .zh2{font-size:1.8rem;color:var(--ink2);margin-top:.8rem}
   .pz .mb-row{display:flex;justify-content:center;gap:4rem;margin:1.6rem 0 .6rem}
   .pz .mb-box{position:relative;width:18rem;height:18rem;border:0;border-radius:2.4rem;cursor:pointer;touch-action:manipulation;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 45%,transparent),rgba(255,255,255,.04) 70%);
@@ -111,7 +112,13 @@
   TC.sentencePuzzle = async function (sentence, zh, keys, api, word, opt) {
     opt = opt || {};
     if (TC.cutOff) return; // a 30-second visit is over (TC.cutAll in js/core.js)
-    const words = sentence.split(/\s+/);
+    // with other right orders the end mark is no tile of its own word: it stands after the finished sentence
+    const end = opt.alt && opt.alt.length && /[.!?]$/.test(sentence) ? sentence.slice(-1) : "", bare = (x) => (end ? String(x).replace(/[.!?]$/, "") : String(x));
+    const words = bare(sentence).split(/\s+/);
+    // opt.alt (the teacher, 2026-12-18: "Take out your textbooks." and "Take your textbooks out." are both right): other orders of
+    // the SAME words that are right as well; 🔊 shows the first order, and Ollie's model is always the booklet sentence (its clip)
+    const orders = [words].concat((opt.alt || []).map((a) => bare(a).split(/\s+/)).filter((a) => a.length === words.length && a.slice().sort().join(" ") === words.slice().sort().join(" ")));
+    let built = sentence;
     let order = shuffle(words.map((w, i) => ({ w, i })));
     if (order.every((t, k) => t.i === k)) order.reverse();
     const slots = h("div", { class: "slots" }), bank = h("div", { class: "bank" });
@@ -129,10 +136,11 @@
     }
     function check() {
       if (placed.length !== words.length) return;
-      if (placed.every((t, k) => t.w === words[k])) { box.classList.add("ok"); TC.sfx("levelup"); TC.confetti(80); setTimeout(done, 700); }
+      const hit = orders.find((o) => placed.every((t, k) => t.w === o[k]));
+      if (hit) { built = hit.join(" ") + end; if (end) slots.append(h("b", { class: "pz-end" }, end)); box.classList.add("ok"); TC.sfx("levelup"); TC.confetti(80); setTimeout(done, 700); }
       else {
         slots.classList.remove("bad"); void slots.offsetWidth; slots.classList.add("bad"); TC.sfx("wrong");
-        setTimeout(() => { let k = 0; while (k < placed.length && placed[k].w === words[k]) k++; placed.splice(k); render(); }, 600);
+        setTimeout(() => { let k = 0; for (const o of orders) { let j = 0; while (j < placed.length && placed[j].w === o[j]) j++; k = Math.max(k, j); } placed.splice(k); render(); }, 600);
       }
     }
     render();
@@ -172,7 +180,7 @@
       await sleep(450); box.remove();
       return { ok: true, by: "tiles" };
     }
-    const r = await TC.ask({ teacher: "Say it!", tzh: "把句子唸出來！", say: sentence, zh: zh || "", keys, word: word || (keys && keys[0] && keys[0][0]) || "" });
+    const r = await TC.ask({ teacher: "Say it!", tzh: "把句子唸出來！", say: built, modelSay: sentence, zh: zh || "", keys, word: word || (keys && keys[0] && keys[0][0]) || "" });
     box.remove(); TC.hideTalk();
     return r;
   };

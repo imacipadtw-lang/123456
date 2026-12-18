@@ -16,7 +16,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
     const C = TC_CONTENT, low = (w) => TC.lowAction(w);
     // 🧩 Sentence Builder = the gate's OWN puzzle sentence (中／高年級); 🎁 Mystery Box = the gate's OWN three box sentences
     // (js/content.js, 2026-12-08: none of them is a question of any gate)
-    const pool = (g) => (C.sentences[g] || []).map((x) => ({ text: x.s, zh: x.zh, w: x.w, lowKey: x.w, no: x.no, box: false, order: true }))
+    const pool = (g) => (C.sentences[g] || []).map((x) => ({ text: x.s, zh: x.zh + (x.alt && x.alt.length ? "（排成 " + x.alt.join("、") + " 也算對）" : ""), w: x.w, lowKey: x.w, no: x.no, box: false, order: true }))
       .concat(((C.boxes || {})[g] || []).map((x) => ({ text: x.text, zh: x.zh, w: x.w, lowKey: x.low || x.w, hasLow: !!x.low, no: x.no, box: true, order: false })))
       .map((o) => Object.assign(o, { low: low(o.lowKey).w, lowzh: low(o.lowKey).zh }));
     // gate 4: only letters with two or more words get a monster (g4-monster.js eligibleLetters); of a monster's two pictures the

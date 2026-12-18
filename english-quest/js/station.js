@@ -294,13 +294,13 @@
         // three questions per visit: the word puzzle and the gift boxes that were DEALT (each box opens to its own sentence:
         // all the gate's other box sentences count as used), then straight to the scratch card — no review game
         const d = gapi.deal, pz1 = (TC_CONTENT.sentences[gate] || [])[0], all = (TC_CONTENT.boxes[gate] || []).map((x) => x.text);
-        if (!P.wrap && d.pz && pz1 && kid.level >= 2) { await TC.sentencePuzzle(pz1.s, pz1.zh, pz1.keys, gapi, pz1.w); if (gapi.aborted) return res; }
+        if (!P.wrap && d.pz && pz1 && kid.level >= 2) { await TC.sentencePuzzle(pz1.s, pz1.zh, pz1.keys, gapi, pz1.w, { alt: pz1.alt }); if (gapi.aborted) return res; }
         for (const b of d.boxes) { if (P.wrap) break; await TC.mysteryBox(gate, gapi, { used: all.filter((t) => t !== b) }); if (gapi.aborted) return res; }
         return res;
       }
       // the gate's OWN puzzle sentence (js/content.js): it is no question of any gate and in no gift box (2026-12-08)
       const pz = (TC_CONTENT.sentences[gate] || [])[0];
-      const puzzle = async () => { puzzled = true; used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, gapi, pz.w); };
+      const puzzle = async () => { puzzled = true; used.push(pz.s); await TC.sentencePuzzle(pz.s, pz.zh, pz.keys, gapi, pz.w, { alt: pz.alt }); };
       const boxLeft = () => TC.boxPool(gate, kid.level).some((x) => used.indexOf(x.text) < 0);
       // 🧩 Sentence Builder with one sentence of this gate (skipped in quick mode, and — at this place — for a group that needs
       // long for every question).  Something is started only when all of it fits but for a few seconds (TC.pace.part): the
