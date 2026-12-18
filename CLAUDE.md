@@ -15,7 +15,7 @@
   by `python3 tools/pack_voice.py`). `TC.voiceOf(role, gate)` in `js/core.js` decides: in the odd gate of a pair Ollie's lines are the
   woman's voice and the 🔊 model answer the man's; in the even gate the other way round; praise takes either voice of the pair; a line
   a voice has no clip for is spoken by Bella or Liam. A line must NEVER fall back to the browser's robotic computer voice.
-  These are AI voices: `credits.html`, the guide and the README must say so and never call them human recordings; the game and show
+  These are AI voices: `credits.html`, the guide and the README must say so and never call them human recordings ("AI 語音" — NO software names on any page, setting, document or download a person sees: no ElevenLabs, model name, recogniser names, Wikimedia, WebGL, GitHub / Claude labels — the teacher, 2026-12-18: 「這些使用的軟體名稱的字眼要刪除 不要呈現」; the voices' first names Bella … Brian, the font's licence notice and the addresses themselves stay; code comments, tools and the audio lists keep the names); the game and show
   screens carry no voice label (the teacher does not want one on the big screen). The Wikimedia human recordings were REMOVED on
   2026-12-04 (the teacher: everything comes from the school's own ElevenLabs account) — do not bring them back.
   A new spoken line needs a clip in every voice that can speak it: `node tools/need_audio.js` must report 0 missing and

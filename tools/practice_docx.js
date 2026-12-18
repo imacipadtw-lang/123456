@@ -99,7 +99,7 @@ const LINK = "https://imacipadtw-lang.github.io/123456/english-quest/practice.ht
   bullet([t("題目全部來自《校園生活英語》護照，表格最右欄是護照的「單元-句號」，例如 (4)-7。終點的 We are friends! 不在護照裡。")]);
   body.push(H2("線上練習本（可以聽聲音跟讀）"));
   body.push(para([new ExternalHyperlink({ link: LINK, children: [new TextRun({ text: LINK, style: "Hyperlink", font: EN, size: 20 })] })], { after: 40 }));
-  body.push(note("每一句都可以按 🔊 聽男生或女生的聲音（ElevenLabs 的 AI 語音，不是真人錄音），也有 1 分鐘的聽力小測驗。網頁上的圖和當天大螢幕上的不一樣，當天還有驚喜。"));
+  body.push(note("每一句都可以按 🔊 聽男生或女生的聲音（AI 語音，不是真人錄音），也有 1 分鐘的聽力小測驗。網頁上的圖和當天大螢幕上的不一樣，當天還有驚喜。"));
   body.push(H2("建議練法（每關約 5 分鐘）"));
   ["老師唸「歐力問」那一句（或播網頁上的 🔊）。", "孩子自己說「孩子說」那一句；說不出來再給示範，再請他說一次。", "全班一起說一次，再請 2～3 位孩子單獨說，練習在大家面前開口。"]
     .forEach((s) => bullet(t(s)));

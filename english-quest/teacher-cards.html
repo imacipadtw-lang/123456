@@ -60,7 +60,7 @@
         <div class="box"><b>開機</b><br>1. Chrome／Edge 開主網址，按 F11 全螢幕<br>2. 不用麥克風：孩子說完，老師按 ✓<br>3. 年級在首頁選好再進這一關；一組進來按一次 START（問題由歐力用語音問）<br>4. 關閉螢幕保護、音量調大</div>
         <div class="box"><b>老師按鍵</b><br><span class="kbd">Enter</span>/<span class="kbd">空白</span> START／說得好 ✓／DONE　<span class="kbd">Esc</span> 回開始畫面<br><span class="kbd">R</span> 🦉 念題目　<span class="kbd">H</span> 🔊 聽示範　<span class="kbd">N</span> ⏭ 跳過<br>點英文句子＝歐力念那一句（老師不用發音）<br>點 ⏱：⏩ 現在收尾（馬上出刮刮卡）　📋 台詞　⚙ 設定</div>
       </div>
-      <div class="box url" style="margin-top:3mm"><b>主網址</b>（GitHub）<code>${esc(TC_LINKS.gate(g).github)}</code><br><b>備用網址</b>（Claude，需登入老師帳號；主網址打不開時用）<code>${esc(TC_LINKS.gate(g).claude)}</code></div>
+      <div class="box url" style="margin-top:3mm"><b>主網址</b> <code>${esc(TC_LINKS.gate(g).github)}</code><br><b>備用網址</b>（需登入老師帳號；主網址打不開時用）<code>${esc(TC_LINKS.gate(g).claude)}</code></div>
       <h2>每一組的流程（⏱ 30 秒倒數；倒數到 0，不管做到哪裡都出刮刮卡）</h2>
       <ol><li>一組進來，按 START（Enter），⏱ 從 0:30 開始倒數，直接進遊戲（30 秒的回合沒有開場白）</li>
       <li>🎮 這一關最精彩的畫面：${esc(TOUCH[G.key])} <b>歐力只問，孩子自己先念</b>（低年級：點大小寫字母＋跟立體歐力做動作；中年級：整句、不填空；高年級：先點字填空再念）；按 🔊 歐力才示範。</li><li>👏 至少一題；時間夠就接著出下一題，再來是這一關的結尾動畫。<b>每一題只出一次</b></li>

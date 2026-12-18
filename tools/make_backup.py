@@ -86,7 +86,7 @@ def readme_text(info, history):
   5. 完整備份（含修改紀錄）：建議放三個地方——老師的電腦、隨身碟、Google 雲端硬碟。
 
 五、聲音與版權
-  ・歐力說的每一句，都是用學校的 ElevenLabs 帳號產生的 AI 語音（不是真人錄音）。
+  ・歐力說的每一句，都是用學校的付費帳號產生的 AI 語音（不是真人錄音）。
   ・程式、圖、音效都是為這個活動自己做的；字型 Fredoka 是 SIL Open Font License。
     詳見 english-quest/credits.html。
 """).format(**info)

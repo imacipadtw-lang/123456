@@ -601,11 +601,11 @@
   };
   function showSrc(kind, word) {
     const t = $("#srcTag"); if (!t) return;
-    if (kind === "aiword") { const a = clipOf(word) || {}; t.className = "src-tag"; t.textContent = "ElevenLabs 語音"; t.title = `ElevenLabs text-to-speech (AI voice) · ${a.voice || ""}`; return; }
-    if (kind === "ai") { const a = clipOf(word) || {}; t.className = "src-tag"; t.textContent = "整句：AI 語音"; t.title = `ElevenLabs text-to-speech (AI voice, not a human recording) · ${a.voice || ""}`; return; }
+    if (kind === "aiword") { const a = clipOf(word) || {}; t.className = "src-tag"; t.textContent = "AI 語音"; t.title = "AI voice"; return; }
+    if (kind === "ai") { const a = clipOf(word) || {}; t.className = "src-tag"; t.textContent = "整句：AI 語音"; t.title = "AI voice, not a human recording"; return; }
     if (kind === "human") {
       const a = clipOf(String(word).toLowerCase());
-      t.className = "src-tag human"; t.textContent = "真人發音"; t.title = a ? `${a.file} · ${a.speaker} · ${a.licence}` : "Human recordings (Wikimedia Commons)";
+      t.className = "src-tag human"; t.textContent = "真人發音"; t.title = a ? `${a.file} · ${a.speaker} · ${a.licence}` : "Human recordings";
     } else if (kind === "none") { t.className = "src-tag"; t.textContent = "請老師示範"; t.title = "No human recording for this line — the teacher models it"; }
     else { t.className = "src-tag"; t.textContent = "整句：電腦語音"; t.title = "The whole sentence is read by the computer voice of this screen (text-to-speech); single words are human recordings"; }
   }
@@ -1145,12 +1145,12 @@
       <label><span>每關時間 Time</span><select id="sTime"><option value="30">30 秒：只玩最精彩的畫面，倒數到 0 就出刮刮卡</option><option value="60">1 分鐘（一樣倒數到 0 就出刮刮卡）</option><option value="360">6 分鐘：題數跟著時間走，問完接複習小遊戲，時間快到自動收尾</option><option value="300">5 分鐘</option><option value="330">5 分 30 秒</option><option value="390">6 分 30 秒</option><option value="420">7 分鐘</option><option value="480">8 分鐘</option><option value="600">10 分鐘</option><option value="0">不計時：每關固定題數，問完就收尾</option></select></label>
       <label><span>回合數</span><select id="sRounds"><option value="0">照每關時間</option><option value="3">每人 3 題（建議）：不計時，三題一張刮刮卡，題目輪流發、不重複</option></select></label>
       <label hidden><span>誰來問問題</span><select id="sOllie"><option value="1">電腦問：歐力用語音唸出問題</option></select></label>
-      <label><span>整句怎麼唸</span><select id="sVMode"><option value="auto">整句一次唸完：播放 ElevenLabs AI 語音檔（建議）</option><option value="off">只唸單字，整句由老師親口示範</option></select></label>
+      <label><span>整句怎麼唸</span><select id="sVMode"><option value="auto">整句一次唸完：播放 AI 語音檔（建議）</option><option value="off">只唸單字，整句由老師親口示範</option></select></label>
 
       <label><span>備用電腦語音（缺音檔時才用）</span><select id="sVoice"><option value="">自動（每一句都有 AI 語音檔，平常用不到）</option>${vs.map((v) => `<option ${v.name === TC.cfg.voice ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>
       <label><span>音量 Volume</span><input id="sVol" type="range" min="0.2" max="1" step="0.05" value="${TC.cfg.volume}"></label>
       <label><span>幾秒後提示（秒）</span><input id="sHint" type="text" value="${TC.cfg.hintAfter}" style="max-width:6rem"></label>
-      <label><span>同步網址 Google Apps Script（可空白）</span><input id="sSync" type="text" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(TC.cfg.syncUrl)}"></label>
+      <label><span>同步網址（可空白）</span><input id="sSync" type="text" placeholder="https://…/exec" value="${esc(TC.cfg.syncUrl)}"></label>
       <p><small>快捷鍵：Enter/空白鍵＝START／老師判定通過 ✓ · R＝念題目 · H＝聽示範 · N＝跳過 · Esc＝回到開始畫面</small></p>
       <div class="row"><button id="sTest">🎤 測試麥克風</button><button id="sCsv">⬇ 匯出紀錄 CSV</button><button id="sClose">取消</button><button class="save" id="sSave">儲存 Save</button></div>`;
     document.body.append(wrap);

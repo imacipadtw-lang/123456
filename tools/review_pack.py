@@ -125,9 +125,9 @@ def build():
         "英文句子音檔（共 %d 句，女聲、男聲各一套）" % len(lines), "",
         "檔名開頭的號碼 = 「英中句子.txt」的第幾行。",
         "內容就是運動會英語闖關遊戲六關會用到的句子，依關卡順序排列（2026-12-08 版：小朋友要說的每一句，在六關裡只出現一次）。", "",
-        "聲音來源：ElevenLabs 文字轉語音（AI 語音，不是真人錄音），模型 eleven_multilingual_v2。",
+        "聲音來源：AI 語音，不是真人錄音。",
         "女聲：Bella - Professional, Bright, Warm（美式）；男聲：Liam - Energetic, Social Media Creator（美式）。",
-        "用學校自己的 ElevenLabs 付費帳號產生，就是遊戲裡的同一批音檔；每一句都是整句一次唸完，沒有用單字拼接。", ""])
+        "用學校自己的付費帳號產生，就是遊戲裡的同一批音檔；每一句都是整句一次唸完，沒有用單字拼接。", ""])
     files = [("英文句子音檔/英中句子.txt", txt.encode("utf-8")), ("英文句子音檔/說明.txt", note.encode("utf-8"))]
     for v, clips in voices.items():
         for i, t in enumerate(lines, 1):
