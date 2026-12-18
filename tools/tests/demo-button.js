@@ -171,7 +171,7 @@ const LV = ["", "低年級", "中年級", "高年級"];
     // has no letter either: Ollie leads the commands, the letter and its action came only with the gift box)
     const has = SHORTV || DECKV ? { box: 0, puzzle: 0 } : s.has, none = SHORTV ? "a 30-second visit has none" : "this gate has none at this level";
     const need = (has.box ? ["box by 🔊"] : []).concat(["scratch by 🔊"], L === 1 ? (SHORTV && g === 3 ? [] : ["letter by 🔊", "🔊 action"]) : has.puzzle ? ["tiles by 🔊"] : [], L === 3 ? ["word by 🔊"] : [], g === 4 ? ["cards by 🔊"] : []);
-    if (!has.box && n["box by 🔊"]) bad.push("a gift box opened, but " + none);
+    if (!has.box && !DECKV && n["box by 🔊"]) bad.push("a gift box opened, but " + none);
     if (L >= 2 && !has.puzzle && !DECKV && n["tiles by 🔊"]) bad.push("word tiles came, but " + (SHORTV ? none : "this gate has no puzzle"));
     need.forEach((k) => { if (!n[k]) bad.push("never happened: " + k); });
     // the review games: every listening card found, every word order put in place, every letter chosen by 🔊
