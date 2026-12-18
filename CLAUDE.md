@@ -53,7 +53,7 @@
   set (gate 2's finale is a card; gate 6 reads its dealt pages in story order); `js/station.js` then plays the dealt puzzle and
   boxes (each box forced to its sentence; the puzzle row's `alt` lists other right orders — gate 4: "Take your textbooks out.",
   the teacher 2026-12-18; the end mark then stands after the finished tiles, 🔊 reads the booklet order: `modelSay`) and goes to the scratch card — no opening line, no review game; `TC.pace.oneMore()` is
-  false (no finale question; gate 3's alarm wakes Ollie). Cards per gate (中／高年級): 13, 11, 15, 12, 9, 9 — three visits in a
+  false (no finale question; gate 3's alarm wakes Ollie). NO step has a time limit without a clock (the teacher, 2026-12-18: 「每一題都不要有固定時間…只要按下做得好才換下一題」): when `TC.pace.on` is false, gate 3 低年級's action, Freeze! and eyes-closed steps wait for 做得好 ✓ (`hold` in `js/games/g3-tpr.js`, `.tpr-done` just above #tdock; no countdown on the ring) and `TC.actionBuddy` stays until 做好了 ✓ — Enter and ⏭ end both; with a clock the old seconds stay. Cards per gate (中／高年級): 13, 11, 15, 12, 9, 9 — three visits in a
   row never share a card; 低年級 gates 5 and 6 have seven, so only two visits in a row differ (say so). `?t=<n>` in an address
   (all the older suites) keeps the clock / fixed numbers on that page. `node tools/tests/deck.js <base> [classroom dir]` must end
   with "OK  three questions per visit, a scratch card after each three, and the next visits get other questions".

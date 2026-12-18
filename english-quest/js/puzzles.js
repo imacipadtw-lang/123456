@@ -402,12 +402,12 @@
         h("div", { class: "stage" + (use3d ? " s3d" : "") }, use3d ? null : h("div", { class: "floor" }), spin, P),
         h("div", { class: "txt" }, h("div", { class: "w" + (T.length > 14 ? " long" : "") }, h("b", {}, (T || W).slice(0, 1).toUpperCase()), T ? T.slice(1) : W.slice(1) + "!"), h("div", { class: "zh" }, "🙌 " + (opt.zh || A.zh))),
         done);
-      let closed = false, t = 0;
+      let closed = false, t = 0; const timed = () => !!(TC.pace && TC.pace.on);
       const key = (e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); close(); } };
       let o3c = null;
       const sayIt = () => (!TC.speak ? null : opt.say ? TC.speak(opt.say).catch(() => {}) : TC.speak(W.charAt(0).toUpperCase() + W.slice(1) + "!", { human: W.toLowerCase() }).catch(() => {}));
       // 🔊 聽示範 on this screen: Ollie says the word once more (he keeps doing the action) and the screen stays a little longer
-      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (closed || (TC.isQuiet && TC.isQuiet())) return; clearTimeout(t); t = setTimeout(close, opt.ms || 8000); sayIt(); }) : () => {};
+      const undoDemo = TC.setDemo ? TC.setDemo(() => { if (closed || (TC.isQuiet && TC.isQuiet())) return; clearTimeout(t); if (timed()) t = setTimeout(close, opt.ms || 8000); sayIt(); }) : () => {};
       const close = () => { if (closed) return; closed = true; clearTimeout(t); undoDemo(); if (TC._abClose === close) TC._abClose = null; window.removeEventListener("keydown", key, true); if (o3c) o3c.destroy(); ov.remove(); resolve(); };
       TC._abClose = close; // ⏭ 跳過 ends the question and closes this screen with it
       window.addEventListener("keydown", key, true); // Enter / Space = 做好了 (the game underneath waits)
@@ -423,7 +423,7 @@
       if (use3d) o3c = TC.O3.mount(spin, { action: opt.action || TC.O3.forWord(word), spin: "auto", every: 3.4 });
       TC.sfx && TC.sfx("levelup"); TC.confetti && TC.confetti(90);
       sayIt();
-      t = setTimeout(close, opt.ms || 8000);
+      if (timed()) t = setTimeout(close, opt.ms || 8000); // 每人 3 題 (no clock): stays until 做好了 ✓ (the teacher, 2026-12-18)
     });
   };
 })();

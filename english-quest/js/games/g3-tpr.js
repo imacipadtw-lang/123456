@@ -145,6 +145,11 @@
   .tpr .title .t4{display:table;margin:1rem auto 0;white-space:nowrap;padding:.5rem 2rem;border-radius:3rem;background:linear-gradient(180deg,#ff6a6a,#cf1f27);border:.3rem solid #fff;font-size:2.4rem;font-weight:700;color:#fff}
   @keyframes tprTitle{0%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}22%{transform:translate(-50%,-50%) scale(1.06);opacity:1}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
 
+  /* 做得好 ✓ (the teacher, 2026-12-18: no countdown — the next command only when the teacher presses it): just above 🔊 / ⏭
+     of #tdock, the same place as 做好了 ✓ of the action screen (js/puzzles.js .ab .done) */
+  .tpr-done{position:fixed;right:1.4rem;bottom:8.4rem;z-index:74;width:25rem;font:700 2.6rem var(--font);padding:1rem .6rem;border-radius:2rem;border:0;cursor:pointer;touch-action:manipulation;color:#063a2c;
+     background:linear-gradient(180deg,#7dffd8,#2ee6b6 55%,#14b88d);box-shadow:0 .6rem 0 #0b7a5c}
+  .tpr-done:active{transform:translateY(.4rem);box-shadow:0 .2rem 0 #0b7a5c}
   .tpr-flash{position:fixed;inset:0;z-index:70;background:#fff;pointer-events:none;animation:tprFlash .9s ease-out forwards}
   @keyframes tprFlash{0%{opacity:1}30%{opacity:1}100%{opacity:0}}
   `;
@@ -225,7 +230,7 @@
   /* ---------- state ---------- */
   let root = null, host = null, ring = null, ban = null, nosay = null, sky = null, apiRef = null;
   let raf = 0, T0 = 0, mode = "idle", lastBeat = -1;
-  let talking = false, active = false, cdStart = 0, cdBig = false;
+  let talking = false, active = false, cdStart = 0, cdBig = false, holdOpen = false;
   const temp = [];
   let bangAt = 0;
   let audio = null;
@@ -253,10 +258,11 @@
       const bi = Math.floor(t / 0.5);
       if (bi !== lastBeat && bi < 12) { lastBeat = bi; TC.sfx(bi % 4 === 0 ? "kick" : "tick"); pulseRing(bi % 4 === 0); }
       const num = ring.querySelector(".num"); if (num) num.textContent = String((bi % 4) + 1 > 4 ? 4 : (bi % 4) + 1);
-      ring.querySelector(".pr").style.strokeDashoffset = (540.35 * (1 - clamp(t / 6))).toFixed(1);
-      ring.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", Math.floor(Math.min(t, 5.99) / 2) >= i));
+      if (holdOpen) { ring.querySelector(".pr").style.strokeDashoffset = "0"; ring.querySelectorAll(".dots i").forEach((d) => d.classList.add("on")); }
+      else { ring.querySelector(".pr").style.strokeDashoffset = (540.35 * (1 - clamp(t / 6))).toFixed(1);
+        ring.querySelectorAll(".dots i").forEach((d, i) => d.classList.toggle("on", Math.floor(Math.min(t, 5.99) / 2) >= i)); }
     } else if (mode === "freeze" && active) {
-      ring.querySelector(".pr").style.strokeDashoffset = (540.35 * (1 - clamp(t / 4.2))).toFixed(1);
+      if (!holdOpen) ring.querySelector(".pr").style.strokeDashoffset = (540.35 * (1 - clamp(t / 4.2))).toFixed(1);
     } else if (cdBig && cdStart) {
       const el = (now - cdStart) / 1000, left = Math.max(1, Math.ceil(6 - el));
       ring.querySelector(".num").textContent = el < 6.2 ? String(left) : "";
@@ -340,6 +346,15 @@
     if (TC.pending) { const q = TC.pending; TC.pending = null; q(); }
   }
   const skipNow = () => { if (TC.pending) { const q = TC.pending; TC.pending = null; q(); } };
+  /** a step the children DO (an action, Freeze!, eyes closed): with a clock it lasts `ms`; in 每人 3 題 (no clock — the teacher,
+   *  2026-12-18: 「每一題都不要有固定時間…只要按下做得好才換下一題」) it waits for 做得好 ✓ (Enter and ⏭ end it too; 🔊 says the line again) */
+  async function hold(ms) {
+    if (TC.pace && TC.pace.on) return TC.waitAction(ms);
+    const b = h("button", { class: "tpr-done zh", type: "button", "data-toys-clear": "" }, "做得好 ✓");
+    b.onclick = () => { TC.ac && TC.ac(); TC.sfx("pop"); skipNow(); };
+    document.body.append(b); temp.push(b); holdOpen = true;
+    try { await TC.waitAction(24 * 3600 * 1000); } finally { holdOpen = false; b.remove(); }
+  }
   function onKey(e) { const k = e.key; if ((k === "n" || k === "N" || k === "ArrowRight") && !e.repeat) { try { skipNow(); } catch (err) {} } }
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -382,7 +397,7 @@
     if (api.aborted) return false;
     if (twist) {
       setMode("freeze"); active = true; setRing("freeze", "Freeze!", "定住不要動");
-      await TC.waitAction(4200); active = false;
+      await hold(4200); active = false;
       if (api.aborted) return false;
       nosay.classList.remove("show");
       setMode("laugh"); hideRing(); TC.sfx("fanfare"); TC.confetti(70);
@@ -390,7 +405,7 @@
       if (api.aborted) return false;
     } else {
       setMode(x.id); active = true; setRing("act", "Do it with Ollie!", "跟歐力一起做");
-      await TC.waitAction(6000); active = false;
+      await hold(6000); active = false;
       if (api.aborted) return false;
     }
     setMode("cheer"); hideRing(); TC.countTurn(3); TC.confetti(90); TC.sfx("ding");
@@ -424,8 +439,9 @@
         off(); TC.hideTalk();
       }
     } else {
-      setRing("big", "Eyes closed!", "閉上眼睛<br>不要動"); cdBig = true; cdStart = performance.now();
-      await TC.waitAction(6000); cdBig = false; cdStart = 0;
+      setRing("big", "Eyes closed!", "閉上眼睛<br>不要動");
+      if (TC.pace && TC.pace.on) { cdBig = true; cdStart = performance.now(); } // the 6-second countdown only with a clock
+      await hold(6000); cdBig = false; cdStart = 0;
     }
     if (api.aborted) return false;
     // BANG: ONE flash, a loud alarm, Ollie springs up
@@ -442,7 +458,7 @@
   }
 
   function cleanup() {
-    stopAudio(); cdBig = false; cdStart = 0; active = false; talking = false;
+    stopAudio(); cdBig = false; cdStart = 0; active = false; talking = false; holdOpen = false;
     temp.splice(0).forEach((n) => n.remove());
     document.removeEventListener("keydown", onKey, true);
     if (root) {
