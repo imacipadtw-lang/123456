@@ -30,6 +30,9 @@ jobs:
           printf '%s\n' '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>已下架</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fb;color:#14213d;font:600 1.4rem/1.6 sans-serif;text-align:center}</style></head><body><p>此網站已下架。<br>謝謝大家參與英語日！</p></body></html>' > "$out/index.html"
           cp "$out/index.html" "$out/english-quest/index.html"
           cp "$out/index.html" "$out/404.html"
+          # 2027-01-01: the teacher said yes to putting ONE page online, the research assistant (no game files with it).
+          mkdir -p "$out/tools/phd-research"
+          cp tools/phd-research/index.html "$out/tools/phd-research/index.html"
           touch "$out/.nojekyll"   # serve files as-is (no Jekyll processing)
           cd "$out"
           git init -q -b gh-pages

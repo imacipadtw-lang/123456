@@ -1,6 +1,8 @@
 # 博士研究計畫助手
 
-一個網頁檔（`index.html`），用電腦的 Chrome 或 Edge 開啟就能用，不用安裝。查論文時需要網路。
+網址：<https://imacipadtw-lang.github.io/123456/tools/phd-research/>（手機、iPad、電腦都可以開）
+
+也可以下載 `index.html`，用電腦的 Chrome 或 Edge 開啟，不用安裝。查論文時需要網路。
 
 | 分頁 | 做什麼 | 資料來源 |
 |---|---|---|
@@ -20,4 +22,5 @@
 - 學校名錄是教育部 115 學年度資料（政府資料開放授權條款第 1 版），存在檔案裡，不會自動更新。新學年要更新時，重新下載 `https://stats.moe.gov.tw/files/school/115/e1_new.csv` 和 `https://stats.moe.gov.tw/files/opendata/j1_new.csv`，換掉 `index.html` 裡 `/*SCHOOLS*/` 到 `/*END*/` 之間的資料。
 - OpenAlex 的查詢每個概念用一個篩選條件、以 `|` 表示「或」。改用 OR/AND 超過 5 個會被限速。
 
-這個頁面和 `english-quest/` 的遊戲無關，也沒有發布到 GitHub Pages。
+這個頁面和 `english-quest/` 的遊戲無關。2027-01-01 起只有這一頁發布在 GitHub Pages（設定在 `.github/workflows/pages.yml`），遊戲維持下架。
+網址版和下載版的資料分開存放；要搬過去，請用「設定」裡的備份和還原。
