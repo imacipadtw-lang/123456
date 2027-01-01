@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>博士研究計畫助手</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="即時查論文、看研究趨勢、整理文獻、寫研究計畫，一頁完成。">
+<style>
+:root{color-scheme:light;--sky:#a9d8f0;--sky2:#dff1fa;--ink:#12263a;--soft:#4a5d70;--line:#c9d6df;--hot:#c9391a;--ok:#0b6b4f;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+html{font-size:clamp(17px,.55vw + .75vh + 6px,44px);-webkit-text-size-adjust:100%}
+body{height:100dvh;display:flex;background:var(--bg);color:var(--ink);line-height:1.45;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:.45rem;background:var(--sky2);padding:.35rem .75rem;min-height:2.3rem;font-weight:600;white-space:nowrap}
+button:hover{background:var(--sky)}
+button.go{background:var(--hot);color:#fff}button.go:hover{background:#a82c11}
+button:disabled{opacity:.4;cursor:default}
+input,select,textarea{border:2px solid var(--line);border-radius:.45rem;background:#fff;padding:.3rem .6rem;min-height:2.3rem;width:100%}
+:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+a{color:#0a5a92}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+
+nav{flex:none;width:9.2rem;background:var(--sky);display:flex;flex-direction:column;gap:.25rem;padding:max(.8rem,env(safe-area-inset-top)) .6rem .8rem max(.6rem,env(safe-area-inset-left))}
+nav h1{font-size:1.25rem;line-height:1.25;margin:0 .3rem .7rem}
+nav button{background:none;display:flex;align-items:center;gap:.55rem;text-align:left;font-size:1.05rem;padding:.4rem .6rem;min-height:2.8rem}
+nav button:hover{background:#c5e5f6}
+nav button[aria-current=page]{background:var(--ink);color:#fff}
+nav svg{width:1.5rem;height:1.5rem;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;display:flex;flex-direction:column;padding:max(.7rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .5rem 1rem;gap:.5rem;height:100%;min-height:0}
+section{flex:1;min-height:0;display:none;flex-direction:column;gap:.5rem}
+section.on{display:flex}
+.row{display:flex;gap:.5rem;align-items:center;flex:none}
+.row>.grow{flex:1}
+.wrap{flex-wrap:wrap}
+h2{font-size:1.3rem;line-height:1.2}
+.hint{color:var(--soft);font-size:.92rem}
+#chips{display:flex;flex-wrap:wrap;gap:.35rem;flex:none}
+#chips:empty{display:none}
+#chips button{min-height:1.9rem;padding:.1rem .7rem;border-radius:1rem;font-size:.92rem;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#chips button[aria-pressed=false]{background:#fff;box-shadow:inset 0 0 0 2px var(--line);color:var(--soft);text-decoration:line-through}
+#chips .bad{background:#fbe3dc;color:#8d230b;border-radius:1rem;padding:.2rem .8rem;font-size:.92rem;font-weight:600}
+#chips em{font-style:normal;font-weight:400}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;flex:none}
+.list{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;column-gap:2rem}
+.card{border-top:2px solid var(--line);padding:.55rem .1rem;display:flex;gap:.6rem;align-items:flex-start}
+.card>.t{flex:1;cursor:pointer;background:none;text-align:left;padding:0;min-height:0;white-space:normal;font-weight:400;border-radius:.2rem}
+.card h3{font-size:1.08rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .t:hover h3{text-decoration:underline}
+.card p{font-size:.94rem;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.apa p{color:var(--ink);font-size:1rem;-webkit-line-clamp:14;overflow-wrap:anywhere}
+.card.apa p.n{color:var(--soft);-webkit-line-clamp:2}
+.tag{display:inline-block;border-radius:.3rem;padding:0 .4rem;font-size:.86rem;font-weight:700;background:var(--ink);color:#fff;margin-right:.35rem}
+.tag.oa{background:var(--ok)}.tag.no{background:var(--hot)}
+.star svg{width:1.4rem;height:1.4rem;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.star{padding:.3rem .5rem}.star[aria-pressed=true]{background:var(--ink);color:#fff}.star[aria-pressed=true] svg{fill:currentColor}
+.pager{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-top:2px solid var(--ink);padding-top:.4rem}
+.pager span{text-align:center;font-size:.95rem;flex:1}
+.empty{padding:1.2rem 0;font-size:1.08rem}
+.seg{display:flex;gap:.3rem;flex:none}
+.seg button{flex:1;padding:.3rem .5rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* 趨勢 */
+.tri{flex:1;min-height:0;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:.6rem 2rem}
+.tri>div{display:flex;flex-direction:column;min-height:0;gap:.3rem}
+.tri>.a{grid-row:1/3}
+.years{flex:1;min-height:0;display:flex;align-items:stretch;gap:3%;border-bottom:2px solid var(--ink)}
+.years div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.9rem;font-weight:700}
+.years i{display:block;width:100%;background:#2c7fb3;border-radius:.2rem .2rem 0 0;min-height:2px}
+.years .now i{background:repeating-linear-gradient(45deg,#2c7fb3 0 5px,#9fcbe5 5px 10px)}
+.ylab{display:flex;gap:3%;flex:none}.ylab span{flex:1;text-align:center;font-size:.9rem}
+.bars{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.bar{display:grid;grid-template-columns:8.2em minmax(0,1fr) 5.2em;gap:.5rem;align-items:center;flex:1 1 0;min-height:0;max-height:2.9rem;background:none;text-align:left;padding:0 .2rem;border-radius:.2rem;font-weight:500;font-size:.98rem;line-height:1.15}
+button.bar:hover{background:var(--sky2)}
+.bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.bar u{display:block;text-decoration:none;height:62%;max-height:1.5rem;min-height:6px;background:#2c7fb3;border-radius:.15rem;min-width:2px}
+.bar.low u{background:var(--hot)}.bar.old{color:var(--soft)}.bar.old u{background:#b4c1cb}
+.bar s{text-decoration:none;text-align:right;white-space:nowrap}
+#jour .bar{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 3.2em}
+#wb .bar{grid-template-columns:5em minmax(0,1fr) 7.6em}
+
+/* 計畫 */
+.plan{flex:1;min-height:0;display:grid;grid-template-columns:13rem minmax(0,1fr);gap:1.2rem}
+#steps{display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+#steps button{flex:1 1 0;min-height:0;max-height:2.7rem;text-align:left;background:none;padding:0 .6rem;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
+#steps button:hover{background:var(--sky2)}
+#steps button[aria-current=step]{background:var(--sky)}
+#steps button.done::after{content:"✓";color:var(--ok);font-weight:800}
+.write{display:flex;flex-direction:column;gap:.45rem;min-height:0}
+.write textarea{flex:1;min-height:0;resize:none;font-size:1.1rem;line-height:1.65;padding:.7rem .9rem}
+#pick{display:none}
+#tip{border-left:0;background:var(--sky2);padding:.5rem .8rem;border-radius:.45rem;flex:none}
+
+.cols3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem 1.6rem}
+.cols3>div{display:flex;flex-direction:column;min-height:0;gap:.3rem}
+.item{border-top:2px solid var(--line);padding:.45rem 0;font-size:1.06rem;overflow-wrap:anywhere}
+.item small{color:var(--soft);font-size:.88rem;display:block}
+#smp{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}
+.sctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:.5rem;align-items:end;flex:none}
+label{font-size:.92rem;font-weight:600;display:block}
+label input,label select{font-weight:400;font-size:1rem;margin-top:.1rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2.4rem;align-content:start;flex:1;min-height:0;overflow:hidden}
+.two>div:not(.light){display:flex;flex-direction:column;gap:.5rem}
+.light{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border-top:2px solid var(--line);padding:.42rem 0}
+.light b.y{color:var(--ok)}.light b.n{color:var(--hot)}
+
+dialog{border:0;border-radius:.8rem;padding:1.1rem 1.3rem;width:min(94vw,62rem);height:min(92dvh,46rem);max-height:none;max-width:none;color:inherit;box-shadow:0 1rem 4rem #12263a66}
+dialog[open]{display:flex;flex-direction:column;gap:.55rem}
+dialog::backdrop{background:#12263ab0}
+dialog h2{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+dialog .txt{flex:1;min-height:0;overflow:hidden;font-size:1.1rem;line-height:1.6}
+dialog .acts{display:flex;flex-wrap:wrap;gap:.4rem;flex:none}
+dialog textarea{flex:1;min-height:0;resize:none}
+a.btn{display:inline-flex;align-items:center;min-height:2.3rem;padding:.35rem .75rem;border-radius:.45rem;background:var(--sky2);font-weight:600;text-decoration:none;color:var(--ink);white-space:nowrap}
+a.btn:hover{background:var(--sky)}
+#toast{position:fixed;left:50%;top:max(.6rem,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1.1rem;border-radius:.6rem;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+
+@media(min-width:1500px){#res,#lib{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 直式手機與平板：選單移到下方 */
+@media(max-width:820px) and (orientation:portrait){
+ body{flex-direction:column-reverse}
+ nav{width:100%;flex-direction:row;gap:0;padding:.25rem .2rem max(.3rem,env(safe-area-inset-bottom))}
+ nav h1{display:none}
+ nav button{flex:1;flex-direction:column;gap:0;padding:.25rem 0;font-size:.95rem;justify-content:center;min-height:3.2rem}
+ main{padding:max(.55rem,env(safe-area-inset-top)) .8rem .4rem;gap:.4rem}
+}
+@media(max-width:700px){
+ .filters{grid-template-columns:1fr 1fr;gap:.35rem}
+ #chips em{display:none}
+ .row.wrap>h2{flex:1 0 100%}
+ .tri,.cols3{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .tri>div,.cols3>div{display:none}.tri>.a{grid-row:auto}
+ .tri>div.on,.cols3>div.on{display:flex}
+ .plan{grid-template-columns:minmax(0,1fr)}#steps{display:none}#pick{display:block}
+ .sctl{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .years,.ylab{gap:1.5%}.years div,.ylab span{font-size:.8rem}
+ dialog{padding:.9rem 1rem;height:94dvh}
+ h2{font-size:1.15rem}
+ button{padding:.3rem .6rem}
+}
+@media(min-width:701px) and (min-height:481px){.only-s{display:none!important}}
+@media(min-width:701px) and (max-height:620px){#steps{display:none}#pick{display:block}.plan{grid-template-columns:minmax(0,1fr)}}
+/* 橫放手機 */
+@media(max-height:480px) and (orientation:landscape){
+ html{font-size:16px}.tag{font-size:.9rem}
+ nav{width:5.4rem;padding-top:.3rem;padding-bottom:.3rem;gap:0}nav h1{display:none}
+ nav button{flex:1;min-height:0;padding:0 .4rem;gap:.35rem;font-size:1rem}nav svg{width:1.15rem;height:1.15rem}
+ main{padding:.35rem .8rem .25rem;gap:.3rem}section{gap:.3rem}
+ button,input,select{min-height:2rem}.card{padding:.35rem .1rem}.card h3{-webkit-line-clamp:2}
+ #chips{flex-wrap:nowrap;overflow:hidden}.hide-l{display:none!important}
+ #tip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:.2rem .6rem}
+ .tri,.cols3{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.tri>div,.cols3>div{display:none}.tri>.a{grid-row:auto}.tri>div.on,.cols3>div.on{display:flex}
+ .two{grid-template-columns:1fr 1fr;gap:.4rem 1.6rem}
+ .light{padding:.15rem 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="功能"><h1>博士研究<br>計畫助手</h1></nav>
+<main>
+<div id="topic" class="row">
+  <input id="q" class="grow" aria-label="研究主題" placeholder="輸入研究題目，中文英文都可以" autocomplete="off" enterkeyhint="search">
+  <button id="go" class="go">搜尋</button>
+  <button id="ideas">範例</button>
+</div>
+<div id="chips" aria-label="檢索概念"></div>
+
+<section id="p-find">
+  <div class="filters">
+    <select id="src" aria-label="資料庫"></select>
+    <select id="scope" aria-label="範圍"></select>
+    <select id="yr" aria-label="年份"></select>
+    <select id="sort" aria-label="排序"></select>
+  </div>
+  <div class="row"><p id="found" class="grow hint" aria-live="polite"></p><button id="back" hidden>返回搜尋</button><button id="strat" class="hide-l">複製檢索紀錄</button></div>
+  <div id="res" class="list"></div><div id="resP" class="pager"></div>
+</section>
+
+<section id="p-trend">
+  <div class="seg only-s" data-seg="tri"><button>每年篇數</button><button>研究缺口</button><button>主要期刊</button></div>
+  <div class="tri" id="tri">
+    <div class="a"><h2 id="tH">每年期刊論文篇數</h2><div id="years" class="years"></div><div id="ylab" class="ylab"></div></div>
+    <div><h2>這個主題，還缺哪一塊？</h2><div id="gap" class="bars"></div></div>
+    <div><h2>最常刊登的期刊</h2><div id="jour" class="bars"></div></div>
+  </div>
+  <p id="tN" class="hint"></p>
+</section>
+
+<section id="p-lib">
+  <div class="row wrap"><h2 class="grow" id="libH">我的文獻</h2><button id="apaAll">複製 APA</button><button id="ris">匯出 RIS</button><button id="recheck">重新核對</button></div>
+  <div id="lib" class="list"></div><div id="libP" class="pager"></div>
+  <p class="hint hide-l">格式依 APA 第 7 版自動產生。英文篇名請自行改成只有句首大寫，作者和頁碼請對照原文。</p>
+</section>
+
+<section id="p-plan">
+  <div class="row wrap"><h2 class="grow" id="planH">研究計畫</h2><button id="cite">插入文獻</button><button id="ask">複製給 Claude</button><button id="word" class="go">下載 Word</button></div>
+  <select id="pick" aria-label="選擇段落"></select>
+  <div class="plan"><div id="steps"></div>
+    <div class="write"><p id="tip"></p><textarea id="ta" aria-label="計畫內容"></textarea>
+    <div class="row"><button id="prevS">上一段</button><button id="starter">放入起頭句</button><span id="cnt" class="grow hint" style="text-align:center"></span><button id="nextS">下一段</button></div></div>
+  </div>
+</section>
+
+<section id="p-data">
+  <div class="seg" data-seg="dat"><button>國際教育比較</button><button>臺灣學校抽樣</button></div>
+  <div id="dat" style="flex:1;min-height:0;display:flex">
+    <div style="flex:1;display:flex;flex-direction:column;gap:.5rem"><select id="ind" aria-label="指標"></select><div id="wb" class="bars"></div><p id="wbN" class="hint"></p></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:.5rem">
+      <div class="sctl">
+        <label>學校<select id="sk"><option value="e">國小</option><option value="j">國中</option></select></label>
+        <label>縣市<select id="sc"></select></label>
+        <label>公私立<select id="sp"><option>公立</option><option>私立</option><option value="">全部</option></select></label>
+        <label>抽幾所<input id="sn" type="number" inputmode="numeric" min="1" max="2609" value="10"></label>
+        <label>亂數種子<input id="ss" type="number" inputmode="numeric" value="2027"></label>
+        <button id="sg" class="go">抽樣</button>
+      </div>
+      <div class="row"><p id="sN" class="grow hint"></p><button id="scopy">複製名單</button></div>
+      <div id="smp" class="list"></div><div id="smpP" class="pager"></div>
+    </div>
+  </div>
+</section>
+
+<section id="p-teach">
+  <div class="row"><input id="w" class="grow" aria-label="查單字" placeholder="英文單字，或一個中文字詞" autocomplete="off" autocapitalize="off" enterkeyhint="search"><button id="wg" class="go">查詢</button></div>
+  <div class="seg only-s" data-seg="tea"><button>單字</button><button>例句</button><button>相關書籍</button></div>
+  <div class="cols3" id="tea">
+    <div><div class="row"><h2 id="wh" class="grow">單字</h2><button id="play" hidden>聽發音</button></div><p id="wl" class="hint"></p><div id="d1" class="list"></div><div id="d1P" class="pager"></div></div>
+    <div><h2>英文例句</h2><div id="d2" class="list"></div><div id="d2P" class="pager"></div></div>
+    <div><h2>相關書籍</h2><div id="d3" class="list"></div><div id="d3P" class="pager"></div></div>
+  </div>
+  <p class="hint hide-l">例句與釋義來自公開資料庫，未經篩選，給學生前請先看過。</p>
+</section>
+
+<section id="p-set">
+  <div class="seg" data-seg="st"><button>金鑰備份</button><button>連線測試</button><button>更多資料</button><button>授權</button></div>
+  <div id="st" style="flex:1;min-height:0;display:flex">
+    <div class="two"><div><h2>OpenAlex 金鑰</h2><p>沒有金鑰也能用，每天大約 100 次搜尋，同一個網路的人共用。開一次「趨勢」會用掉約 10 次。免費註冊拿金鑰後，每天大約 1,000 次。</p><div class="row"><input id="key" class="grow" type="password" aria-label="OpenAlex 金鑰" placeholder="貼上金鑰" autocomplete="off"><button id="keyS" class="go">儲存</button></div><p id="keyN" class="hint">金鑰只存在這台裝置，只會傳給 OpenAlex。</p><p><a href="https://openalex.org/settings/api-key" target="_blank" rel="noopener">到 OpenAlex 取得免費金鑰</a></p></div>
+    <div><h2>備份</h2><p>文獻、筆記和計畫都只存在這台裝置的瀏覽器。換電腦或清除瀏覽紀錄前，請先下載備份。</p><div class="row wrap"><button id="bk" class="go">下載備份</button><button id="rs">還原備份</button><input id="rf" type="file" accept=".json,application/json" hidden></div></div></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:.5rem"><div class="row"><p class="grow hint">按一下，實際連線到每個資料庫。</p><button id="test" class="go">開始測試</button></div><div id="lights" class="two" style="gap:0 2.4rem"></div></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:.5rem"><p class="hint">這些資料庫沒有開放的 API，點開後在該網站查。寫臺灣的研究計畫，前三個一定要查。</p><div id="links" class="list"></div><div id="linksP" class="pager"></div></div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:.5rem"><div id="lic" class="list"></div><div id="licP" class="pager"></div></div>
+  </div>
+</section>
+</main>
+<dialog id="dlg" aria-label="詳細內容"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ---------- 基本工具 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>{const t=String(s??'');return (/[<&]/.test(t)?new DOMParser().parseFromString(t,'text/html').body.textContent:t).replace(/\s+/g,' ').trim()};
+const mk=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const DB={get(k,d){try{const v=localStorage.getItem('phd_'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('phd_'+k,JSON.stringify(v));return true}catch{toast('這個瀏覽器不能儲存資料，請先下載備份');return false}}};
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const copy=async(text,ok,html)=>{try{if(html&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);else await navigator.clipboard.writeText(text);toast(ok)}
+ catch{const a=document.createElement('textarea');a.value=text;(document.querySelector('dialog[open]')||document.body).append(a);a.select();let d=false;try{d=document.execCommand('copy')}catch{}a.remove();toast(d?ok:'無法複製，請改用下載')}};
+const save=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),20000)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const YEAR=new Date().getFullYear();
+const num=n=>Number(n).toLocaleString('en-US');
+
+const memo=new Map();let budget=null;
+async function get(url,{tries=3,wait=20000}={}){
+  if(memo.has(url))return memo.get(url);
+  const slim=/openalex.*(group_by=|per-page=1&select=id)/.test(url)?url.replace(/&api_key=[^&]*/,''):'';
+  if(slim){const c=DB.get('day',{});if(c.d===today()&&c.m[slim])return c.m[slim]}
+  let err;
+  for(let i=0;i<tries;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),wait);
+    try{
+      const r=await fetch(url,{signal:c.signal});
+      const b=r.headers.get('x-ratelimit-remaining-usd');if(b!==null&&url.includes('openalex'))budget=+b;
+      if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;let w=0;if(r.status===429)try{w=+(await r.json()).retryAfter||0}catch{}
+        if(w>0&&w<=5&&i<tries)await new Promise(k=>setTimeout(k,w*1000+200));else if(r.status<500)i=tries;throw e}
+      const j=await r.json();get.good=1;memo.set(url,j);
+      if(slim&&j.meta){const c=DB.get('day',{}),m=c.d===today()?c.m:{};if(Object.keys(m).length<400){m[slim]={meta:{count:j.meta.count},group_by:(j.group_by||[]).slice(0,60)};DB.set('day',{d:today(),m})}}
+      if(budget!==null&&budget<.02&&!DB.get('key','')&&!get.told&&url.includes('openalex')){get.told=1;toast('今天的免費額度快用完了。到「設定」加入免費金鑰，額度會多 10 倍')}
+      return j;
+    }catch(e){err=e;if(i<tries-1)await new Promise(r=>setTimeout(r,900))}
+    finally{clearTimeout(t)}
+  }
+  if(!err.status&&!get.good)noNet();
+  throw err;
+}
+/* 在 App 的檔案預覽裡打開時，網頁不能連網路：直接說明，並給網址 */
+const HOME='https://imacipadtw-lang.github.io/123456/tools/phd-research/';
+function noNet(){if(noNet.said||location.href.startsWith(HOME))return;noNet.said=1;
+  openD('<h2>這個畫面不能連網路</h2><div class="txt"><p>你可能是在 App 的檔案預覽裡打開的。預覽畫面會擋住網路，所以查不到任何資料。</p><p style="margin-top:.8rem">請複製下面的網址，用 Safari 或 Chrome 打開：</p><p style="margin-top:.8rem;font-weight:700;overflow-wrap:anywhere;user-select:all">'+HOME+'</p></div><div class="acts"><button id="nn" class="go">複製網址</button><a class="btn" href="'+HOME+'" target="_blank" rel="noopener">直接打開</a><button data-x>關閉</button></div>');
+  $('nn').onclick=()=>copy(HOME,'已複製網址，到 Safari 貼上')}
+const why=e=>e.status===429||e.status===409||e.status===403?'今天的免費額度可能用完了，或查詢太頻繁':e.status===404?'查無資料':e.status?'對方網站回應錯誤（'+e.status+'）':'連不上網路或對方網站沒有回應';
+
+/* ---------- 一頁放得下多少就顯示多少，不用下拉 ---------- */
+class Pager{
+  constructor(box,bar,draw){this.box=$(box);this.bar=$(bar);this.draw=draw;this.items=[];this.starts=[0];this.total=0;this.more=null;this.msg='';Pager.all.push(this);
+    let x=null;this.box.addEventListener('touchstart',e=>{x=e.touches[0].clientX},{passive:true});
+    this.box.addEventListener('touchend',e=>{if(x===null)return;const d=e.changedTouches[0].clientX-x;x=null;if(Math.abs(d)>70)d<0?this.next():this.prev()})}
+  set(items,total=items.length,more=null,msg='沒有資料'){this.items=items;this.total=total;this.more=more;this.msg=msg;this.starts=[0];this.render()}
+  render(){const b=this.box,bar=this.bar;if(!b.clientHeight&&!bar.clientHeight)return;
+    const s=this.starts.at(-1),say=i=>'第 '+(s+1)+'–'+i+' 筆，共 '+num(this.total)+' 筆',over=()=>b.scrollHeight>b.clientHeight+1;
+    const fill=()=>{b.textContent='';let i=s;for(;i<this.items.length;i++){b.append(this.draw(this.items[i],i));if(over()&&i>s){b.lastChild.remove();break}}return i};
+    bar.hidden=true;let i=fill();
+    if(!this.items.length)b.innerHTML='<p class="empty">'+esc(this.msg)+'</p>';
+    if(s||i<this.total){bar.hidden=false;bar.innerHTML='<button>上一頁</button><span>'+say(i)+'</span><button>下一頁</button>';
+      while(over()&&i>s+1){b.lastChild.remove();i--}
+      bar.children[1].textContent=say(i);const[p,,n]=bar.children;p.disabled=s===0;n.disabled=i>=this.total;p.onclick=()=>this.prev();n.onclick=()=>this.next()}
+    this.end=i}
+  async next(){if(this.end>=this.total||this.busy)return;
+    if(this.end+6>=this.items.length&&this.more&&this.items.length<this.total){this.busy=true;try{const m=await this.more(this.items.length);if(m.length)this.items.push(...m);else this.total=this.items.length}catch(e){toast(why(e))}this.busy=false}
+    if(this.end<this.items.length){this.starts.push(this.end);this.render()}else this.render()}
+  prev(){if(this.starts.length>1){this.starts.pop();this.render()}}
+  refit(){const s=this.starts.at(-1);this.starts=s?[0,s]:[0];this.render()}
+}
+Pager.all=[];
+
+/* ---------- 中文研究用語 → 英文檢索詞 ---------- */
+const TERMS=`生成式AI|生成式人工智慧|ChatGPT=generative AI|generative artificial intelligence|ChatGPT|large language model
+人工智慧|AI=artificial intelligence|AI
+大型語言模型|LLM=large language model
+聊天機器人=chatbot|conversational agent
+智慧家教|智慧教學系統=intelligent tutoring system
+AI素養|人工智慧素養=AI literacy|artificial intelligence literacy
+生成式引擎優化|生成式引擎最佳化|GEO=generative engine optimization
+搜尋引擎優化|搜尋引擎最佳化|SEO=search engine optimization
+提示工程|提示詞=prompt engineering
+學習分析=learning analytics
+適性學習|適性教學=adaptive learning
+個人化學習=personalized learning
+虛擬實境|VR=virtual reality
+擴增實境|AR=augmented reality
+數位遊戲式學習|遊戲式學習|數位遊戲|桌遊=game-based learning|educational game
+遊戲化=gamification
+運算思維|程式教育=computational thinking
+科技接受模式=technology acceptance model
+數位學習|線上學習|遠距教學=online learning|e-learning|distance education
+混成學習|混成教學=blended learning
+翻轉教室|翻轉教學|翻轉學習=flipped classroom|flipped learning
+行動學習=mobile learning
+數位素養=digital literacy
+STEAM|STEM=STEM education|STEAM education
+國小學生|國小學童|國小|小學生|小學=elementary school|primary school|elementary students|primary students|elementary education|primary education
+國中生|國中|高中生|高中|中學=secondary school|middle school|high school
+大學生|大學|高等教育=higher education|university students|undergraduate
+幼兒園|幼兒|幼教=preschool|early childhood education|kindergarten
+職前教師|師資生|師資培育=preservice teachers|pre-service teachers|teacher education
+教師專業發展|教師增能=teacher professional development
+教師自我效能=teacher self-efficacy
+教師倦怠|職業倦怠=teacher burnout
+教師|老師=teachers
+校長領導|學校領導=school leadership|principal leadership
+課程設計=curriculum design
+素養導向|核心素養=competency-based education|key competencies
+探究式學習|探究教學=inquiry-based learning
+專題式學習|專題導向學習|專題導向=project-based learning
+問題導向學習=problem-based learning
+合作學習=cooperative learning|collaborative learning
+差異化教學=differentiated instruction
+鷹架=scaffolding
+形成性評量=formative assessment
+同儕互評=peer assessment
+回饋=feedback
+雙語教育|雙語教學|雙語=bilingual education|content and language integrated learning|CLIL
+英語口說|口說能力|口說=speaking|oral proficiency
+英語聽力|聽力=listening comprehension|listening skills
+英語閱讀|閱讀理解|閱讀=reading comprehension
+英語寫作|寫作=writing
+英語單字|字彙學習|字彙|單字=vocabulary
+發音=pronunciation
+自然發音=phonics
+繪本=picture books
+英語學習|英語教學|英語教育|英語=English language learning|English as a foreign language|EFL|English language teaching
+學習動機|動機=motivation
+學習成就|學習成效|學業成就|學習表現=achievement|learning outcomes|learning performance
+外語焦慮|英語焦慮=foreign language anxiety
+學習焦慮=learning anxiety
+學習投入=student engagement|learning engagement
+學習態度=learning attitudes|student attitudes
+自我效能=self-efficacy
+自我調節學習|自我調節=self-regulated learning|self-regulation
+自主學習=learner autonomy|autonomous learning|self-directed learning
+後設認知=metacognition|metacognitive
+認知負荷=cognitive load
+批判思考|批判性思考=critical thinking
+創造力=creativity|creative thinking
+心流=flow experience
+社會情緒學習|社會情緒|SEL=social and emotional learning|social-emotional learning
+幸福感=well-being
+霸凌=bullying
+特殊教育=special education
+融合教育=inclusive education
+偏鄉|城鄉差距=rural education|rural schools
+數位落差=digital divide
+教育公平=educational equity
+家長參與|親師合作=parental involvement|parent involvement
+社經地位=socioeconomic status
+原住民教育|原住民=indigenous education
+環境教育=environmental education
+永續發展=education for sustainable development
+國際教育=global citizenship education|international education
+文化回應教學=culturally responsive teaching
+準實驗研究|準實驗|實驗研究=quasi-experimental|randomized controlled trial|experimental group
+問卷調查|問卷=survey|questionnaire
+質性研究|訪談=qualitative study|interviews
+個案研究=case study
+行動研究=action research
+後設分析|統合分析=meta-analysis
+系統性文獻回顧|系統性回顧|文獻回顧=systematic review
+混合研究|混合方法=mixed methods
+縱貫研究=longitudinal
+結構方程模式=structural equation modeling
+書目計量=bibliometric
+臺灣|台灣=Taiwan|Taiwanese`.split('\n').map(l=>{const [z,e]=l.split('=');return{zh:z.split('|'),en:e.split('|')}});
+const ALIAS=TERMS.flatMap(t=>t.zh.map(z=>[z,t])).sort((a,b)=>b[0].length-a[0].length);
+const NOISE=/(之影響|的影響|影響|之研究|的研究|研究|探討|分析|應用於|應用|運用|融入|結合|介入|關係|相關|成效|效果|能力|教學|學習|學生|課程|策略|模式|發展|設計|對於|以及|透過|以|對|與|和|及|的|之|在|於|為例|為|中|下)/g;
+const HAN=/[\u3400-\u9fff]/;
+function parse(s){
+  s=s.trim();const out=[],bad=[];
+  if(!HAN.test(s)&&/["()]|\b(AND|OR|NOT)\b/.test(s))return{raw:s.replace(/[,|:]/g,' '),groups:[],bad};
+  const add=(t,zh)=>{if(!out.some(g=>g.en===t.en))out.push({zh,en:t.en,on:true})};
+  const parts=s.split(/[,，、;；+＋×\n]+/).map(x=>x.trim()).filter(Boolean);
+  for(const p of parts){
+    const ex=ALIAS.find(a=>a[0].toLowerCase()===p.toLowerCase());
+    if(ex){add(ex[1],ex[0]);continue}
+    if(!HAN.test(p)){const t=p.replace(/[|:"]/g,' ').trim();out.push({zh:'',en:[t],on:true,loose:parts.length===1||t.split(/\s+/).length>3});continue}
+    let r=p;const hit=[];
+    for(const [z,t] of ALIAS){let i;while((i=r.toLowerCase().indexOf(z.toLowerCase()))>=0){
+      if(!HAN.test(z)&&/[a-z]/i.test((r[i-1]||'')+(r[i+z.length]||'')))break;
+      hit.push([i,t,z]);r=r.slice(0,i)+'\u0001'.repeat(z.length)+r.slice(i+z.length)}}
+    hit.sort((a,b)=>a[0]-b[0]).forEach(h=>add(h[1],h[2]));
+    r.replace(NOISE,'\u0001').split(/[\u0001\s「」『』（）()：:。？?！!—-]+/).filter(x=>x.length>1).forEach(x=>HAN.test(x)?bad.push(x):out.push({zh:'',en:[x],on:true}));
+  }
+  return{raw:'',groups:out,bad};
+}
+const quo=(g,t)=>g.loose||!/[\s-]/.test(t)?t:'"'+t+'"';
+const grp=(g,or)=>g.en.length>1?'('+g.en.map(t=>quo(g,t)).join(or)+')':quo(g,g.en[0]);
+const live=()=>T.groups.filter(g=>g.on);
+const bool=(and=' AND ',or=' OR ')=>T.raw||live().map(g=>grp(g,or)).join(and);
+/* OpenAlex：每個概念一個篩選條件，用 | 表示「或」。用 OR/AND 超過 5 個會被限速（2027-01-01 實測） */
+const oaQ=()=>T.raw?['title_and_abstract.search:'+T.raw]:live().map(g=>oaG(g));
+const oaG=g=>'title_and_abstract.search:'+g.en.map(t=>quo(g,t)).join('|');
+const words=()=>T.raw?T.raw.replace(/["()]|\b(AND|OR|NOT)\b/g,' ').replace(/\s+/g,' '):live().map(g=>g.en[0]).join(' ');
+
+/* ---------- SSCI 教育期刊（2027-01-01 逐本核對） ---------- */
+const SSCI=`Computers & Education|0360-1315|1873-782X
+British Journal of Educational Technology|0007-1013|1467-8535
+Educational Technology Research and Development|1042-1629|1556-6501
+Interactive Learning Environments|1049-4820|1744-5191
+The Internet and Higher Education|1096-7516|1873-5525
+International Journal of Educational Technology in Higher Education|2365-9440|2365-9440
+Educational Technology & Society|1176-3647|1436-4522
+Education and Information Technologies|1360-2357|1573-7608
+Journal of Computer Assisted Learning|0266-4909|1365-2729
+Learning, Media and Technology|1743-9884|1743-9892
+Journal of Educational Computing Research|0735-6331|1541-4140
+Computer Assisted Language Learning|0958-8221|1744-3210
+TESOL Quarterly|0039-8322|1545-7249
+System|0346-251X|1879-3282
+ReCALL|0958-3440|1474-0109
+The Modern Language Journal|0026-7902|1540-4781
+Language Teaching Research|1362-1688|1477-0954
+ELT Journal|0951-0893|1477-4526
+Language Learning|0023-8333|1467-9922
+Applied Linguistics|0142-6001|1477-450X
+Journal of Second Language Writing|1060-3743|1873-1422
+Reading Research Quarterly|0034-0553|1936-2722
+Journal of Educational Psychology|0022-0663|1939-2176
+Learning and Instruction|0959-4752|1873-3263
+American Educational Research Journal|0002-8312|1935-1011
+Review of Educational Research|0034-6543|1935-1046
+Educational Research Review|1747-938X|1878-0385
+Teaching and Teacher Education|0742-051X|1879-2480
+Educational Researcher|0013-189X|1935-102X
+Contemporary Educational Psychology|0361-476X|1090-2384
+Educational Psychology Review|1040-726X|1573-336X
+International Journal of Educational Research|0883-0355|1873-538X
+Journal of Education Policy|0268-0939|1464-5106
+Instructional Science|0020-4277|1573-1952
+International Journal of Computer-Supported Collaborative Learning|1556-1607|1556-1615
+Journal of Teacher Education|0022-4871|1552-7816
+Higher Education|0018-1560|1573-174X
+Studies in Higher Education|0307-5079|1470-174X
+International Journal of Science Education|0950-0693|1464-5289
+Journal of Research in Science Teaching|0022-4308|1098-2736`.split('\n').map(l=>l.split('|'));
+const SSET=new Set(SSCI.flatMap(j=>j.slice(1)));
+const isSSCI=p=>(p.issn||[]).some(i=>SSET.has(i));
+
+/* ---------- 五個論文資料庫 ---------- */
+const OA='https://api.openalex.org/works';
+const oaKey=()=>{const k=DB.get('key','');return k?'&api_key='+encodeURIComponent(k):''};
+const E=encodeURIComponent;
+const unInv=a=>{if(!a)return'';const w=[];for(const k in a)for(const i of a[k])w[i]=k;return w.join(' ')};
+const web=u=>/^https?:\/\//i.test(u||'')?u:'#';
+const fromOA=w=>{const l=w.primary_location||{},s=l.source||{},b=w.biblio||{};return{src:'OpenAlex',oa:w.id.split('/').pop(),title:clean(w.title)||'（無標題）',authors:(w.authorships||[]).map(a=>a.author?.display_name||a.raw_author_name).filter(Boolean),year:w.publication_year,journal:s.display_name||'',issn:s.issn||[],vol:b.volume,issue:b.issue,pages:b.first_page?(b.first_page+(b.last_page&&b.last_page!==b.first_page?'–'+b.last_page:'')):'',doi:(w.doi||'').replace(/^https?:\/\/doi\.org\//i,''),url:w.doi||l.landing_page_url||w.id,pdf:w.open_access?.oa_url||'',cites:w.cited_by_count,gone:!!w.is_retracted,abs:clean(unInv(w.abstract_inverted_index)),type:w.type}};
+const SEL='&select=id,doi,title,authorships,publication_year,cited_by_count,is_retracted,open_access,primary_location,biblio,type,abstract_inverted_index';
+const since=()=>{const y=$('yr').value;return y?YEAR-(+y):0};
+function oaFilter(){const f=[...oaQ(),'type:article|review','language:en|zh'],y=since();
+  if($('scope').value==='ssci')f.push('primary_location.source.issn:'+SSCI.map(j=>j[1]).join('|'));else f.push('primary_location.source.type:journal');
+  if($('scope').value==='tw')f.push('authorships.countries:TW');
+  if($('scope').value==='oa')f.push('is_oa:true');
+  if(y)f.push('publication_year:>'+(y-1));return f}
+const SRC={
+ openalex:{name:'OpenAlex 全球論文',scope:1,sorts:{r:'最相關',n:'最新',c:'最多引用'},per:25,
+  async run(off){const so={r:'relevance_score:desc',n:'publication_date:desc',c:'cited_by_count:desc'};
+   const f=S.special?[S.special.filter]:oaFilter();let s=so[$('sort').value];if(S.special&&$('sort').value==='r')s=so.c;
+   const j=await get(OA+'?filter='+E(f.join(','))+'&sort='+s+'&per-page=25&page='+(off/25+1)+SEL+oaKey());return{total:j.meta.count,items:j.results.map(fromOA)}}},
+ eric:{name:'ERIC 教育專門',sorts:{r:'最相關'},per:25,
+  async run(off){const y=since(),q='('+bool()+') AND peerreviewed:T'+(y?' AND publicationdateyear:['+y+' TO '+(YEAR+1)+']':'');
+   const j=await get('https://api.ies.ed.gov/eric/?search='+E(q)+'&format=json&rows=25&start='+off+'&fields=id,title,author,source,publicationdateyear,description,issn,url');
+   return{total:j.response.numFound,items:j.response.docs.map(d=>({src:'ERIC',eric:d.id,title:clean(d.title),authors:(d.author||[]).map(clean),year:d.publicationdateyear,journal:clean(d.source),issn:[d.issn||[]].flat().map(x=>String(x).replace(/^E?ISSN-/i,'')),doi:(String(d.url||'').match(/doi\.org\/(10\.\S+)/)||[])[1]||'',url:'https://eric.ed.gov/?id='+d.id,abs:clean(d.description)}))}}},
+ crossref:{name:'Crossref 出版社登記',sorts:{r:'最相關'},per:25,
+  async run(off){const y=since(),j=(await get('https://api.crossref.org/works?query.bibliographic='+E(words())+'&filter=type:journal-article'+(y?',from-pub-date:'+y:'')+'&rows=25&offset='+off)).message;
+   return{total:Math.min(j['total-results'],1000),loose:true,items:j.items.map(fromCR)}}},
+ s2:{name:'Semantic Scholar',sorts:{c:'最多引用',n:'最新'},per:1000,
+  async run(off){if(off)return{total:off,items:[]};const y=since(),j=await get('https://api.semanticscholar.org/graph/v1/paper/search/bulk?query='+E(T.raw||live().map(g=>grp(g,' | ')).join(' + '))+(y?'&year='+y+'-':'')+'&sort='+($('sort').value==='n'?'publicationDate':'citationCount')+':desc&fields=title,year,venue,journal,externalIds,citationCount,authors,abstract,openAccessPdf');
+   const a=(j.data||[]).map(d=>({src:'Semantic Scholar',title:clean(d.title),authors:(d.authors||[]).map(x=>x.name),year:d.year,journal:d.journal?.name||d.venue||'',issn:[],vol:d.journal?.volume,pages:d.journal?.pages,doi:d.externalIds?.DOI||'',url:d.externalIds?.DOI?'https://doi.org/'+d.externalIds.DOI:'https://www.semanticscholar.org/paper/'+d.paperId,pdf:d.openAccessPdf?.url||'',cites:d.citationCount,abs:clean(d.abstract)}));return{total:a.length,items:a}}},
+ doaj:{name:'DOAJ 免費全文',sorts:{r:'最相關',n:'最近收錄'},per:25,
+  async run(off){const y=since(),q=bool()+(y?' AND bibjson.year:['+y+' TO '+(YEAR+1)+']':'');
+   const j=await get('https://doaj.org/api/search/articles/'+E(q)+'?pageSize=25&page='+(off/25+1)+($('sort').value==='n'?'&sort=created_date:desc':''));
+   return{total:Math.min(j.total,1000),items:j.results.map(r=>{const b=r.bibjson,id=t=>(b.identifier||[]).filter(x=>x.type===t).map(x=>x.id),u=(b.link||[])[0]?.url||'';return{src:'DOAJ',title:clean(b.title),authors:(b.author||[]).map(a=>a.name),year:+b.year||'',journal:b.journal?.title||'',issn:b.journal?.issns||[],vol:b.journal?.volume,issue:b.journal?.number,pages:b.start_page?(b.start_page+(b.end_page?'–'+b.end_page:'')):'',doi:id('doi')[0]||'',url:id('doi')[0]?'https://doi.org/'+id('doi')[0]:u,pdf:u,abs:clean(b.abstract)}})}}}
+};
+function fromCR(m){const d=(m.published||m.issued||{})['date-parts']?.[0]||[];
+ return{src:'Crossref',title:clean((m.title||[])[0])||'（無標題）',people:(m.author||[]).map(a=>a.family?{f:clean(a.family),g:clean(a.given||'')}:{f:clean(a.name||''),g:''}).filter(a=>a.f),authors:(m.author||[]).map(a=>clean(a.family?((a.given||'')+' '+a.family):a.name)).filter(Boolean),year:d[0]||'',journal:clean((m['container-title']||[])[0]),issn:m.ISSN||[],vol:m.volume,issue:m.issue,pages:((/^10\.3390\//.test(m.DOI)?/^\d+$/:/^(e?\d{5,}|e\d+)$/i).test(m.page||'')?'Article '+m.page:(m.page||'').replace(/-/g,'–'))||(m['article-number']?'Article '+m['article-number']:''),doi:m.DOI,url:'https://doi.org/'+m.DOI,cites:m['is-referenced-by-count'],abs:clean(m.abstract),kind:m.type,publisher:m.publisher,gone:(m['updated-by']||[]).some(u=>/retract|withdraw/i.test(u.type))}}
+
+/* ---------- 搜尋頁 ---------- */
+const S={special:null};let T={groups:[],raw:'',bad:[]};
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
+const keyOf=p=>(p.doi||p.eric||p.oa||p.url||p.title).toLowerCase();
+const LIB=()=>DB.get('lib',[]);
+const tags=p=>(p.gone?'<span class="tag no">已撤稿</span>':'')+(isSSCI(p)?'<span class="tag">SSCI</span>':'')+(p.pdf?'<span class="tag oa">免費全文</span>':'');
+const meta=p=>[p.journal,p.year,p.cites!=null?'被引用 '+num(p.cites)+' 次':''].filter(Boolean).map(esc).join('，');
+const P=new Pager('res','resP',p=>{const el=mk('<article class="card"><button class="t"><h3></h3><p></p></button><button class="star" aria-label="收藏這篇"></button></article>');
+  el.querySelector('h3').textContent=p.title;el.querySelector('p').innerHTML=tags(p)+meta(p);const st=el.querySelector('.star');st.innerHTML=STAR;
+  st.setAttribute('aria-pressed',LIB().some(x=>x.k===keyOf(p)));st.onclick=()=>{toggle(p);st.setAttribute('aria-pressed',LIB().some(x=>x.k===keyOf(p)))};
+  el.querySelector('.t').onclick=()=>detail(p);return el});
+function fillSel(){const s=SRC[$('src').value],old=$('sort').value;$('sort').innerHTML=Object.entries(s.sorts).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');if(s.sorts[old])$('sort').value=old;$('scope').disabled=!s.scope;$('sort').disabled=Object.keys(s.sorts).length<2}
+function chips(){const c=$('chips');c.textContent='';
+  T.groups.forEach(g=>{const b=mk('<button></button>');b.innerHTML=g.zh?'<span></span><em></em>':'<span></span>';b.firstChild.textContent=g.zh||g.en[0];if(g.zh)b.lastChild.textContent='　'+g.en[0];b.title=g.en.join(' / ')+'。點一下可以暫時不用這個概念';b.setAttribute('aria-pressed',g.on);b.onclick=()=>{if(g.on&&live().length<2){toast('至少要留一個概念');return}g.on=!g.on;S.special=null;chips();run()};c.append(b)});
+  T.bad.forEach(x=>{const s=mk('<span class="bad"></span>');s.textContent='「'+x+'」請改用英文';c.append(s)});refit()}
+let seq=0;
+async function search(){const me=++seq,s=SRC[$('src').value];
+  $('back').hidden=!S.special;
+  if(!S.special&&!bool()){$('found').textContent='';P.set([],0,null,T.bad.length?'內建詞彙沒有這個中文詞，請改輸入英文關鍵詞。':'請先輸入研究主題。');return}
+  $('found').textContent='搜尋中…';
+  try{const r=await s.run(0);if(me!==seq)return;
+    $('found').textContent=S.special?S.special.label+'：'+num(r.total)+' 篇':r.loose?'最接近的論文，依相關程度排列':'找到 '+num(r.total)+' 篇'+(r.total<5&&live().length>1?'。太少的話，點掉一個概念再試':'');
+    P.set(r.items,r.total,async off=>(await s.run(off)).items,'沒有找到。請點掉上方一個概念，或放寬年份。');
+    if(!r.total&&!S.special&&$('src').value==='openalex'&&!T.raw&&live().length>1)relax(me)}
+  catch(e){if(me!==seq)return;
+    if($('src').value==='openalex'&&!S.special){toast(e.status===429?'OpenAlex 今天的免費額度用完了，已改用 Crossref。到「設定」加入免費金鑰就能繼續用':'OpenAlex：'+why(e)+'。已改用 Crossref');$('src').value='crossref';fillSel();return search()}
+    $('found').textContent='';P.set([],0,null,why(e)+'。請稍後再試，或換一個資料庫。')}}
+async function relax(me){const gs=live();try{const a=await Promise.all(gs.map(async g=>{g.on=false;const u=OA+'?filter='+E(oaFilter().join(','))+'&per-page=1&select=id'+oaKey();g.on=true;return{g,n:(await get(u)).meta.count}}));if(me!==seq)return;
+  const b=$('res');b.innerHTML='<p class="empty">同時符合全部概念的論文是 0 篇。這可能正是研究缺口。先放掉其中一個概念看看：</p>';
+  a.filter(x=>x.n).sort((x,y)=>y.n-x.n).forEach(x=>{const k=mk('<p style="padding:.25rem 0"><button></button></p>');k.firstChild.textContent='不要「'+(x.g.zh||x.g.en[0])+'」：'+num(x.n)+' 篇';k.firstChild.onclick=()=>{x.g.on=false;chips();search()};b.append(k)})}catch{}}
+function run(){if(tab==='trend')trend();else search()}
+function submit(){T=parse($('q').value);S.special=null;DB.set('q',$('q').value);chips();run();$('q').blur()}
+
+/* ---------- 論文詳細 ---------- */
+const dlg=$('dlg');const openD=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()};
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))dlg.close()});
+function detail(p){
+  openD('<h2></h2><p class="hint" id="dM"></p><div class="txt" id="dT"></div><div class="pager" id="dP"></div><div class="acts"><button id="dS" class="go"></button><a class="btn" target="_blank" rel="noopener" id="dU">看原文</a>'+(p.pdf?'<a class="btn" target="_blank" rel="noopener" id="dF">免費全文</a>':'')+(p.abs?'<a class="btn" target="_blank" rel="noopener" id="dG">翻譯摘要</a>':'')+(p.oa||p.doi?'<button id="dC">誰引用它</button><button id="dR">它引用誰</button>':'')+(p.issn?.length?'<a class="btn" target="_blank" rel="noopener" id="dJ">查 SSCI 收錄</a>':'')+'<button data-x>關閉</button></div>');
+  dlg.querySelector('h2').textContent=p.title;
+  const a=p.authors||[];$('dM').innerHTML=tags(p)+esc((a.length>4?a.slice(0,3).join('、')+' 等 '+a.length+' 人':a.join('、'))+'。')+meta(p)+esc('。資料來源：'+p.src);
+  $('dU').href=web(p.url);if(p.pdf)$('dF').href=web(p.pdf);
+  if(p.abs)$('dG').href='https://translate.google.com/?sl=auto&tl=zh-TW&op=translate&text='+E(p.abs.slice(0,1800));
+  if(p.issn?.length)$('dJ').href='https://mjl.clarivate.com/search-results?issn='+E(p.issn[0]);
+  const lab=()=>$('dS').textContent=LIB().some(x=>x.k===keyOf(p))?'取消收藏':'收藏到我的文獻';lab();$('dS').onclick=()=>{toggle(p);lab();P.render()};
+  for(const [id,f,l] of [['dC','cites','引用這篇的論文'],['dR','cited_by','這篇引用的文獻']])if($(id))$(id).onclick=async()=>{try{
+    const w=p.oa||(await get(OA+'/doi:'+E(p.doi)+'?select=id'+oaKey())).id.split('/').pop();
+    S.special={filter:f+':'+w,label:l};$('src').value='openalex';fillSel();dlg.close();show('find');search()}catch(e){toast(why(e))}};
+  textPager($('dT'),$('dP'),p.abs||'這個資料庫沒有提供摘要。請按「看原文」。');
+}
+function textPager(box,bar,text){const seg=text.match(/[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]|[^\s\u3400-\u9fff\u3000-\u303f\uff00-\uffef]+\s*|\s+/g)||[text],st=[0];
+  const over=()=>box.scrollHeight>box.clientHeight+1;
+  const draw=()=>{const s=st.at(-1);let i=s;bar.hidden=true;box.textContent='';for(;i<seg.length;i++){box.append(seg[i]);if(over()&&i>s){box.lastChild.remove();break}}
+    if(s||i<seg.length){bar.hidden=false;bar.innerHTML='<button>上一頁</button><span>摘要第 '+st.length+' 頁</span><button>下一頁</button>';while(over()&&i>s+1){box.lastChild.remove();i--}
+      const[p,,n]=bar.children;p.disabled=st.length<2;n.disabled=i>=seg.length;p.onclick=()=>{st.pop();draw()};n.onclick=()=>{st.push(i);draw()}}};draw();return draw}
+
+/* ---------- 我的文獻與 APA ---------- */
+const ini=g=>g.split(/\s+/).filter(Boolean).map(x=>x.split('-').filter(Boolean).map(y=>y[0].toUpperCase()+'.').join('-')).join(' ');
+const PRE=/^(van|von|der|den|de|del|della|di|da|dos|la|le|ten|ter|bin|al|el)$/i;
+const people=p=>p.people?.length?p.people:(p.authors||[]).map(n=>{if(n.includes(',')){const[f,g]=n.split(/,\s*/);return{f,g:g||''}}if(HAN.test(n))return{f:n,g:''};const w=n.trim().split(/\s+/);let i=w.length-1;while(i>1&&PRE.test(w[i-1]))i--;return{f:w.slice(i).join(' '),g:w.slice(0,i).join(' ')}});
+function apa(p,html){const e=html?esc:x=>String(x??''),it=x=>html?'<i>'+esc(x)+'</i>':String(x);
+  const a=people(p).map(x=>x.g?x.f+', '+ini(x.g):x.f);
+  let au=a.length>20?a.slice(0,19).join(', ')+', … '+a.at(-1):a.length>2?a.slice(0,-1).join(', ')+', & '+a.at(-1):a.join(', & ');
+  const ti=/[.?!。？！]$/.test(p.title)?p.title:p.title+'.';const yr='('+(p.year||'n.d.')+'). ';
+  let s=au?e(au)+(au.endsWith('.')?' ':'. ')+yr+e(ti)+' ':e(ti)+' '+yr;
+  const chap=/chapter|proceedings/.test(p.kind||'');
+  if(p.journal){s+=chap?'In '+it(p.journal)+(p.pages?' (pp. '+e(p.pages)+')':'')+'. '+(p.publisher?e(p.publisher)+'. ':''):it(p.journal)+(p.vol?', '+it(p.vol)+(p.issue?'('+e(p.issue)+')':''):'')+(p.pages?', '+e(p.pages):'')+'. '}
+  return (s+(p.doi?'https://doi.org/'+e(p.doi):e(p.url||''))).trim()}
+const inText=p=>{const a=people(p).map(x=>x.f);return'('+(a.length>2?a[0]+' et al.':a.join(' & ')||p.title.slice(0,30))+', '+(p.year||'n.d.')+')'};
+const sorted=()=>LIB().sort((a,b)=>apa(a.p).localeCompare(apa(b.p),'en'));
+function toggle(p){const k=keyOf(p);let l=LIB();if(l.some(x=>x.k===k)){const o=l.find(x=>x.k===k);if(o.n&&!confirm('這篇有筆記，確定要移除嗎？'))return;l=l.filter(x=>x.k!==k);toast('已移除')}else{const {abs,...r}=p;l.push({k,p:{...r,abs:(abs||'').slice(0,1500)},n:'',at:today()});toast('已收藏到「文獻」');DB.set('lib',l);verify(k);return}DB.set('lib',l);libDraw()}
+async function verify(k){const x=LIB().find(i=>i.k===k);if(!x||!x.p.doi)return false;
+  try{const m=fromCR((await get('https://api.crossref.org/works/'+E(x.p.doi))).message);const l=LIB(),y=l.find(i=>i.k===k);if(!y)return false;
+    for(const f of['title','people','year','journal','vol','issue','pages','kind','publisher'])if(m[f]&&(!Array.isArray(m[f])||m[f].length))y.p[f]=m[f];
+    y.p.gone=y.p.gone||m.gone;y.ok=today();DB.set('lib',l);if(m.gone)toast('注意：這篇論文已被撤稿');libDraw();return true}catch{return false}}
+const L=new Pager('lib','libP',x=>{const el=mk('<article class="card apa"><div class="t" style="cursor:auto"><p></p><p class="n"></p></div><div style="display:grid;gap:.3rem"><button>筆記</button><button>移除</button></div></article>');
+  const[a,n]=el.querySelectorAll('p');a.innerHTML=(x.p.gone?'<span class="tag no">已撤稿</span>':'')+(isSSCI(x.p)?'<span class="tag">SSCI</span>':'')+apa(x.p,true);
+  n.textContent=x.n?'筆記：'+x.n:x.ok?'已於 '+x.ok+' 和 Crossref 核對':x.p.doi?'尚未核對':'沒有 DOI，請自行核對原文';
+  const[b,c]=el.querySelectorAll('button');b.onclick=()=>note(x.k);c.onclick=()=>toggle(x.p);return el});
+function libDraw(){const l=sorted();$('libH').textContent='我的文獻（'+l.length+' 篇）';L.set(l,l.length,null,'還沒有收藏。到「論文」頁，按右邊的書籤圖示就會存到這裡。')}
+function note(k){const x=LIB().find(i=>i.k===k);openD('<h2></h2><p class="hint">這篇的重點是什麼？和我的研究有什麼關係？</p><textarea id="nt" aria-label="筆記"></textarea><div class="acts"><button id="ns" class="go">儲存</button><button data-x>取消</button></div>');
+  dlg.querySelector('h2').textContent=x.p.title;$('nt').value=x.n;$('ns').onclick=()=>{const l=LIB();l.find(i=>i.k===k).n=$('nt').value.trim();DB.set('lib',l);dlg.close();libDraw()}}
+$('apaAll').onclick=()=>{const l=sorted();if(!l.length)return toast('還沒有收藏文獻');copy(l.map(x=>apa(x.p)).join('\n\n'),'已複製 '+l.length+' 筆 APA 文獻',l.map(x=>'<p style="margin-left:2em;text-indent:-2em">'+apa(x.p,true)+'</p>').join(''))};
+$('ris').onclick=()=>{const l=sorted();if(!l.length)return toast('還沒有收藏文獻');const o=s=>String(s).replace(/[\r\n]+/g,' ');
+  save('我的文獻-'+today()+'.ris',new Blob([l.map(({p,n})=>{const r=['TY  - '+(/chapter/.test(p.kind||'')?'CHAP':/proceedings/.test(p.kind||'')?'CONF':'JOUR')];people(p).forEach(a=>r.push('AU  - '+a.f+(a.g?', '+a.g:'')));r.push('TI  - '+o(p.title));if(p.journal)r.push('T2  - '+o(p.journal));if(p.year)r.push('PY  - '+p.year);if(p.vol)r.push('VL  - '+p.vol);if(p.issue)r.push('IS  - '+p.issue);if(p.pages){const[s,e]=String(p.pages).split('–');r.push('SP  - '+s);if(e)r.push('EP  - '+e)}if(p.doi)r.push('DO  - '+p.doi);r.push('UR  - '+p.url);if(n)r.push('N1  - '+o(n));r.push('ER  - ');return r.join('\r\n')}).join('\r\n\r\n')],{type:'application/x-research-info-systems'}));toast('已下載，可匯入 EndNote 或 Zotero')};
+$('recheck').onclick=async()=>{const l=LIB().filter(x=>x.p.doi);if(!l.length)return toast('沒有可以核對的文獻');toast('核對中…');memo.clear();let ok=0;for(const x of l){if(await verify(x.k))ok++;await new Promise(r=>setTimeout(r,250))}const g=LIB().filter(x=>x.p.gone).length;toast('核對完成 '+ok+' / '+l.length+' 篇'+(g?'，其中 '+g+' 篇已撤稿':'，沒有發現撤稿'))};
+
+/* ---------- 趨勢 ---------- */
+const LEVEL=['國小','中學','大學','幼兒園'],DIM=[['國小'],['中學'],['大學'],['教師'],['偏鄉'],['特殊教育'],['縱貫研究'],['臺灣學者',0,'authorships.countries:TW'],['實驗研究'],['質性研究'],['系統性回顧',['systematic review','meta-analysis']]];
+const termOf=z=>TERMS.find(t=>t.zh.includes(z));
+let tseq=0;
+async function trend(){const me=++tseq;const q=bool();if(!q){$('tN').textContent='請先輸入研究主題。';return}
+  const base=[...oaQ(),'type:article|review','language:en|zh','primary_location.source.type:journal'];const u=(f,x)=>OA+'?filter='+E(f.join(','))+x+oaKey();
+  $('tN').textContent='載入中…';['years','ylab','gap','jour'].forEach(i=>$(i).textContent='');
+  try{
+    const y=await get(u(base,'&group_by=publication_year'));if(me!==tseq)return;
+    const m=Object.fromEntries(y.group_by.map(g=>[g.key,g.count])),ys=[...Array(8)].map((_,i)=>YEAR-7+i),mx=Math.max(1,...ys.map(i=>m[i]||0));
+    $('tH').textContent='每年期刊論文篇數（合計 '+num(y.meta.count)+' 篇）';
+    $('years').innerHTML=ys.map(i=>'<div'+(i===YEAR?' class="now"':'')+'>'+num(m[i]||0)+'<i style="height:'+((m[i]||0)/mx*88)+'%"></i></div>').join('');
+    $('ylab').innerHTML=ys.map(i=>'<span>'+i+'</span>').join('');
+    const j=await get(u(base,'&group_by=primary_location.source.id&per-page=6'));if(me!==tseq)return;
+    const jj=j.group_by.slice(0,6),jm=Math.max(1,...jj.map(g=>g.count));$('jour').innerHTML=jj.map(g=>'<div class="bar"><b title="'+esc(g.key_display_name)+'">'+esc(g.key_display_name)+'</b><u style="width:'+(g.count/jm*100)+'%"></u><s>'+num(g.count)+'</s></div>').join('');
+    const has=new Set(live().map(g=>g.en)),lv=LEVEL.some(z=>has.has(termOf(z)?.en)),ds=DIM.filter(d=>d[2]||!has.has(termOf(d[0])?.en)).filter(d=>lv?!LEVEL.includes(d[0]):!['偏鄉','特殊教育','縱貫研究'].includes(d[0]));
+    const one=async([z,en,f])=>{const g={en:en||termOf(z)?.en||[],on:true};return{z,f,g,n:(await get(u([...base,f||oaG(g)],'&per-page=1&select=id'))).meta.count}};let r=[];
+    if(T.raw)for(const d of ds){r.push(await one(d));await new Promise(k=>setTimeout(k,1100))}else r=await Promise.all(ds.map(one));if(me!==tseq)return;
+    const gm=Math.max(1,...r.map(x=>x.n)),lo=Math.min(...r.map(x=>x.n));$('gap').textContent='';
+    r.sort((a,b)=>b.n-a.n).forEach(x=>{const b=mk('<button class="bar'+(x.n===lo?' low':'')+'"><b></b><u style="width:'+(x.n/gm*100)+'%"></u><s>'+num(x.n)+' 篇</s></button>');b.querySelector('b').textContent=x.z;b.title='看這些論文';
+      b.onclick=()=>{$('src').value='openalex';fillSel();$('yr').value='';if(x.f)$('scope').value='tw';else{$('scope').value='';T.groups.push({zh:x.z,en:x.g.en,on:true});if(T.raw){T.raw=T.raw+' AND '+grp(x.g,' OR ')}}chips();show('find')};$('gap').append(b)});
+    $('tN').textContent=YEAR+' 年還沒過完，所以用斜線表示。橘紅色是篇數最少的面向：可能是研究缺口，也可能是檢索詞沒涵蓋到，點進去確認。';
+  }catch(e){if(me!==tseq)return;$('tN').textContent='';const m='<p class="empty">'+esc(why(e))+'。'+(e.status===429?'請到「設定」加入 OpenAlex 免費金鑰，就能繼續看趨勢。':'請稍後再試。')+'</p>';['years','gap','jour'].forEach(i=>{if(!$(i).children.length)$(i).innerHTML=m})}}
+
+/* ---------- 研究計畫 ---------- */
+const SEC=[
+['title','研究題目','題目要看得出：研究什麼、對象是誰、用什麼方法。中文、英文題目各一行。','生成式 AI 融入國小英語教學對＿＿＿之影響\nThe Effects of Generative AI on ___ in Elementary English Classrooms'],
+['bg','研究背景與動機','現在教學現場發生什麼問題？為什麼現在值得研究？用數字和文獻支持，不要只寫個人感受。','近年來，＿＿＿逐漸受到重視。然而，在教學現場，研究者觀察到＿＿＿。'],
+['gap','研究缺口','前人做過什麼、還沒做什麼？到「趨勢」頁看哪個面向篇數最少，再回來寫。','過去研究多集中於＿＿＿，較少探討＿＿＿，因此本研究擬＿＿＿。'],
+['aim','研究目的','每個目的對應一個研究問題，二到四個就好。','基於上述背景，本研究目的如下：\n一、探討＿＿＿。\n二、比較＿＿＿。'],
+['rq','研究問題','要能用資料回答。避免只能答「是」或「不是」的問題。','一、＿＿＿對＿＿＿是否有顯著影響？影響程度為何？\n二、學生如何看待＿＿＿？'],
+['def','名詞釋義','每個重要名詞寫兩層：學理定義（引文獻），以及本研究怎麼測量它。','（一）＿＿＿\n概念性定義：＿＿＿\n操作型定義：本研究以＿＿＿量表得分表示。'],
+['lit','文獻探討','依主題分節，不要一篇一篇摘要。每節最後寫一句：這些研究和我的研究有什麼關係。','第一節　＿＿＿的理論基礎\n第二節　＿＿＿的相關研究\n第三節　本研究的概念架構'],
+['des','研究設計','說明為什麼這個設計能回答研究問題。自變項、依變項、控制變項要寫清楚。','本研究採準實驗研究法，以＿＿＿為自變項，＿＿＿為依變項，並以前測成績為共變項。'],
+['sam','研究對象與抽樣','寫明母群體、抽樣方法、人數和理由。「數據」頁可以從教育部學校名錄隨機抽樣。','本研究母群體為＿＿＿，採＿＿＿抽樣，共＿＿＿所學校、＿＿＿名學生。'],
+['tool','研究工具','量表或測驗的來源、題數、計分、信度和效度。使用他人量表要先取得授權。','本研究使用＿＿＿編製之＿＿＿量表，共＿＿＿題，採五點量表計分，Cronbach’s α 為＿＿＿。'],
+['ana','資料分析','每個研究問題對應一種分析方法。量化寫統計方法，質性寫編碼步驟與信實度。','研究問題一以單因子共變數分析（ANCOVA）檢定；研究問題二以主題分析法整理訪談資料。'],
+['eth','研究倫理','對象是未成年學生，要取得家長（法定代理人）與學生同意。是否送倫理審查，依就讀學校規定。用到 AI 工具，要交代學生資料怎麼保護。','本研究將於取得倫理審查核可、家長與學生知情同意後進行，資料以代碼處理，學生可隨時退出。'],
+['con','預期貢獻與限制','分成學術貢獻、教學實務貢獻、研究限制三點，不要誇大。','學術上，本研究可補充＿＿＿。實務上，可提供國小教師＿＿＿。限制為＿＿＿。'],
+['time','研究進度','用月份列出每個階段，記得留倫理審查和口試修改的時間。','第 1–3 月：文獻探討、確定架構\n第 4–5 月：編製工具、倫理審查\n第 6 月：預試\n第 7–10 月：正式施測\n第 11–12 月：資料分析\n第 13–15 月：撰寫與修改']];
+let step=DB.get('step',0);const PL=()=>DB.get('plan',{});
+function planDraw(){const d=PL(),s=SEC[step];$('steps').textContent='';SEC.forEach((x,i)=>{const b=mk('<button></button>');b.textContent=x[1];if((d[x[0]]||'').trim())b.className='done';if(i===step)b.setAttribute('aria-current','step');b.onclick=()=>goStep(i);$('steps').append(b)});
+  $('pick').innerHTML=SEC.map((x,i)=>'<option value="'+i+'"'+(i===step?' selected':'')+'>'+(i+1)+'／'+SEC.length+'　'+x[1]+((d[x[0]]||'').trim()?'　✓':'')+'</option>').join('');
+  $('tip').textContent=s[2];$('ta').value=d[s[0]]||'';$('ta').placeholder='在這裡寫「'+s[1]+'」，會自動儲存';$('prevS').disabled=!step;$('nextS').disabled=step===SEC.length-1;count()}
+function count(){const d=PL(),n=SEC.filter(x=>(d[x[0]]||'').trim()).length;$('planH').textContent='研究計畫（完成 '+n+'／'+SEC.length+' 段）';$('cnt').textContent=$('ta').value.replace(/\s/g,'').length+' 字';$('starter').disabled=!!$('ta').value.trim()}
+function goStep(i){step=Math.max(0,Math.min(SEC.length-1,i));DB.set('step',step);planDraw()}
+function keep(){const d=PL();d[SEC[step][0]]=$('ta').value;DB.set('plan',d);count()}
+$('ta').oninput=keep;$('pick').onchange=e=>goStep(+e.target.value);$('prevS').onclick=()=>goStep(step-1);$('nextS').onclick=()=>goStep(step+1);
+$('starter').onclick=()=>{$('ta').value=SEC[step][3];keep();planDraw()};
+$('cite').onclick=()=>{const l=sorted();if(!l.length)return toast('「文獻」頁還沒有收藏');const at=$('ta').selectionStart??$('ta').value.length;
+  openD('<h2>插入哪一篇？</h2><div id="cl" class="list" style="grid-template-columns:minmax(0,1fr)"></div><div id="clP" class="pager"></div><div class="acts"><button data-x>取消</button></div>');
+  const pg=new Pager('cl','clP',x=>{const el=mk('<div class="card"><button class="t"><h3></h3><p></p></button></div>');el.querySelector('h3').textContent=inText(x.p);el.querySelector('p').textContent=x.p.title;el.querySelector('button').onclick=()=>{const v=$('ta').value;$('ta').value=v.slice(0,at)+inText(x.p)+v.slice(at);keep();planDraw();dlg.close()};return el});pg.set(l);dlg.addEventListener('close',()=>{Pager.all=Pager.all.filter(p=>p!==pg)},{once:true})};
+const CN='一二三四五六七八九十'.split(''),cn=n=>n<=10?CN[n-1]:'十'+(n>10?CN[n-11]:'');
+$('ask').onclick=()=>{const d=PL(),l=sorted();const w=SEC.filter(s=>(d[s[0]]||'').trim());if(!w.length)return toast('請先寫一段內容');
+  copy('你是教育領域的博士論文指導教授。請用臺灣繁體中文，審查以下研究計畫。\n請依序回答：\n1. 研究問題、方法、分析三者是否一致？\n2. 最弱的三個地方，以及具體怎麼改。\n3. 口試委員可能會問的五個問題。\n規則：只能引用下面「參考文獻」列出的論文，不可以自行編造文獻；不確定的地方請直接說不確定。\n\n'+w.map(s=>'【'+s[1]+'】\n'+d[s[0]].trim()).join('\n\n')+'\n\n【參考文獻】\n'+(l.length?l.map(x=>apa(x.p)+(x.n?'\n  我的筆記：'+x.n:'')).join('\n'):'（尚未加入）'),'已複製，貼到 Claude 就可以請它審查')};
+
+/* Word 檔（.docx）：在瀏覽器裡直接產生 */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(const x of b)c=t[(c^x)&255]^(c>>>8);return ~c>>>0}})();
+function zip(files){const en=new TextEncoder(),parts=[],cen=[];let off=0;const le=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push((n>>>(8*i))&255);return a};
+  for(const [n,s] of files){const nb=en.encode(n),d=en.encode(s),c=CRC(d);const h=[...le(20,2),...le(0x800,2),0,0,0,0,0x21,0x58,...le(c,4),...le(d.length,4),...le(d.length,4),...le(nb.length,2),0,0];
+    const loc=new Uint8Array([0x50,0x4b,3,4,...h]);parts.push(loc,nb,d);cen.push(new Uint8Array([0x50,0x4b,1,2,20,0,...h,0,0,0,0,0,0,0,0,0,0,...le(off,4)]),nb);off+=loc.length+nb.length+d.length}
+  const sz=cen.reduce((a,b)=>a+b.length,0);return new Blob([...parts,...cen,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...le(files.length,2),...le(files.length,2),...le(sz,4),...le(off,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+function docx(){const d=PL(),x=s=>esc(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,''),r=(t,i)=>'<w:r>'+(i?'<w:rPr><w:i/></w:rPr>':'')+'<w:t xml:space="preserve">'+x(t)+'</w:t></w:r>',p=(t,st)=>'<w:p>'+(st?'<w:pPr><w:pStyle w:val="'+st+'"/></w:pPr>':'')+r(t)+'</w:p>';
+  const ti=(d.title||'').trim().split('\n').filter(Boolean);let b=(ti.length?ti:['研究計畫']).map(t=>p(t,'Title')).join('');let n=0;
+  for(const s of SEC.slice(1)){const t=(d[s[0]]||'').trim();if(!t)continue;b+=p(cn(++n)+'、'+s[1],'Heading1')+t.split('\n').map(l=>p(l)).join('')}
+  const l=sorted();if(l.length)b+=p('參考文獻','Heading1')+l.map(({p:q})=>'<w:p><w:pPr><w:pStyle w:val="Ref"/></w:pPr>'+apa(q,true).split(/(<i>.*?<\/i>)/).filter(Boolean).map(k=>{const i=k.startsWith('<i>');return r(clean2(i?k.slice(3,-4):k),i)}).join('')+'</w:p>').join('');
+  const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  return zip([['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+  ['_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+  ['word/_rels/document.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+  ['word/styles.xml',H+'<w:styles '+ns+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:eastAsia="標楷體"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="60"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style><w:style w:type="paragraph" w:customStyle="1" w:styleId="Ref"><w:name w:val="Reference"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="480" w:hanging="480"/></w:pPr></w:style></w:styles>'],
+  ['word/document.xml',H+'<w:document '+ns+'><w:body>'+b+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>']])}
+const clean2=s=>new DOMParser().parseFromString(s,'text/html').body.textContent||s;
+$('word').onclick=()=>{if(!SEC.some(s=>(PL()[s[0]]||'').trim())&&!LIB().length)return toast('請先寫一段內容');save('研究計畫-'+today()+'.docx',docx());toast('已下載 Word 檔')};
+
+/* ---------- 數據 ---------- */
+/* 一個指標一列：代碼、中文名稱、單位、小數位數、來源（u＝UNESCO，w＝世界銀行） */
+const IND=[['PTRHC.1','國小生師比（每位教師教幾個學生）',' 人',1,'u'],['XGDP.FSGOV','政府教育支出占 GDP 比例','%',1,'u'],['XUNIT.PPPCONST.1.FSGOV.FFNTR','政府每年花在每位國小學生的錢（購買力平價美元）',' 元',0,'u'],['GER.5T8','高等教育粗在學率（可能超過 100%）','%',1,'u'],['ETOIP.1.PR','國小學生就讀私校比例','%',1,'u'],['SE.LPV.PRIM','學習貧窮：10 歲讀不懂簡單文章的比例','%',1,'w']];
+const CTY={JPN:'日本',KOR:'韓國',SGP:'新加坡',HKG:'香港',USA:'美國',GBR:'英國',FIN:'芬蘭',DEU:'德國',AUS:'澳洲'};
+$('ind').innerHTML=IND.map((x,i)=>'<option value="'+i+'">'+x[1]+'</option>').join('');
+async function wb(){const [c,,u,dec,from]=IND[$('ind').value],codes=Object.keys(CTY);$('wb').textContent='';$('wbN').textContent='載入中…';let d=null,late='';const same=()=>c===IND[$('ind').value][0];
+  const draw=()=>{const r=d.r,m=Math.max(...r.map(x=>x[2]));let o=false;const no=codes.filter(k=>!r.some(x=>x[0]===k)).map(k=>CTY[k]);
+    $('wb').innerHTML=r.map(([k,y,v])=>{const old=+y<YEAR-7;o=o||old;return'<div class="bar'+(old?' old':'')+'"><b>'+esc(CTY[k]||'世界平均')+'</b><u style="width:'+(v/m*100)+'%"></u><s>'+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+u+'（'+esc(y)+'）</s></div>'}).join('');
+    $('wbN').textContent=late+'來源：'+(from==='u'?'UNESCO 統計研究所':'世界銀行')+'，'+d.at+' 查詢。括號是資料年份。'+(o?'灰色是很舊的資料，不適合直接比較。':'')+(no.length?'查無'+no.join('、')+'的資料。':'')+'這裡沒有臺灣的資料，請查教育部統計處。'};
+  try{let r;
+    if(from==='u'){const j=await get('https://api.uis.unesco.org/api/public/data/indicators?indicator='+c+'&'+[...codes,'WB: World'].map(k=>'geoUnit='+E(k)).join('&')+'&start='+(YEAR-15)),L={};
+      for(const x of j.records)if(x.value!=null&&!(L[x.geoUnit]?.[1]>x.year))L[x.geoUnit]=[x.geoUnit,x.year,x.value];r=Object.values(L)}
+    else r=(await get('https://api.worldbank.org/v2/country/'+codes.join(';')+';WLD/indicator/'+c+'?format=json&mrnev=1&per_page=50',{tries:3,wait:8000}))[1].filter(x=>x.value!=null).map(x=>[x.countryiso3code,x.date,x.value]);
+    if(!r.length)throw Error();d={at:today(),r:r.sort((a,b)=>b[2]-a[2])};DB.set('wb_'+c,d)}
+  catch(e){d=DB.get('wb_'+c,null);if(same()&&!d)$('wbN').textContent=(from==='u'?'UNESCO':'世界銀行')+'目前沒有回應。請先看其他指標，過幾分鐘再試。';late=d?'現在連不上，以下是之前存下的資料。':''}
+  if(d&&same())draw()}
+$('ind').onchange=wb;
+const SCH=/*SCHOOLS*/{"e":{"y":115,"c":{"新北市":{"私立":["私立育才國小","私立聖心國小","私立及人國小","私立竹林國小","私立種籽親子實小","私立福瑞斯特國(中)小"],"公立":["市立北大國小","市立新林國小","市立淡海國小","市立東湖國小","市立板橋國小","市立國光國小","市立新埔國小","市立埔墘國小","市立莒光國小","市立後埔國小","市立海山國小","市立江翠國小","市立文聖國小","市立沙崙國小","市立文德國小","市立樹林國小","市立文林國小","市立大同國小","市立武林國小","市立山佳國小","市立育德國小","市立柑園國小","市立鶯歌國小","市立二橋國小","市立中湖國小","市立鳳鳴國小","市立三峽國小","市立大埔國小","市立民義國小","市立成福國小","市立大成國小","市立建安國小","市立插角森林實小","市立有木國小","市立五寮國小","市立中和國小","市立復興國小","市立興南國小","市立秀山國小","市立積穗國小","市立自強國小","市立錦和國小","市立景新國小","市立永和國小","市立秀朗國小","市立頂溪國小","市立網溪國小","市立永平國小","市立土城國小","市立清水國小","市立頂埔國小","市立廣福國小","市立汐止國小","市立長安國小","市立保長國小","市立崇德國小","市立北港國小","市立北峰國小","市立東山國小","市立白雲國小","市立萬里國小","市立野柳國小","市立大鵬國小","市立大坪國小","市立崁腳國小","市立金山國小","市立中角國小","市立三和國小","市立新店國小","市立直潭國小","市立青潭國小","市立雙峰國小","市立大豐國小","市立中正國小","市立安坑國小","市立雙城國小","市立屈尺國小","市立龜山國小","市立深坑國小","市立石碇國小","市立和平國小","市立永定國小","市立雲海國小","市立坪林國小","市立烏來國(中)小","市立德拉楠民族實驗小學","市立瑞芳國小","市立義方國小","市立瑞柑國小","市立瑞濱國小","市立九份國小","市立瓜山國小","市立濂洞國小","市立猴硐-蒙特梭利實小","市立瑞亭國小","市立吉慶國小","市立鼻頭國小","市立雙溪國小","市立柑林國小","市立上林國小","市立牡丹國小","市立貢寮國小","市立福隆國小","市立澳底國小","市立和美國小","市立福連國小","市立平溪國小","市立菁桐國小","市立十分國小","市立淡水國小","市立育英國小","市立文化國小","市立天生國小","市立水源國小","市立興仁國小","市立忠山實驗小學","市立屯山國小","市立中泰國小","市立坪頂國小","市立竹圍國小","市立石門國小","市立乾華國小","市立老梅實驗小學","市立三芝國小","市立橫山國小","市立興華國小","市立新莊國小","市立中港國小","市立思賢國小","市立頭前國小","市立國泰國小","市立豐年國小","市立丹鳳國小","市立光華國小","市立民安國小","市立昌隆國小","市立泰山國小","市立明志國小","市立成州國小","市立更寮國小","市立五股國小","市立蘆洲國小","市立鷺江國小","市立八里國小","市立長坑國小","市立米倉國小","市立林口國小","市立南勢國小","市立嘉寶國小","市立瑞平國小","市立興福國小","市立三重國小","市立永福國小","市立光榮國小","市立厚德國小","市立碧華國小","市立三光國小","市立光興國小","市立正義國小","市立修德國小","市立二重國小","市立興穀國小","市立興化國小","市立中山國小","市立三多國小","市立實踐國小","市立大觀國小","市立溪洲國小","市立信義國小","市立重慶國小","市立樂利國小","市立安和國小","市立彭福國小","市立育林國小","市立建國國小","市立安溪國小","市立樟樹國小","市立金美國小","市立新和國小","市立鄧公國小","市立新興國小","市立重陽國小","市立五華國小","市立成功國小","市立仁愛國小","市立榮富國小","市立裕民國小","市立新泰國小","市立中信國小","市立德音國小","市立麗園國小","市立北新國小","市立同榮國小","市立光復國小","市立秀峰國小","市立金龍國小","市立介壽國小","市立昌平國小","市立麗林國小","市立集美國小","市立永吉國小","市立大崁國小","市立中園國小","市立昌福國小","市立忠義國小","市立青山國(中)小","市立義學國小","市立達觀國(中)小","市立桃子腳國(中)小","市立龍埔國小","市立頭湖國小","市立新市國小"]},"臺北市":{"公立":["市立松山國小","市立西松國小","市立敦化國小","市立民生國小","市立民權國小","市立民族國小","市立三民國小","市立健康國小","市立興雅國小","市立光復國小","市立三興國小","市立信義國小","市立吳興國小","市立福德國小","市立博愛國小","市立雙永國小","國立臺北教大實小","市立龍安國小","市立大安國小","市立幸安國小","市立建安國小","市立仁愛國小","市立金華國小","市立古亭國小","市立銘傳國小","市立公館國小","市立新生國小","市立和平實驗國小","市立中山國小","市立中正國小","市立長安國小","市立長春國小","市立大直國小","市立大佳國小","市立五常國小","市立吉林國小","市立懷生國小","市立永安國小","市立濱江國小","市立螢橋國小","市立河堤國小","市立忠義實驗國小","市立國語實小","市立南門國小","市立東門國小","市立忠孝國小","臺北市立大學附小","市立蓬萊國小","市立日新國小","市立太平國小","市立永樂國小","市立雙蓮國小","市立大同國小","市立大龍國小","市立延平國小","市立大橋國小","市立新和國小","市立雙園國小","市立東園國小","市立大理國小","市立西園國小","市立萬大國小","市立華江國小","市立西門國小","市立老松國小","市立龍山國小","市立福星國小","國立政大實小","市立景美國小","市立武功國小","市立興德國小","市立溪口國小","市立興隆國小","市立志清國小","市立景興國小","市立木柵國小","市立永建國小","市立實踐國小","市立博嘉實驗國小","市立指南實小","市立明道國小","市立萬芳國小","市立力行國小","市立萬興國小","市立萬福國小","市立興華國小","市立辛亥國小","市立南港國小","市立舊莊國小","市立玉成國小","市立成德國小","市立胡適國小","市立東新國小","市立修德國小","市立內湖國小","市立碧湖國小","市立潭美國小","市立東湖國小","市立西湖國小","市立康寧國小","市立明湖國小","市立麗山國小","市立新湖國小","市立文湖國小","市立大湖國小","市立南湖國小","市立麗湖國小","市立士林國小","市立士東國小","市立福林國小","市立陽明山國小","市立社子國小","市立雨聲國小","市立富安國小","市立劍潭國小","市立溪山實驗國小","市立平等國小","市立百齡國小","市立雙溪國小","市立葫蘆國小","市立雨農國小","市立天母國小","市立文昌國小","市立芝山國小","市立蘭雅國小","市立三玉國小","市立北投國小","市立逸仙國小","市立石牌國小","市立關渡國小","市立湖田實驗國小","市立清江國小","市立泉源實驗國小","市立大屯國小","市立湖山國小","市立桃源國小","市立文林國小","市立義方國小","市立立農國小","市立明德國小","市立文化國小"],"私立":["私立立人國(中)小","私立新民小學","私立光仁小學","私立中山小學","私立再興小學","私立薇閣小學"]},"桃園市":{"私立":["私立福祿貝爾國小","私立諾瓦國小","私立有得國(中)小","私立康萊爾國(中)小"],"公立":["市立文青國(中)小","市立青園國小","市立仁德國小","市立桃園國小","市立東門國小","市立中埔國小","市立成功國小","市立會稽國小","市立建國國小","市立中山國小","市立文山國小","市立南門國小","市立西門國小","市立龍山國小","市立北門國小","市立南崁國小","市立公埔國小","市立蘆竹國小","市立大竹國小","市立新興國小","市立外社國小","市立頂社國小","市立海湖國小","市立山腳國小","市立大華國小","市立新莊國小","市立大園國小","市立內海國小","市立溪海國小","市立潮音國小","市立竹圍國小","市立菓林國小","市立埔心國小","市立五權國小","市立龜山國小","市立壽山國小","市立福源國小","市立大崗國小","市立大埔國小","市立大坑國小","市立山頂國小","市立龍壽國小","市立新路國小","市立樂善國小","市立大成國小","市立大勇國小","市立八德國小","市立瑞豐國小","市立霄裡國小","市立大安國小","市立茄苳國小","市立廣興國小","市立大溪國小","市立美華國小","市立內柵國小","市立福安國小","市立百吉國小","市立瑞祥國小","市立中興國小","市立員樹林國小","市立仁善國小","市立僑愛國小","市立南興國小","市立永福國小","市立中壢國小","市立中平國小","市立新明國小","市立芭里國小","市立新街國小","市立信義國小","市立普仁國小","市立富台國小","市立青埔國小","市立內壢國小","市立大崙國小","市立山東國小","市立中正國小","市立自立國小","市立龍岡國小","市立內定國小","市立南勢國小","市立宋屋國小","市立新勢國小","市立忠貞國小","市立東勢國小","市立山豐國小","市立復旦國小","市立北勢國小","市立楊梅國小","市立上田國小","市立大同國小","市立富岡國小","市立瑞原國小","市立上湖國小","市立水美國小","市立瑞埔國小","市立高榮國小","市立四維國小","市立瑞梅國小","市立新屋國小","市立啟文國小","市立東明國小","市立頭洲國小","市立永安國小","市立笨港國小","市立北湖國小","市立大坡國小","市立蚵間國小","市立社子國小","市立埔頂國小","市立觀音國小","市立大潭國小","市立保生國小","市立新坡國小","市立崙坪國小","市立上大國小","市立育仁國小","市立草漯國小","市立富林國小","市立樹林國小","市立龍潭國小","市立德龍國小","市立潛龍國小","市立石門國小","市立高原國小","市立龍源國小","市立三和國小","市立武漢國小","市立介壽國小","市立三民國小","市立義盛國小","市立霞雲國小","市立奎輝國小","市立光華國小","市立高義國小","市立長興國小","市立三光國小","市立羅浮國小","市立巴崚國小","市立東安國小","市立青溪國小","市立錦興國小","市立興國國小","市立華勛國小","市立同安國小","市立大忠國小","市立楊明國小","市立祥安國小","市立迴龍國(中)小","市立建德國小","市立林森國小","市立文化國小","市立龍星國小","市立大有國小","市立幸福國小","市立慈文國小","市立大業國小","市立同德國小","市立光明國小","市立文華國小","市立田心國小","市立忠福國小","市立興仁國小","市立平興國小","市立義興國小","市立瑞塘國小","市立三坑國小","市立楓樹國小","市立楊心國小","市立南美國小","市立中原國小","市立元生國小","市立莊敬國小","市立自強國小","市立新榮國小","市立楊光國(中)小","市立快樂國小","市立永順國小","市立新埔國小","市立文欣國小","市立雙龍國小","市立龍安國小","市立長庚國小","市立仁和國小","市立大湖國小"]},"臺中市":{"私立":["私立華盛頓國小","私立育仁國小","私立慎齋小學","私立明道普霖斯頓小學","私立麗喆國(中)小"],"公立":["市立善水國(中)小","市立新高國小","市立鹿陽國小","市立豐原國小","市立瑞穗國小","市立南陽國小","市立富春國小","市立豐村國小","市立翁子國小","市立豐田國小","市立合作國小","市立內埔國小","市立后里國小","市立月眉國小","市立七星國小","市立育英國小","市立后里區泰安國小","市立神岡國小","市立豐洲國小","市立社口國小","市立圳堵國小","市立岸裡國小","市立大雅國小","市立三和國小","市立大明國小","市立上楓國小","市立汝鎏國小","市立陽明國小","市立潭子國小","市立僑忠國小","市立東寶國小","市立潭子區新興國小","市立外埔國小","市立安定國小","市立鐵山國小","市立馬鳴國小","市立水美國小","市立東勢國小","市立中山國小","市立石城國小","市立東勢區成功國小","市立石角國小","市立中科國小","市立新成國小","市立明正國小","市立石岡國小","市立土牛國小","市立新社國小","市立新社區東興國小","市立大南國小","市立協成國小","市立大林國小","市立崑山國小","市立中和國小","市立清水國小","市立西寧國小","市立建國國小","市立大秀國小","市立三田國小","市立甲南國小","市立高美國小","市立大楊國小","市立東山國小","市立梧棲國小","市立梧南國小","市立梧棲區中正國小","市立永寧國小","市立大甲國小","市立德化國小","市立大甲區文昌國小","市立順天國小","市立文武國小","市立日南國小","市立東明國小","市立華龍國小","市立西岐國小","市立東陽國小","市立沙鹿國小","市立文光國小","市立竹林國小","市立北勢國小","市立公明國小","市立公舘國小","市立鹿峰國小","市立大安國小","市立三光國小","市立海墘國小","市立大安區永安國小","市立龍山國小","市立龍井國小","市立龍津國小","市立龍海國小","市立龍港國小","市立龍泉國小","市立龍峰國小","市立烏日國小","市立僑仁國小","市立喀哩國小","市立東園國小","市立溪尾國小","市立旭光國小","市立五光國小","市立大肚國小","市立瑞峰國小","市立永順國小","市立追分國小","市立大忠國小","市立大里國小","市立內新國小","市立崇光國小","市立塗城國小","市立瑞城國小","市立竹仔坑國小","市立草湖國小","市立霧峰國小","市立僑榮國小","市立四德國小","市立五福國小","市立萬豐國小","市立峰谷國小","市立桐林國小","市立復興國小","市立霧峰區光正國小","市立太平區太平國小","市立宜欣國小","市立新光國小","市立坪林國小","市立光隆國小","市立黃竹國小","市立頭汴國小","市立東汴國小","市立和平區和平國小","市立福民國小","市立白冷國小","市立博屋瑪國小","市立中坑國小","市立平等國小","市立德芙蘭國小","市立自由國小","市立梨山國(中)小","市立益民國小","市立槺榔國小","市立建平國小","市立潭陽國小","市立太平區中華國小","市立九德國小","市立中港國小","市立東平國小","市立文雅國小","市立新盛國小","市立大元國小","市立吉峰國小","市立新平國小","市立葫蘆墩國小","市立永隆國小","市立美群國小","市立吳厝國小","市立山陽國小","市立立新國小","市立大德國小","市立車籠埔國小","市立福陽國小","市立頭家國小","市立瑞井國小","市立東新國小","市立光復國(中)小","市立長億國小","市立六寶國小","國立臺中教大附小","市立中區光復國小","市立臺中國小","市立大智國小","市立東區成功國小","市立進德國小","市立力行國小","市立樂業國小","市立忠孝國小","市立忠信國小","市立大同國小","市立忠明國小","市立西區中正國小","市立南區和平國小","市立國光國小","市立信義國小","市立北區太平國小","市立北區中華國小","市立篤行國小","市立健行國小","市立省三國小","市立西屯國小","市立西屯區泰安國小","市立大鵬國小","市立西屯區永安國小","市立協和國小","市立大仁國小","市立南屯國小","市立鎮平國小","市立文山國小","市立春安國小","市立黎明國小","市立北屯國小","市立僑孝國小","市立四張犁國小","市立松竹國小","市立軍功國小","市立北屯區大坑國小","市立逢甲國小","市立建功國小","市立北屯區新興國小","市立仁愛國小","市立立人國小","市立北屯區文昌國小","市立大勇國小","市立重慶國小","市立南屯區東興國小","市立文心國小","市立四維國小","市立何厝國小","市立國安國小","市立上石國小","市立大新國小","市立陳平國小","市立賴厝國小","市立永春國小","市立惠文國小","市立樹義國小","市立東光國小","市立上安國小","市立仁美國小","市立長安國小","市立惠來國小","市立大墩國小","市立東海國小","市立廍子國小","市立樹德國小","市立松強國小","市立南興國小"]},"臺南市":{"私立":["私立玉秀雙語國小","私立寶仁小學","私立威爾森國小"],"公立":["市立蓮潭國(中)小","市立仁德國小","市立文賢國小","市立長興國小","市立依仁國小","市立大甲國小","市立仁和國小","市立德南國小","市立虎山實驗小學","市立歸仁國小","市立歸南國小","市立保西國小","市立大潭國小","市立關廟國小","市立五甲國小","市立保東國小","市立崇和國小","市立文和實驗小學","市立深坑國小","市立新光國小","市立龍崎國小","市立永康國小","市立大灣國小","市立三村國小","市立西勢國小","市立永康區復興國小","市立龍潭國小","市立大橋國小","市立新化國小","市立那拔國小","市立口埤實驗小學","市立大新國小","市立山上國小","市立玉井國小","市立層林國小","市立楠西國小","市立南化國小","市立北寮國小","市立左鎮國小","市立光榮實驗小學","市立善化國小","市立茄拔國小","市立善化區大同國小","市立大成國小","市立陽明國小","市立善糖國小","市立小新國小","市立新市國小","市立大社國小","市立安定國小","市立南安國小","市立安定區南興國小","市立麻豆國小","市立培文國小","市立文正國小","市立大山國小","市立安業國小","市立北勢國小","市立港尾國小","市立紀安國小","市立佳里國小","市立佳興國小","市立延平國小","市立塭內國小","市立子龍國小","市立仁愛國小","市立通興國小","市立西港國小","市立港東國小","市立西港區成功國小","市立後營國小","市立松林國小","市立七股國小","市立後港國小","市立竹橋國小","市立三股國小","市立光復生態實驗小學","市立篤加國小","市立建功國小","市立大文國小","市立樹林國小","市立將軍國小","市立漚汪國小","市立苓和國小","市立鯤鯓國小","市立長平國小","市立北門國小","市立蚵寮國小","市立文山國小","市立錦湖國小","市立三慈國小","市立學甲國小","市立中洲國小","市立宅港國小","市立頂洲國小","市立東陽國小","市立下營國小","市立中營國小","市立賀建國小","市立甲中國小","市立東興國小","市立六甲國小","市立林鳳國小","市立官田國小","市立隆田國小","市立嘉南國小","市立渡拔國小","市立大內國小","市立二溪國小","市立新營國小","市立新民國小","市立新營區新興國小","市立新進國小","市立南梓實驗小學","市立新生國小","市立土庫國小","市立公誠國小","市立鹽水國小","市立歡雅國小","市立坔頭港國小","市立月津國小","市立竹埔國小","市立仁光國小","市立岸內國小","市立文昌國小","市立白河國小","市立玉豐國小","市立竹門國小","市立內角國小","市立仙草實驗小學","市立河東國小","市立大竹國小","市立柳營國小","市立果毅國小","市立重溪國小","市立太康國小","市立新山國小","市立後壁國小","市立菁寮國小","市立安溪國小","市立新東國小","市立永安國小","市立新嘉國小","市立樹人國小","市立東山國小","市立聖賢國小","市立東原國小","市立青山國小","市立吉貝耍國小","市立崑山國小","市立五王國小","市立文化國小","市立正新國小","市立信義國小","市立新泰國小","市立永信國小","市立永康區勝利國小","市立紅瓦厝國小","國立臺南大學附小","市立東區勝利國小","市立博愛國小","市立東區大同國小","市立東光國小","市立德高國小","市立崇學國小","市立志開實驗小學","市立南區新興國小","市立省躬國小","市立喜樹國小","市立龍崗國小","市立日新國小","市立永華國小","市立協進國小","市立新南國小","市立立人國小","市立公園國小","市立開元國小","市立大光國小","市立中西區成功國小","市立永福國小","市立忠義國小","市立進學國小","市立石門國小","市立西門實驗小學","市立安順國小","市立和順國小","市立海東國小","市立安慶國小","市立土城國小","市立青草國小","市立鎮海國小","市立顯宮國小","市立長安國小","市立安南區南興國小","市立安佃國小","市立大港國小","市立海佃國小","市立東區復興國小","市立崇明國小","市立安平國小","市立文元國小","市立學東國小","市立億載國小","市立賢北國小","市立裕文國小","市立九份子國(中)小"]},"高雄市":{"公立":["市立鳳山國小","市立大東國小","市立文山國小","市立鳳山區中正國小","市立五甲國小","市立曹公國小","市立誠正國小","市立南成國小","市立五福國小","市立鳳山區中山國小","市立新甲國小","市立鳳山區忠孝國小","市立林園國小","市立中芸國小","市立港埔國小","市立金潭國小","市立汕尾國小","市立永芳國小","市立翁園國小","市立忠義國小","市立昭明國小","市立潮寮國小","市立中庄國小","市立溪寮國小","市立大寮國小","市立大樹國小","市立九曲國小","市立溪埔國小","市立姑山國小","市立水寮國小","市立小坪國小","市立興田國小","市立龍目國小","市立仁武國小","市立烏林國小","市立八卦國小","市立灣內國小","市立大社區大社國小","市立嘉誠國小","市立鳥松國小","市立仁美國小","市立大華國小","市立岡山國小","市立前峰國小","市立嘉興國小","市立兆湘國小","市立後紅國小","市立和平國小","市立仕隆國小","市立五林國小","市立甲圍國小","市立興糖國小","市立燕巢國小","市立橫山國小","市立深水國小","市立安招國小","市立鳳雄國小","市立金山國小","市立田寮區新興國小","市立崇德國小","市立阿蓮國小","市立中路國小","市立復安國小","市立路竹國小","市立路竹區大社國小","市立下坑國小","市立竹滬國小","市立三埤國小","市立北嶺國小","市立一甲國小","市立文賢國小","市立明宗國小","市立大湖國小","市立海埔國小","市立三侯國小","市立茄萣國小","市立茄萣區成功國小","市立砂崙國小","市立永安國小","市立新港國小","市立彌陀國小","市立南安國小","市立壽齡國小","市立梓官國小","市立蚵寮國小","市立旗山國小","市立溪洲國小","市立旗山區鼓山國小","市立圓潭國小","市立旗尾國小","市立嶺口國小","市立美濃國小","市立東門國小","市立吉洋國小","市立龍肚國小","市立中壇國小","市立廣興國小","市立龍山國小","市立福安國小","市立吉東國小","市立六龜國小","市立荖濃國小","市立新發國小","市立龍興國小","市立寶來國小","市立月美國小","市立上平國小","市立新庄國小","市立杉林國小","市立內門國小","市立觀亭國小","市立溝坪國小","市立金竹國小","市立木柵國小","市立甲仙國小","市立小林國小","市立巴楠花部落國(中)小","市立民生國小","市立茂林國小","市立多納國小","市立桃源國小","市立建山國小","市立興中原住民族小學","市立寶山國小","市立樟山國小","市立鎮北國小","市立鳳西國小","市立維新國小","市立文德國小","市立瑞興國小","市立登發國小","市立竹圍國小","市立觀音國小","市立竹後國小","市立正義國小","市立福誠國小","市立山頂國小","市立過埤國小","市立中崙國小","市立橋頭國小","市立興達國小","市立那瑪夏區民權國小","市立後庄國小","市立王公國小","市立壽天國小","市立蔡文國小","市立文華國小","市立鳳翔國小","市立鹽埕國小","市立鹽埕區忠孝國小","市立光榮國小","市立鼓山區鼓山國小","市立鼓岩國小","市立內惟國小","市立鼓山區中山國小","市立壽山國小","市立龍華國小","市立九如國小","市立左營國小","市立舊城國小","市立新莊國小","市立新民國小","市立明德國小","市立勝利國小","市立屏山國小","市立永清國小","市立新上國小","市立福山國小","市立文府國小","市立新光國小","市立楠梓國小","市立後勁國小","市立援中國小","市立右昌國小","市立莒光國小","市立加昌國小","市立楠陽國小","市立翠屏國(中)小","市立油廠國小","市立藍田國小","市立三民國小","市立鼎金國小","市立愛國國小","市立十全國小","市立正興國小","市立博愛國小","市立獅湖國小","市立三民區民族國小","市立莊敬國小","市立光武國小","市立東光國小","市立河濱國小","市立陽明國小","市立河堤國小","市立新興區新興國小","市立大同國小","市立信義國小","市立七賢國小","市立前金國小","市立建國國小","市立苓洲國小","市立苓雅區成功國小","市立五權國小","市立凱旋國小","市立四維國小","市立福東國小","市立苓雅區中正國小","市立福康國小","市立前鎮國小","市立獅甲國小","市立仁愛國小","市立樂群國小","市立愛群國小","市立復興國小","市立瑞豐國小","市立明正國小","市立光華國小","市立瑞祥國小","市立鎮昌國小","市立佛公國小","市立前鎮區民權國小","市立紅毛港國小","市立旗津國小","市立大汕國小","市立中洲國小","市立小港國小","市立鳳林國小","市立青山國小","市立太平國小","市立鳳鳴國小","市立坪頂國小","市立二苓國小","市立桂林國小","市立漢民國小","市立華山國小","市立港和國小","市立鳳陽國小","市立明義國小"]},"宜蘭縣":{"公立":["縣立中山國小","縣立宜蘭國小","縣立力行國小","縣立新生國小","縣立光復國小","縣立育才國小","縣立凱旋國小","縣立黎明國小","縣立南屏國小","縣立羅東國小","縣立成功國小","縣立公正國小","縣立北成國小","縣立竹林國小","縣立蘇澳國小","縣立馬賽國小","縣立蓬萊國小","縣立士敏國小","縣立永樂國小","縣立南安國小","縣立岳明國(中)小","縣立育英國小","縣立頭城國小","縣立竹安國小","縣立二城國小","縣立大溪國小","縣立大里國小","縣立梗枋國小","縣立礁溪國小","縣立四結國小","縣立龍潭國小","縣立玉田國小","縣立三民國小","縣立員山國小","縣立深溝國小","縣立七賢國小","縣立同樂國小","縣立湖山國小","縣立大湖國小","縣立內城國(中)小","縣立壯圍國小","縣立古亭國小","縣立公館國小","縣立過嶺國小","縣立大福國小","縣立新南國小","縣立五結國小","縣立學進國小","縣立中興國小","縣立利澤國小","縣立孝威國小","縣立冬山國小","縣立東興國小","縣立順安國小","縣立武淵國小","縣立廣興國小","縣立大進國小","縣立柯林國小","縣立三星國小","縣立大洲國小","縣立憲明國小","縣立萬富國小","縣立大隱國小","縣立四季國小","縣立南山國小","縣立大同國小","縣立寒溪國小","縣立南澳國小","縣立碧候國小","縣立武塔國小","縣立澳花國小","縣立東澳國小","縣立金岳國小","縣立金洋國小","縣立人文國(中)小","縣立清溝國小"]},"新竹縣":{"私立":["私立上智國小","私立康乃薾國(中)小"],"公立":["縣立關西國小","縣立東安國小","縣立石光國小","縣立坪林國小","縣立南和國小","縣立太平國小","縣立東光國小","縣立錦山國小","縣立玉山國小","縣立新埔國小","縣立新星國小","縣立照門國小","縣立清水國小","縣立照東國小","縣立北平華德福實驗學校(國小)","縣立枋寮國小","縣立寶石國小","縣立文山國小","縣立竹東國小","縣立中山國小","縣立大同國小","縣立二重國小","縣立竹中國小","縣立員崠國小","縣立陸豐國小","縣立瑞峰國小","縣立竹北國小","縣立中正國小","縣立竹仁國小","縣立新社國小","縣立六家國小","縣立東海國小","縣立豐田國小","縣立麻園國小","縣立新港國小","縣立鳳岡國小","縣立新湖國小","縣立和興國小","縣立信勢國小","縣立湖口國小","縣立山崎國小","縣立長安國小","縣立中興國小","縣立華興國小","縣立橫山國小","縣立田寮國小","縣立大肚國小","縣立沙坑國小","縣立內灣國小","縣立福興國小","縣立新豐國小","縣立瑞興國小","縣立福龍國小","縣立埔和國小","縣立芎林國小","縣立碧潭國小","縣立五龍國小","縣立寶山國小","縣立新城國小","縣立雙溪國小","縣立北埔國小","縣立大坪國小","縣立峨眉國小","縣立富興國小","縣立尖石國小","縣立嘉興國小","縣立新樂國小","縣立梅花國小","縣立錦屏國小","縣立玉峰國小","縣立石磊國小","縣立秀巒國小","縣立新光國小","縣立五峰國小","縣立桃山國小","縣立花園國小","縣立博愛國小","縣立上舘國小","縣立光明國小","縣立松林國小","縣立十興國小","縣立興隆國小","縣立東興國小","縣立安興國小","縣立嘉豐國小","縣立文興國小"]},"苗栗縣":{"公立":["縣立建功國小","縣立大同國小","縣立僑育國小","縣立文山國小","縣立啟文國小","縣立新英國小","縣立頭屋國小","縣立明德國小","縣立公館國小","縣立五穀國小","縣立福基國小","縣立鶴岡國小","縣立開礦國小","縣立南河國小","縣立銅鑼國小","縣立中興國小","縣立九湖國小","縣立新隆國小","縣立興隆國小","縣立文峰國小","縣立建中國小","縣立僑成國小","縣立育英國小","縣立鯉魚國小","縣立苑裡國小","縣立文苑國小","縣立山腳國小","縣立中正國小","縣立藍田國小","縣立中山國小","縣立林森國小","縣立蕉埔國小","縣立通霄國小","縣立五福國小","縣立城中國小","縣立啟明國小","縣立新埔國小","縣立烏眉國小","縣立南和國小","縣立坪頂國小","縣立圳頭國小","縣立福興武術國(中)小","縣立西湖國小","縣立五湖國小","縣立頭份國小","縣立六合國小","縣立永貞國小","縣立尖山國小","縣立僑善國小","縣立斗煥國小","縣立后庄國小","縣立新興國小","縣立信德國小","縣立竹南國小","縣立照南國小","縣立大埔國小","縣立頂埔國小","縣立海口國小","縣立三灣國小","縣立南庄國小","縣立田美國小","縣立南埔國小","縣立東河國小","縣立蓬萊國小","縣立造橋國小","縣立談文國小","縣立錦水國小","縣立龍昇國小","縣立僑樂國小","縣立後龍國小","縣立新港國(中)小","縣立大山國小","縣立龍坑國小","縣立溪洲國小","縣立外埔國小","縣立成功國小","縣立中和國小","縣立同光國小","縣立海寶國小","縣立大湖國小","縣立南湖國小","縣立華興國小","縣立大南國小","縣立東興國小","縣立新開國小","縣立栗林國小","縣立獅潭國小","縣立豐林國小","縣立永興國小","縣立卓蘭國小","縣立內灣國小","縣立豐田國小","縣立坪林國小","縣立雙連國小","縣立泰安國(中)小","縣立泰興國小","縣立清安國小","縣立汶水國小","縣立象鼻國小","縣立梅園國小","縣立建國國小","縣立竹興國小","縣立文華國小","縣立福星國小","縣立新南國小","縣立蟠桃國小","縣立仁愛國小","縣立客庄國小","縣立山佳國小","縣立信義國小","縣立士林國小"]},"彰化縣":{"公立":["縣立中山國小","縣立民生國小","縣立平和國小","縣立南郭國小","縣立南興國小","縣立東芳國小","縣立泰和國小","縣立三民國小","縣立聯興國小","縣立大竹國小","縣立國聖國小","縣立快官國小","縣立石牌國小","縣立忠孝國小","縣立芬園國小","縣立富山國小","縣立寶山國小","縣立同安國小","縣立文德國小","縣立茄荖國小","縣立花壇國小","縣立文祥國小","縣立華南國小","縣立僑愛國小","縣立三春國小","縣立白沙國小","縣立和美國小","縣立和東國小","縣立大嘉國小","縣立大榮國小","縣立新庄國小","縣立培英國小","縣立線西國小","縣立曉陽國小","縣立新港國小","縣立伸東國小","縣立伸仁國小","縣立大同國小","縣立鹿港國小","縣立文開國小","縣立洛津國小","縣立海埔國小","縣立新興國小","縣立草港國小","縣立頂番國小","縣立東興國小","縣立管嶼國小","縣立文昌國小","縣立西勢國小","縣立大興國小","縣立永豐國小","縣立日新國小","縣立育新國小","縣立秀水國小","縣立馬興國小","縣立華龍國小","縣立明正國小","縣立陝西國小","縣立育民國小","縣立溪湖國小","縣立東溪國小","縣立湖西國小","縣立湖東國小","縣立湖南國小","縣立媽厝國小","縣立埔鹽國小","縣立大園國小","縣立南港國小","縣立好修國小","縣立永樂國小","縣立新水國小","縣立天盛國小","縣立埔心國小","縣立太平國小","縣立舊館國小","縣立羅厝國小","縣立鳳霞國小","縣立梧鳳國小","縣立明聖國小","縣立員林國小","縣立育英國小","縣立靜修國小","縣立僑信國小","縣立員東國小","縣立饒明國小","縣立東山國小","縣立青山國小","縣立明湖國小","縣立大村國小","縣立大西國小","縣立村上國小","縣立村東國小","縣立永靖國小","縣立福德國小","縣立永興國小","縣立福興國小","縣立德興國小","縣立田中國小","縣立三潭國小","縣立大安國小","縣立內安國小","縣立東和國小","縣立明禮國小","縣立社頭國小","縣立橋頭國小","縣立朝興國小","縣立清水國小","縣立湳雅國小","縣立二水國小","縣立復興國小","縣立源泉國小","縣立北斗國小","縣立萬來國小","縣立螺青國小","縣立大新國小","縣立螺陽國小","縣立田尾國小","縣立南鎮國小","縣立陸豐國小","縣立仁豐國小","縣立埤頭國小","縣立合興國小","縣立豐崙國小","縣立芙朝國小","縣立中和國小","縣立大湖國小","縣立溪州國小","縣立僑義國小","縣立三條國小","縣立水尾國小","縣立潮洋國小","縣立成功國小","縣立圳寮國小","縣立大莊國小","縣立南州國小","縣立二林國小","縣立興華國小","縣立中正國小","縣立育德國小","縣立香田國小","縣立廣興國小","縣立萬興國小","縣立新生國小","縣立中興國小","縣立原斗國(中)小","縣立萬合國小","縣立大城國小","縣立西港國小","縣立美豐國小","縣立竹塘國小","縣立田頭國小","縣立長安國小","縣立土庫國小","縣立芳苑國小","縣立後寮國小","縣立民權華德福實驗國(中)小","縣立育華國小","縣立草湖國小","縣立建新國小","縣立漢寶國小","縣立王功國小","縣立新寶國小","縣立路上國小","縣立和仁國小","縣立鹿東國小","縣立舊社國小","縣立崙雅國小","縣立信義國(中)小","縣立大成國小","縣立新民國小","縣立湖北國小","縣立鹿江國際國(中)小"]},"南投縣":{"私立":["私立普台國小","私立均頭國(中)小"],"公立":["縣立南投國小","縣立平和國小","縣立新豐國小","縣立營盤國小","縣立西嶺國小","縣立德興國小","縣立光華國小","縣立光榮國小","縣立文山國小","縣立僑建國小","縣立漳和國小","縣立嘉和國小","縣立光復國小","縣立千秋國小","縣立埔里國小","縣立南光國小","縣立育英國小","縣立史港國小","縣立愛蘭國小","縣立溪南國小","縣立水尾國小","縣立桃源國小","縣立麒麟國小","縣立太平國小","縣立忠孝國小","縣立中峰國小","縣立大成國小","縣立草屯國小","縣立敦和國小","縣立新庄國小","縣立碧峰國小","縣立土城國小","縣立雙冬國小","縣立炎峰國小","縣立中原國小","縣立平林國小","縣立坪頂國小","縣立僑光國小","縣立北投國小","縣立富功國小","縣立竹山國小","縣立延平國小","縣立社寮國小","縣立過溪國小","縣立瑞竹國小","縣立秀林國小","縣立雲林國小","縣立鯉魚國小","縣立桶頭國小","縣立中州國小","縣立中和國小","縣立集集國小","縣立隘寮國小","縣立永昌國小","縣立和平國小","縣立名間國小","縣立新街國小","縣立名崗國小","縣立中山國小","縣立弓鞋國小","縣立田豐國小","縣立僑興國小","縣立新民國小","縣立鹿谷國小","縣立秀峰國小","縣立文昌國小","縣立鳳凰國小","縣立內湖國小","縣立初鄉國小","縣立瑞田國小","縣立廣興國小","縣立中寮國小","縣立爽文國小","縣立永樂國小","縣立永康國小","縣立清水國小","縣立至誠國小","縣立永和國小","縣立廣福國小","縣立魚池國小","縣立頭社國小","縣立東光國小","縣立五城國小","縣立明潭國小","縣立新城國小","縣立伊達邵國小","縣立共和國小","縣立國姓國小","縣立北山國小","縣立北港國小","縣立福龜國小","縣立長流國小","縣立南港國小","縣立育樂國小","縣立長福國小","縣立乾峰國小","縣立水里國小","縣立郡坑國小","縣立民和國小","縣立新興國小","縣立永興國小","縣立成城國小","縣立信義國小","縣立羅娜國小","縣立同富國小","縣立愛國國小","縣立人和國小","縣立地利國小","縣立東埔國小","縣立潭南國小","縣立桐林國小","縣立隆華國小","縣立希娜巴嵐國小","縣立久美國小","縣立雙龍國小","縣立豐丘國小","縣立仁愛國小","縣立親愛國小","縣立法治國小","縣立德鹿谷國小","縣立互助國小","縣立力行國小","縣立南豐國小","縣立中正國小","縣立廬山國小","縣立發祥國小","縣立萬豐國小","縣立都達國小","縣立春陽國小","縣立紅葉國小","縣立清境國小","縣立漳興國小","縣立虎山國小","縣立康壽國小","縣立前山國小"]},"雲林縣":{"私立":["私立維多利亞小學","私立福智國小"],"公立":["縣立鎮西國小","縣立鎮東國小","縣立溝壩國小","縣立梅林國小","縣立石榴國小","縣立溪洲國小","縣立林頭國小","縣立保長國小","縣立鎮南國小","縣立公誠國小","縣立久安國小","縣立古坑國(中)小","縣立東和國小","縣立永光國小","縣立華山國小","縣立棋山國小","縣立桂林國小","縣立樟湖生態國(中)小","縣立草嶺生態地質國小","縣立華南國小","縣立興昌國小","縣立山峰華德福實小","縣立水碓國小","縣立新光國小","縣立林內國小","縣立重興國小","縣立九芎國小","縣立成功國小","縣立林中國小","縣立民生國小","縣立斗南國小","縣立大東國小","縣立石龜國小","縣立重光國小","縣立文安國小","縣立僑真國小","縣立莿桐國小","縣立饒平國小","縣立大美國小","縣立六合國小","縣立僑和國小","縣立育仁國小","縣立大埤國小","縣立舊庄國小","縣立仁和國小","縣立嘉興國小","縣立聯美國小","縣立虎尾國小","縣立立仁國小","縣立大屯國小","縣立中溪國小","縣立光復國小","縣立中正國小","縣立平和國小","縣立廉使國小","縣立惠來國小","縣立拯民國小","縣立安慶國小","縣立土庫國小","縣立馬光國小","縣立埤腳國小","縣立後埔國小","縣立秀潭國小","縣立新庄國小","縣立宏崙國小","縣立褒忠國小","縣立龍巖國小","縣立復興國小","縣立潮厝華德福實驗國小","縣立東勢國小","縣立安南國小","縣立明倫國小","縣立同安國小","縣立龍潭國小","縣立臺西國小","縣立崙豐國小","縣立泉州國小","縣立新興國小","縣立尚德國小","縣立文昌國小","縣立中山國小","縣立廣興國小","縣立安定國小","縣立吳厝國小","縣立大新國小","縣立文賢國小","縣立文興國小","縣立二崙國小","縣立三和國小","縣立油車國小","縣立大同國小","縣立永定國小","縣立義賢國小","縣立旭光國小","縣立來惠國小","縣立崙背國小","縣立豐榮國小","縣立大有國小","縣立中和國小","縣立陽明國小","縣立東興國小","縣立麥寮國小","縣立橋頭國小","縣立明禮國小","縣立興華國小","縣立豐安國小","縣立南陽國小","縣立北辰國小","縣立好收國小","縣立東榮國小","縣立朝陽國小","縣立辰光國小","縣立僑美國小","縣立元長國小","縣立新生國小","縣立客厝國小","縣立山內國小","縣立仁德國小","縣立忠孝國小","縣立仁愛國小","縣立信義國小","縣立和平國小","縣立四湖國小","縣立東光國小","縣立飛沙國小","縣立林厝國小","縣立三崙國小","縣立建陽國小","縣立南光國小","縣立鹿場國小","縣立明德國小","縣立建華國小","縣立內湖國小","縣立口湖國小","縣立文光國小","縣立金湖國小","縣立下崙國小","縣立興南國小","縣立崇文國小","縣立成龍國小","縣立臺興國小","縣立頂湖國小","縣立蔦松國小","縣立尖山國小","縣立宏仁國小","縣立文正國小","縣立誠正國小","縣立中興國小","縣立水燦林國小","縣立大興國小","縣立雲林國小","縣立斗六國小","縣立越港國小"]},"嘉義縣":{"公立":["縣立朴子國小","縣立大同國小","縣立雙溪國小","縣立竹村國小","縣立松梅國小","縣立大鄉國小","縣立布袋國小","縣立景山國小","縣立永安國小","縣立過溝國小","縣立貴林國小","縣立新塭國小","縣立新岑國小","縣立好美國小","縣立大林國小","縣立三和國小","縣立中林國小","縣立排路華德福實驗國小","縣立社團國小","縣立民雄國小","縣立東榮國小","縣立三興國小","縣立菁埔國小","縣立興中國小","縣立秀林國小","縣立松山國小","縣立大崎國小","縣立溪口國小","縣立美林國小","縣立柴林國小","縣立柳溝國小","縣立新港國小","縣立文昌國小","縣立月眉國小","縣立古民國小","縣立復興國小","縣立安和國小","縣立蒜頭國小","縣立六腳國小","縣立六美國小","縣立灣內國小","縣立更寮國小","縣立北美國小","縣立東石國小","縣立塭港國小","縣立三江國小","縣立龍港國小","縣立下楫國小","縣立港墘國小","縣立龍崗國小","縣立網寮國小","縣立鹿草國小","縣立重寮國小","縣立下潭國小","縣立竹園國小","縣立後塘國小","縣立義竹國小","縣立光榮國小","縣立過路國小","縣立和順國小","縣立南興國小","縣立太保國小","縣立安東國小","縣立南新國小","縣立新埤國小","縣立水上國小","縣立大崙國小","縣立柳林國小","縣立忠和國小","縣立義興國小","縣立成功國小","縣立北回國小","縣立南靖國小","縣立中埔國小","縣立大有國小","縣立中山國小","縣立頂六國小","縣立和睦國小","縣立同仁國小","縣立沄水國小","縣立社口國小","縣立民和國小","縣立內甕國小","縣立黎明國小","縣立隙頂國小","縣立竹崎國小","縣立龍山國小","縣立鹿滿國小","縣立圓崇國小","縣立內埔國小","縣立桃源國小","縣立中和國小","縣立中興國小","縣立光華國小","縣立義仁國小","縣立沙坑國小","縣立梅山國小","縣立梅圳國小","縣立太平國小","縣立太興國小","縣立瑞里國小","縣立大南國小","縣立瑞峰國小","縣立仁和國小","縣立大埔國(中)小","縣立達邦國小","縣立十字國小","縣立來吉國小","縣立豐山實驗國(中)小","縣立山美國小","縣立新美國小","縣立阿里山國(中)小","縣立香林國小","縣立布新國小","縣立茶山國小","縣立和興國小","縣立平林國小","縣立梅北國小","縣立祥和國小","縣立福樂國小"]},"屏東縣":{"公立":["國立屏東大學實小","縣立中正國小","縣立仁愛國小","縣立海豐國小","縣立公館國小","縣立大同國小","縣立鶴聲國小","縣立勝利國小","縣立歸來國小","縣立前進國小","縣立唐榮國小","縣立民和國小","縣立建國國小","縣立復興國小","縣立忠孝國小","縣立和平國小","縣立萬丹國小","縣立新庄國小","縣立興華國小","縣立新興國小","縣立社皮國小","縣立廣安國小","縣立興化國小","縣立麟洛國小","縣立九如國小","縣立後庄國小","縣立惠農國小","縣立長興國小","縣立繁華國小","縣立德協國小","縣立鹽埔國小","縣立仕絨國小","縣立高朗國小","縣立新圍國小","縣立彭厝國小","縣立振興國小","縣立高樹國小","縣立新豐國小","縣立田子國小","縣立新南國小","縣立泰山國小","縣立大路關國小","縣立里港國小","縣立載興國小","縣立土庫國小","縣立三和國小","縣立潮州國小","縣立光春國小","縣立光華國小","縣立四林國小","縣立潮南國小","縣立潮東國小","縣立萬巒國小","縣立五溝國小","縣立佳佐國小","縣立赤山國小","縣立內埔國小","縣立崇文國小","縣立新生國小","縣立榮華國小","縣立黎明國小","縣立隘寮國小","縣立泰安國小","縣立東勢國小","縣立豐田國小","縣立富田國小","縣立竹田國小","縣立西勢國小","縣立大明國小","縣立新埤國小","縣立大成國小","縣立萬隆國小","縣立餉潭國小","縣立枋寮國小","縣立僑德國小","縣立建興國小","縣立東海國小","縣立東港國小","縣立東隆國小","縣立海濱國小","縣立以栗國小","縣立大潭國小","縣立新園國小","縣立仙吉國小","縣立烏龍國小","縣立港西國小","縣立鹽洲國小","縣立琉球國小","縣立天南國小","縣立全德國小","縣立白沙國小","縣立崁頂國小","縣立港東國小","縣立力社國小","縣立林邊國小","縣立仁和國小","縣立竹林國小","縣立崎峰國小","縣立水利國小","縣立南州國小","縣立同安國小","縣立溪北國小","縣立佳冬國小","縣立塭子國小","縣立羌園國小","縣立昌隆國小","縣立玉光國小","縣立恆春國小","縣立僑勇國小","縣立山海國小","縣立大光國小","縣立水泉國小","縣立大平國小","縣立墾丁國小","縣立車城國小","縣立滿州國小","縣立長樂國小","縣立永港國小","縣立楓港國小","縣立加祿國小","縣立地磨兒國小","縣立青山國小","縣立青葉國小","縣立口社國小","縣立佳義國小","縣立北葉國小","縣立霧臺國小","縣立武潭國小","縣立泰武國小","縣立萬安國小","縣立來義國小","縣立望嘉國小","縣立文樂國小","縣立南和國小","縣立古樓國小","縣立春日國小","縣立力里國小","縣立古華國小","縣立楓林國小","縣立丹路國小","縣立內獅國小","縣立草埔國小","縣立石門國小","縣立高士國小","縣立牡丹國小","縣立三多國小","縣立信義國小","縣立瑞光國小","縣立崇蘭國小","縣立四維國小","縣立東寧國小","縣立潮昇國小","縣立潮和國小","縣立東興國小","縣立塔樓國小","縣立玉田國小","縣立東光國小","縣立賽嘉國小","縣立瓦磘國小","縣立民生國小","縣立長榮百合國小"],"私立":["私立崇華國小"]},"臺東縣":{"公立":["國立臺東大學附小","縣立仁愛國小","縣立復興國小","縣立光明國小","縣立寶桑國小","縣立新生國小","縣立豐里國小","縣立豐榮國小","縣立馬蘭國小","縣立豐源國小","縣立康樂國小","縣立豐年國小","縣立卑南國小","縣立岩灣國小","縣立南王國小","縣立知本國小","縣立建和國小","縣立豐田國小","縣立富岡國小","縣立新園國小","縣立賓朗國小","縣立溫泉國小","縣立利嘉國小","縣立初鹿國小","縣立東成國小","縣立富山國小","縣立大南國小","縣立太平國小","縣立大王國小","縣立香蘭國小","縣立三和國小","縣立美和國小","縣立大溪國小","縣立尚武國小","縣立大武國小","縣立大鳥國小","縣立綠島國小","縣立公館國小","縣立鹿野國小","縣立龍田國小","縣立永安國小","縣立瑞豐國小","縣立瑞源國小","縣立關山國小","縣立月眉國小","縣立德高國小","縣立電光國小","縣立福原國小","縣立大坡國小","縣立萬安國小","縣立東河國小","縣立都蘭國小","縣立泰源國小","縣立北源國小","縣立三民國小","縣立成功國小","縣立信義國小","縣立三仙國小","縣立忠孝國小","縣立長濱國小","縣立寧埔國小","縣立竹湖國小","縣立三間國小","縣立樟原國小","縣立嘉蘭國小","縣立介達國小","縣立新興國小","縣立賓茂國小","縣立安朔國小","縣立土坂vusam實小","縣立臺坂國小","縣立蘭嶼國小","縣立椰油國小","縣立東清國小","縣立朗島國小","縣立桃源國小","縣立武陵國小","縣立鸞山國小","縣立紅葉國小","縣立海端國小","縣立初來國小","縣立崁頂國小","縣立廣原國小","縣立錦屏國小","縣立加拿國小","縣立東海國小","縣立霧鹿國小","縣立興隆國小"]},"花蓮縣":{"公立":["國立東華大學附設實小","縣立明禮國小","縣立明義國小","縣立明廉國小","縣立明恥國小","縣立中正國小","縣立信義國小","縣立復興國小","縣立中華國小","縣立忠孝國小","縣立北濱國小","縣立鑄強國小","縣立國福國小","縣立新城國小","縣立北埔國小","縣立康樂國小","縣立嘉里國小","縣立吉安國小","縣立宜昌國小","縣立北昌國小","縣立稻香國小","縣立光華國小","縣立南華國小","縣立化仁國小","縣立太昌國小","縣立壽豐國小","縣立豐山國小","縣立豐裡國小","縣立志學國小","縣立平和國小","縣立溪口國小","縣立月眉國小","縣立水璉國小","縣立鳳林國小","縣立大榮國小","縣立鳳仁國小","縣立北林國小","縣立長橋國小","縣立林榮國小","縣立光復國小","縣立太巴塱國小","縣立大進國小","縣立瑞穗國小","縣立瑞北國小","縣立瑞美國小","縣立鶴岡國小","縣立舞鶴國小","縣立富源國小","縣立豐濱國小","縣立港口國小","縣立靜浦國小","縣立新社國小","縣立玉里國小","縣立中城國小","縣立源城國小","縣立樂合國小","縣立觀音國小","縣立高寮國小","縣立松浦國小","縣立春日國小","縣立德武國小","縣立三民國小","縣立大禹國小","縣立長良國小","縣立富里國小","縣立東里國小","縣立明里國小","縣立吳江國小","縣立學田國小","縣立永豐國小","縣立萬寧國小","縣立東竹國小","縣立秀林國小","縣立富世國小","縣立崇德國小","縣立和平國小","縣立景美國小","縣立三棧國小","縣立佳民國小","縣立銅門國小","縣立水源國小","縣立銅蘭國小","縣立文蘭國小","縣立萬榮國小","縣立明利國小","縣立見晴國小","縣立馬遠國小","縣立西林國小","縣立紅葉國小","縣立卓溪國小","縣立崙山國小","縣立立山國小","縣立太平國小","縣立卓清國小","縣立卓樂國小","縣立古風國小","縣立奇美國小","縣立卓楓國小","縣立西富國小","縣立大興國小","縣立西寶國小","縣立中原國小"],"私立":["私立海星國小"]},"澎湖縣":{"公立":["縣立馬公國小","縣立中正國小","縣立中興國小","縣立中山國小","縣立石泉國小","縣立東衛國小","縣立興仁國小","縣立山水國小","縣立五德國小","縣立時裡國小","縣立風櫃國小","縣立成功國小","縣立西溪國小","縣立湖西國小","縣立龍門國小","縣立隘門國小","縣立沙港國小","縣立中屯國小","縣立講美國小","縣立赤崁國小","縣立鳥嶼國小","縣立吉貝國小","縣立後寮國小","縣立合橫國小","縣立大池國小","縣立池東國小","縣立內垵國小","縣立外垵國小","縣立望安國小","縣立將軍國小","縣立花嶼國小","縣立七美國小","縣立雙湖國小","縣立文澳國小","縣立文光國小"]},"基隆市":{"公立":["市立中正國小","市立正濱國小","市立忠孝國小","市立和平國小","市立八斗國小","市立東信國小","市立中興國小","市立深澳國小","市立東光國小","市立仁愛國小","市立信義國小","市立成功國小","市立南榮國小","市立安樂國小","市立西定國小","市立武崙國小","市立中和國小","市立仙洞國小","市立中山國小","市立港西國小","市立中華國小","市立德和國小","市立七堵國小","市立華興國小","市立五堵國小","市立堵南國小","市立瑪陵國小","市立復興國小","市立尚仁國小","市立建德國小","市立八堵國小","市立暖暖國小","市立暖江國小","市立碇內國小","市立隆聖國小","市立長興國小","市立長樂國小","市立深美國小","市立暖西國小"]},"新竹市":{"公立":["國立清華大學附小","市立新竹國小","市立北門國小","市立民富國小","市立東門國小","市立西門國小","市立竹蓮國小","市立東園國小","市立三民國小","市立龍山國小","市立關東國小","市立載熙國小","市立南寮國小","市立建功國小","市立水源國小","市立香山國小","市立虎林國小","市立港南國小","市立大庄國小","市立茄苳國小","市立朝山國小","市立大湖國小","市立內湖國小","市立南隘國小","市立頂埔國小","市立舊社國小","市立陽光國小","市立科園國小","市立高峰國小","市立青草湖國小","市立華德福實驗國(中)小","市立關埔國小"],"私立":["私立曙光國小","私立新竹市康橋國(中)小"]},"嘉義市":{"公立":["國立嘉義大學附小","市立崇文國小","市立博愛國小","市立垂楊國小","市立民族國小","市立宣信國小","市立大同國小","市立志航國小","市立嘉北國小","市立僑平國小","市立林森國小","市立北園國小","市立精忠國小","市立育人國小","市立蘭潭國小","市立興安國小","市立世賢國小","市立興嘉國小","市立港坪國小","市立文雅國小"]},"金門縣":{"公立":["縣立金湖國小","縣立金寧國(中)小","縣立中正國小","縣立賢庵國小","縣立古城國小","縣立開瑄國小","縣立柏村國小","縣立多年國小","縣立金沙國小","縣立何浦國小","縣立安瀾國小","縣立述美國小","縣立古寧國小","縣立金鼎國小","縣立卓環國小","縣立上岐國小","縣立湖埔國小","縣立正義國小","縣立西口國小"]},"連江縣":{"公立":["縣立介壽國(中)小","縣立中正國(中)小","縣立仁愛國小","縣立塘岐國小","縣立敬恆國(中)小","縣立東莒國小","縣立東引國(中)小"]}}},"j":{"y":115,"c":{"新北市":{"私立":["私立福瑞斯特國中(小)"],"公立":["市立南勢國中","市立板橋國中","市立重慶國中","市立江翠國中","市立中山國中","市立新埔國中","市立新莊國中","市立新泰國中","市立福營國中","市立頭前國中","市立光榮國中","市立明志國中","市立碧華國中","市立永和國中","市立福和國中","市立中和國中","市立積穗國中","市立漳和國中","市立鶯歌國中","市立柑園國中","市立土城國中","市立三峽國中","市立八里國中","市立泰山國中","市立五股國中","市立蘆洲國中","市立林口國中","市立汐止國中","市立淡水國中","市立三芝國中","市立石門實驗國中","市立萬里國中","市立坪林實驗國中","市立文山國中","市立五峰國中","市立瑞芳國中","市立欽賢國中","市立貢寮實驗國中","市立深坑國中","市立平溪國中","市立烏來國中(小)","市立溪崑國中","市立自強國中","市立中正國中","市立義學國中","市立中平國中","市立鳳鳴國中","市立三和國中","市立尖山國中","市立正德國中","市立安溪國中","市立育林國中","市立青山國中(小)","市立崇林國中","市立二重國中","市立大觀國中","市立三多國中","市立忠孝國中","市立鷺江國中","市立桃子腳國中(小)","市立佳林國中","市立達觀國中(小)"]},"臺北市":{"公立":["市立介壽國中","市立民生國中","市立中山國中","市立敦化國中","市立興雅國中","市立永吉國中","市立瑠公國中","市立信義國中","市立仁愛國中","市立大安國中","市立金華國中","市立懷生國中","市立民族實驗國中","市立龍門國中","市立長安國中","市立北安國中","市立新興國中","市立五常國中","市立濱江實驗國中","市立螢橋國中","市立古亭國中","市立南門國中","市立弘道國中","市立中正國中","市立建成國中","市立忠孝國中","市立民權國中","市立蘭州國中","市立重慶國中","市立萬華國中","市立雙園國中","市立龍山國中","市立木柵國中","市立實踐國中","市立北政國中","市立景美國中","市立興福國中","市立景興國中","市立誠正國中","市立成德國中","市立內湖國中","市立麗山國中","市立三民國中","市立西湖實驗國中","市立東湖國中","市立明湖國中","市立士林國中","市立蘭雅國中","市立至善國中","市立格致國中","市立福安國中","市立天母國中","市立北投國中","市立新民國中","市立明德國中","市立桃源國中","市立石牌國中","市立關渡國中"],"私立":["私立立人國中(小)"]},"桃園市":{"私立":["私立有得國中(小)","私立康萊爾國中(小)"],"公立":["市立文青國中(小)","市立桃園國中","市立青溪國中","市立文昌國中","市立建國國中","市立中興國中","市立南崁國中","市立山腳國中","市立大竹國中","市立大園國中","市立竹圍國中","市立大溪國中","市立仁和國中","市立大崗國中","市立八德國中","市立大成國中","市立中壢國中","市立平南國中","市立新明國中","市立內壢國中","市立大崙國中","市立龍岡國中","市立興南國中","市立自強國中","市立東興國中","市立楊梅國中","市立仁美國中","市立富岡國中","市立瑞原國中","市立觀音國中","市立草漯國中","市立大坡國中","市立永安實驗國中","市立龍潭國中","市立凌雲國中","市立石門國中","市立慈文國中","市立平興國中","市立楊明國中","市立龍興國中","市立福豐國中","市立東安國中","市立光明國中","市立同德國中","市立幸福國中","市立大有國中","市立龜山國中","市立會稽國中","市立楊光國中(小)","市立迴龍國中(小)","市立平鎮國中","市立武漢國中","市立經國國中","市立過嶺國中","市立瑞坪國中","市立青埔國中"]},"臺中市":{"公立":["市立善水國中(小)","市立豐原國中","市立豐東國中","市立豐南國中","市立潭子國中","市立大雅國中","市立后里國中","市立外埔國中","市立大甲國中","市立日南國中","市立大安國中","市立清水國中","市立清泉國中","市立沙鹿國中","市立梧棲國中","市立龍井國中","市立四箴國中","市立大道國中","市立烏日國中","市立溪南國中","市立霧峰國中","市立光復國中(小)","市立太平國中","市立中平國中","市立石岡國中","市立東勢國中","市立東華國中","市立東新國中","市立成功國中","市立和平國中","市立北勢國中","市立鹿寮國中","市立光榮國中","市立潭秀國中","市立順天國中","市立清海國中","市立大華國中","市立新光國中","市立光正國中","市立豐陽國中","市立光德國中","市立立新國中","市立爽文國中","市立公明國中","市立神圳國中","市立梨山國中(小)","市立居仁國中","市立雙十國中","市立崇倫國中","市立大德國中","市立北新國中","市立東峰國中","市立黎明國中","市立光明國中","市立向上國中","市立育英國中","市立四育國中","市立五權國中","市立中山國中","市立崇德國中","市立立人國中","市立漢口國中","市立安和國中","市立至善國中","市立萬和國中","市立大業國中","市立三光國中","市立四張犁國中","市立福科國中","市立大墩國中","市立廍子國中","市立南興國中","市立文山國中"],"私立":["私立麗喆國中(小)"]},"臺南市":{"私立":["私立昭明國中(代用)"],"公立":["市立鹽行國中","市立蓮潭國中(小)","市立仁德國中","市立仁德文賢國中","市立歸仁國中","市立關廟國中","市立永康國中","市立龍崎國中","市立新化國中","市立善化國中","市立玉井國中","市立山上國中","市立安定國中","市立楠西國中","市立新市國中","市立南化國中","市立左鎮國中","市立麻豆國中","市立下營國中","市立六甲國中","市立官田國中","市立大內國中","市立佳里國中","市立佳興國中","市立學甲國中","市立西港國中","市立將軍國中","市立竹橋國中","市立北門國中","市立南新國中","市立太子國中","市立新東國中","市立鹽水國中","市立白河國中","市立柳營國中","市立東山國中","市立東原國中","市立後壁國中","市立菁寮國中","市立大橋國中","市立後甲國中","市立忠孝國中","市立大成國中","市立金城國中","市立民德國中","市立成功國中","市立延平國中","市立建興國中","市立中山國中","市立安平國中","市立安南國中","市立安順國中","市立復興國中","市立新興國中","市立文賢國中","市立崇明國中","市立和順國中","市立海佃國中","市立九份子國中(小)"]},"高雄市":{"公立":["市立巴楠花部落國中(小)","市立鳳山國中","市立鳳西國中","市立五甲國中","市立鳳甲國中","市立忠孝國中","市立大寮國中","市立潮寮國中","市立大樹國中","市立溪埔國中","市立鳥松國中","市立大社國中","市立岡山國中","市立前峰國中","市立永安國中","市立橋頭國中","市立梓官國中","市立燕巢國中","市立阿蓮國中","市立湖內國中","市立茄萣國中","市立田寮國中","市立彌陀國中","市立旗山國中","市立圓富國中","市立大洲國中","市立美濃國中","市立南隆國中","市立龍肚國中","市立寶來國中","市立杉林國中","市立內門國中","市立甲仙國中","市立中芸國中","市立中庄國中","市立蚵寮國中","市立那瑪夏國中","市立青年國中","市立一甲國中","市立大灣國中","市立嘉興國中","市立茂林國中","市立桃源國中","市立中崙國中","市立鳳翔國中","市立鹽埕國中","市立壽山國中","市立明華國中","市立七賢國中","市立左營國中","市立大義國中","市立立德國中","市立龍華國中","市立福山國中","市立文府國中","市立楠梓國中","市立右昌國中","市立後勁國中","市立國昌國中","市立翠屏國中(小)","市立鼎金國中","市立三民國中","市立民族國中","市立陽明國中","市立正興國中","市立前金國中","市立苓雅國中","市立五福國中","市立大仁國中","市立英明國中","市立獅甲國中","市立前鎮國中","市立瑞豐國中","市立光華國中","市立興仁國中","市立旗津國中","市立小港國中","市立鳳林國中","市立中山國中","市立明義國中"]},"宜蘭縣":{"公立":["縣立宜蘭國中","縣立中華國中","縣立復興國中","縣立羅東國中","縣立東光國中","縣立國華國中","縣立頭城國中","縣立蘇澳國中","縣立文化國中","縣立南安國中","縣立三星國中","縣立礁溪國中","縣立吳沙國中","縣立冬山國中","縣立順安國中","縣立五結國中","縣立興中國中","縣立利澤國中","縣立員山國中","縣立內城國中(小)","縣立壯圍國中","縣立大同國中","縣立凱旋國中","縣立人文國中(小)","縣立岳明國中(小)"]},"新竹縣":{"私立":["私立康乃薾國中(小)"],"公立":["縣立竹東國中","縣立二重國中","縣立員東國中","縣立關西國中","縣立石光國中","縣立富光國中","縣立新埔國中","縣立照門國中","縣立竹北國中","縣立鳳岡國中","縣立芎林國中","縣立新豐國中","縣立精華國中","縣立橫山國中","縣立華山國中","縣立寶山國中","縣立北埔國中","縣立峨眉國中","縣立新湖國中","縣立中正國中","縣立五峰國中","縣立尖石國中","縣立忠孝國中","縣立博愛國中","縣立仁愛國中","縣立成功國中","縣立東興國中","縣立北平華德福實驗學校(國中)","縣立勝利國中","縣立文興國中","縣立湖口國中"]},"苗栗縣":{"公立":["縣立苗栗國中","縣立大倫國中","縣立明仁國中","縣立頭屋國中","縣立公館國中","縣立鶴岡國中","縣立文林國中","縣立致民國中","縣立通霄國中","縣立南和國中","縣立烏眉國中","縣立啟新國中","縣立西湖國中","縣立頭份國中","縣立文英國中","縣立竹南國中","縣立照南國中","縣立三灣國中","縣立南庄國中","縣立造橋國中","縣立大西國中","縣立後龍國中","縣立維真國中","縣立大湖國中","縣立南湖國中","縣立獅潭國中","縣立泰安國中(小)","縣立建國國中","縣立福興武術國中(小)","縣立新港國中(小)"]},"彰化縣":{"公立":["縣立北斗國中","縣立鹿港國中","縣立鹿鳴國中","縣立線西國中","縣立陽明國中","縣立彰安國中","縣立彰德國中","縣立芬園國中","縣立員林國中","縣立明倫國中","縣立萬興國中","縣立竹塘國中","縣立大城國中","縣立草湖國中","縣立芳苑國中","縣立溪湖國中","縣立埔鹽國中","縣立埔心國中","縣立福興國中","縣立秀水國中","縣立伸港國中","縣立大村國中","縣立花壇國中","縣立永靖國中","縣立二水國中","縣立社頭國中","縣立田尾國中","縣立溪州國中","縣立溪陽國中","縣立埤頭國中","縣立和群國中","縣立大同國中","縣立原斗國中(小)","縣立彰興國中","縣立彰泰國中","縣立信義國中(小)","縣立鹿江國際國中(小)","縣立民權華德福實驗國中(小)"]},"南投縣":{"私立":["私立均頭國中(小)"],"公立":["縣立南投國中","縣立南崗國中","縣立中興國中","縣立鳳鳴國中","縣立埔里國中","縣立大成國中","縣立宏仁國中","縣立草屯國中","縣立日新國中","縣立竹山國中","縣立延和國中","縣立社寮國中","縣立集集國中","縣立名間國中","縣立三光國中","縣立鹿谷國中","縣立中寮國中","縣立爽文國中","縣立魚池國中","縣立明潭國中","縣立國姓國中","縣立北梅國中","縣立北山國中","縣立水里國中","縣立民和國中","縣立信義國中","縣立同富國中","縣立仁愛國中","縣立營北國中"]},"雲林縣":{"私立":["私立淵明國中(代用)","私立東南國中(代用)","私立福智實驗國中"],"公立":["縣立東明國中","縣立大埤國中","縣立飛沙國中","縣立四湖國中","縣立水林國中","縣立二崙國中","縣立褒忠國中","縣立莿桐國中","縣立崙背國中","縣立古坑國中(小)","縣立東勢國中","縣立元長國中","縣立斗六國中","縣立雲林國中","縣立虎尾國中","縣立崇德國中","縣立西螺國中","縣立北港國中","縣立建國國中","縣立宜梧國中","縣立口湖國中","縣立臺西國中","縣立土庫國中","縣立東和國中","縣立馬光國中","縣立石榴國中","縣立林內國中","縣立東仁國中","縣立樟湖生態國中(小)"]},"嘉義縣":{"公立":["縣立朴子國中","縣立東石國中","縣立布袋國中","縣立過溝國中","縣立大林國中","縣立新港國中","縣立民雄國中","縣立大吉國中","縣立六嘉國中","縣立太保國中","縣立嘉新國中","縣立溪口國中","縣立鹿草國中","縣立東榮國中","縣立水上國中","縣立忠和國中","縣立中埔國中","縣立昇平國中","縣立義竹國中","縣立民和國中","縣立梅山國中","縣立大埔國中(小)","縣立阿里山國中(小)","縣立豐山實驗國中(小)"]},"屏東縣":{"私立":["私立南榮國中(代用)"],"公立":["縣立明正國中","縣立中正國中","縣立公正國中","縣立鶴聲國中","縣立至正國中","縣立長治國中","縣立麟洛國中","縣立九如國中","縣立里港國中","縣立鹽埔國中","縣立高樹國中","縣立高泰國中","縣立內埔國中","縣立崇文國中","縣立竹田國中","縣立潮州國中","縣立光春國中","縣立萬巒國中","縣立新埤國中","縣立萬丹國中","縣立新園國中","縣立林邊國中","縣立南州國中","縣立佳冬國中","縣立琉球國中","縣立車城國中","縣立恆春國中","縣立滿州國中","縣立瑪家國中","縣立泰武國中","縣立牡丹國中","縣立獅子國中","縣立東新國中","縣立萬新國中"]},"臺東縣":{"私立":["私立育仁國中"],"公立":["縣立新生國中","縣立東海國中","縣立寶桑國中","縣立卑南國中","縣立豐田國中","縣立知本國中","縣立初鹿國中","縣立鹿野國中","縣立瑞源國中","縣立關山國中","縣立池上國中","縣立大王國中","縣立賓茂國中","縣立大武國中","縣立都蘭國中","縣立泰源國中","縣立新港國中","縣立長濱國中","縣立桃源國中","縣立海端國中","縣立綠島國中"]},"花蓮縣":{"公立":["縣立玉里國中","縣立玉東國中","縣立三民國中","縣立美崙國中","縣立花崗國中","縣立國風國中","縣立秀林國中","縣立新城國中","縣立吉安國中","縣立宜昌國中","縣立壽豐國中","縣立平和國中","縣立光復國中","縣立富源國中","縣立鳳林國中","縣立萬榮國中","縣立富里國中","縣立富北國中","縣立豐濱國中","縣立瑞穗國中","縣立東里國中","縣立自強國中","縣立化仁國中"]},"澎湖縣":{"公立":["縣立馬公國中","縣立中正國中","縣立澎南國中","縣立湖西國中","縣立白沙國中","縣立吉貝國中","縣立西嶼國中","縣立望安國中","縣立將澳國中","縣立七美國中","縣立文光國中","縣立鳥嶼國中"]},"基隆市":{"公立":["市立明德國中","市立銘傳國中","市立信義國中","市立中正國中","市立南榮國中","市立成功國中","市立正濱國中","市立建德國中","市立百福國中","市立碇內國中","市立武崙國中"]},"新竹市":{"私立":["私立新竹市康橋國中(小)"],"公立":["市立建華國中","市立培英國中","市立光華國中","市立育賢國中","市立光武國中","市立南華國中","市立富禮國中","市立三民國中","市立內湖國中","市立虎林國中","市立新科國中","市立竹光國中","市立華德福實驗國中(小)"]},"嘉義市":{"公立":["市立大業實驗國中","市立北興國中","市立嘉義國中","市立南興國中","市立民生國中","市立玉山國中","市立蘭潭國中","市立北園國中"]},"金門縣":{"公立":["縣立金城國中","縣立金湖國中","縣立金寧國中(小)","縣立金沙國中","縣立烈嶼國中"]},"連江縣":{"公立":["縣立介壽國中(小)","縣立中正國中(小)","縣立中山國中","縣立敬恆國中(小)","縣立東引國中(小)"]}}}}/*END*/;
+$('sc').innerHTML='<option value="">全臺灣</option>'+Object.keys(SCH.e.c).map(c=>'<option'+(c==='新北市'?' selected':'')+'>'+c+'</option>').join('');
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const M=new Pager('smp','smpP',(x,i)=>{const e=mk('<div class="item"></div>');e.textContent=(i+1)+'. '+x;return e});let drawn={};
+function sample(){const k=SCH[$('sk').value],c=$('sc').value,t=$('sp').value,pool=[];
+  for(const a of c?[c]:Object.keys(k.c))for(const b of t?[t]:['公立','私立'])for(const n of k.c[a]?.[b]||[])pool.push((c?'':a+' ')+n);
+  const want=Math.max(1,Math.floor(+$('sn').value)||1),n=Math.min(want,pool.length),seed=Math.floor(+$('ss').value)||0,r=rng(seed),N=pool.length;
+  for(let i=0;i<n;i++){const j=i+Math.floor(r()*(N-i));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const li=pool.slice(0,n),d=(c||'全臺灣')+(t||'公私立')+($('sk').value==='e'?'國小':'國中');
+  $('sN').textContent=d+'共 '+num(N)+' 所，隨機抽出 '+n+' 所'+(want>N?'（已是全部）':'')+'。';
+  drawn={li,t:'簡單隨機抽樣：母群體為教育部 '+k.y+' 學年度'+d+'名錄，共 '+N+' 所；抽出 '+n+' 所；亂數種子 '+seed+'。'};M.set(li,li.length,null,'沒有符合條件的學校。')}
+$('sg').onclick=sample;['sk','sc','sp'].forEach(i=>$(i).onchange=sample);
+$('scopy').onclick=()=>copy(drawn.t+'\n'+drawn.li.map((x,i)=>(i+1)+'. '+x).join('\n'),'已複製抽樣方法和名單');
+
+/* ---------- 教學 ---------- */
+const item=(a,b)=>{const e=mk('<div class="item"><span></span><small></small></div>');e.firstChild.textContent=a;b?e.lastChild.textContent=b:e.lastChild.remove();return e};
+const D1=new Pager('d1','d1P',x=>item(x[0],x[1])),D2=new Pager('d2','d2P',x=>item(x[0],x[1])),D3=new Pager('d3','d3P',x=>{const e=item(x[0],x[1]);const a=mk('<a target="_blank" rel="noopener"></a>');a.href=x[2];a.textContent=x[0];e.firstChild.replaceWith(a);return e});
+const POS={noun:'名詞',verb:'動詞',adjective:'形容詞',adverb:'副詞',pronoun:'代名詞',preposition:'介系詞',conjunction:'連接詞',interjection:'感嘆詞','proper noun':'專有名詞'};
+let wseq=0,snd=null;
+async function word(){const me=++wseq,w=$('w').value.trim();if(!w)return;DB.set('w',w);$('wh').textContent=w;$('wl').textContent='查詢中…';$('play').hidden=true;snd=null;[D1,D2,D3].forEach(d=>d.set([],0,null,'查詢中…'));
+  const han=HAN.test(w);
+  const a=(async()=>{try{
+    if(han){const j=await get('https://www.moedict.tw/uni/'+E(w)+'.json');if(me!==wseq)return;const h=j.heteronyms||[];$('wl').textContent=h.map(x=>x.bopomofo).filter(Boolean).join('　')+'　來源：教育部辭典（萌典）';
+      const t=h.flatMap(x=>(x.definitions||[]).map(y=>[y.def,(y.example||[]).join('')]));D1.set(t,t.length,null,'沒有釋義')}
+    else{const j=await get('https://api.dictionaryapi.dev/api/v2/entries/en/'+E(w.toLowerCase()));if(me!==wseq)return;
+      const ph=j.flatMap(x=>x.phonetics||[]),rec=ph.filter(x=>x.audio&&/commons\.wikimedia/.test(x.sourceUrl||'')),r=rec.find(x=>/-us\./.test(x.audio))||rec[0];
+      const sp=r&&(/-us\./.test(r.audio)?'美式':/-uk\./.test(r.audio)?'英式':/-au\./.test(r.audio)?'澳洲':'');
+      $('wl').textContent=[(r&&r.text)||ph.find(x=>x.text)?.text,r?(sp?sp+'發音，':'')+'Wikimedia Commons 錄音，授權 '+(r.license?.name||'請見來源'):'這個字沒有附來源的錄音'].filter(Boolean).join('　');
+      if(r){snd=new Audio(r.audio);$('play').hidden=false}
+      const t=j.flatMap(x=>x.meanings).flatMap(m=>m.definitions.map(d=>[(POS[m.partOfSpeech]||m.partOfSpeech)+'　'+d.definition,d.example||'']));D1.set(t)}
+   }catch(e){if(me===wseq){$('wl').textContent='';D1.set([],0,null,e.status===404?'字典裡沒有這個字，請檢查拼字。':why(e))}}})();
+  const b=(async()=>{if(han)return D2.set([],0,null,'例句只支援英文單字。');try{const j=await get('https://api.tatoeba.org/v1/sentences?lang=eng&q='+E(w)+'&sort=relevance&limit=40');if(me!==wseq)return;const t=j.data.filter(x=>!x.is_unapproved).map(x=>[x.text,'作者 '+(x.owner||'不詳')+'，'+x.license]);D2.set(t,t.length,null,'沒有例句')}catch(e){if(me===wseq)D2.set([],0,null,why(e))}})();
+  const c=(async()=>{try{const j=await get('https://openlibrary.org/search.json?q='+E(w+(han?'':' subject:"juvenile fiction"'))+'&limit=30&fields=key,title,author_name,first_publish_year');if(me!==wseq)return;const t=j.docs.map(x=>[x.title,[(x.author_name||[]).slice(0,2).join('、'),x.first_publish_year].filter(Boolean).join('，'),'https://openlibrary.org'+x.key]);D3.set(t,t.length,null,'沒有相關書籍')}catch(e){if(me===wseq)D3.set([],0,null,why(e))}})();
+  await Promise.all([a,b,c])}
+$('wg').onclick=word;$('w').onkeydown=e=>{if(e.key==='Enter'){word();e.target.blur()}};$('play').onclick=()=>snd&&snd.play().catch(()=>toast('無法播放，請再按一次'));
+
+/* ---------- 設定 ---------- */
+const keyNote=()=>{const k=DB.get('key','');$('keyN').textContent=(k?'已儲存金鑰。':'目前沒有金鑰。')+(budget!=null?'今天大約還能搜尋 '+num(Math.floor(budget/.001))+' 次。':'')+'金鑰只存在這台裝置，只會傳給 OpenAlex。'};
+$('keyS').onclick=async()=>{const k=$('key').value.trim();DB.set('key',k);$('key').value='';memo.clear();if(!k){keyNote();return toast('已清除金鑰')}try{await get(OA+'?filter=cites:W2741809807&per-page=1&select=id'+oaKey());toast('金鑰可以使用')}catch(e){toast('金鑰測試失敗：'+why(e))}keyNote()};
+$('bk').onclick=()=>save('博士研究備份-'+today()+'.json',new Blob([JSON.stringify({app:'phd-research',at:today(),lib:LIB(),plan:PL(),q:DB.get('q','')},null,1)],{type:'application/json'}));
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='phd-research'||!Array.isArray(j.lib)||typeof j.plan!=='object')throw 0;if((LIB().length||Object.keys(PL()).length)&&!confirm('還原會蓋掉這台裝置現有的文獻和計畫，確定嗎？'))return;DB.set('lib',j.lib);DB.set('plan',j.plan||{});libDraw();planDraw();toast('已還原 '+j.lib.length+' 篇文獻和研究計畫')}catch{toast('這不是本網頁的備份檔')}};
+const TEST=[['OpenAlex',()=>OA+'?filter=cites:W2741809807&per-page=1&select=id'+oaKey()],['ERIC','https://api.ies.ed.gov/eric/?search=metacognition&format=json&rows=1'],['Crossref','https://api.crossref.org/works?query=metacognition&rows=1'],['Semantic Scholar','https://api.semanticscholar.org/graph/v1/paper/DOI:10.3390/bdcc10120423?fields=title'],['DOAJ','https://doaj.org/api/search/articles/metacognition?pageSize=1'],['UNESCO 統計','https://api.uis.unesco.org/api/public/data/indicators?indicator=PTRHC.1&geoUnit=JPN&start=2020'],['世界銀行','https://api.worldbank.org/v2/country/JPN/indicator/SE.PRM.ENRL.TC.ZS?format=json&mrnev=1'],['英文字典','https://api.dictionaryapi.dev/api/v2/entries/en/school'],['Tatoeba 例句','https://api.tatoeba.org/v1/sentences?lang=eng&q=school&limit=1&sort=relevance'],['Open Library','https://openlibrary.org/search.json?q=whale&limit=1&fields=key'],['萌典','https://www.moedict.tw/uni/%E6%95%99.json']];
+const lights=()=>$('lights').innerHTML=TEST.map((t,i)=>'<div class="light"><span>'+t[0]+'</span><b id="l'+i+'">尚未測試</b></div>').join('');lights();
+$('test').onclick=async()=>{$('test').disabled=true;memo.clear();await Promise.all(TEST.map(async([,u],i)=>{const b=$('l'+i);b.className='';b.textContent='連線中…';const t=performance.now();try{await get(typeof u==='function'?u():u,{tries:2,wait:12000});b.className='y';b.textContent='正常 '+((performance.now()-t)/1000).toFixed(1)+' 秒'}catch(e){b.className='n';b.textContent=e.status?'失敗（'+e.status+'）':'沒有回應'}}));$('test').disabled=false;keyNote()};
+const LK=new Pager('links','linksP',x=>{const e=item(x[0],x[1]);const a=mk('<a target="_blank" rel="noopener"></a>');a.href=typeof x[2]==='function'?x[2]():x[2];a.textContent=x[0];e.firstChild.replaceWith(a);return e});
+const LINKS=[['臺灣博碩士論文知識加值系統','先確認有沒有人做過一樣的題目','https://ndltd.ncl.edu.tw/'],['臺灣人文及社會科學引文索引（TCI-HSS）','中文期刊論文與引用','https://tci.ncl.edu.tw/'],['華藝線上圖書館','中文期刊全文，多數學校有訂閱','https://www.airitilibrary.com/'],['Clarivate 官方期刊清單','確認期刊是否收錄於 SSCI、SCIE、ESCI','https://mjl.clarivate.com/home'],['Google 學術搜尋','用目前的主題直接搜尋',()=>'https://scholar.google.com/scholar?q='+E(words())],['教育部統計處','臺灣學生數、師生比、學校名錄','https://depart.moe.edu.tw/ED4500/'],['政府研究資訊系統（GRB）','政府補助的研究計畫與報告','https://www.grb.gov.tw/'],['UNESCO 統計資料庫','各國教育統計','https://databrowser.uis.unesco.org/'],['arXiv 預印本','最新 AI 論文，未經同儕審查',()=>'https://arxiv.org/search/?searchtype=all&query='+E(words())]];
+const LC=new Pager('lic','licP',x=>item(x[0],x[1]));
+const LICS=[['SSCI 標籤怎麼來的','2027-01-01 用第三方網站 wos-journal.info 逐本核對 40 本教育期刊。沒有標籤不代表不是 SSCI。投稿或正式引用前，請到 Clarivate 官方清單確認。'],['OpenAlex','CC0，可自由使用。'],['Crossref','出版社登記的書目資料，用來核對作者、卷期、頁碼和撤稿紀錄。'],['ERIC','美國教育部的教育文獻資料庫。本網頁只顯示經同儕審查的文獻。2025 年起收錄量縮減。'],['Semantic Scholar','使用時須標示來源 Semantic Scholar，部分資料限非商業使用。'],['DOAJ','收錄可免費閱讀全文的期刊。'],['UNESCO 統計研究所','CC BY-SA（資料瀏覽器寫 4.0，主網站寫 3.0 IGO）。引用時寫：Source: UNESCO Institute for Statistics (UIS)、網址、查詢日期。'],['世界銀行','World Development Indicators。引用時請寫明資料年份。'],['臺灣學校名錄','教育部統計處 115 學年度國民小學、國民中學名錄，政府資料開放授權條款第 1 版。這是製作網頁時存下的資料，不會自動更新。'],['英文字典與錄音','Free Dictionary API，內容來自 Wiktionary，錄音來自 Wikimedia Commons，每筆都標示授權。'],['Tatoeba 例句','CC BY 2.0 FR，使用時要標示作者。'],['萌典','教育部辭典，CC BY-ND 3.0 臺灣，可使用但不可改作。'],['隱私','文獻、筆記、計畫和金鑰都只存在這台裝置。搜尋時，只有檢索詞會傳給對應的資料庫。']];
+
+/* ---------- 範例、檢索紀錄 ---------- */
+const IDEAS=[['生成式AI、國小、英語學習','AI 和國小英語'],['生成式引擎優化','SEO 與 AI 搜尋（GEO）'],['社會情緒學習、人工智慧','SEL 結合 AI'],['生成式AI、自我調節學習','AI 會不會讓學生不思考'],['數位遊戲式學習、英語單字','遊戲學單字'],['雙語教育、國小、教師','雙語政策與國小教師'],['生成式AI融入國小英語口說教學對學習動機之影響','直接貼上整個論文題目也可以']];
+$('ideas').onclick=()=>{openD('<h2>選一個主題試試看</h2><p class="hint">中文會自動換成英文檢索詞。多個概念用「、」分開。</p><div id="il" class="list"></div><div id="ilP" class="pager"></div><div class="acts"><button data-x>關閉</button></div>');
+  const pg=new Pager('il','ilP',x=>{const el=mk('<div class="card"><button class="t"><h3></h3><p></p></button></div>');el.querySelector('h3').textContent=x[0];el.querySelector('p').textContent=x[1];el.querySelector('button').onclick=()=>{$('q').value=x[0];dlg.close();submit()};return el});pg.set(IDEAS);dlg.addEventListener('close',()=>{Pager.all=Pager.all.filter(p=>p!==pg)},{once:true})};
+$('strat').onclick=()=>{const o=i=>$(i).selectedOptions[0]?.textContent||'';copy('資料庫：'+o('src')+'\n檢索日期：'+today()+'\n檢索式：'+(S.special?S.special.label+'（'+S.special.filter+'）':bool())+'\n檢索欄位：'+({openalex:'篇名與摘要',crossref:'書目資料（非布林檢索）'}[$('src').value]||'資料庫預設欄位')+'\n語言：'+($('src').value==='openalex'?'英文、中文':'不限')+'\n範圍：'+($('scope').disabled?'不適用':o('scope'))+'\n年份：'+o('yr')+'\n結果：'+$('found').textContent,'已複製檢索紀錄，可寫進文獻探討')};
+$('back').onclick=()=>{S.special=null;search()};
+
+/* ---------- 導覽 ---------- */
+const TAB=[['find','論文','M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5'],['trend','趨勢','M4 20V10M10 20V4M16 20v-7M22 20H2'],['lib','文獻','M6 3h12v18l-6-4.5L6 21z'],['plan','計畫','M4 20l1-5L16 4l4 4L9 19zM14 6l4 4'],['data','數據','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18'],['teach','教學','M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1zM12 6v14'],['set','設定','M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6']];
+TAB.forEach(([k,n,d])=>{const b=mk('<button id="n-'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+n+'</span></button>');b.onclick=()=>show(k);$('nav').append(b)});
+let tab='find';const seen={};
+function show(k){tab=k;TAB.forEach(([x])=>{$('p-'+x).classList.toggle('on',x===k);x===k?$('n-'+x).setAttribute('aria-current','page'):$('n-'+x).removeAttribute('aria-current')});
+  const t=k==='find'||k==='trend';$('topic').hidden=!t;$('chips').hidden=!t;
+  if(k==='find')search();if(k==='trend')trend();if(k==='lib')libDraw();if(k==='plan')planDraw();
+  if(k==='data'&&!seen.data){wb();sample()}if(k==='teach'&&!seen.teach)word();if(k==='set'){keyNote();LK.set(LINKS);LC.set(LICS)}
+  seen[k]=1;refit();try{history.replaceState(null,'','#'+k)}catch{}}
+document.querySelectorAll('[data-seg]').forEach(s=>{const box=$(s.dataset.seg),kids=[...box.children],bs=[...s.children],by=s.classList.contains('only-s');
+  const pick=i=>{bs.forEach((b,n)=>b.setAttribute('aria-pressed',n===i));kids.forEach((c,n)=>{c.classList.toggle('on',n===i);if(!by)c.hidden=n!==i});refit()};bs.forEach((b,i)=>b.onclick=()=>pick(i));s.pick=pick});
+let rt;function refit(){clearTimeout(rt);rt=setTimeout(()=>Pager.all.forEach(p=>p.refit()),30)}
+new ResizeObserver(refit).observe(document.body);
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||dlg.open)return;const p={find:P,lib:L,data:M}[tab];if(!p)return;if(e.key==='ArrowRight')p.next();if(e.key==='ArrowLeft')p.prev()});
+
+$('src').innerHTML=Object.entries(SRC).map(([k,s])=>'<option value="'+k+'">'+s.name+'</option>').join('');
+$('scope').innerHTML='<option value="">全部期刊</option><option value="ssci">SSCI 教育期刊</option><option value="tw">有臺灣學者</option><option value="oa">有免費全文</option>';
+$('yr').innerHTML='<option value="">不限年份</option><option value="1">近 1 年</option><option value="3" selected>近 3 年</option><option value="5">近 5 年</option><option value="10">近 10 年</option>';
+fillSel();$('src').onchange=()=>{S.special=null;fillSel();search()};['scope','yr'].forEach(i=>$(i).onchange=()=>{S.special=null;search()});$('sort').onchange=search;
+$('go').onclick=submit;$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)submit()};
+$('q').value=DB.get('q','')||IDEAS[0][0];$('w').value=DB.get('w','library');T=parse($('q').value);chips();
+document.querySelectorAll('[data-seg]').forEach(s=>s.pick(0));
+const h=location.hash.slice(1);show(TAB.some(t=>t[0]===h)?h:'find');
+}
+</script>
+</body>
+</html>

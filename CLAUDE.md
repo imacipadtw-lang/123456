@@ -2,7 +2,8 @@
 
 - The app lives in `english-quest/` (static HTML/JS, no build step).
 - TAKEN DOWN (the teacher, 2026-12-21: 「請下架 … 並更改為不公開 私人」): `.github/workflows/pages.yml` now publishes only a short
-  「此網站已下架」 notice to gh-pages (index, english-quest/index, 404) — no game files. Do not publish the game online again
+  「此網站已下架」 notice to gh-pages (index, english-quest/index, 404) — no game files — and ONE page that is not the game, the
+  research assistant `tools/phd-research/index.html` (the teacher said yes to this page alone, 2027-01-01). Do not publish the game online again
   (GitHub Pages or anything else) unless the teacher asks. Making the repository private and unpublishing Pages are repository
   settings the session cannot change (HTTP 403 "Repository settings writes are not permitted"): the teacher does them on GitHub.
 - **Every screen has two addresses** — main on GitHub Pages and a backup on claude.ai — kept in `english-quest/js/links.js`
