@@ -240,7 +240,7 @@ a.btn:hover{background:var(--sky)}
 <section id="p-set">
   <div class="seg" data-seg="st"><button>金鑰備份</button><button>連線測試</button><button>更多資料</button><button>授權</button></div>
   <div id="st" style="flex:1;min-height:0;display:flex">
-    <div class="two"><div><h2>OpenAlex 金鑰</h2><p>沒有金鑰也能用，每天大約 100 次搜尋，同一個網路的人共用。開一次「趨勢」會用掉約 10 次。免費註冊拿金鑰後，每天大約 1,000 次。</p><div class="row"><input id="key" class="grow" type="password" aria-label="OpenAlex 金鑰" placeholder="貼上金鑰" autocomplete="off"><button id="keyS" class="go">儲存</button></div><p id="keyN" class="hint">金鑰只存在這台裝置，只會傳給 OpenAlex。</p><p><a href="https://openalex.org/settings/api" target="_blank" rel="noopener">到 OpenAlex 取得免費金鑰</a></p></div>
+    <div class="two"><div><h2>OpenAlex 金鑰</h2><p>沒有金鑰也能用，每天大約 100 次搜尋，同一個網路的人共用。開一次「趨勢」會用掉約 10 次。免費註冊拿金鑰後，每天大約 1,000 次。</p><div class="row"><input id="key" class="grow" type="password" aria-label="OpenAlex 金鑰" placeholder="貼上金鑰" autocomplete="off"><button id="keyS" class="go">儲存</button></div><p id="keyN" class="hint">金鑰只存在這台裝置，只會傳給 OpenAlex。</p><p><a href="https://openalex.org/settings/api-key" target="_blank" rel="noopener">到 OpenAlex 取得免費金鑰</a></p></div>
     <div><h2>備份</h2><p>文獻、筆記和計畫都只存在這台裝置的瀏覽器。換電腦或清除瀏覽紀錄前，請先下載備份。</p><div class="row wrap"><button id="bk" class="go">下載備份</button><button id="rs">還原備份</button><input id="rf" type="file" accept=".json,application/json" hidden></div></div></div>
     <div style="flex:1;display:flex;flex-direction:column;gap:.5rem"><div class="row"><p class="grow hint">按一下，實際連線到每個資料庫。</p><button id="test" class="go">開始測試</button></div><div id="lights" class="two" style="gap:0 2.4rem"></div></div>
     <div style="flex:1;display:flex;flex-direction:column;gap:.5rem"><p class="hint">這些資料庫沒有開放的 API，點開後在該網站查。寫臺灣的研究計畫，前三個一定要查。</p><div id="links" class="list"></div><div id="linksP" class="pager"></div></div>
@@ -279,15 +279,21 @@ async function get(url,{tries=3,wait=20000}={}){
       const b=r.headers.get('x-ratelimit-remaining-usd');if(b!==null&&url.includes('openalex'))budget=+b;
       if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;let w=0;if(r.status===429)try{w=+(await r.json()).retryAfter||0}catch{}
         if(w>0&&w<=5&&i<tries)await new Promise(k=>setTimeout(k,w*1000+200));else if(r.status<500)i=tries;throw e}
-      const j=await r.json();memo.set(url,j);
+      const j=await r.json();get.good=1;memo.set(url,j);
       if(slim&&j.meta){const c=DB.get('day',{}),m=c.d===today()?c.m:{};if(Object.keys(m).length<400){m[slim]={meta:{count:j.meta.count},group_by:(j.group_by||[]).slice(0,60)};DB.set('day',{d:today(),m})}}
       if(budget!==null&&budget<.02&&!DB.get('key','')&&!get.told&&url.includes('openalex')){get.told=1;toast('今天的免費額度快用完了。到「設定」加入免費金鑰，額度會多 10 倍')}
       return j;
     }catch(e){err=e;if(i<tries-1)await new Promise(r=>setTimeout(r,900))}
     finally{clearTimeout(t)}
   }
+  if(!err.status&&!get.good)noNet();
   throw err;
 }
+/* 在 App 的檔案預覽裡打開時，網頁不能連網路：直接說明，並給網址 */
+const HOME='https://imacipadtw-lang.github.io/123456/tools/phd-research/';
+function noNet(){if(noNet.said||location.href.startsWith(HOME))return;noNet.said=1;
+  openD('<h2>這個畫面不能連網路</h2><div class="txt"><p>你可能是在 App 的檔案預覽裡打開的。預覽畫面會擋住網路，所以查不到任何資料。</p><p style="margin-top:.8rem">請複製下面的網址，用 Safari 或 Chrome 打開：</p><p style="margin-top:.8rem;font-weight:700;overflow-wrap:anywhere;user-select:all">'+HOME+'</p></div><div class="acts"><button id="nn" class="go">複製網址</button><a class="btn" href="'+HOME+'" target="_blank" rel="noopener">直接打開</a><button data-x>關閉</button></div>');
+  $('nn').onclick=()=>copy(HOME,'已複製網址，到 Safari 貼上')}
 const why=e=>e.status===429||e.status===409||e.status===403?'今天的免費額度可能用完了，或查詢太頻繁':e.status===404?'查無資料':e.status?'對方網站回應錯誤（'+e.status+'）':'連不上網路或對方網站沒有回應';
 
 /* ---------- 一頁放得下多少就顯示多少，不用下拉 ---------- */
