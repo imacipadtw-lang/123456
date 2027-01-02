@@ -81,5 +81,6 @@
   function render() { const n = +cnt.value || 28, out = []; for (let i = 0; i < Math.ceil(n / 2); i++) out.push(`<div class="page">${card()}${card()}</div>`); document.getElementById("pages").innerHTML = out.join(""); }
   cnt.onchange = render; render();
 </script>
+<script src="ihc-mark.js"></script>
 </body>
 </html>

@@ -1,6 +1,16 @@
 # Project rules (土城國小 English Day)
 
 - The app lives in `english-quest/` (static HTML/JS, no build step).
+- **"© IHC 製作" at the bottom centre of every page** (the teacher, 2027-01-02: 「在我每一個網頁都順便加上 IHC 製作小字在最下面
+  中間用版權符號C圈圈」). `english-quest/ihc-mark.js` draws it (fixed, cannot be tapped, takes no room, not printed, only at
+  the end of a page that scrolls, not inside an iframe; light letters on a dark background). Every page of `english-quest/`
+  and `tools/phd-research/index.html` has `<script src="ihc-mark.js"></script>` just before `</body>` — keep exactly this
+  form (tools/build_classroom.py then puts it inside the classroom edition); the file is in `js/offline.js` FILES. A new
+  page needs the same line. When recording or taking screenshots for teaching material, add `?nomark` to the address.
+  Not added: `downloads/online-shortcut.html` (a file people save), the root `index.html` (it only forwards), `deploy/`
+  (the claude.ai backup copies). The same file is `ihc-mark.js` in imacipadtw-lang/teachers — change both together.
+  Checked 2027-01-02: offline_version `--check` OK, check_html OK, pages.js all ok, home-fit.js all ok; offline.js: 30 PASS,
+  then the run was stopped by a time limit in its last step (not a failure of the game).
 - BACK ONLINE since 2027-01-02 (the teacher: 「請你把那個運動會的那個恢復，運動會的那一個主頁恢復到 GitHub，這樣他們可以連接上去」 — the
   reviewers of her doctoral application open it from her portfolio page, https://imacipadtw-lang.github.io/teachers/portfolio/ ):
   `.github/workflows/pages.yml` publishes `english-quest/`, the root `index.html` that leads to it, and the research assistant

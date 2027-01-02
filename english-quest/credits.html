@@ -74,5 +74,6 @@
   Object.values(AI).forEach((a) => airows.insertAdjacentHTML("beforeend", `<tr><td><b>${esc(a.text)}</b></td><td><button class="play" data-f="${esc(a.file)}">▶</button></td><td>${esc(String(a.voice || "").split(" - ")[0])}</td><td>${esc(a.generated)}</td><td>${esc(a.downloaded)}</td></tr>`));
   [airows].forEach((t) => t.addEventListener("click", (e) => { const f = e.target.dataset.f; if (f) new Audio("assets/audio/" + f).play(); }));
 </script>
+<script src="ihc-mark.js"></script>
 </body>
 </html>
