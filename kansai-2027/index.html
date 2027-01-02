@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>大阪神戶 13 天</title>
-<meta name="claude:search" content="大阪神戶 13 天行程網站：沿著一條電車路線點日期，就看到當天的時間表、今晚住的飯店和 Google 地圖導航。可以新增、修改、刪除行程，勾選待辦和行李清單，換算日圓台幣，還有給司機和店員看的日文大字卡，以及中日即時口譯：說中文馬上翻成日文念給對方聽，對方說日文再翻回中文念出來。右下角可以用打字、講話或拍照問 Claude 任何問題，會上網查資料後完整回答，也能帶著問題回到 Claude。住宿會列出每一晚的日期。藍天、鐵道、日本車站站牌風格，一頁看完不用往下拉。也可以叫旅遊行程表、旅行手冊、travel itinerary planner。">
+<meta name="claude:search" content="大阪神戶 13 天行程網站：沿著一條電車路線點日期，就看到當天的時間表、今晚住的飯店和 Google 地圖導航。可以新增、修改、刪除行程，勾選待辦和行李清單，換算日圓台幣，還有給司機和店員看的日文大字卡，以及中日即時口譯：說中文馬上翻成日文念給對方聽，對方說日文再翻回中文念出來。右下角可以用打字、講話或拍照問 Claude 任何問題，會上網查資料後完整回答，也能帶著問題回到 Claude。住宿一晚一格，寫清楚行李怎麼辦。最上面有通知欄，要預約的行程用紅底倒數提醒。行程以日本人平常生活的街區為主，也列出古董市集和跳蚤市集。藍天、鐵道、日本車站站牌風格，一頁看完不用往下拉。也可以叫旅遊行程表、旅行手冊、travel itinerary planner。">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
 :root[data-theme=dark]{color-scheme:dark;--sky1:#0A1A33;--sky2:#234A73;--far:#1E4257;--hill:#17493A;--sea:#0F4566;--rail:#060F1E;--panel:#13243A;--soft:#1C3350;--ink:#EDF4FA;--ink2:#A9BFD1;--line:#2E4A69;--kix:#2C5DBB;--kobe:#0A7A71;--osaka:#BE3628}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{--dk:color-mix(in srgb,var(--rc) 74%,#04101f);font:500 18px/1.45 "Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--rc);overflow:hidden;display:grid;grid-template:auto auto minmax(0,1fr) auto auto/auto minmax(0,1fr) auto;transition:background .3s}
+body{--dk:color-mix(in srgb,var(--rc) 74%,#04101f);font:500 18px/1.45 "Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--rc);overflow:hidden;display:grid;grid-template:auto auto auto minmax(0,1fr) auto auto/auto minmax(0,1fr) auto;transition:background .3s}
 body[data-r=kix]{--rc:var(--kix)}body[data-r=kobe]{--rc:var(--kobe)}body[data-r=osaka]{--rc:var(--osaka)}
 b,h1,h2,h3,strong{font-weight:800}h1,h2,h3,p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
@@ -53,13 +53,14 @@ header p{font-weight:800;font-size:19px;color:var(--ink);white-space:nowrap}
 <header><h1>大阪神戶 13 天</h1><p id="count"></p></header>
 <div id="share"><span id="sync" role="status"></span><claude-share></claude-share></div>
 <nav id="line" aria-label="選日期"></nav>
+<button id="note" data-notes><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg><span></span><i></i></button>
 
 <style>
 #tabs{display:flex;z-index:1}
 #tabs button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;white-space:nowrap}
-main{grid-row:3;grid-column:1/-1;padding:12px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:grid;min-height:0}
+main{grid-row:4;grid-column:1/-1;padding:12px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:grid;min-height:0}
 main>section{min-height:0;display:grid}
-footer{grid-row:5;grid-column:1/-1;text-align:center;color:#fff;font-size:13px;line-height:1;padding:7px 0 calc(7px + env(safe-area-inset-bottom,0px))}
+footer{grid-row:6;grid-column:1/-1;text-align:center;color:#fff;font-size:13px;line-height:1;padding:7px 0 calc(7px + env(safe-area-inset-bottom,0px))}
 #day{grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr);gap:10px 14px}
 .sign{background:var(--panel);border-radius:14px;overflow:hidden;text-align:center}
 .sign .up{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px 6px}
@@ -209,6 +210,25 @@ dialog label textarea{height:84px!important;padding-block:8px!important;resize:n
 #toast button{min-height:42px;padding:0 16px;border-radius:10px;background:#FFC93C;color:#10263C;font-weight:800;white-space:nowrap}
 
 body{--ac:var(--rc)}
+/* 通知欄、要預約的紅底 */
+:root{--bk:#C62828}
+#note{grid-row:3;grid-column:1/-1;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:46px;padding:4px max(16px,env(safe-area-inset-right)) 4px max(16px,env(safe-area-inset-left));text-align:left;font-weight:800;font-size:clamp(18px,2.5vh,22px);line-height:1.2;background:#FFE9A8;color:#10263C}
+#note.red{background:var(--bk);color:#fff}
+#note span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#note i{font-style:normal;font-size:17px;background:rgba(255,255,255,.92);color:#10263C;border-radius:10px;padding:5px 12px;white-space:nowrap}
+.row.need{background:var(--bk);color:#fff;border-bottom-color:#fff}.row.need .t,.row.need small{color:#fff}.row.need>.ic{color:#fff!important}.row.need>a{background:#fff}.row.need>a .ic{color:var(--bk)!important}
+.row.need.sel{box-shadow:inset 7px 0 0 #FFC93C}
+.bk{display:inline-block;background:#fff;color:var(--bk);border-radius:7px;padding:1px 8px;font-size:.78em;font-weight:800;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.chk.need{background:var(--bk);color:#fff}.chk.need span{color:#fff}.chk.need i{border-color:#fff}
+.alert{background:var(--bk);color:#fff;border-radius:14px;padding:12px 16px;display:grid;gap:10px;font-weight:800;font-size:19px;line-height:1.35}
+.alert .btn{background:#fff;color:var(--bk)}
+#line button.dot svg.lm{overflow:visible}#line button{position:relative}#line button.dot::after{content:"";position:absolute;right:calc(50% - 30px);top:2px;width:15px;height:15px;border-radius:50%;background:var(--bk);border:2px solid #fff}
+.news{padding:18px 20px 20px;display:grid;gap:12px}.news h3{font-size:27px}.news h4{margin:6px 0 0;font-size:19px;color:var(--ac)}
+.news .it{border-radius:12px;background:var(--soft);padding:10px 14px;display:grid;gap:4px;font-size:18px;line-height:1.4}.news .it b{font-size:20px;line-height:1.25}
+.news .it.need{background:var(--bk);color:#fff}.news .it.need .btn{background:#fff;color:var(--bk)}.news .acts{margin-top:4px}.news .it .btn{min-height:44px;font-size:17px;background:var(--panel)}
+@media(max-width:679px){#note{min-height:40px;padding:3px 10px;font-size:16px;gap:7px}#note i{font-size:15px;padding:4px 8px}#note .ic{width:21px;height:21px}#line button.dot::after{right:calc(50% - 20px);width:12px;height:12px}.bk{padding:0 5px;margin-right:4px}}
+@media(min-width:900px){#stay .tile b{font-size:clamp(20px,2.7vh,27px)!important}#stay .tile span{font-size:clamp(16px,2.2vh,21px)!important}#stay .tile .tag{font-size:clamp(16px,2.1vh,20px)!important;padding:2px 8px}#stay .tile{padding:10px 14px!important}}
+@media(max-height:620px){#note{min-height:34px;padding-block:1px}#note span{-webkit-line-clamp:1}}
 :root[data-theme=dark] body{--ac:color-mix(in srgb,var(--rc) 38%,#fff)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{--ac:color-mix(in srgb,var(--rc) 38%,#fff)}}
 .row .ic,.card .meta{color:var(--ac)!important}.row.bed .ic{color:#fff!important}.row.bed>a .ic{color:var(--rc)!important}
@@ -229,7 +249,7 @@ body{--ac:var(--rc)}
 @media(min-width:900px) and (max-width:1120px){#tabs .ic{display:none}#tabs button{padding:0 11px;font-size:18px}header h1{font-size:25px}header p{display:none}}
 @media(max-width:899px){
   header{grid-column:1/3}
-  #tabs{grid-row:4;grid-column:1/-1;background:var(--panel);margin-top:10px}
+  #tabs{grid-row:5;grid-column:1/-1;background:var(--panel);margin-top:10px}
   #tabs button{flex:1;flex-direction:column;gap:1px;min-height:54px;font-size:15px;line-height:1.1;color:var(--ink2)}
   #tabs button[aria-selected=true]{color:#fff;background:var(--rc);box-shadow:inset 0 4px 0 #FFC93C}
   #tabs .ic{width:22px;height:22px}
@@ -273,6 +293,9 @@ body{--ac:var(--rc)}
 <symbol id="wheel" viewBox="0 0 80 60"><path d="M0 54h80v6H0z" fill="#1B7FB0"/><path d="M34 54l-14 2 14-30 14 30z" fill="none" stroke="#DCE6ED" stroke-width="3"/><circle cx="34" cy="27" r="22" fill="none" stroke="#fff" stroke-width="3"/><path d="M34 5v44M12 27h44M18.500 11.500l31 31M49.500 11.500l-31 31" stroke="#fff" stroke-width="1.600"/><g fill="#FFC93C"><circle cx="34" cy="5" r="4"/><circle cx="56" cy="27" r="4"/><circle cx="12" cy="27" r="4"/><circle cx="34" cy="49" r="4"/></g><g fill="#CF3728"><circle cx="18.500" cy="11.500" r="4"/><circle cx="49.500" cy="11.500" r="4"/><circle cx="18.500" cy="42.500" r="4"/><circle cx="49.500" cy="42.500" r="4"/></g><path d="M56 38h18v18H56z" fill="#00786F"/><path d="M68 38h6v18h-6z" fill="#005C55"/><path d="M60 40v-4q5-6 10 0v4" stroke="#fff" stroke-width="2" fill="none"/></symbol>
 <symbol id="home" viewBox="0 0 80 60"><path d="M4 54h72v6H4z" fill="#3C8F6C"/><path d="M46 54V36h4V26h4V16h4V6h2v10h4v10h4v10h4v18z" fill="#2A9D8F"/><path d="M59 6h1v10h4v10h4v10h4v18H59z" fill="#1E7F74"/><path d="M44 36h30M48 26h22M52 16h14" stroke="#BFE8DF" stroke-width="2"/><path d="M42 24c-7-5-22-6-32-5-5 1-7 3-7 5s3 4 8 4h24c5 0 7-1 7-4z" fill="#fff"/><path d="M42 24c0-4 1-8 2-11h-5l-7 9z" fill="#CF3728"/><path d="M26 25l8 10h-6L16 25z" fill="#B9CAD8"/></symbol>
 <symbol id="all" viewBox="0 0 80 60"><path d="M14 10h52v46H14z" fill="#fff"/><path d="M14 10h52v12H14z" fill="#CF3728"/><path d="M26 5v10M54 5v10" stroke="#17365A" stroke-width="4" stroke-linecap="round"/><g fill="#9FB4C6"><path d="M20 28h8v6h-8zM32 28h8v6h-8zM44 28h8v6h-8zM20 38h8v6h-8zM56 38h6v6h-6zM44 38h8v6h-8zM20 48h8v5h-8z"/></g><path d="M32 38h8v6h-8zM44 48h8v5h-8z" fill="#FFC93C"/></symbol>
+<symbol id="market" viewBox="0 0 80 60"><path d="M8 24h64v34H8z" fill="#F4E9CE"/><path d="M12 24h4v34h-4zM64 24h4v34h-4z" fill="#8D5A2B"/><path d="M6 8h68l4 14H2z" fill="#fff"/><path d="M6 8h11l-2 14H2zM29 8h11v14H28zM52 8h11l2 14H52z" fill="#CF3728"/><path d="M2 22h13q0 6-6.500 6T2 22zM28 22h12q0 6-6 6t-6-6zM52 22h13q0 6-6.500 6T52 22z" fill="#CF3728"/><path d="M15 22h13q0 6-6.500 6T15 22zM40 22h12q0 6-6 6t-6-6zM65 22h13q0 6-6.500 6T65 22z" fill="#fff"/><path d="M16 44h48v14H16z" fill="#8D5A2B"/><path d="M16 44h48v4H16z" fill="#6E431D"/><circle cx="24" cy="40" r="5" fill="#F0543F"/><circle cx="33" cy="40" r="5" fill="#F0543F"/><path d="M42 44q6-10 14 0z" fill="#4D9A80"/><path d="M50 44q6-10 12 0z" fill="#3C8F6C"/></symbol>
+<symbol id="ferry" viewBox="0 0 80 60"><path d="M0 46h80v14H0z" fill="#1B7FB0"/><path d="M8 36h64l-8 14H16z" fill="#fff"/><path d="M10 40h60l-3 5H13z" fill="#CF3728"/><path d="M18 20h40v16H18z" fill="#DCE6ED"/><path d="M14 16h48v5H14z" fill="#2858B4"/><path d="M22 24h8v7h-8zM34 24h8v7h-8zM46 24h8v7h-8z" fill="#2F4D66"/><path d="M38 16V5" stroke="#17365A" stroke-width="2.5"/><path d="M39 5h13l-4 4 4 4H39z" fill="#FFC93C"/><path d="M4 54h16M30 56h18M58 54h16" stroke="#9AD4EE" stroke-width="2"/></symbol>
+<symbol id="temple" viewBox="0 0 80 60"><path d="M4 55h72v5H4z" fill="#8FA0AE"/><path d="M14 34h52v21H14z" fill="#7B4F2E"/><path d="M33 36h14v19H33z" fill="#2E2118"/><path d="M18 37h11v12H18zM51 37h11v12H51z" fill="#F7D98A"/><path d="M21.500 37v12M25.500 37v12M54.500 37v12M58.500 37v12" stroke="#7B4F2E" stroke-width="1.500"/><path d="M2 36q13-3 21-18h34q8 15 21 18l-5 2H7z" fill="#45596A"/><path d="M23 18q3-5 4-12h26q1 7 4 12z" fill="#5A7082"/><path d="M26 4h28v4H26z" fill="#2F4453"/><path d="M15 34v21M65 34v21" stroke="#5C3820" stroke-width="4"/></symbol>
 <symbol id="car" viewBox="0 0 120 34"><path d="M4 4h94q16 2 20 18v6H4z" fill="#8C1F2B"/><path d="M4 4h94q7 1 12 5H4z" fill="#F3EAD8"/><path d="M12 11h14v9H12zM31 11h14v9H31zM50 11h14v9H50zM69 11h14v9H69zM92 11h12q6 3 8 9H92z" fill="#CBEBF7"/><path d="M4 23h113" stroke="#F3C24B" stroke-width="2"/><circle cx="20" cy="29" r="4" fill="#10263C"/><circle cx="36" cy="29" r="4" fill="#10263C"/><circle cx="82" cy="29" r="4" fill="#10263C"/><circle cx="98" cy="29" r="4" fill="#10263C"/></symbol>
 </defs></svg>
 
@@ -286,13 +309,15 @@ const wd = d => W[new Date(d + 'T12:00:00').getDay()], md = d => +d.slice(5,7) +
 const P = {
   move:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.500-4M15 21l-1.500-4"/>', food:'<path d="M4 11h16a8 8 0 01-16 0zM9 7c0-2 1-2 1-4M14 7c0-2 1-2 1-4M8 21h8"/>',
   sight:'<path d="M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6"/>', stay:'<path d="M3 19V6M3 16h18v3M21 16v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="11.500" r="1.800"/>',
+  lug:'<rect x="5" y="8" width="14" height="12" rx="2"/><path d="M9 8V4h6v4M9 12v4M15 12v4M8 20v1.500M16 20v1.500"/>',
+  bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',
   fly:'<path d="M2 16l20-6-3-2-7 2-6-5-2 1 4 5-4 1-2-1z"/>', other:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.500v.5"/>',
   nav:'<path d="M12 21s-7-6.200-7-11a7 7 0 1114 0c0 4.800-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/>', route:'<circle cx="5" cy="18" r="2.500"/><circle cx="19" cy="6" r="2.500"/><path d="M7.500 18H15a4 4 0 000-8H9a4 4 0 010-4h7.500"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', star:'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200-5.600-3.200L6.400 20l1.300-6.200L3 9.500l6.300-.7z"/>', list:'<path d="M4 6l2 2 3-4M4 14l2 2 3-4M13 7h7M13 15h7"/>', yen:'<path d="M6 4l6 8 6-8M12 12v8M7 13h10M7 17h10"/>', ok:'<path d="M5 13l4 4 10-11"/>',
   mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', talk:'<path d="M3 5h11v8H8l-5 3z"/><path d="M14 9h7v8l-3-2h-6v-2"/>'
 };
 const I = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[k] || P.other}</svg>`;
-const KIND = { food:'吃', sight:'逛', move:'交通', stay:'飯店', fly:'飛機', other:'其他' };
+const KIND = { food:'吃', sight:'逛', move:'交通', stay:'飯店', lug:'行李', fly:'飛機', other:'其他' };
 const TABS = [['day','行程','route'],['stay','住宿','stay'],['fly','機票','fly'],['bag','口袋','star'],['todo','清單','list'],['tool','工具','yen'],['talk','翻譯','talk']];
 
 /* Google 地圖網址 */
@@ -306,7 +331,7 @@ const KEY = 'osaka13';
 let S = { edits:{}, checks:{}, lists:{}, pend:{}, rate:TRIP.rate };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-let db = null, busy = false, state = { tab:'day', day:0, item:null, page:0, bag:'全部', todo:'todo', lp:0, yen:'1000', form:null };
+let db = null, busy = false, state = { tab:'day', day:0, item:null, page:0, bag:'市集', todo:'todo', lp:0, yen:'1000', form:null };
 const sync = t => $('#sync').textContent = innerWidth < 680 ? '' : t;
 const rid = () => 'u' + Math.random().toString(36).slice(2, 11);
 function save(col, id, data) { S[col][id] = data; S.pend[col + '/' + id] = data; keep(); flush(); }
@@ -345,11 +370,38 @@ const ntd = y => 'NT$' + Math.round(y * S.rate).toLocaleString('en-US');
 function stops(d) { const o = []; for (const x of [loc(prevBed(d)), ...items(d), loc(bed(d))]) if (x?.q && !x.far && x.q !== o.at(-1)?.q) o.push(x); return o; }
 function before(d, id) { const L = items(d), n = L.findIndex(x => x.id === id); for (let j = n - 1; j >= 0; j--) if (L[j].q && L[j].q !== L[n].q) return { ...L[j] }; const b = prevBed(d); return b && loc(b).q !== L[n]?.q ? { ...loc(b), n:b.n } : null; }
 
+/* 要預約：TODO 第 4 格有 by 的，沒勾之前都是紅底 */
+const BK = Object.fromEntries(TODO.filter(t => t[3]).map(([id, n, x, o]) => [id, { id, n, x, ...o }]));
+const open = id => BK[id] && !S.checks[id]?.done;
+const mustBook = x => x.b && open(x.b);
+const gap = d => Math.round((Date.parse(d) - Date.parse(jst().d)) / 864e5);
+const dleft = n => n > 1 ? `還有 ${n} 天` : n === 1 ? '明天到期' : n === 0 ? '今天到期' : '已經過期，請馬上處理';
+function notes() {
+  const now = jst().d;
+  return { book: Object.values(BK).filter(b => open(b.id) && b.day >= now).sort((a, b) => a.by.localeCompare(b.by)),
+    dates: DATES.filter(([d]) => d >= now).map(([d, x]) => ({ d, x })), news: NEWS.filter(n => !n.on || n.on >= now) };
+}
+let nt = 0;
+function note() {
+  const N = notes(), soon = N.dates.filter(x => gap(x.d) <= 7);
+  const L = [...N.book.map(b => ({ red:1, t:`要預約：${b.n}（${md(b.by)} 前，${dleft(gap(b.by))}）` })), ...soon.map(x => ({ t:`${md(x.d)} ${x.x}` })), ...N.news.map(x => ({ t:x.n }))];
+  const el = $('#note'); el.hidden = !L.length; if (!L.length) return;
+  const c = L[nt % L.length]; el.className = c.red ? 'red' : ''; el.children[1].textContent = c.t; el.children[2].textContent = `全部 ${L.length} 則`;
+}
+function notePop() {
+  const N = notes(), dn = d => DAYS.findIndex(D => D.d === d);
+  pop(`<div class="news"><h3>通知</h3>${N.book.length ? '<h4>要預約</h4>' + N.book.map(b => `<div class="it need"><b>${esc(b.n)}</b><span>${md(b.by)}（${wd(b.by)}）前訂好，${dleft(gap(b.by))}。${esc(b.x)}</span><div class="acts">${bookActs(b)}<button class="btn" data-goday="${dn(b.day)}">看 ${md(b.day)} 行程</button></div></div>`).join('') : ''}
+    ${N.news.length ? '<h4>最新消息</h4>' + N.news.map(x => `<div class="it"><b>${esc(x.n)}</b><span>${esc(x.x)}（${md(x.d)} 更新）</span></div>`).join('') : ''}
+    ${N.dates.length ? '<h4>刷卡、免費取消的日期</h4><div class="it">' + N.dates.map(x => `<span><b class="num" style="font-size:18px">${md(x.d)}</b>　${esc(x.x)}</span>`).join('') + '</div>' : ''}
+    <button class="btn" data-close>關閉</button></div>`);
+}
+const bookActs = b => `<button class="btn" data-booked="${b.id}">已經訂好了</button>${b.id === 't13' ? '<button class="btn" data-taji>日文訂位卡</button>' : b.id === 't11' ? '<button class="btn" data-sone>日文訂位卡</button>' : ''}`;
+
 /* 畫面 */
 const art = a => `<svg class="lm" viewBox="0 0 80 60" aria-hidden="true"><use href="#${a}"/></svg>`;
 function line() {
   const now = jst().d;
-  $('#line').innerHTML = DAYS.map((D, n) => `<button data-day="${n}" style="--dc:var(--${D.r})" aria-pressed="${state.tab === 'day' && state.day === n}" class="${D.d === now ? 'now' : ''}" aria-label="${md(D.d)} 週${wd(D.d)} ${esc(D.n)}">${art(D.a)}<span class="num">${md(D.d)}<small>${wd(D.d)}</small></span></button>`).join('')
+  $('#line').innerHTML = DAYS.map((D, n) => `<button data-day="${n}" style="--dc:var(--${D.r})" aria-pressed="${state.tab === 'day' && state.day === n}" class="${D.d === now ? 'now' : ''} ${items(D.d).some(mustBook) ? 'dot' : ''}" aria-label="${md(D.d)} 週${wd(D.d)} ${esc(D.n)}${items(D.d).some(mustBook) ? '，有要預約的' : ''}">${art(D.a)}<span class="num">${md(D.d)}<small>${wd(D.d)}</small></span></button>`).join('')
     + `<button data-day="13" style="--dc:#17557f" aria-pressed="${state.tab === 'day' && state.day === 13}">${art('all')}<span>總覽</span></button><div id="train" style="transform:translateX(${state.day * 100}%)"><svg viewBox="0 0 120 34" aria-hidden="true"><use href="#car"/></svg></div>`;
   const sp = $('#line span'); if (sp) $('#train svg').style.bottom = sp.offsetHeight - 5 + 'px';
   $('#train').hidden = state.tab !== 'day';
@@ -360,10 +412,10 @@ const tabs = () => $('#tabs').innerHTML = TABS.map(([k, n, i]) => `<button data-
 const pager = (n, all, key) => all < 2 ? '' : `<div class="pager"><button data-pg="${key}" data-to="${n - 1}" ${n ? '' : 'disabled'}>上一頁</button><span class="num">${n + 1} / ${all}</span><button data-pg="${key}" data-to="${n + 1}" ${n < all - 1 ? '' : 'disabled'}>下一頁</button></div>`;
 
 function card(D, x, pop) {
-  if (x.bed) { const s = x.bed; return `<div class="card"><div class="meta">${I('stay')}今晚住</div><h3>${esc(s.n)}</h3><p>${esc(s.x)}</p><p class="money">${esc(s.pay)}</p>${stayActs(s, pop)}</div>`; }
-  const pv = x.q && before(D.d, x.id);
-  return `<div class="card"><div class="meta num">${I(x.k)}${md(D.d)}（${wd(D.d)}）${esc(x.t)}</div><h3>${esc(x.n)}</h3>${x.x ? `<p>${esc(x.x)}</p>` : ''}${x.y ? `<p class="money">每人約 ${ntd(x.y)}</p>` : ''}
-  <div class="acts">${x.q ? `<a class="btn go" href="${gd(x)}" target="_blank" rel="noopener">${I('nav')}導航過去</a><a class="btn" href="${gs(x)}" target="_blank" rel="noopener">看地圖</a>${pv ? `<a class="btn wide" href="${gd(x, pv)}" target="_blank" rel="noopener">${I('route')}從上一站怎麼去</a>` : ''}` : ''}${/Sone/.test(x.n) ? SONEB : ''}<button class="btn" data-edit="${esc(x.id)}">修改</button><button class="btn" data-del="${esc(x.id)}">刪除</button>${pop ? '<button class="btn wide" data-close>關閉</button>' : ''}</div></div>`;
+  if (x.bed) { const s = x.bed; return `<div class="card"><div class="meta">${I('stay')}${md(D.d)}（${wd(D.d)}）今晚住</div><h3>${esc(s.n)}</h3><p class="money">行李：${esc(LUG[D.d])}</p><p>${esc(s.x)}</p><p class="money">${esc(s.pay)}</p>${stayActs(s, pop)}</div>`; }
+  const pv = x.q && before(D.d, x.id), bk = mustBook(x) && BK[x.b];
+  return `<div class="card">${bk ? `<div class="alert"><span>要先預約。${md(bk.by)}（${wd(bk.by)}）前訂好，${dleft(gap(bk.by))}。</span><div class="acts">${bookActs(bk)}</div></div>` : ''}<div class="meta num">${I(x.k)}${md(D.d)}（${wd(D.d)}）${esc(x.t)}</div><h3>${esc(x.n)}</h3>${x.x ? `<p>${esc(x.x)}</p>` : ''}${x.y ? `<p class="money">每人約 ${ntd(x.y)}</p>` : ''}
+  <div class="acts">${x.q ? `<a class="btn go" href="${gd(x)}" target="_blank" rel="noopener">${I('nav')}導航過去</a><a class="btn" href="${gs(x)}" target="_blank" rel="noopener">看地圖</a>${pv ? `<a class="btn wide" href="${gd(x, pv)}" target="_blank" rel="noopener">${I('route')}從上一站怎麼去</a>` : ''}` : ''}${/Sone/.test(x.n) && !bk ? SONEB : ''}<button class="btn" data-edit="${esc(x.id)}">修改</button><button class="btn" data-del="${esc(x.id)}">刪除</button>${pop ? '<button class="btn wide" data-close>關閉</button>' : ''}</div></div>`;
 }
 const SONEB = '<button class="btn wide" data-sone>請飯店幫忙訂位（日文卡）</button>';
 const stayActs = (s, pop) => `<div class="acts"><a class="btn go" href="${gd(H[s.h])}" target="_blank" rel="noopener">${I('nav')}導航過去</a><a class="btn" href="${gs(H[s.h])}" target="_blank" rel="noopener">看地圖</a><button class="btn wide" data-taxi="${s.id}">給司機看地址</button>${pop ? '<button class="btn wide" data-close>關閉</button>' : ''}</div>`;
@@ -391,9 +443,9 @@ function day() {
   if (state.page == null) state.page = Math.max(0, Math.floor(L.findIndex(x => x.id === state.item) / per));
   state.page = Math.min(state.page, pages - 1);
   const go = x => trip ? gd(x) : gd(x, before(D.d, x.id));
-  el.innerHTML = L.slice(state.page * per, (state.page + 1) * per).map(x => `<div class="row ${x.id === state.item ? 'sel' : ''} ${x.id === nx ? 'next' : ''}"><button data-item="${esc(x.id)}" aria-label="${esc(x.t + ' ' + x.n)}"></button><span class="t num">${esc(x.t)}</span>${I(x.k)}<div class="w"><b>${esc(x.n)}</b><small>${esc(x.x)}</small></div>${x.q ? `<a href="${go(x)}" target="_blank" rel="noopener" aria-label="導航到 ${esc(x.n)}">${I('nav')}</a>` : ''}</div>`).join('')
+  el.innerHTML = L.slice(state.page * per, (state.page + 1) * per).map(x => `<div class="row ${x.id === state.item ? 'sel' : ''} ${mustBook(x) ? 'need' : x.id === nx ? 'next' : ''}"><button data-item="${esc(x.id)}" aria-label="${esc(x.t + ' ' + x.n)}"></button><span class="t num">${esc(x.t)}</span>${I(x.k)}<div class="w"><b>${mustBook(x) ? '<em class="bk" style="font-style:normal">要預約</em>' : ''}${esc(x.n)}</b><small>${esc(x.x)}</small></div>${x.q ? `<a href="${go(x)}" target="_blank" rel="noopener" aria-label="導航到 ${esc(x.n)}">${I('nav')}</a>` : ''}</div>`).join('')
     + (L.length ? '' : '<div class="row"><span></span><span></span><b>這天還沒有行程，按「新增」</b></div>') + '<div class="fill" style="flex-grow:.001"></div>' + pager(state.page, pages, 'page')
-    + (s ? `<div class="row bed"><button data-item="bed" aria-label="今晚住 ${esc(s.n)}"></button><span class="t">今晚</span>${I('stay')}<div class="w"><b>${esc(s.n)}</b><small>15:00 後入住，${s.to === D.d ? '' : md(s.to)} 11:00 前退房</small></div><a href="${gd(loc(s))}" target="_blank" rel="noopener" aria-label="導航到飯店">${I('nav')}</a></div>` : '');
+    + (s ? `<div class="row bed"><button data-item="bed" aria-label="今晚住 ${esc(s.n)}"></button><span class="t">今晚</span>${I('stay')}<div class="w"><b>${esc(s.n)}</b><small>行李：${esc(LUG[D.d])}</small></div><a href="${gd(loc(s))}" target="_blank" rel="noopener" aria-label="導航到飯店">${I('nav')}</a></div>` : '');
   const sel = state.item === 'bed' ? { bed:s } : L.find(x => x.id === state.item);
   $('#detail').innerHTML = sel ? `<div class="art">${art(D.a)}</div>${card(D, sel)}` : `<div class="art">${art(D.a)}</div><div></div>`;
 }
@@ -407,11 +459,14 @@ function fit(el, all, minW, minH, key, make) {
   state.lp = Math.min(state.lp, pages - 1); el.style.setProperty('--c', cols);
   el.innerHTML = all.slice(state.lp * per, (state.lp + 1) * per).map(make).join(''); el.nextElementSibling.innerHTML = pager(state.lp, pages, key);
 }
+const NTS = () => STAYS.flatMap(s => nights(s).map((d, i, all) => ({ s, d, i, all:all.length })));
 function stay() {
-  const el = $('#stay'), w = innerWidth, c = w >= 1180 ? 4 : w >= 900 ? 3 : 1;
-  el.innerHTML = `<div class="grid" style="--c:${c}">${STAYS.map(s => c === 1
-    ? `<button class="tile slim" data-stay="${s.id}" style="max-height:80px;--tc:var(--${s.r})"><span class="k num">${md(s.from)} ${wd(s.from)}</span><b>${esc(s.n.replace('神戶Meriken公園東方飯店', 'Meriken 東方飯店').replace('飯店（換房間）', '（換房間）'))}</b><span>${nights(s).length > 1 ? nights(s).length + ' 晚・' : ''}${esc(s.st)}</span></button>`
-    : `<button class="tile" data-stay="${s.id}" style="max-height:none;--tc:var(--${s.r});--lc:3"><i class="tag num" style="font-style:normal">${md(s.from)} ${wd(s.from)} → ${md(s.to)} ${wd(s.to)}</i><b>${esc(s.n)}</b><span class="d">${esc(nightTxt(s))}</span><span class="d">${esc(s.pay)}</span></button>`).join('')}${c > 1 ? `<div class="tile" style="max-height:none;--lc:3;${c === 3 ? 'grid-column:span 2' : ''}"><b>總共約 NT$${STAYSUM}</b><span>已付約 NT$21,130</span><span>之後自動刷卡約 NT$10,800</span><span>CANDEO 現場付約 NT$8,430</span><span>宿泊稅到飯店另外付</span></div>` : ''}</div>`;
+  const el = $('#stay'), w = innerWidth, c = w >= 1180 ? 6 : w >= 900 ? 4 : 1, N = NTS();
+  const nm = s => s.n.replace('神戶Meriken公園東方飯店', 'Meriken 東方飯店');
+  const last = d => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + 1); return `${x.getMonth() + 1}/${x.getDate()}`; };
+  el.innerHTML = `<div class="grid" style="--c:${c};${c === 1 ? 'gap:5px' : `grid-auto-rows:auto;grid-template-rows:repeat(${12 / c},minmax(0,1fr)) auto`}">${N.map((n, k) => c === 1
+    ? `<button class="tile slim" data-night="${k}" style="--tc:var(--${n.s.r})"><span class="k num">${md(n.d)} ${wd(n.d)}</span><b>${esc(nm(n.s).replace('（換房間）', '').replace('飯店（心齋橋）', '').replace(/飯店$/, ''))}</b><span>${/不用動/.test(LUG[n.d]) ? '不用搬' : /換一間房/.test(LUG[n.d]) ? '換房間' : k ? '換飯店' : ''}</span></button>`
+    : `<button class="tile" data-night="${k}" style="max-height:none;--tc:var(--${n.s.r});--lc:${c === 6 ? 5 : 2}"><i class="tag num" style="font-style:normal">${md(n.d)}（${wd(n.d)}）住 → ${last(n.d)}</i><b>${esc(nm(n.s))}</b><span>${esc(LUG[n.d])}</span></button>`).join('')}${c > 1 ? `<div class="tile" style="max-height:none;--lc:4;grid-column:1/-1"><b>12 晚共約 NT$${STAYSUM}</b><span>已付約 NT$21,130，之後自動刷卡約 NT$10,800，CANDEO 現場付約 NT$8,430。宿泊稅到飯店另外付。</span></div>` : ''}</div>`;
 }
 const STAYSUM = '40,360';
 const nights = s => { const o = []; for (let d = new Date(s.from + 'T12:00:00'); d < new Date(s.to + 'T12:00:00'); d.setDate(d.getDate() + 1)) { const x = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); o.push(x); } return o; };
@@ -419,15 +474,15 @@ const nightTxt = s => { const n = nights(s); return '住 ' + n.map(d => md(d) + 
 const fly = () => $('#fly').innerHTML = FLIGHTS.map(f => `<article class="pass" style="--tc:var(--${f.r})"><div class="h"><span>${f.g} ${f.d}</span><span>${f.no}</span></div><div class="m"><div><strong class="num">${f.at}</strong><em>${f.a}</em><span>${f.an}</span></div><div class="c"><svg viewBox="0 0 80 60" aria-hidden="true"><use href="#${f.a === 'TPE' ? 'plane' : 'home'}"/></svg>${f.du}</div><div><strong class="num">${f.bt}</strong><em>${f.b}</em><span>${f.bn}</span></div></div><p>${f.x}</p></article>`).join('');
 function bag() {
   const el = $('#bag'); el.className = 'stack';
-  el.innerHTML = `<div class="seg">${['全部','LE PAN','必買','備用'].map(g => `<button data-bag="${g}" aria-pressed="${state.bag === g}">${g}</button>`).join('')}</div><div class="grid"></div><div></div>`;
+  el.innerHTML = `<div class="seg">${['市集','牛肉','備用','LE PAN'].map(g => `<button data-bag="${g}" aria-pressed="${state.bag === g}">${g}</button>`).join('')}</div><div class="grid"></div><div></div>`;
   fit(el.children[1], PLACES.filter(p => state.bag === '全部' || p.g === state.bag), 330, innerWidth < 680 ? 92 : 158, 'lp', p => `<button class="tile" data-place="${p.id}" style="--tc:var(--${p.r});--lc:${innerWidth < 680 ? 2 : 4}"><b>${esc(p.n)}</b><span>${esc(p.x)}</span></button>`);
 }
 function todo() {
   const el = $('#todo'), g = state.todo, src = (g === 'todo' ? TODO : PACK).map(([id, n, x]) => ({ id, n, x })).concat(Object.entries(S.lists).filter(([, v]) => v.g === g && !v.del).map(([id, v]) => ({ id, n:v.n, x:'' })));
   const left = k => (k === 'todo' ? TODO : PACK).filter(([id]) => !S.checks[id]?.done).length + Object.entries(S.lists).filter(([id, v]) => v.g === k && !v.del && !S.checks[id]?.done).length;
-  src.sort((a, b) => !!S.checks[a.id]?.done - !!S.checks[b.id]?.done); el.className = 'stack';
+  src.sort((a, b) => !!S.checks[a.id]?.done - !!S.checks[b.id]?.done || !!open(b.id) - !!open(a.id)); el.className = 'stack';
   el.innerHTML = `<div class="seg"><button data-todo="todo" aria-pressed="${g === 'todo'}">出發前要做 ${left('todo')}</button><button data-todo="pack" aria-pressed="${g === 'pack'}">要帶的東西 ${left('pack')}</button><button data-addlist aria-label="新增一項" style="flex:0 0 auto">＋ 新增</button></div><div class="grid"></div><div></div>`;
-  fit(el.children[1], src, g === 'todo' ? 320 : innerWidth < 680 ? 165 : 250, innerWidth < 680 ? (g === 'todo' ? 72 : 50) : 72, 'lp', x => `<button class="chk" role="checkbox" aria-checked="${!!S.checks[x.id]?.done}" data-chk="${esc(x.id)}"><i>${S.checks[x.id]?.done ? I('ok') : ''}</i><div><b>${esc(x.n)}</b>${x.x ? `<span>${esc(x.x)}</span>` : ''}</div></button>`);
+  fit(el.children[1], src, g === 'todo' ? 320 : innerWidth < 680 ? 165 : 250, innerWidth < 680 ? (g === 'todo' ? 72 : 50) : 72, 'lp', x => `<button class="chk ${open(x.id) ? 'need' : ''}" role="checkbox" aria-checked="${!!S.checks[x.id]?.done}" data-chk="${esc(x.id)}"><i>${S.checks[x.id]?.done ? I('ok') : ''}</i><div><b>${esc(x.n)}</b>${open(x.id) ? `<span>${md(BK[x.id].by)} 前訂好，${dleft(gap(BK[x.id].by))}。${esc(x.x)}</span>` : x.x ? `<span>${esc(x.x)}</span>` : ''}</div></button>`);
 }
 function tool() {
   const el = $('#tool'); if (el.contains(document.activeElement) && el.children.length) return calc();
@@ -551,6 +606,8 @@ function brief() {
     ...FLIGHTS.map(f => `${f.g} ${f.d} ${f.no}：${f.an} ${f.at} → ${f.bn} ${f.bt}（${f.x}）`),
     ...STAYS.map(s => `住 ${s.from} 入住、${s.to} 退房：${s.n}（${s.ad}；${s.x}；${s.pay}；${s.c}）`),
     ...DAYS.map(D => `${D.d}（週${wd(D.d)}）${D.n}：` + items(D.d).map(x => `${x.t} ${x.n}${x.x ? '（' + x.x + '）' : ''}`).join('；')),
+    '每晚行李：' + Object.entries(LUG).map(([d, x]) => `${d} ${x}`).join('；'),
+    '最新消息：' + NEWS.map(x => `${x.n}（${x.x}）`).join('；'),
     '口袋名單：' + PLACES.map(p => `${p.n}（${p.x}）`).join('；'),
     '還沒做的事：' + TODO.filter(([id]) => !S.checks[id]?.done).map(([, n, x]) => `${n}（${x}）`).join('；')].join('\n');
 }
@@ -673,7 +730,7 @@ function askMic() {
 
 function render() {
   const D = DAYS[state.day]; document.body.dataset.r = state.tab === 'day' && D ? D.r : state.tab === 'day' ? 'kix' : 'kobe';
-  line(); tabs(); for (const [k] of TABS) $('#' + k).hidden = k !== state.tab;
+  line(); tabs(); note(); for (const [k] of TABS) $('#' + k).hidden = k !== state.tab;
   if (state.tab !== 'talk' && T.on) { tquiet(); mark(null); }
   ({ day, stay, fly, bag, todo, tool, talk })[state.tab]();
   try { history.replaceState(null, '', '#' + (state.tab === 'day' ? 'day-' + (state.day + 1) : state.tab)); } catch {}
@@ -715,16 +772,20 @@ document.addEventListener('click', e => {
   else if ('add' in a) form({ d:DAYS[state.day].d, t:'12:00', n:'', k:'food', q:'', x:'' });
   else if (a.edit) form(find(a.edit));
   else if (a.del) { if (!a.sure) { a.sure = 1; b.textContent = '確定刪除？'; return; } const old = find(a.del), { id, ...o } = old; save('edits', id, { ...o, del:true }); if (dlg.open) shut(); state.item = null; render(); toast('已刪除「' + old.n + '」', () => { save('edits', id, { ...o, del:false }); state.item = id; state.page = null; render(); }); }
-  else if (a.stay) { const s = STAYS.find(x => x.id === a.stay); pop(`<div class="card"><div class="meta num">${md(s.from)}（${wd(s.from)}）→ ${md(s.to)}（${wd(s.to)}）</div><h3>${esc(s.n)}</h3><p class="money">${esc(nightTxt(s))}</p><p>${esc(s.x)}</p><p>15:00 後入住，11:00 前退房。電話 ${esc(s.tel)}</p><p class="money">${esc(s.pay)}。${esc(s.c)}。</p>${stayActs(s, true)}</div>`); }
+  else if (a.night) { const { s, d } = NTS()[+a.night]; pop(`<div class="card"><div class="meta num">${md(d)}（${wd(d)}）這一晚</div><h3>${esc(s.n)}</h3><p class="money">行李：${esc(LUG[d])}</p><p class="money">${esc(nightTxt(s))}</p><p>${esc(s.x)}</p><p>15:00 後入住，11:00 前退房。電話 ${esc(s.tel)}</p><p class="money">${esc(s.pay)}。${esc(s.c)}。</p>${stayActs(s, true)}</div>`); }
   else if (a.taxi) { const s = STAYS.find(x => x.id === a.taxi); pop(`<div class="big" lang="ja"><p>ここまでお願いします</p><b>${esc(s.jp)}</b><p style="font-size:26px;color:var(--ink)">${esc(s.ad)}<br>${esc(s.tel)}</p><button class="btn" data-close>關閉</button></div>`); }
   else if (a.say) { const [z, j] = SAY[+a.say]; pop(`<div class="big"><b lang="ja">${j}</b><p>${z}</p><button class="btn" data-close>關閉</button></div>`); }
   else if ('sone' in a) pop('<div class="big" style="gap:14px;padding:20px"><p>拿給飯店櫃台看</p><b lang="ja" style="font-size:clamp(25px,6.4vw,40px)">明日の夜、ジャズライブの「ソネ」に行きたいです。お電話で予約をお願いできますか。</b><p lang="ja" style="font-size:25px;color:var(--ink);font-weight:800">2名、18:00入店<br>ソネ 078-221-2055<br>（17:00から営業）</p><p style="font-size:18px">意思：明天晚上想去 Sone，請幫我們打電話訂位，兩位，18:00 到。</p><div class="two"><a class="btn" target="_blank" rel="noopener" href="https://kobe-sone.com/schedule/">看誰演出</a><button class="btn go" data-close>關閉</button></div></div>');
+  else if ('notes' in a) notePop();
+  else if (a.booked) { save('checks', a.booked, { done:true }); if (dlg.open) shut(); nt = 0; render(); toast('已標成訂好：' + BK[a.booked].n, () => { save('checks', a.booked, { done:false }); render(); }); }
+  else if (a.goday) { shut(); state = { ...state, tab:'day', day:+a.goday, item:null, page:null }; render(); }
+  else if ('taji' in a) pop('<div class="big" style="gap:14px;padding:20px"><p>拿給飯店櫃台看</p><b lang="ja" style="font-size:clamp(24px,6vw,38px)">1月27日（水）の昼、「炭火焼肉 たじま屋」に行きたいです。お電話で予約をお願いできますか。</b><p lang="ja" style="font-size:24px;color:var(--ink);font-weight:800">2名、12:15<br>たじま屋（西出町）078-682-8689<br>平日ランチ 11:00〜14:00</p><p style="font-size:18px">意思：1/27 中午想去たじま屋，請幫我們打電話訂位，兩位，12:15 到。</p><div class="two"><a class="btn" href="tel:+81786828689">自己打電話</a><button class="btn go" data-close>關閉</button></div></div>');
   else if ('sos' in a) pop('<div class="big"><p>警察</p><b>110</b><p>救護車、火警</p><b>119</b><p>在日本直接撥，不用加國碼。</p><button class="btn" data-close>關閉</button></div>');
   else if (a.bag) { state.bag = a.bag; state.lp = 0; bag(); }
   else if (a.place) { const p = PLACES.find(x => x.id === a.place); pop(`<div class="card"><div class="meta">${esc(p.g)}</div><h3>${esc(p.n)}</h3><p>${esc(p.x)}</p><div class="acts"><a class="btn go" href="${gd(p)}" target="_blank" rel="noopener">${I('nav')}導航過去</a><a class="btn" href="${gs(p)}" target="_blank" rel="noopener">看地圖</a>${/Sone/.test(p.n) ? SONEB : ''}<button class="btn wide" data-plan="${p.id}">${I('plus')}排進行程</button><button class="btn wide" data-close>關閉</button></div></div>`); }
-  else if (a.plan) { const p = PLACES.find(x => x.id === a.plan); form({ d:(DAYS[state.day] || DAYS[1]).d, t:'10:00', n:p.n, k:p.g === '備用' ? 'sight' : 'food', q:p.q, p:p.p, x:p.x }); }
+  else if (a.plan) { const p = PLACES.find(x => x.id === a.plan); form({ d:(DAYS[state.day] || DAYS[1]).d, t:'10:00', n:p.n, k:['備用','市集'].includes(p.g) ? 'sight' : 'food', q:p.q, p:p.p, x:p.x }); }
   else if (a.todo) { state.todo = a.todo; state.lp = 0; todo(); }
-  else if (a.chk) { save('checks', a.chk, { done:!S.checks[a.chk]?.done }); todo(); }
+  else if (a.chk) { save('checks', a.chk, { done:!S.checks[a.chk]?.done }); todo(); note(); line(); }
   else if ('addlist' in a) pop(`<form id="al"><h3>新增一項</h3><label>${state.todo === 'todo' ? '要做什麼' : '要帶什麼'}<input id="f-item" required maxlength="40" autocomplete="off"></label><div class="two"><button type="button" class="btn" data-close>取消</button><button class="btn go">存起來</button></div></form>`);
   else if (a.yen) { state.yen = a.yen; $('#f-yen').value = a.yen; calc(); }
 });
@@ -752,6 +813,7 @@ function start(d) {
   render(); ro.observe($('main')); connect(); T.ready ||= tinit();
   if (d?.form) form(d.form);
   document.fonts?.ready.then(() => { if (!dlg.open) render(); });
+  setInterval(() => { if (!document.hidden && !dlg.open) { nt++; note(); } }, 6000);
   setInterval(() => { if (!dlg.open && state.tab === 'day' && !document.hidden) { line(); if (jst().d === DAYS[state.day]?.d) day(); } }, 60000);
 }
 const hot = window.claude?.hot;
