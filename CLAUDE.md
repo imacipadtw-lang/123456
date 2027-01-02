@@ -1,11 +1,14 @@
 # Project rules (土城國小 English Day)
 
 - The app lives in `english-quest/` (static HTML/JS, no build step).
-- TAKEN DOWN (the teacher, 2026-12-21: 「請下架 … 並更改為不公開 私人」): `.github/workflows/pages.yml` now publishes only a short
-  「此網站已下架」 notice to gh-pages (index, english-quest/index, 404) — no game files — and ONE page that is not the game, the
-  research assistant `tools/phd-research/index.html` (the teacher said yes to this page alone, 2027-01-01). Do not publish the game online again
-  (GitHub Pages or anything else) unless the teacher asks. Making the repository private and unpublishing Pages are repository
-  settings the session cannot change (HTTP 403 "Repository settings writes are not permitted"): the teacher does them on GitHub.
+- BACK ONLINE since 2027-01-02 (the teacher: 「請你把那個運動會的那個恢復，運動會的那一個主頁恢復到 GitHub，這樣他們可以連接上去」 — the
+  reviewers of her doctoral application open it from her portfolio page, https://imacipadtw-lang.github.io/teachers/portfolio/ ):
+  `.github/workflows/pages.yml` publishes `english-quest/`, the root `index.html` that leads to it, and the research assistant
+  `tools/phd-research/index.html` (the teacher said yes to that page on 2027-01-01). NOTHING ELSE is published: `picture-books/`,
+  `kansai-2027/`, `備份/`, `tools/` stay offline until the teacher asks. History: the whole site was taken down on 2026-12-21
+  (the teacher: 「請下架 … 並更改為不公開 私人」; only a 「此網站已下架」 notice was online until 2027-01-02). Making the repository
+  private and unpublishing Pages are repository settings the session cannot change (HTTP 403 "Repository settings writes are not
+  permitted"): the teacher does them on GitHub.
 - **Every screen has two addresses** — main on GitHub Pages and a backup on claude.ai — kept in `english-quest/js/links.js`
   and shown on `links.html`, the guide and the gate host cards. After every change: commit, push this branch
   (GitHub Pages updates automatically via `.github/workflows/pages.yml`), **and** republish the claude.ai backup
