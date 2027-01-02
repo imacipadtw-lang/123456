@@ -34,6 +34,10 @@ jobs:
           # 2027-01-01: the teacher said yes to putting ONE page online, the research assistant (no game files with it).
           mkdir -p "$out/tools/phd-research"
           cp tools/phd-research/index.html "$out/tools/phd-research/index.html"
+          # 2027-01-03: the teacher asked for the Kansai trip page to be on GitHub so her husband can see it
+          # (「你要把行程放在GitHub 上面，這樣子我老公才能看到」): only its two files are published.
+          mkdir -p "$out/kansai-2027"
+          cp kansai-2027/index.html kansai-2027/trip.js "$out/kansai-2027/"
           touch "$out/.nojekyll"   # serve files as-is (no Jekyll processing)
           cd "$out"
           git init -q -b gh-pages

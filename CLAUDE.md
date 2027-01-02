@@ -20,8 +20,10 @@
 - BACK ONLINE since 2027-01-02 (the teacher: 「請你把那個運動會的那個恢復，運動會的那一個主頁恢復到 GitHub，這樣他們可以連接上去」 — the
   reviewers of her doctoral application open it from her portfolio page, https://imacipadtw-lang.github.io/teachers/portfolio/ ):
   `.github/workflows/pages.yml` publishes `english-quest/`, the root `index.html` that leads to it, and the research assistant
-  `tools/phd-research/index.html` (the teacher said yes to that page on 2027-01-01). NOTHING ELSE is published: `picture-books/`,
-  `kansai-2027/`, `備份/`, `tools/` stay offline until the teacher asks. History: the whole site was taken down on 2026-12-21
+  `tools/phd-research/index.html` (the teacher said yes to that page on 2027-01-01), and since 2027-01-03 the trip page
+  `kansai-2027/index.html` + `trip.js` (the teacher: 「你要把行程放在GitHub 上面，這樣子我老公才能看到」; its original is the claude.ai
+  artifact https://claude.ai/artifact/KRUsmqjfFBYLdxk2PZW78R — change both together). NOTHING ELSE is published: `picture-books/`,
+  `備份/`, `tools/` stay offline until the teacher asks. History: the whole site was taken down on 2026-12-21
   (the teacher: 「請下架 … 並更改為不公開 私人」; only a 「此網站已下架」 notice was online until 2027-01-02). Making the repository
   private and unpublishing Pages are repository settings the session cannot change (HTTP 403 "Repository settings writes are not
   permitted"): the teacher does them on GitHub.
