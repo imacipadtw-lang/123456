@@ -1,5 +1,5 @@
 /* 沒有網路時也能打開：第一次打開就把網頁和常用句語音存進手機。有網路時一律先拿最新的網頁。 */
-const V = 'talk-1';
+const V = 'talk-2';
 self.window = self; importScripts('phrases.js');
 const CLIPS = PHRASES.flatMap(g => g.list.map(p => 'audio/' + p[0] + '.mp3'));
 const PAGE = ['./', 'index.html', 'talk.js', 'phrases.js', 'app.webmanifest', 'icon-192.png', 'icon-512.png'];

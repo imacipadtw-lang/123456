@@ -176,7 +176,7 @@ async function finish(t) {
 }
 function fail(e, src, l) { draw(); put(l === 'zh' ? 'ja' : 'zh', l === 'zh' ? '（翻訳できませんでした）' : '（還沒翻出來）', 'idle'); size();
   const g = ['用 Google 翻譯開', 'https://translate.google.com/?sl=' + (l === 'zh' ? 'zh-TW&tl=ja' : 'ja&tl=zh-TW') + '&op=translate&text=' + encodeURIComponent(src)];
-  if (e.why === 'quota') toast(S.mail ? '今天的翻譯字數用完了，明天會重新計算。' : '今天的免費翻譯字數用完了。到設定填 Email，可以翻的字數會變 10 倍。', S.mail ? [g, ['常用句', openBook]] : [['去設定', () => openMore('set')], g]);
+  if (e.why === 'quota') toast(S.mail ? '今天的翻譯字數用完了，明天會重新計算。' : (used() > 4000 ? '今天的免費翻譯字數用完了。' : '這個網路今天的免費翻譯被用完了（同一個網路很多人一起用）。') + '到設定填 Email 就可以繼續翻。', S.mail ? [g, ['常用句', openBook]] : [['去設定', () => openMore('set')], g]);
   else toast('網路不通，這一句還沒翻。', [['再試一次', () => finish({ l, to: l === 'zh' ? 'ja' : 'zh', text: src, who: l, lives: 0 })], ['常用句', openBook]]); }
 /* 練日文：給比較好的說法 */
 async function better(ja, zh, id) {
