@@ -26,6 +26,13 @@ a{color:inherit}[hidden]{display:none!important}
 .btn.go{background:var(--rc);color:var(--on)}
 .btn svg,.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 卡片一頁放得下：手機把修改、刪除、關閉排成一行，矮的電腦螢幕按鈕排三欄 */
+#dlg .acts:has([data-edit]){grid-template-columns:repeat(6,1fr)}#dlg .acts:has([data-edit])>*{grid-column:span 3}#dlg .acts:has([data-edit])>.wide{grid-column:1/-1}#dlg .acts:has([data-edit])>:is([data-edit],[data-del],[data-close]){grid-column:span 2;padding-inline:4px}
+@media(max-width:899px) and (max-height:760px){.alert{padding:9px 12px;gap:7px;font-size:18px;line-height:1.3}.alert .btn{min-height:44px;padding-block:4px}#dlg .card{gap:10px}}
+@media(min-width:900px) and (max-height:820px){.row{min-height:42px}#detail .card{gap:9px;padding:12px 18px 14px}#detail .alert{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:9px 14px;font-size:18px}#detail .alert .acts{grid-template-columns:auto;grid-auto-flow:column;gap:8px}#detail .alert .btn{min-height:42px;padding:4px 12px}#detail .card>.acts{grid-template-columns:repeat(3,1fr);gap:8px}#detail .card>.acts .btn{min-height:46px;font-size:17px;padding-inline:6px}#detail .card>.acts .wide{grid-column:auto}#detail .card>.acts .wide .ic{display:none}}
+@media(max-width:679px) and (max-height:780px){#fly .pass .h{padding:5px 14px}#fly .pass .m strong{font-size:30px}#fly .pass .m em{font-size:20px;line-height:1.15}#fly .pass .m span{font-size:16px;line-height:1.2;display:block}#fly .pass .m .c svg{height:34px}#fly .pass p{padding:5px 14px 6px;font-size:17px;line-height:1.28}}
+@media(max-width:679px) and (max-height:620px){#fly .pass .h{padding:2px 14px;font-size:17px}#fly .pass .m{padding:0 14px}#fly .pass .m strong{font-size:24px}#fly .pass .m em{font-size:17px}#fly .pass .m span{display:inline;font-size:15px}#fly .pass .m .c svg{display:none}#fly .pass p{padding:2px 14px 3px;font-size:16px;line-height:1.2}}
+@media(max-height:620px) and (max-width:679px){#dlg .card{gap:7px;padding:10px 16px 12px}#dlg .card h3{font-size:23px}#dlg .card p{font-size:18px;line-height:1.4}#dlg .acts{gap:7px}#dlg .acts .btn{min-height:44px;padding-top:4px;padding-bottom:4px}}
 </style>
 </head>
 <body data-r="kix">
@@ -438,7 +445,7 @@ function day() {
   const A = DAYS[state.day - 1], B = DAYS[state.day + 1], st = stops(D.d);
   box.innerHTML = `<div class="sign"><div class="up">${st.length > 1 ? `<a class="btn" href="${gall(st)}" target="_blank" rel="noopener">${I('route')}整天地圖</a>` : '<i></i>'}<div><h2>${esc(D.n)}</h2><div class="kana">${esc(D.k)}</div></div><button class="btn r" data-add>${I('plus')}新增</button></div>
     <div class="bar"><button data-day="${state.day - 1}" ${A ? '' : 'disabled'} aria-label="前一天">◀ ${A ? esc(A.n) : ''}</button><i></i><button data-day="${state.day + 1}" ${B ? '' : 'disabled'} aria-label="後一天">${B ? esc(B.n) : ''} ▶</button></div></div><div id="list"></div><aside id="detail"></aside>`;
-  const el = $('#list'), h = el.clientHeight, min = innerWidth < 680 ? 43.5 : 47, cap = Math.floor(h / min), need = L.length + (s ? 1 : 0);
+  const el = $('#list'), h = el.clientHeight, min = innerWidth < 680 ? 43.5 : innerWidth > 899 && innerHeight < 821 ? 42 : 47, cap = Math.floor(h / min), need = L.length + (s ? 1 : 0);
   let per = L.length, pages = 1;
   if (need > cap) { per = Math.max(2, Math.floor((h - 46 - (s ? min : 0)) / min)); pages = Math.ceil(L.length / per); }
   if (state.page == null) state.page = Math.max(0, Math.floor(L.findIndex(x => x.id === state.item) / per));
