@@ -109,7 +109,7 @@ footer{grid-row:6;grid-column:1/-1;text-align:center;color:#fff;font-size:13px;l
   <section id="tool" hidden></section>
   <section id="talk" hidden></section>
 </main>
-<footer>© IHC 製作<button id="askbtn" data-askopen><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>問 Claude</button></footer>
+<footer><a id="facebtn" href="https://imacipadtw-lang.github.io/123456/kansai-2027/talk/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11v8H8l-5 3z"/><path d="M14 9h7v8l-3-2h-6v-2"/></svg>面對面翻譯</a>© IHC 製作<button id="askbtn" data-askopen><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>問 Claude</button></footer>
 
 <style>
 .grid{display:grid;gap:10px;grid-template-columns:repeat(var(--c,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:0}
@@ -149,8 +149,9 @@ footer{grid-row:6;grid-column:1/-1;text-align:center;color:#fff;font-size:13px;l
 #links{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#links .btn{background:var(--panel)}
 footer{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px}
 #askbtn{position:absolute;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:21px;background:#FFC93C;color:#10263C;font-weight:800;font-size:17px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-#askbtn .ic{width:22px;height:22px}
-@media(max-width:679px){footer{min-height:42px}#askbtn{height:38px;font-size:16px;padding:0 14px}#tabs{margin-top:6px!important}#tabs button{min-height:48px!important}.sign .up{padding:3px 8px 1px!important}.sign h2{font-size:25px!important}.sign .bar button{min-height:38px!important}#day{gap:6px!important}main{padding-top:6px!important}}
+#facebtn{position:absolute;left:max(12px,env(safe-area-inset-left));top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;height:42px;padding:0 16px;border-radius:21px;background:#fff;color:#10263C;font-weight:800;font-size:17px;line-height:1;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#askbtn .ic,#facebtn .ic{width:22px;height:22px}
+@media(max-width:679px){footer{min-height:42px}#askbtn,#facebtn{height:38px;font-size:16px;padding:0 12px}#askbtn{right:8px}#facebtn{left:8px}#tabs{margin-top:6px!important}#tabs button{min-height:48px!important}.sign .up{padding:3px 8px 1px!important}.sign h2{font-size:25px!important}.sign .bar button{min-height:38px!important}#day{gap:6px!important}main{padding-top:6px!important}}
 #ask{width:min(1100px,calc(100vw - 16px));height:calc(100% - 16px);overflow:hidden}
 #ask[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #ask .ah{display:flex;align-items:center;gap:8px;padding:8px 12px 8px 18px;border-bottom:1px solid var(--line)}
@@ -180,7 +181,7 @@ footer{position:relative;display:flex;align-items:center;justify-content:center;
 #astat{font-size:16px;font-weight:800;color:var(--ink2)}#astat:empty{display:none}
 @media(max-width:679px){#ask{width:100vw;height:100%;max-height:100%;max-width:100vw;border-radius:0;margin:0}#ask .ah{padding:6px 8px 6px 14px;gap:6px}#ask .ah b{font-size:20px}#ask .ah .btn{padding:4px 12px}#alog{padding:12px 14px}#aform .btn{font-size:17px;padding:6px 12px}#aform .sq{width:48px;padding:0}.hello .sug{grid-template-columns:1fr;gap:8px}.hello .sug button{min-height:50px;padding:9px 14px;font-size:17px}.hello p{font-size:17px}.hello{gap:9px}}
 #talk{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);gap:12px}
-.lv{grid-column:1/-1;display:flex;gap:8px}.lv .btn{min-height:56px;font-size:21px;background:var(--panel)}.lv .btn.go{flex:1;background:#FFC93C;color:#10263C}
+.lv{grid-column:1/-1;display:flex;gap:8px}.lv .btn{min-height:56px;font-size:21px;background:var(--panel);white-space:nowrap}.lv .btn.go{flex:1;background:#FFC93C;color:#10263C}
 .side{background:var(--panel);border-radius:16px;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;border:4px solid transparent}
 .side.live{border-color:#FFC93C}
 .mic{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--kobe);color:#fff;text-align:left;min-height:84px}
@@ -495,6 +496,7 @@ function calc() { const n = +String(state.yen).replace(/[^\d.]/g, '') || 0, o = 
 
 /* 中日即時口譯：說中文→念日文，對方說日文→念中文 */
 const LSAY = '幫我當日文翻譯';
+const FACE = `<a class="btn go" href="https://imacipadtw-lang.github.io/123456/kansai-2027/talk/" target="_blank" rel="noopener">${I('talk')}面對面翻譯</a>`;
 const LV = `<a class="btn go" href="https://claude.ai/new?q=${enc(LSAY)}" target="_blank" rel="noopener">${I('talk')}打開 Claude 同步口譯</a>`;
 const LG = { zh:{ sr:'zh-TW', tts:'zh-TW' }, ja:{ sr:'ja-JP', tts:'ja' } };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -504,7 +506,7 @@ function mark(l, msg) { for (const k of ['zh','ja']) $('#s-' + k)?.classList.tog
 const fail = m => { mark(null); tstat(m); };
 function talk() {
   const el = $('#talk'); if (el.dataset.built) return; el.dataset.built = '1';
-  el.innerHTML = `<div class="lv">${LV}<button class="btn" data-live>怎麼用</button></div>
+  el.innerHTML = `<div class="lv">${FACE}<button class="btn" data-live>Claude 口譯</button></div>
   <div class="side" id="s-zh"><button class="mic" data-mic="zh">${I('mic')}<span><b>我說中文</b><small>按一下開始說，說完自動翻成日文念出來</small></span></button><div class="out"><p class="src" id="zh-src">例：請問這附近有便利商店嗎？</p><p class="dst" lang="ja" id="zh-dst"></p></div></div>
   <div class="side" id="s-ja"><button class="mic" data-mic="ja">${I('mic')}<span><b lang="ja">日本語で話す</b><small>對方說日文，說完自動翻成中文念給你聽</small></span></button><div class="out"><p class="src" lang="ja" id="ja-src">ボタンを押して、日本語でどうぞ。</p><p class="dst" id="ja-dst"></p></div></div>
   <div class="tbar"><button class="btn" data-auto aria-pressed="true">自動輪流：開</button><button class="btn" data-tstop>停止</button><form id="tt"><input id="f-tt" placeholder="也可以打字" autocomplete="off" aria-label="打字翻譯"><button class="btn go" data-dir="ja">翻日文</button><button class="btn" data-dir="zh">翻中文</button></form><p id="tstat" role="status"></p></div>`;
@@ -514,7 +516,7 @@ async function tinit() {
   const u = async n => { try { return await window.claude?.use?.(n) ?? null; } catch { return null; } };
   [T.smp, T.tts, T.dic] = await Promise.all([u('sample'), u('tts'), u('dictation')]);
   if (T.dic) { T.dic.onPartial(x => T.dh?.p(x.text)); T.dic.onFinal(x => T.dh?.f(x.text)); T.dic.onState(x => T.dh?.s(x.state)); }
-  if (!T.smp) tstat('這裡連不到 Claude，不能翻譯：請用 Claude 的網址打開這個網頁');
+  if (!T.smp) tstat('這裡連不到 Claude：請按上面黃色的「面對面翻譯」');
 }
 function tquiet() {
   T.run++; T.on = null; try { T.ac?.abort(); } catch {}

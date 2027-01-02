@@ -25,3 +25,14 @@ https://claude.ai/artifact/KRUsmqjfFBYLdxk2PZW78R
 - `NEWS`：最新消息，新的放最上面。`DATES`：刷卡、免費取消的日期，會自動倒數。
 - `PLACES` 裡 `g: '市集'` 是古董市集、跳蚤市集。
 
+## 中日面對面翻譯（`talk/`）
+
+https://imacipadtw-lang.github.io/123456/kansai-2027/talk/
+
+兩個人看同一支手機：下半部是中文，上半部是日文，而且是反過來的，坐對面的人看得懂。按「我說中文」，一邊說就一邊翻成日文，說完唸給對方聽，接著自動換對方說日文、翻回中文。
+
+- `index.html`：畫面；`talk.js`：聽、翻譯、唸；`phrases.js`：64 句常用句（中文、日文、羅馬拼音、其他說法）
+- `audio/`：常用句的日文語音，AI 語音（學校的 ElevenLabs 帳號，聲音 Popo，模型 eleven_v4，2027-01-03 產生），用語音辨識逐句核對過
+- `sw.js`：存一份在手機，沒有網路也能用常用句。改了任何檔案，把 `V` 的數字加 1
+- 語音辨識：手機瀏覽器內建（iPhone 用 Safari，Android 用 Chrome）。翻譯：MyMemory 免費服務，一天 5,000 字；在設定填 Email 是 50,000 字。電腦版 Chrome／Edge 另外會用瀏覽器內建翻譯來邊說邊翻
+- 設定裡的 Email 和語音金鑰只存在使用者自己的手機，不在這個倉庫裡

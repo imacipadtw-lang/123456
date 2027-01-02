@@ -38,6 +38,9 @@ jobs:
           # (「你要把行程放在GitHub 上面，這樣子我老公才能看到」): only its two files are published.
           mkdir -p "$out/kansai-2027"
           cp kansai-2027/index.html kansai-2027/trip.js "$out/kansai-2027/"
+          # 2027-01-03: the teacher asked for the Chinese-Japanese face-to-face translator on GitHub
+          # (「你可以把這個翻譯軟體直接做成一個 GitHub 嗎？」) and for its link on the trip page.
+          cp -r kansai-2027/talk "$out/kansai-2027/talk"
           touch "$out/.nojekyll"   # serve files as-is (no Jekyll processing)
           cd "$out"
           git init -q -b gh-pages
