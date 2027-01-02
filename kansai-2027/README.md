@@ -9,3 +9,6 @@
 https://claude.ai/artifact/KRUsmqjfFBYLdxk2PZW78R
 
 在這個副本新增或修改的行程只存在那支手機，不會同步。
+
+「問 Claude」：在 Claude 的網址直接在頁面裡回答（任何問題、會上網查、可以加照片）；
+在這個網址會打開 Claude，把問題和 `trip.js` 的行程一起帶過去。兩邊的檔案要一起更新。
