@@ -100,6 +100,9 @@
   show(0);
 </script>
 <script>if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+<!-- 手機、平板直拿時請使用者橫放（這幾頁是為教室大螢幕做的橫式畫面；2027-01-02 the teacher: 「附件網頁打開後的網頁全部要符合手機跟電腦屏幕規格」） -->
+<div id="turnMe" role="alert"><div><b aria-hidden="true">📱↻</b><p>請把手機或平板橫放<br><span>Please turn your device sideways</span></p><small>這個畫面是為教室大螢幕設計的橫式畫面</small></div></div>
+<style>#turnMe{display:none}@media (orientation:portrait) and (max-width:1100px){#turnMe{display:flex;position:fixed;inset:0;z-index:2147482000;align-items:center;justify-content:center;text-align:center;background:#101a3a;color:#fff;font:700 24px/1.5 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:24px;user-select:none}#turnMe b{display:block;font-size:72px;line-height:1.1;margin-bottom:10px}#turnMe p{margin:0}#turnMe span{font-size:18px;font-weight:500;opacity:.92}#turnMe small{display:block;margin-top:16px;font-size:16px;font-weight:500;opacity:.8}}</style>
 <script src="ihc-mark.js"></script>
 </body>
 </html>

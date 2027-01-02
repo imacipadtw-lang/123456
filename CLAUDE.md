@@ -1,6 +1,12 @@
 # Project rules (土城國小 English Day)
 
 - The app lives in `english-quest/` (static HTML/JS, no build step).
+- **Held upright, a phone or tablet is asked to turn sideways** (the teacher, 2027-01-02: 「附件網頁打開後的網頁全部要符合手機跟
+  電腦屏幕規格」 — the reviewers of her doctoral application open the gates from her portfolio page on their phones).
+  `station.html`, `opening.html` and `control.html` are landscape stages sized by the screen (`html{font-size:min(1.62vh,.92vw)}`)
+  and were unreadable upright; each now ends with `#turnMe`, shown only for `(orientation:portrait) and (max-width:1100px)`.
+  Sideways they play as before (844×390 and 1180×820 looked at). The home page keeps its own upright layout (home-fit.js).
+  Not changed: `guide.html`, `credits.html` (about 55 px wider than an upright phone) and the A4 card pages.
 - **"© IHC 製作" at the bottom centre of every page** (the teacher, 2027-01-02: 「在我每一個網頁都順便加上 IHC 製作小字在最下面
   中間用版權符號C圈圈」). `english-quest/ihc-mark.js` draws it (fixed, cannot be tapped, takes no room, not printed, only at
   the end of a page that scrolls, not inside an iframe; light letters on a dark background). Every page of `english-quest/`
