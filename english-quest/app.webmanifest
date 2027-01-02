@@ -1,0 +1,17 @@
+{
+  "id": "/123456/english-quest/",
+  "name": "土城國小英語闖關",
+  "short_name": "土城國小英語闖關",
+  "description": "土城國小運動會英語日：六關英語闖關。存好離線版後，沒有網路也能玩。",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1633",
+  "theme_color": "#1d3a86",
+  "icons": [
+    { "src": "assets/img/tucheng-emblem-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/tucheng-emblem-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
